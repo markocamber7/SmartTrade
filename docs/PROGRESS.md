@@ -65,3 +65,10 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - `app/services/ai.py`: Claude dobiva samo strukturirani JSON, sustavni prompt traži "Činjenice:"/"Procjena:" i
   "nema podataka"; cache po hashu ulaza, dnevni budžet tokena, server-side fallback na odbijanje, deterministički
   sažetak bez AI-a kad nema ključa/budžeta. Push za novi jak kandidat (dedup po danu).
+
+## M7 — Portfelj i rizik ✅
+- Ručne pozicije (CRUD, validacija), alokacija po klasi (donut), ukupni rizik (volatilnost portfelja 30 d, najveći pad
+  12 mj., koncentracija) s objašnjenjem i "što bi smanjilo rizik".
+- Rizik po stavci: isti model kao Pregled, ali korelacija se računa s **ostatkom portfelja**.
+- DCA podsjetnici (dan u mjesecu, jednom mjesečno po Zagrebu, push; ništa se ne kupuje automatski).
+- Migracija `0002_widen_agreement` (Postgres je otkrio prekratak stupac koji SQLite testovi nisu).

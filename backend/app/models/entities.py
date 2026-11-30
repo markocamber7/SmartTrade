@@ -171,7 +171,7 @@ class ScanResult(Base):
     verdict: Mapped[str] = mapped_column(String(8))  # BUY | HOLD | SELL
     fundamental_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     technical_score: Mapped[float | None] = mapped_column(Float, nullable=True)
-    agreement: Mapped[str] = mapped_column(String(16))
+    agreement: Mapped[str] = mapped_column(String(64))
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

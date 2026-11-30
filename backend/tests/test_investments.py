@@ -13,9 +13,12 @@ class FakeClient:
 
     def _create(self, **kw):
         self.calls.append(kw)
-        return SimpleNamespace(stop_reason=self.stop, model=kw["model"],
-                               content=[SimpleNamespace(type="text", text=self.text)],
-                               usage=SimpleNamespace(input_tokens=100, output_tokens=50))
+        return SimpleNamespace(
+            stop_reason=self.stop,
+            model=kw["model"],
+            content=[SimpleNamespace(type="text", text=self.text)],
+            usage=SimpleNamespace(input_tokens=100, output_tokens=50),
+        )
 
 
 def test_ai_fallback_without_key(db):
