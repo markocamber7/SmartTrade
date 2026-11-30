@@ -149,7 +149,8 @@ export default function Trading() {
   const sig = useQuery({ queryKey: ["trading-signals"], queryFn: () => api<{ items: { id: number; symbol: string; direction: string; phase: string; entry: number; stop: number; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; validated: boolean; created_at: string }[] }>("/api/trading/signals"), refetchInterval: 60_000 });
   const [period, setPeriod] = useState<string>("");
   const [open, setOpen] = useState<number | null>(null);
-  const hist = useQuery({ queryKey: ["trading-hist", period], queryFn: () => api<{ total: number; items: HistTrade[] }>(`/api/trading/history?limit=40${period ? `&period=${period}` : ""}`) });
+  const [limit, setLimit] = useState(15);
+  const hist = useQuery({ queryKey: ["trading-hist", period, limit], queryFn: () => api<{ total: number; items: HistTrade[] }>(`/api/trading/history?limit=${limit}${period ? `&period=${period}` : ""}`) });
   const s = ov.data?.strategy;
 
   return (
@@ -203,7 +204,7 @@ export default function Trading() {
         </div>
         <div className="tabs">
           {["", "train", "val", "test"].map((p) => (
-            <button key={p} className={`tab ${period === p ? "active" : ""}`} onClick={() => setPeriod(p)}>{p ? PERIOD[p] : "Sve"}</button>
+            <button key={p} className={`tab ${period === p ? "active" : ""}`} onClick={() => { setPeriod(p); setLimit(15); }}>{p ? PERIOD[p] : "Sve"}</button>
           ))}
         </div>
         {hist.data && hist.data.items.length === 0 ? <NoData text="Nema backtest tradeova (pokreni lab)." /> : null}
@@ -223,6 +224,9 @@ export default function Trading() {
             {open === t.idx ? <HistoryChart idx={t.idx} /> : null}
           </div>
         ))}
+        {hist.data && hist.data.items.length < hist.data.total ? (
+          <button className="btn ghost" style={{ width: "100%" }} onClick={() => setLimit(limit + 30)}>Prikaži više</button>
+        ) : null}
       </Card>
       <Disclaimer />
     </>

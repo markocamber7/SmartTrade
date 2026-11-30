@@ -47,3 +47,13 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
   Markova ICT strategija, `validated=false` → u aplikaciji **NEPOTVRĐENO** sa statistikom.
 - Ispravljene greške nađene usput (sve dokumentirane u EXPERIMENTS.md): `stop_atr` nije bio primijenjen (krug 2 ponovljen),
   `max_hold=0` u simulatoru (nađeno prije kruga 3), generator random walka (diskretizacija).
+
+## M5 — Trading modul ✅
+- `app/services/trading.py`: worker posao svakih 5 min dohvaća M5 svijeće (OANDA → Twelve Data → demo), gradi
+  HTF iz M5 i poziva **isti** `generate_signals` + `simulate/run_signal` kao laboratorij. Fazni alarmi:
+  zona dodirnuta → sweep/okidač → nalog spreman (entry/SL/TP/RR) → ulaz → zatvoreno, s dedupom po fazi.
+  Push nosi "NEPOTVRĐENO", DEMO oznaku i backtest statistiku.
+- API `/api/trading/{overview,live/{s},signals,history,history/{i}/chart}`.
+- UI: kartica strategije (NEPOTVRĐENO + tablica train/val/test), live graf sa zonama, razinama i markerima,
+  povijest live signala, 429 stvarnih backtest tradeova (HistData) s grafom svakog tradea.
+- Test ponovljivosti (`tests/test_reproducibility.py`): live engine bar-po-bar == backtest (3 strategije).
