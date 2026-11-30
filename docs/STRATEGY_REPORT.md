@@ -189,3 +189,30 @@ Zaključak kruga 4: nijedna od 4 varijante nije pozitivna ni u train ni u valida
 - 4 godine podataka; validacija i test su po jedna godina (~30–90 tradeova po ćeliji za mnoge strategije), pa je snaga testa za male rubove (< 0,1 R) ograničena.
 - HistData je bid bez stvarnog spreada; spread/slippage su modelirani konstantno (u vijestima je stvarni spread veći, što bi rezultate dodatno pogoršalo).
 - ICT pojmovi nemaju jedinstvenu definiciju; testirane su eksplicitne, razumne definicije iz `EXPERIMENTS.md`. Drugačija definicija je nova hipoteza i treba novi, predregistrirani test na novim podacima.
+
+---
+
+# Trend modul (time-series momentum) — rezultat
+
+Pravila iz Moskowitz, Ooi & Pedersen (2012) bez podešavanja (predregistrirano u `EXPERIMENTS.md`), 18 tržišta
+(9 valuta, Nasdaq, Nikkei, WTI, Brent, plin, US 2g/10g obveznice, BTC, ETH), mjesečni rebalans, troškovi uključeni.
+Brojevi uz skaliranje portfelja na 10 % godišnje volatilnosti. Kod: `backend/engine/trend.py`, rezultati:
+`backend/lab/output/trend_results.json`.
+
+| Razdoblje | Mjeseci | Sharpe | 95 % CI | t | p | Pozitivnih mjeseci | Godišnje (10 % vol) | Max pad | 10.000 → |
+|---|---|---|---|---|---|---|---|---|---|
+| In-sample 1950–2011 (replikacija rada) | 739 | 0,71 | [0,48; 0,94] | 5,6 | < 0,0001 | 59 % | 6,8 % | 33 % | 589.658 |
+| **Izvan uzorka 2012–2026 (nakon objave)** | 179 | **0,25** | [−0,28; 0,76] | 0,95 | **0,17** | 49 % | **2,0 %** | 25 % | **13.431** |
+| Kupi-i-drži istih tržišta, 2012–2026 | | 0,90 | | | | | 8,8 % | | |
+
+Po godinama 2012–2026 (10 % vol): −2,6 / +7,4 / +11,0 / +13,2 / −10,9 / +2,5 / 0,0 / −5,4 / +16,3 / +1,3 / +16,4 /
+−4,8 / −8,9 / +0,6 / −1,1 %.
+
+**Zaključak:** pravila **repliciraju** objavljeni rezultat na povijesti do 2011. (vrlo značajno), ali **nakon objave**
+(2012+) prinos je mali i statistički neodvojiv od nule (p = 0,17), pa predregistrirani kriterij **nije ispunjen**.
+Strategija je pozitivna, ali nije dokazano profitabilna u novijem razdoblju; dobre godine su bile krizne (2014–15,
+2020, 2022), loše mirne. To se slaže s literaturom o slabijim rezultatima trend-followinga nakon 2009. i s McLean &
+Pontiff (2016): objavljene strategije nakon objave zarađuju manje. Ograničenje: spot cijene bez carryja/dividendi i
+samo 18 tržišta (fondovi koriste 50–100+ futuresa).
+
+U aplikaciji: modul **Trend** prikazuje mjesečne signale s oznakom NEPOTVRĐENO i ovom statistikom.
