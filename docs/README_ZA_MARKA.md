@@ -1,7 +1,6 @@
 # Marko, ovo pročitaj prvo
 
-Sve faze M0–M8 su napravljene. Sav kod je **commitan lokalno**, ali **push na GitHub nije prošao**
-(403 — Claude GitHub App nema pristup repou; vidi korak 0 ispod). Zato ni pull request nije otvoren.
+Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv40i` i otvoren je pull request prema `main`.
 
 ## 1. Što radi i kako pokrenuti
 
@@ -38,9 +37,7 @@ Testovi: `make test` (backend 58 testova, od toga 3 spora testa ponovljivosti na
 - Trading live signali trebaju M5 forex podatke (OANDA ili Twelve Data ključ); bez njih rade na demo svijećama.
 
 ## 3. Što moraš napraviti
-0. **GitHub** (najvažnije, inače se rad ne vidi u repou): instaliraj Claude GitHub App na `markocamber7/SmartTrade`
-   (<https://github.com/apps/claude/installations/select_target>) ili ponovo poveži GitHub u claude.ai → Settings →
-   Connectors. Zatim pokreni sesiju i zatraži: "pushaj granu `claude/exciting-lovelace-ecv40i` i otvori PR prema main".
+0. **GitHub**: pregledaj pull request i, ako je CI zelen, spoji ga u `main`.
 1. **Ključevi** (sve besplatno, upiši u `.env`, nikad u git):
    - `OANDA_API_KEY` — demo (practice) račun na oanda.com → *Manage API Access* (za live M5 forex i Trading signale).
    - `TWELVEDATA_API_KEY` — twelvedata.com (dionice, ETF, zlato; 800 zahtjeva/dan).

@@ -80,4 +80,4 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
   OANDA samo za čitanje, nema izvršavanja naloga.
 - Dokumentacija: README (5 koraka), ARCHITECTURE, DECISIONS, EXPERIMENTS, STRATEGY_REPORT, BLOCKERS, README_ZA_MARKA.
 - `scripts/demo.sh`; provjereno: `make up` + demo skripta rade end-to-end (svih 5 servisa, svi poslovi).
-- Push na GitHub i PR: blokirano (BLOCKERS B0).
+- Push na GitHub i PR: nakon što je Marko instalirao Claude GitHub App, grana je pushana i PR otvoren.
