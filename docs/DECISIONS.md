@@ -60,3 +60,12 @@ Odluke donesene u autonomnom radu, s razlogom.
   32 pod-koraka po minuti (4 pod-koraka daju lažnu prednost stopovima — vidi EXPERIMENTS.md).
 - **Statistika**: p-vrijednost jednostrana, normalna aproksimacija t-statistike (n ≥ 30); 95 % bootstrap CI
   (5000 uzoraka); BH-FDR q = 0,05 kumulativno; Bonferroni se prijavljuje.
+
+## M6 — Ulaganja i AI
+- **Model**: `ANTHROPIC_MODEL=claude-opus-5-5` (zadano), `effort: low` (kratki sažeci), `max_tokens` 400,
+  cache sustavnog prompta, server-side `fallbacks: "default"` na odbijanje. Sažetak se kešira po SHA-256 ulaza,
+  pa isti podaci nikad ne troše tokene dvaput; dnevni budžet `AI_DAILY_TOKEN_BUDGET` (zadano 200 000).
+- **Fundamenti**: Finnhub (besplatno, 60 poziva/min). SEC EDGAR i FMP nisu implementirani u v1 (EDGAR traži
+  mapiranje CIK-a i User-Agent s kontaktom; Finnhub pokriva potrebne omjere jednim pozivom).
+- **Pravila preporuke** (fiksna, objašnjiva): KUPNJA ako su oba rezultata ≥ 60; PRODAJA ako su oba ≤ 40; za ETF,
+  kripto i zlato samo tehnika (≥ 65 / ≤ 35); inače DRŽI. Ovo nije backtestirana strategija i UI to ne tvrdi.

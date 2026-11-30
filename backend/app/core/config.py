@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     enable_calendar: bool = True
 
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-haiku-5-5"
+    anthropic_model: str = "claude-opus-5-5"
     ai_daily_token_budget: int = 200_000
     ai_max_tokens: int = 400
 

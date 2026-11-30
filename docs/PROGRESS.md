@@ -57,3 +57,11 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - UI: kartica strategije (NEPOTVRĐENO + tablica train/val/test), live graf sa zonama, razinama i markerima,
   povijest live signala, 429 stvarnih backtest tradeova (HistData) s grafom svakog tradea.
 - Test ponovljivosti (`tests/test_reproducibility.py`): live engine bar-po-bar == backtest (3 strategije).
+
+## M6 — Ulaganja ✅
+- `FundamentalsProvider` (Finnhub basic financials; demo), fundamentalni rezultat (P/E, rast prihoda, neto marža,
+  ROE, dug/kapital) i tehnički rezultat (SMA50/200, povrat 3 mj., RSI14, udaljenost od 52-tj. maksimuma).
+- KUPNJA/DRŽI/PRODAJA s tri reda (fundamentalno, tehnički, poklapanje), "velika vijest" na vrhu, izvori po kartici.
+- `app/services/ai.py`: Claude dobiva samo strukturirani JSON, sustavni prompt traži "Činjenice:"/"Procjena:" i
+  "nema podataka"; cache po hashu ulaza, dnevni budžet tokena, server-side fallback na odbijanje, deterministički
+  sažetak bez AI-a kad nema ključa/budžeta. Push za novi jak kandidat (dedup po danu).
