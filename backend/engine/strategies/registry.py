@@ -170,6 +170,30 @@ FAMILIES: dict[str, FamilySpec] = {
         description="Markova strategija: najnoviji FVG na W/D/H4/H1 u trendu → ulazak u zonu → sweep + SMT + CISD → "
         "limit na CISD, TP sljedeća HTF likvidnost",
     ),
+    "cvd_div": FamilySpec(
+        "cvd_div",
+        F.detect_cvd_div,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=2.0,
+        description="Orderflow: novi ekstrem cijene bez potvrde kumulativne delte (divergencija)",
+    ),
+    "delta_climax": FamilySpec(
+        "delta_climax",
+        F.detect_delta_climax,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=1.0,
+        description="Orderflow: ekstremna delta koju cijena odbije (apsorpcija)",
+    ),
+    "cvd_trend": FamilySpec(
+        "cvd_trend",
+        F.detect_cvd_trend,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=20.0,
+        description="Orderflow: trend cijene i kumulativne delte se poklope",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
@@ -239,7 +263,7 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
                 continue
         elif exit_mode in ("crt", "mid", "htf_liq"):
             target = s.target_hint
-            min_rr = 2.0 if exit_mode == "htf_liq" else 1.0
+            min_rr = float(s.meta.get("min_rr", 2.0)) if exit_mode == "htf_liq" else 1.0
             if target is None or (target - s.entry) * s.direction < min_rr * risk - 1e-12:
                 continue
         elif exit_mode == "trail":

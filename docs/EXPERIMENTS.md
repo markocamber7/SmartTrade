@@ -184,3 +184,45 @@ Ograničenje: spot/indeks cijene, ne futuresi — nema carryja ni dividendi (to 
 portfelja nakon troškova u razdoblju 2012+ > 0 s jednostranim p < 0,05. Prijavljuje se: godišnji prinos i volatilnost,
 Sharpe (95 % bootstrap CI), najveći pad, udio pozitivnih mjeseci, i za usporedbu kupi-i-drži istih tržišta.
 Rezultat se prijavljuje kakav god bio.
+
+---
+
+# Noćno traženje (Markov zahtjev: "radi cijelu večer, nađi profitabilnu strategiju")
+
+Pravila ostaju ista: predregistracija prije pokretanja, kumulativni BH-FDR, test se otvara jednom, ne mijenjaju se
+kriteriji. FX test godina 2025 je potrošena, zato je **završni čisti test** u ovoj noći na **kripto podacima**
+(Binance, sa stvarnim taker-buy volumenom = orderflow), s test razdobljem 2025-01-01 → 2026-11 koje se ne gleda do kraja.
+
+## Krug 5 — preformulacije Markove strategije na FX-u (16 konfiguracija, kumulativno 442)
+Svaka varijanta mijenja jednu stvar u `ICT_MARKO` (M5, sve zone, 09–16, limit na CISD, SL iza sweepa, TP HTF
+likvidnost RR ≥ 2): zone samo D/W, samo H4, samo H1; konfluencija ≥ 2 zone; market ulaz; SL iza cijele zone;
+RR ≥ 3; minimalni stop 6× trošak; sesija 09–12 ili 14–17; jedan trade dnevno; bez SMT-a; te M15 s D/W zonama,
+konfluencijom, SL iza zone, i SL iza zone + RR ≥ 3. Kriterij: isti (oba para × train 2022–23 / val 2024, n ≥ 30,
+BH-FDR preko svih konfiguracija). Rezultat na 2025 se ne gleda (ionako nije čist).
+
+## Krug 5 — ishod
+0 prolaza (kumulativno 442). Na train+val pozitivan prosjek imaju samo varijante s **D/W zonama** (+0,22 R, n = 100) i
+**minimalnim stopom 6× trošak** (+0,18 R, n = 94), ali s n < 30 po ćeliji — premalo da išta znači. Market ulaz
+(−0,68 R) i bez SMT-a (−0,21 R) su lošiji od v2 → SMT i limit ulaz pomažu. Smjer "manje, veći tradeovi s višeg TF-a"
+prenosi se u krug 6 (blok C), gdje ima više podataka.
+
+## Krug 6 — kripto + orderflow (predregistracija; 24 konfiguracije, kumulativno 466)
+**Podaci:** Binance spot M5 BTCUSDT i ETHUSDT od 2019-09, s volumenom i *taker-buy* volumenom (stvarni orderflow:
+delta = 2·taker-buy − volumen; CVD = kumulativna delta). Simulacija na log-cijenama (troškovi proporcionalni cijeni).
+**Troškovi (konzervativno, Binance USD-M futures VIP0):** taker naknada 0,05 % na obje strane i kod limit ulaza +
+0,02 % spread + 0,03 % slippage po market/stop izvršenju ≈ 0,18 % po tradeu.
+**Podjela:** train 2020–2023, validacija 2024, **test 2025-01-01 → 2026-11 zapečaćen** (`lab/crypto.py` ga ne učitava
+bez `test` naredbe, koja se izvršava jednom). SMT par = BTC ↔ ETH. Sesija 09–16 Zagreb (i vikendom).
+
+| Blok | Što | # |
+|---|---|---|
+| A | `ICT_MARKO` prenesen na kripto: tf {M5, M15} × zone {sve, D/W} | 4 |
+| B | + orderflow potvrda: `delta_cisd` (CISD svijeća ima deltu u smjeru tradea) ili `delta_div` (pri sweepu cijena radi novi 20-svijećni ekstrem, CVD ne) — M5/M15 sve zone, M15 D/W | 6 |
+| C | D/W zone + min. stop 6× trošak, tf {M5, M15} × orderflow {nema, delta_div} | 4 |
+| D1 | `cvd_div`: novi 20-svijećni ekstrem bez potvrde CVD-a + odbijanje (zatvaranje u gornjoj/donjoj polovici) → suprotno; SL ekstrem; tf {M5, M15} × izlaz {RR 2, HTF likvidnost} | 4 |
+| D2 | `delta_climax`: delta svijeće > 3σ (100 svijeća) koju cijena odbije (apsorpcija) → suprotno; tf {M5, M15} × {RR 1,5, RR 2} | 4 |
+| D3 | `cvd_trend`: trend cijene i CVD-a (30 svijeća) se poklope → prati, SL 2×ATR, trailing; tf {H1, H4} | 2 |
+
+**Kriterij:** BTC i ETH × train i val: n ≥ 30 i Ø R > 0; BH-FDR q = 0,05 preko **svih 466** konfiguracija.
+**Test:** do 3 kandidata koja prođu (rangirano po donjoj granici CI); ako nijedna ne prođe, deskriptivno
+`ICT_MARKO` na kripto + 2 najbolje po donjoj granici CI. Prolaz testa: oba coina n ≥ 30, Ø R > 0, p < 0,05/k.

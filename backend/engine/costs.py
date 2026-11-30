@@ -30,3 +30,11 @@ ZERO_COST = CostModel(0.0, 0.0, 1e-4)
 def cost_for(symbol: str) -> CostModel:
     base = symbol.split("_")[0]  # e.g. "EURUSD_RW1" (random-walk copy) uses EURUSD costs
     return COSTS[base]
+
+
+# Crypto is simulated on log prices, so costs are fractions of price. Conservative Binance USD-M futures, VIP0:
+# taker fee 0.05 % on BOTH sides (even for limit entries) folded into the spread, + 0.02 % spread,
+# + 0.03 % slippage on every market/stop fill  => ~0.18 % per round trip.
+CRYPTO_COST = CostModel(spread=0.0012, slippage=0.0003, pip=0.0001)
+COSTS["BTCUSDT"] = CRYPTO_COST
+COSTS["ETHUSDT"] = CRYPTO_COST

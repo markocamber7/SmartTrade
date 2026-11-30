@@ -27,6 +27,8 @@ class Setup:
 
 SESSIONS = {
     "zg": lambda b, i: 9.0 <= b.zg_hour[i] < 16.0,  # user's assumption: entries 09:00-16:00 Zagreb
+    "zg_am": lambda b, i: 9.0 <= b.zg_hour[i] < 12.0,  # London morning only
+    "zg_ny": lambda b, i: 14.0 <= b.zg_hour[i] < 17.0,  # London/New York overlap
     "london": lambda b, i: 2.0 <= b.ny_hour[i] < 5.0,  # ICT London killzone (NY time)
     "ny_am": lambda b, i: 7.0 <= b.ny_hour[i] < 11.0,
     "sb_am": lambda b, i: 10.0 < b.ny_hour[i] <= 11.0,  # Silver Bullet 10-11 NY (decision at bar close)
@@ -416,7 +418,7 @@ def detect_ict_combo(ctx: Context, p: dict) -> list[Setup]:
 
 
 # ---------------------------------------------------------------- R4: Marko's described strategy (interview)
-ZONE_SETS = {"all": ("W", "D", "H4", "H1"), "h4h1": ("H4", "H1")}
+ZONE_SETS = {"all": ("W", "D", "H4", "H1"), "h4h1": ("H4", "H1"), "dw": ("W", "D"), "h4": ("H4",), "h1": ("H1",)}
 
 
 def _newest_zone(ctx: Context, ltf: str, ztf: str, i: int, d: int, cache: dict):
@@ -475,27 +477,53 @@ def htf_liquidity_target(ctx: Context, ltf: str, i: int, d: int, entry: float, r
     return min(ok) if d > 0 else max(ok)
 
 
+def _delta(b: Bars) -> np.ndarray | None:
+    if b.v is None or b.vb is None:
+        return None
+    return 2.0 * b.vb - b.v
+
+
 def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
     """HTF zone (newest FVG on W/D/H4/H1 in MA trend) -> price enters -> LTF sweep + SMT + CISD -> limit at CISD level,
-    SL behind the sweep extreme, TP = next HTF liquidity (RR >= 2), 09-16 Zagreb, held overnight."""
+    SL behind the sweep extreme, TP = next HTF liquidity (RR >= 2), 09-16 Zagreb, held overnight.
+
+    Round-5/6 options (defaults reproduce v2 exactly): ``confl`` (zones from >= N timeframes overlapping),
+    ``entry`` (limit | market), ``stop`` (sweep | zone), ``min_rr``, ``min_risk_mult`` (x round-trip cost),
+    ``one_per_day``, ``smt`` (bool), ``of`` (order-flow filter: none | delta_cisd | delta_div).
+    """
     tf, sess = p["tf"], SESSIONS[p["session"]]
     ztfs = ZONE_SETS[p["zones"]]
+    confl = int(p.get("confl", 1))
+    use_smt = bool(p.get("smt", True))
+    of = p.get("of", "none")
     b = ctx.bars[tf]
-    if ctx.peer is None:
+    if use_smt and ctx.peer is None:
         return []
-    pb = ctx.peer.bars[tf]
-    pidx = ctx.peer_index(tf)
+    pb = ctx.peer.bars[tf] if ctx.peer is not None else None
+    pidx = ctx.peer_index(tf) if ctx.peer is not None else None
     below, above = _swing_level_getters(ctx, tf)
     zcache: dict = {}
+    delta = _delta(b)
+    if of != "none" and delta is None:
+        return []
+    cvd = np.cumsum(delta) if delta is not None else None
 
-    def zone_at(i: int, d: int):
+    def zones_at(i: int, d: int) -> list:
+        out = []
         for ztf in ztfs:
             z = _newest_zone(ctx, tf, ztf, i, d, zcache)
             if z is not None and b.l[i] <= z[3] and b.h[i] >= z[2]:
-                return z
-        return None
+                out.append(z)
+        return out
+
+    def zone_at(i: int, d: int):
+        zs = zones_at(i, d)
+        return zs[0] if len(zs) >= confl else None
 
     def smt(i: int, d: int) -> bool:
+        if not use_smt:
+            return True
+        assert pb is not None and pidx is not None
         j = pidx[i]
         if j < 20:
             return False
@@ -503,10 +531,19 @@ def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
             return bool(pb.l[j] >= pb.l[j - 20 : j].min())
         return bool(pb.h[j] <= pb.h[j - 20 : j].max())
 
+    def of_on_sweep(i: int, d: int) -> bool:
+        if of != "delta_div" or i < 21:
+            return True
+        assert cvd is not None
+        # price makes a new 20-bar extreme but cumulative delta does not -> absorption / divergence
+        if d > 0:
+            return bool(cvd[i] > cvd[i - 20 : i].min())
+        return bool(cvd[i] < cvd[i - 20 : i].max())
+
     class Extra:
         def on_sweep(self, i, d, st):
             z = zone_at(i, d)
-            if z is None or not smt(i, d):
+            if z is None or not smt(i, d) or not of_on_sweep(i, d):
                 return False
             j = i
             while j - 1 >= max(i - 48, 0) and zone_at(j - 1, d) == z:
@@ -515,26 +552,135 @@ def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
             return True
 
         def __call__(self, i, d, st):
+            if of == "delta_cisd":
+                assert delta is not None
+                return bool(delta[i] * d > 0)
             return True
 
     state = p.get("_state_out")
     setups = _sweep_then_cisd(
         ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: True, extra_ok=Extra(), state_out=state
     )
+    min_rr = float(p.get("min_rr", 2.0))
+    min_risk = float(p.get("min_risk_mult", 2.0)) * ctx.cost.round_trip
+    used_days: set[int] = set()
     out = []
     for st in setups:
-        lvl = float(st.meta["cisd"])
-        risk = (lvl - st.stop) * st.direction
-        if risk <= 0:
+        if p.get("one_per_day") and int(b.day[st.i]) in used_days:
             continue
-        tgt = htf_liquidity_target(ctx, tf, st.i, st.direction, lvl, risk)
+        d = st.direction
+        entry = float(st.meta["cisd"]) if p.get("entry", "limit") == "limit" else float(b.c[st.i])
+        if p.get("stop", "sweep") == "zone":
+            z = zone_at(st.phases.get("zone_touched", st.i), d) or zone_at(st.i, d)
+            if z is not None:
+                st.stop = float(min(st.stop, z[2])) if d > 0 else float(max(st.stop, z[3]))
+        risk = (entry - st.stop) * d
+        if risk <= 0 or risk < min_risk:
+            continue
+        tgt = htf_liquidity_target(ctx, tf, st.i, d, entry, risk, min_rr)
         if tgt is None:
             continue
-        st.entry_type, st.entry, st.target_hint = "limit", lvl, tgt
+        st.entry_type = "limit" if p.get("entry", "limit") == "limit" else "market"
+        st.entry, st.target_hint = entry, tgt
+        st.meta["min_rr"] = min_rr
+        used_days.add(int(b.day[st.i]))
         out.append(st)
     if state is not None and len(b):
         last = len(b) - 1
         state["zones"] = {d: z for d in (1, -1) if sess(b, last) and (z := zone_at(last, d)) is not None}
+    return out
+
+
+# ---------------------------------------------------------------- R6: pure order-flow ideas (crypto, needs volume)
+def detect_cvd_div(ctx: Context, p: dict) -> list[Setup]:
+    """New 20-bar price extreme that cumulative delta does NOT confirm, with a rejection close -> fade it."""
+    tf, sess = p["tf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    delta = _delta(b)
+    if delta is None:
+        return []
+    cvd = np.cumsum(delta)
+    lo20, hi20 = rolling_min_prev(b.l, 20), rolling_max_prev(b.h, 20)
+    clo, chi = rolling_min_prev(cvd, 20), rolling_max_prev(cvd, 20)
+    out = []
+    for i in range(21, len(b)):
+        if not sess(b, i):
+            continue
+        rng = b.h[i] - b.l[i]
+        if rng <= 0:
+            continue
+        if b.l[i] < lo20[i] and cvd[i] > clo[i] and b.c[i] > b.l[i] + 0.5 * rng:
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(b.l[i]), phases={"order_ready": i}))
+        elif b.h[i] > hi20[i] and cvd[i] < chi[i] and b.c[i] < b.h[i] - 0.5 * rng:
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(b.h[i]), phases={"order_ready": i}))
+    if p.get("exit") == "htf_liq":
+        for st in out:
+            st.target_hint = htf_liquidity_target(ctx, tf, st.i, st.direction, st.entry, abs(st.entry - st.stop))
+    return out
+
+
+def detect_delta_climax(ctx: Context, p: dict) -> list[Setup]:
+    """Extreme bar delta (|z| > 3 vs the last 100 bars) that price rejects (absorption) -> trade against the delta."""
+    tf, sess = p["tf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    delta = _delta(b)
+    if delta is None:
+        return []
+    from engine.features import rolling_std, sma
+
+    mu, sd = sma(delta, 100), rolling_std(delta, 100)
+    out = []
+    for i in range(101, len(b)):
+        if not sess(b, i) or not sd[i - 1] > 0:
+            continue
+        z = (delta[i] - mu[i - 1]) / sd[i - 1]
+        rng = b.h[i] - b.l[i]
+        if rng <= 0:
+            continue
+        if z < -3 and b.c[i] > b.l[i] + 0.6 * rng:  # aggressive selling absorbed
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(b.l[i]), phases={"order_ready": i}))
+        elif z > 3 and b.c[i] < b.h[i] - 0.6 * rng:  # aggressive buying absorbed
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(b.h[i]), phases={"order_ready": i}))
+    return out
+
+
+def detect_cvd_trend(ctx: Context, p: dict) -> list[Setup]:
+    """Price trend and cumulative-delta trend (30 bars) start agreeing -> follow, 2 ATR stop, trailing exit."""
+    tf = p["tf"]
+    b = ctx.bars[tf]
+    delta = _delta(b)
+    if delta is None:
+        return []
+    cvd = np.cumsum(delta)
+    a = ctx.atr(tf, 20)
+    n = 30
+    out = []
+    prev = 0
+    for i in range(n + 1, len(b)):
+        pr, fl = b.c[i] - b.c[i - n], cvd[i] - cvd[i - n]
+        state = 1 if pr > 0 and fl > 0 else -1 if pr < 0 and fl < 0 else 0
+        if state != 0 and state != prev and not np.isnan(a[i]):
+            out.append(
+                Setup(i, state, "market", float(b.c[i]), float(b.c[i] - state * 2 * a[i]), phases={"order_ready": i})
+            )
+        prev = state
+    return out
+
+
+def rolling_min_prev(x: np.ndarray, n: int) -> np.ndarray:
+    """min of x[i-n .. i-1] (strictly previous bars)."""
+    from engine.features import rolling_min
+
+    out = np.full(len(x), np.nan)
+    out[1:] = rolling_min(x, n)[:-1]
+    return out
+
+
+def rolling_max_prev(x: np.ndarray, n: int) -> np.ndarray:
+    from engine.features import rolling_max
+
+    out = np.full(len(x), np.nan)
+    out[1:] = rolling_max(x, n)[:-1]
     return out
 
 

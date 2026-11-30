@@ -126,6 +126,9 @@ def resample(m1: pd.DataFrame, tf: str) -> pd.DataFrame:
             "close": g["close"].last(),
         }
     )
+    for col in ("volume", "buy_volume"):
+        if col in m1:
+            out[col] = g[col].sum()
     out = out[out.index.notna()]
     out.index.name = "ts"
     if tf in ("H4", "D", "W"):
@@ -159,6 +162,8 @@ class Bars:
     day: np.ndarray  # trading-day id
     zg_hour: np.ndarray  # Zagreb local hour (float, e.g. 9.5) at bar close
     ny_hour: np.ndarray  # New York local hour (float) at bar close
+    v: np.ndarray | None = None  # traded volume (crypto only; HistData FX has none)
+    vb: np.ndarray | None = None  # taker-buy volume (order flow: delta = 2*vb - v)
 
     def __len__(self) -> int:
         return len(self.t)
@@ -182,13 +187,19 @@ class Bars:
             day=trading_day(idx),
             zg_hour=(zg.hour + zg.minute / 60.0).to_numpy(float),
             ny_hour=(ny.hour + ny.minute / 60.0).to_numpy(float),
+            v=df["volume"].to_numpy(float) if "volume" in df else None,
+            vb=df["buy_volume"].to_numpy(float) if "buy_volume" in df else None,
         )
 
     def slice(self, start: int, end: int) -> Bars:
+        cols = ("t", "ct", "o", "h", "l", "c", "day", "zg_hour", "ny_hour")
+        kw = {f: getattr(self, f)[start:end] for f in cols}
         return Bars(
-            self.symbol,
-            self.tf,
-            *(getattr(self, f)[start:end] for f in ("t", "ct", "o", "h", "l", "c", "day", "zg_hour", "ny_hour")),
+            symbol=self.symbol,
+            tf=self.tf,
+            **kw,
+            v=None if self.v is None else self.v[start:end],
+            vb=None if self.vb is None else self.vb[start:end],
         )
 
     def to_frame(self) -> pd.DataFrame:
