@@ -28,3 +28,12 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - UI: ekran Obavijesti s filtrima i dnevnikom; Postavke: uključivanje pusha, test, tihi sati, limit.
 - Testovi: dedup, relevantnost, limit po satu, tihi sati, duplikati, stvarna pywebpush enkripcija (presretnut samo HTTP POST).
 - U ovom okruženju RSS i kalendar su blokirani mrežom → ekran pošteno prikazuje "Nema vijesti".
+
+## M3 — backtest laboratorij ✅
+- `engine/data.py` (HistData EST→UTC, resampling, trading dan 17:00 NY), `engine/simulator.py` (konzervativna pravila),
+  `engine/features.py`, `engine/strategies/` (14 obitelji + 2 u krugu 2), `engine/stats.py` (bootstrap, BH-FDR),
+  `engine/live.py` (isti kod, bar-po-bar), `lab/` (podjela, trezor test godine, random walk, CLI `python -m lab.run`).
+- Testovi: 14 testova simulatora na ručnim svijećama (TP, SL, oboje u svijeći, svijeća ulaza, gap, BE, short=zrcalo,
+  troškovi, limit/istek/poništenje, kraj dana, parcijalni, trailing, jedan po jedan), nul-test na random walku,
+  test ponovljivosti live == backtest (3 strategije, stvarni EURUSD podaci).
+- Kontrola na random walku (302 konfiguracije, s troškovima i bez): 0 prolaza nakon FDR-a (vidi STRATEGY_REPORT).

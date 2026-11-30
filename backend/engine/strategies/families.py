@@ -1,0 +1,672 @@
+"""Strategy families. Each ``detect_*`` returns setups known at bar close (causal); exits are applied later.
+
+ICT/SMC ideas are implemented as *hypotheses* with explicit, testable definitions (docs/EXPERIMENTS.md).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from engine.data import Bars
+from engine.strategies.context import Context
+
+
+@dataclass
+class Setup:
+    i: int  # decision bar (LTF index)
+    direction: int
+    entry_type: str
+    entry: float
+    stop: float
+    target_hint: float | None = None  # family-specific natural target (CRT range, BB mid)
+    phases: dict[str, int] = field(default_factory=dict)  # phase name -> bar index (for live phase alerts)
+    meta: dict = field(default_factory=dict)
+
+
+SESSIONS = {
+    "zg": lambda b, i: 9.0 <= b.zg_hour[i] < 16.0,  # user's assumption: entries 09:00-16:00 Zagreb
+    "london": lambda b, i: 2.0 <= b.ny_hour[i] < 5.0,  # ICT London killzone (NY time)
+    "ny_am": lambda b, i: 7.0 <= b.ny_hour[i] < 11.0,
+    "sb_am": lambda b, i: 10.0 < b.ny_hour[i] <= 11.0,  # Silver Bullet 10-11 NY (decision at bar close)
+    "sb_all": lambda b, i: (
+        (3.0 < b.ny_hour[i] <= 4.0) or (10.0 < b.ny_hour[i] <= 11.0) or (14.0 < b.ny_hour[i] <= 15.0)
+    ),
+    "all": lambda b, i: not (15.5 <= b.ny_hour[i] < 17.0),  # skip the last 90 min of the trading day
+}
+
+
+def _bias_ok(ctx: Context, tf: str, htf: str | None, i: int, d: int) -> bool:
+    if not htf or htf == "none":
+        return True
+    return int(ctx.bias(tf, htf)[i]) == d
+
+
+# ---------------------------------------------------------------- FVG in HTF trend (F1)
+def detect_fvg_trend(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    bull, bear = ctx.fvgs(tf)
+    a = ctx.atr(tf)
+    min_zone = p.get("min_zone", 0.0)
+    out = []
+    for ii in np.flatnonzero(bull | bear):
+        i = int(ii)
+        d = 1 if bull[i] else -1
+        if not sess(b, i) or not _bias_ok(ctx, tf, htf, i, d) or np.isnan(a[i]):
+            continue
+        if d > 0:
+            top, bot = b.l[i], b.h[i - 2]
+            stop = min(b.l[i - 2], b.l[i - 1])
+            entry = top
+        else:
+            top, bot = b.l[i - 2], b.h[i]
+            stop = max(b.h[i - 2], b.h[i - 1])
+            entry = bot
+        if top - bot < min_zone * a[i]:
+            continue
+        out.append(
+            Setup(
+                i,
+                d,
+                "limit",
+                entry,
+                stop,
+                phases={"order_ready": i},
+                meta={"zone": [float(bot), float(top)], "zone_from": int(i - 2)},
+            )
+        )
+    return out
+
+
+# ---------------------------------------------------------------- liquidity sweep + CISD machinery
+def _cisd_level(b: Bars, i: int, d: int, max_back: int = 12) -> float | None:
+    """Open of the first candle of the latest run of opposite candles ending at/before i."""
+    j = i
+    lo = max(i - max_back, 0)
+
+    def opp(k: int) -> bool:
+        return b.c[k] < b.o[k] if d > 0 else b.c[k] > b.o[k]
+
+    while j >= lo and not opp(j):
+        j -= 1
+    if j < lo:
+        return None
+    while j - 1 >= lo and opp(j - 1):
+        j -= 1
+    return float(b.o[j])
+
+
+def _sweep_then_cisd(
+    ctx: Context,
+    tf: str,
+    levels_below,
+    levels_above,
+    allowed,
+    d_filter,
+    window: int = 6,
+    once_per_day: bool = False,
+    extra_ok=None,
+) -> list[Setup]:
+    """Generic: liquidity level taken (wick through), then CISD close within ``window`` bars -> market entry.
+
+    ``levels_below(i)`` / ``levels_above(i)`` return the liquidity level relevant at bar i (or None).
+    """
+    b = ctx.bars[tf]
+    out: list[Setup] = []
+    active: dict[int, dict] = {}
+    used_day: set[tuple[int, int]] = set()
+    for i in range(2, len(b)):
+        # progress active sweeps
+        for d in (1, -1):
+            st = active.get(d)
+            if st is None:
+                continue
+            if b.day[i] != st["day"] or i - st["i"] > window:
+                active.pop(d)
+                continue
+            st["ext"] = min(st["ext"], b.l[i]) if d > 0 else max(st["ext"], b.h[i])
+            crossed = b.c[i] > st["cisd"] if d > 0 else b.c[i] < st["cisd"]
+            if crossed:
+                active.pop(d)
+                if allowed(i) and d_filter(i, d) and (extra_ok is None or extra_ok(i, d, st)):
+                    phases = {"trigger": st["i"], "order_ready": i}
+                    if "zone_i" in st:
+                        phases = {"zone_touched": st["zone_i"], **phases}
+                    out.append(
+                        Setup(
+                            i,
+                            d,
+                            "market",
+                            float(b.c[i]),
+                            float(st["ext"]),
+                            phases=phases,
+                            meta={"swept": st["level"], "cisd": st["cisd"]},
+                        )
+                    )
+        # new sweeps
+        for d, getter in ((1, levels_below), (-1, levels_above)):
+            if d in active:
+                continue
+            lvl = getter(i)
+            if lvl is None or np.isnan(lvl):
+                continue
+            took = b.l[i] < lvl if d > 0 else b.h[i] > lvl
+            if not took:
+                continue
+            if once_per_day:
+                key = (int(b.day[i]), d)
+                if key in used_day:
+                    continue
+                used_day.add(key)
+            cisd = _cisd_level(b, i, d)
+            if cisd is None:
+                continue
+            st = {"i": i, "day": b.day[i], "level": float(lvl), "cisd": cisd, "ext": b.l[i] if d > 0 else b.h[i]}
+            if extra_ok is not None and hasattr(extra_ok, "on_sweep") and not extra_ok.on_sweep(i, d, st):
+                continue
+            active[d] = st
+            # CISD may happen on the sweep bar itself
+            crossed = b.c[i] > cisd if d > 0 else b.c[i] < cisd
+            if crossed:
+                active.pop(d)
+                if allowed(i) and d_filter(i, d) and (extra_ok is None or extra_ok(i, d, st)):
+                    phases = {"trigger": i, "order_ready": i}
+                    if "zone_i" in st:
+                        phases = {"zone_touched": st["zone_i"], **phases}
+                    out.append(
+                        Setup(
+                            i,
+                            d,
+                            "market",
+                            float(b.c[i]),
+                            float(st["ext"]),
+                            phases=phases,
+                            meta={"swept": st["level"], "cisd": cisd},
+                        )
+                    )
+    return out
+
+
+class LiquidityTracker:
+    """Incrementally tracks unswept confirmed swing lows/highs (O(n) overall, causal).
+
+    ``below(i)`` returns the highest unswept swing low known at the close of bar i-1 (the liquidity resting below
+    price when bar i opens); ``above(i)`` the lowest unswept swing high.
+    """
+
+    def __init__(self, b: Bars, book, lookback: int = 100) -> None:
+        self.b, self.book, self.lookback = b, book, lookback
+        self.k = book.k
+        self.lows: list[tuple[int, float]] = []
+        self.highs: list[tuple[int, float]] = []
+        self.done = -1  # last bar processed
+        self.pl = 0
+        self.ph = 0
+
+    def _advance(self, upto: int) -> None:
+        b, k = self.b, self.k
+        while self.done < upto:
+            t = self.done + 1
+            # add pivots confirmed at bar t (pivot j = t - k)
+            while self.pl < len(self.book.sl_idx) and self.book.sl_idx[self.pl] + k <= t:
+                j = int(self.book.sl_idx[self.pl])
+                v = float(self.book.sl_px[self.pl])
+                if b.l[j + 1 : t + 1].min(initial=np.inf) > v:
+                    self.lows.append((j, v))
+                self.pl += 1
+            while self.ph < len(self.book.sh_idx) and self.book.sh_idx[self.ph] + k <= t:
+                j = int(self.book.sh_idx[self.ph])
+                v = float(self.book.sh_px[self.ph])
+                if b.h[j + 1 : t + 1].max(initial=-np.inf) < v:
+                    self.highs.append((j, v))
+                self.ph += 1
+            # remove swept / stale
+            self.lows = [(j, v) for j, v in self.lows if b.l[t] > v and t - j <= self.lookback]
+            self.highs = [(j, v) for j, v in self.highs if b.h[t] < v and t - j <= self.lookback]
+            self.done = t
+
+    def below(self, i: int):
+        self._advance(i - 1)
+        return max((v for _, v in self.lows), default=None)
+
+    def above(self, i: int):
+        self._advance(i - 1)
+        return min((v for _, v in self.highs), default=None)
+
+
+def _swing_level_getters(ctx: Context, tf: str, lookback: int = 100):
+    tr = LiquidityTracker(ctx.bars[tf], ctx.swings(tf), lookback)
+    return tr.below, tr.above
+
+
+# ---------------------------------------------------------------- F7 C1 -> sweep -> CISD on swing liquidity
+def detect_sweep_cisd(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    below, above = _swing_level_getters(ctx, tf)
+    return _sweep_then_cisd(ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: _bias_ok(ctx, tf, htf, i, d))
+
+
+# ---------------------------------------------------------------- F2 Asia range sweep (London)
+def detect_asia_sweep(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    ah, al = ctx.session(tf, 19.0, 24.0, "ny")  # Asia: 19:00-24:00 New York (same trading day)
+    return _sweep_then_cisd(
+        ctx,
+        tf,
+        lambda i: al[i] if sess(b, i) else None,
+        lambda i: ah[i] if sess(b, i) else None,
+        lambda i: sess(b, i),
+        lambda i, d: _bias_ok(ctx, tf, htf, i, d),
+        once_per_day=True,
+    )
+
+
+# ---------------------------------------------------------------- F3 PDH/PDL sweep
+def detect_pdhl_sweep(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    ph, pl = ctx.pdhl(tf)
+    return _sweep_then_cisd(
+        ctx,
+        tf,
+        lambda i: pl[i] if sess(b, i) else None,
+        lambda i: ph[i] if sess(b, i) else None,
+        lambda i: sess(b, i),
+        lambda i, d: _bias_ok(ctx, tf, htf, i, d),
+        once_per_day=True,
+    )
+
+
+# ---------------------------------------------------------------- F8 sweep of 20-bar extreme with SMT divergence
+def detect_smt_sweep(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    if ctx.peer is None:
+        return []
+    b, pb = ctx.bars[tf], ctx.peer.bars[tf]
+    pidx = ctx.peer_index(tf)
+    n = 20
+
+    def prior_low(x: np.ndarray, i: int) -> float:
+        return float(x[max(i - n, 0) : i].min()) if i > 0 else np.nan
+
+    def prior_high(x: np.ndarray, i: int) -> float:
+        return float(x[max(i - n, 0) : i].max()) if i > 0 else np.nan
+
+    def smt(i: int, d: int) -> bool:
+        j = pidx[i]
+        if j < n:
+            return False
+        if d > 0:  # we made a lower low, peer did not
+            return bool(pb.l[j] >= prior_low(pb.l, j))
+        return bool(pb.h[j] <= prior_high(pb.h, j))
+
+    class Extra:
+        def on_sweep(self, i, d, st):
+            return smt(i, d)
+
+        def __call__(self, i, d, st):
+            return True
+
+    return _sweep_then_cisd(
+        ctx,
+        tf,
+        lambda i: prior_low(b.l, i),
+        lambda i: prior_high(b.h, i),
+        lambda i: sess(b, i),
+        lambda i, d: _bias_ok(ctx, tf, htf, i, d),
+        extra_ok=Extra(),
+    )
+
+
+# ---------------------------------------------------------------- F9 ICT combo: HTF FVG zone -> LTF sweep -> CISD
+def detect_ict_combo(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
+    b, hb = ctx.bars[tf], ctx.bars[htf]
+    hidx = ctx.hidx(tf, htf)
+    hbull, hbear = ctx.fvgs(htf)
+    below, above = _swing_level_getters(ctx, tf)
+    max_age = 48  # HTF bars a zone stays valid
+
+    # HTF zones known at each HTF bar: list of (k, d, bot, top)
+    zones_by_htf: list[tuple[int, int, float, float]] = []
+    for k in np.flatnonzero(hbull | hbear):
+        if hbull[k]:
+            zones_by_htf.append((int(k), 1, float(hb.h[k - 2]), float(hb.l[k])))
+        else:
+            zones_by_htf.append((int(k), -1, float(hb.h[k]), float(hb.l[k - 2])))
+    zk = np.array([z[0] for z in zones_by_htf], dtype=np.int64)
+
+    def active_zone(i: int, d: int):
+        h = hidx[i]
+        if h < 0:
+            return None
+        lo = np.searchsorted(zk, h - max_age, side="left")
+        hi = np.searchsorted(zk, h, side="right")
+        for z in reversed(zones_by_htf[lo:hi]):
+            k, zd, bot, top = z
+            if zd != d:
+                continue
+            # invalidated if an HTF close went through the far side after formation (only closed HTF bars)
+            closes = hb.c[k + 1 : h + 1]
+            if (d > 0 and (closes < bot).any()) or (d < 0 and (closes > top).any()):
+                continue
+            inside = b.l[i] <= top and b.h[i] >= bot
+            if inside:
+                return z
+        return None
+
+    class Extra:
+        def on_sweep(self, i, d, st):
+            z = active_zone(i, d)
+            if z is None:
+                return False
+            # phase 1: first bar of the current contiguous touch of this zone (searching back <= 24 bars)
+            j = i
+            while j - 1 >= max(i - 24, 0) and active_zone(j - 1, d) == z:
+                j -= 1
+            st["zone_i"] = j
+            st["zone"] = z
+            return True
+
+        def __call__(self, i, d, st):
+            return True
+
+    below_t, above_t = below, above
+
+    setups = _sweep_then_cisd(
+        ctx, tf, below_t, above_t, lambda i: sess(b, i), lambda i, d: _bias_ok(ctx, tf, htf, i, d), extra_ok=Extra()
+    )
+    return setups
+
+
+# ---------------------------------------------------------------- F4 Silver Bullet
+def detect_silver_bullet(ctx: Context, p: dict) -> list[Setup]:
+    """First FVG inside the window that forms after the window started, in the direction of an earlier sweep of
+    the session's running high/low (liquidity draw).  Limit at the FVG proximal edge."""
+    tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["window"]]
+    b = ctx.bars[tf]
+    bull, bear = ctx.fvgs(tf)
+    out = []
+    used: set[tuple[int, int]] = set()
+    day_hi, day_lo, cur = -np.inf, np.inf, None
+    swept_low_at, swept_high_at = -1, -1
+    for i in range(3, len(b)):
+        if b.day[i] != cur:
+            cur, day_hi, day_lo = b.day[i], -np.inf, np.inf
+            swept_low_at = swept_high_at = -1
+        prev_hi, prev_lo = day_hi, day_lo
+        day_hi, day_lo = max(day_hi, b.h[i]), min(day_lo, b.l[i])
+        if np.isfinite(prev_lo) and b.l[i] < prev_lo:
+            swept_low_at = i
+        if np.isfinite(prev_hi) and b.h[i] > prev_hi:
+            swept_high_at = i
+        if not sess(b, i):
+            continue
+        hour_key = int(b.ny_hour[i] - 1e-9)
+        for d, flag in ((1, bull[i]), (-1, bear[i])):
+            if not flag or (int(b.day[i]), hour_key * d) in used:
+                continue
+            swept = swept_low_at if d > 0 else swept_high_at
+            if swept < 0 or i - swept > 12 or not _bias_ok(ctx, tf, htf, i, d):
+                continue
+            used.add((int(b.day[i]), hour_key * d))
+            if d > 0:
+                entry, stop = b.l[i], min(b.l[i - 2], b.l[i - 1])
+            else:
+                entry, stop = b.h[i], max(b.h[i - 2], b.h[i - 1])
+            out.append(Setup(i, d, "limit", float(entry), float(stop), phases={"trigger": swept, "order_ready": i}))
+    return out
+
+
+# ---------------------------------------------------------------- F5 Candle Range Theory
+def detect_crt(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf, sess = p["tf"], p["htf_c"], SESSIONS[p["session"]]
+    b, hb = ctx.bars[tf], ctx.bars[htf]
+    # LTF bar that closes the HTF bar k: last LTF bar with ct <= hb.ct[k]
+    end_i = np.searchsorted(b.ct, hb.ct, side="right") - 1
+    out = []
+    for k in range(1, len(hb)):
+        i = int(end_i[k])
+        if i < 0 or b.ct[i] != hb.ct[k]:
+            continue
+        if not sess(b, i):
+            continue
+        c1h, c1l = hb.h[k - 1], hb.l[k - 1]
+        if hb.h[k] > c1h and c1l < hb.c[k] < c1h:
+            out.append(
+                Setup(
+                    i,
+                    -1,
+                    "market",
+                    float(b.c[i]),
+                    float(hb.h[k]),
+                    target_hint=float(c1l),
+                    phases={"trigger": i, "order_ready": i},
+                )
+            )
+        elif hb.l[k] < c1l and c1l < hb.c[k] < c1h:
+            out.append(
+                Setup(
+                    i,
+                    1,
+                    "market",
+                    float(b.c[i]),
+                    float(hb.l[k]),
+                    target_hint=float(c1h),
+                    phases={"trigger": i, "order_ready": i},
+                )
+            )
+    return out
+
+
+# ---------------------------------------------------------------- F6 Turtle Soup
+def detect_turtle_soup(ctx: Context, p: dict) -> list[Setup]:
+    tf, sess, n = p["tf"], SESSIONS[p["session"]], p.get("n", 20)
+    b = ctx.bars[tf]
+    out = []
+    for i in range(n + 1, len(b)):
+        if not sess(b, i):
+            continue
+        win_h = b.h[i - n : i]
+        win_l = b.l[i - n : i]
+        ph, pl = win_h.max(), win_l.min()
+        # previous extreme must be at least 4 bars old (classic Turtle Soup rule)
+        if b.h[i] > ph and b.c[i] < ph and (n - 1 - int(np.argmax(win_h))) >= 3:
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(b.h[i]), phases={"trigger": i, "order_ready": i}))
+        elif b.l[i] < pl and b.c[i] > pl and (n - 1 - int(np.argmin(win_l))) >= 3:
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(b.l[i]), phases={"trigger": i, "order_ready": i}))
+    return out
+
+
+# ---------------------------------------------------------------- O1 Donchian breakout (trend following)
+def detect_donchian(ctx: Context, p: dict) -> list[Setup]:
+    tf, n, htf = p["tf"], p["n"], p["htf"]
+    b = ctx.bars[tf]
+    a = ctx.atr(tf, 20)
+    out = []
+    for i in range(n + 1, len(b)):
+        if np.isnan(a[i]):
+            continue
+        hh, ll = b.h[i - n : i].max(), b.l[i - n : i].min()
+        if b.c[i] > hh and b.c[i - 1] <= hh and _bias_ok(ctx, tf, htf, i, 1):
+            out.append(
+                Setup(
+                    i,
+                    1,
+                    "market",
+                    float(b.c[i]),
+                    float(b.c[i] - 2 * a[i]),
+                    phases={"trigger": i, "order_ready": i},
+                    meta={"atr": float(a[i])},
+                )
+            )
+        elif b.c[i] < ll and b.c[i - 1] >= ll and _bias_ok(ctx, tf, htf, i, -1):
+            out.append(
+                Setup(
+                    i,
+                    -1,
+                    "market",
+                    float(b.c[i]),
+                    float(b.c[i] + 2 * a[i]),
+                    phases={"trigger": i, "order_ready": i},
+                    meta={"atr": float(a[i])},
+                )
+            )
+    return out
+
+
+# ---------------------------------------------------------------- O2 Bollinger mean reversion
+def detect_bollinger(ctx: Context, p: dict) -> list[Setup]:
+    from engine.features import rolling_std
+
+    tf, z, sess = p["tf"], p["z"], SESSIONS[p["session"]]
+    b = ctx.bars[tf]
+    m = ctx.sma(tf, 20)
+    sd = ctx.cached(("std", tf, 20), lambda: rolling_std(b.c, 20))
+    a = ctx.atr(tf)
+    out = []
+    for i in range(21, len(b)):
+        if np.isnan(m[i]) or np.isnan(a[i]) or not sess(b, i):
+            continue
+        lo, hi = m[i] - z * sd[i], m[i] + z * sd[i]
+        if b.c[i] < lo and b.c[i - 1] >= m[i - 1] - z * sd[i - 1]:
+            out.append(
+                Setup(
+                    i,
+                    1,
+                    "market",
+                    float(b.c[i]),
+                    float(b.c[i] - 1.5 * a[i]),
+                    target_hint=float(m[i]),
+                    phases={"trigger": i, "order_ready": i},
+                )
+            )
+        elif b.c[i] > hi and b.c[i - 1] <= m[i - 1] + z * sd[i - 1]:
+            out.append(
+                Setup(
+                    i,
+                    -1,
+                    "market",
+                    float(b.c[i]),
+                    float(b.c[i] + 1.5 * a[i]),
+                    target_hint=float(m[i]),
+                    phases={"trigger": i, "order_ready": i},
+                )
+            )
+    return out
+
+
+# ---------------------------------------------------------------- O3 Opening range breakout (Zagreb 09:00)
+def detect_orb(ctx: Context, p: dict) -> list[Setup]:
+    tf, minutes = p["tf"], p["range_min"]
+    b = ctx.bars[tf]
+    end_h = 9.0 + minutes / 60.0
+    out = []
+    cur, rh, rl, done = None, -np.inf, np.inf, False
+    for i in range(len(b)):
+        if b.day[i] != cur:
+            cur, rh, rl, done = b.day[i], -np.inf, np.inf, False
+        open_h = b.zg_hour[i] - (b.ct[i] - b.t[i]) / 3600.0
+        if 9.0 <= open_h < end_h:
+            rh, rl = max(rh, b.h[i]), min(rl, b.l[i])
+            continue
+        if done or not np.isfinite(rh) or not (end_h <= b.zg_hour[i] < 16.0):
+            continue
+        if b.c[i] > rh:
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(rl), phases={"trigger": i, "order_ready": i}))
+            done = True
+        elif b.c[i] < rl:
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(rh), phases={"trigger": i, "order_ready": i}))
+            done = True
+    return out
+
+
+# ---------------------------------------------------------------- O4 NR7 volatility-compression breakout
+def detect_nr7(ctx: Context, p: dict) -> list[Setup]:
+    tf, htf_c, htf = p["tf"], p["htf_c"], p["htf"]
+    b, hb = ctx.bars[tf], ctx.bars[htf_c]
+    hidx = ctx.hidx(tf, htf_c)
+    rng = hb.h - hb.l
+    nr7 = np.zeros(len(hb), bool)
+    for k in range(6, len(hb)):
+        nr7[k] = rng[k] <= rng[k - 6 : k + 1].min()
+    out = []
+    used: set[int] = set()
+    for i in range(1, len(b)):
+        k = hidx[i]
+        if k < 6 or not nr7[k] or k in used or hidx[i] != k:
+            continue
+        if b.c[i] > hb.h[k] and _bias_ok(ctx, tf, htf, i, 1):
+            used.add(int(k))
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(hb.l[k]), phases={"trigger": i, "order_ready": i}))
+        elif b.c[i] < hb.l[k] and _bias_ok(ctx, tf, htf, i, -1):
+            used.add(int(k))
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(hb.h[k]), phases={"trigger": i, "order_ready": i}))
+    return out
+
+
+# ---------------------------------------------------------------- R2: moving-average crossover (trend following)
+def detect_ma_cross(ctx: Context, p: dict) -> list[Setup]:
+    tf, fast, slow = p["tf"], p["fast"], p["slow"]
+    b = ctx.bars[tf]
+    f, s_ = ctx.sma(tf, fast), ctx.sma(tf, slow)
+    a = ctx.atr(tf, 20)
+    out = []
+    for i in range(slow + 1, len(b)):
+        if np.isnan(s_[i - 1]) or np.isnan(a[i]):
+            continue
+        if f[i] > s_[i] and f[i - 1] <= s_[i - 1]:
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(b.c[i] - 2 * a[i]), phases={"order_ready": i}))
+        elif f[i] < s_[i] and f[i - 1] >= s_[i - 1]:
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(b.c[i] + 2 * a[i]), phases={"order_ready": i}))
+    return out
+
+
+# ---------------------------------------------------------------- R2: Asia direction follow / fade at 09:00 Zagreb
+def detect_asia_dir(ctx: Context, p: dict) -> list[Setup]:
+    tf, mode = p["tf"], p["mode"]
+    b = ctx.bars[tf]
+    ah, al = ctx.session(tf, 19.0, 24.0, "ny")
+    bar_h = (b.ct - b.t) / 3600.0
+    open_ny = (b.ny_hour - bar_h) % 24
+    out = []
+    cur, a_open, a_close, done = None, np.nan, np.nan, False
+    for i in range(len(b)):
+        if b.day[i] != cur:
+            cur, a_open, a_close, done = b.day[i], np.nan, np.nan, False
+        if 19.0 <= open_ny[i] < 24.0:
+            if np.isnan(a_open):
+                a_open = b.o[i]
+            a_close = b.c[i]
+            continue
+        if done or np.isnan(a_open) or np.isnan(ah[i]) or not (9.0 <= b.zg_hour[i] < 9.5):
+            continue
+        done = True
+        move = 1 if a_close > a_open else -1
+        d = move if mode == "follow" else -move
+        stop = al[i] if d > 0 else ah[i]
+        bars_to_16 = int(round((16.0 - b.zg_hour[i]) / bar_h[i]))
+        out.append(
+            Setup(i, d, "market", float(b.c[i]), float(stop), phases={"order_ready": i}, meta={"max_hold": bars_to_16})
+        )
+    return out
+
+
+# ---------------------------------------------------------------- O5 time-series momentum (daily)
+def detect_tsmom(ctx: Context, p: dict) -> list[Setup]:
+    b = ctx.bars["D"]
+    lb, hold = p["lookback"], p["hold"]
+    a = ctx.atr("D", 20)
+    out = []
+    for i in range(lb, len(b)):
+        if i % hold != 0 or np.isnan(a[i]):
+            continue
+        d = 1 if b.c[i] > b.c[i - lb] else -1
+        out.append(
+            Setup(i, d, "market", float(b.c[i]), float(b.c[i] - d * 2 * a[i]), phases={"trigger": i, "order_ready": i})
+        )
+    return out

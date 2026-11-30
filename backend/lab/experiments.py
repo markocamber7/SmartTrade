@@ -1,0 +1,80 @@
+"""Pre-registered experiment grids (docs/EXPERIMENTS.md). Never edit a round after it was run."""
+
+from __future__ import annotations
+
+from itertools import product
+
+from engine.strategies.registry import StrategyConfig
+
+
+def grid(family: str, **axes) -> list[StrategyConfig]:
+    keys = list(axes)
+    return [StrategyConfig(family, dict(zip(keys, vals, strict=True))) for vals in product(*axes.values())]
+
+
+TF = ["M5", "M15"]
+EXITS = ["rr2", "liq"]
+BE = [False, True]
+
+ROUND1: list[StrategyConfig] = (
+    grid("fvg_trend", tf=TF, htf=["H1", "H4"], session=["zg", "all"], exit=EXITS, be=BE)  # 32
+    + grid("sweep_cisd", tf=TF, htf=["H1", "H4"], session=["zg", "all"], exit=EXITS, be=BE)  # 32
+    + grid("ict_combo", tf=TF, htf=["H1", "H4"], session=["zg", "all"], exit=EXITS, be=BE)  # 32
+    + grid("asia_sweep", tf=TF, htf=["none", "H4"], session=["london", "zg"], exit=EXITS, be=BE)  # 32
+    + grid("pdhl_sweep", tf=TF, htf=["none", "H4"], session=["zg", "ny_am"], exit=EXITS, be=BE)  # 32
+    + grid("smt_sweep", tf=TF, htf=["H1"], session=["zg", "all"], exit=EXITS, be=BE)  # 16
+    + grid("silver_bullet", tf=["M5"], htf=["none", "H1"], window=["sb_am", "sb_all"], exit=EXITS, be=BE)  # 16
+    + grid("crt", tf=["M15"], htf_c=["H1", "H4", "D"], session=["zg", "all"], exit=["crt", "rr2"], be=BE)  # 24
+    + grid("turtle_soup", tf=["M15", "H1"], session=["zg", "all"], exit=EXITS, be=BE)  # 16
+    + grid("donchian", tf=["H1", "H4"], n=[20, 55], htf=["none", "D"], exit=["rr3", "trail"], be=[False])  # 16
+    + grid("bollinger", tf=["M15", "H1"], z=[2.0, 2.5], session=["zg", "all"], exit=["mid", "rr1.5"], be=[False])  # 16
+    + grid("orb", tf=TF, range_min=[30, 60], exit=["rr2", "time"], be=BE)  # 16
+    + grid("nr7", tf=["H1"], htf_c=["D", "H4"], htf=["none", "D"], exit=["rr2", "trail"], be=BE)  # 16
+    + grid("tsmom", lookback=[20, 60, 120], hold=[3, 5], exit=["time"], be=[False])  # 6
+)
+
+# Marko's ICT strategy as described (H1 FVG zone in trend -> M5 sweep -> CISD, 09-16 Zagreb, target = nearest swing
+# with RR >= 2, no BE, no partial). It is part of ROUND1 and is the strategy the app ships if nothing passes.
+ICT_USER = StrategyConfig("ict_combo", dict(tf="M5", htf="H1", session="zg", exit="liq", be=False))
+
+# ---- Round 2 (pre-registered after round 1 on train+val only; docs/EXPERIMENTS.md "Krug 2")
+_MGMT_TF = dict(tf=["M15"], htf=["H4"], session=["zg"])
+ROUND2: list[StrategyConfig] = (
+    # A) trade management study requested by Marko: partial TP 50 % at 1R, minimum FVG size 0.5 x ATR
+    grid("sweep_cisd", **_MGMT_TF, exit=EXITS, be=BE, partial=[True])  # 4
+    + grid("ict_combo", **_MGMT_TF, exit=EXITS, be=BE, partial=[True])  # 4
+    + grid("pdhl_sweep", **_MGMT_TF, exit=EXITS, be=BE, partial=[True])  # 4
+    + grid("fvg_trend", **_MGMT_TF, exit=EXITS, be=BE, partial=[True], min_zone=[0.0])  # 4
+    + grid("fvg_trend", **_MGMT_TF, exit=EXITS, be=BE, partial=[False, True], min_zone=[0.5])  # 8
+    + grid("ict_combo", tf=["M5"], htf=["H1"], session=["zg"], exit=["liq"], be=BE, partial=[True])  # 2
+    # B) ICT ideas on higher timeframes (stops large relative to costs), multi-day holds
+    + grid("fvg_trend", tf=["H1"], htf=["H4", "D"], session=["all"], exit=EXITS, be=BE)  # 8
+    + grid("sweep_cisd", tf=["H1"], htf=["H4", "D"], session=["all"], exit=EXITS, be=BE)  # 8
+    + grid("ict_combo", tf=["M15", "H1"], htf=["D"], session=["all"], exit=EXITS, be=BE)  # 8
+    + grid("crt", tf=["H1"], htf_c=["H4", "D"], session=["all"], exit=["crt", "rr2"], be=[False])  # 4
+    # C) trend following variants
+    + grid("donchian", tf=["D"], n=[20, 55], htf=["none"], exit=["trail", "rr3"], be=[False])  # 4
+    + grid("ma_cross", tf=["H4", "D"], fast=[10, 20], slow=[50, 100], exit=["trail"], be=[False])  # 8
+    + grid("tsmom", lookback=[10, 40, 250], hold=[3, 5], exit=["time"], be=[False])  # 6
+    + grid("tsmom", lookback=[20, 60], hold=[3, 5], stop_atr=[5.0], exit=["time"], be=[False])  # 4
+    # D) new idea: Asia session direction at 09:00 Zagreb, follow or fade, exit by 16:00
+    + grid("asia_dir", tf=["M15"], mode=["follow", "fade"], exit=["rr1.5", "time"], be=[False])  # 4
+)
+
+ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2}
+
+
+def all_configs_through(round_no: int) -> list[StrategyConfig]:
+    out: list[StrategyConfig] = []
+    seen: set[str] = set()
+    for r in sorted(ROUNDS):
+        if r > round_no:
+            break
+        for c in ROUNDS[r]:
+            if c.id not in seen:
+                seen.add(c.id)
+                out.append(c)
+    return out
+
+
+assert ICT_USER.id in {c.id for c in ROUND1}

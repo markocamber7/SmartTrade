@@ -36,11 +36,7 @@ def vapid(monkeypatch):
     monkeypatch.setattr(
         s,
         "vapid_public_key",
-        b64(
-            k.public_key().public_bytes(
-                serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
-            )
-        ),
+        b64(k.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)),
     )
 
 
@@ -138,9 +134,7 @@ def test_real_webpush_encryption(db, user, vapid, monkeypatch):
     """Exercise pywebpush end to end (encryption + VAPID JWT); only the HTTP POST is intercepted."""
     client_key = ec.generate_private_key(ec.SECP256R1())
     p256dh = b64(
-        client_key.public_key().public_bytes(
-            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
-        )
+        client_key.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
     )
     sub = PushSubscription(
         user_id=user.id,

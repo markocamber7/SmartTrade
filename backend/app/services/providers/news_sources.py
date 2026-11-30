@@ -38,9 +38,7 @@ class RssNewsProvider(NewsProvider):
 
     def __init__(self, feeds: dict[str, str] | None = None, client: httpx.Client | None = None) -> None:
         self.feeds = feeds or DEFAULT_RSS_FEEDS
-        self.client = client or httpx.Client(
-            timeout=10, headers={"User-Agent": "SmartTrade/0.1 (RSS reader)"}
-        )
+        self.client = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/0.1 (RSS reader)"})
 
     def fetch(self) -> list[NewsDTO]:
         out: list[NewsDTO] = []
@@ -76,9 +74,7 @@ class FinnhubNewsProvider(NewsProvider):
 
     name = "finnhub"
 
-    def __init__(
-        self, api_key: str, symbols: list[str] | None = None, client: httpx.Client | None = None
-    ) -> None:
+    def __init__(self, api_key: str, symbols: list[str] | None = None, client: httpx.Client | None = None) -> None:
         self.api_key = api_key
         self.symbols = symbols or []
         self.client = client or httpx.Client(timeout=10)
@@ -86,9 +82,7 @@ class FinnhubNewsProvider(NewsProvider):
     def fetch(self) -> list[NewsDTO]:
         out: list[NewsDTO] = []
         try:
-            r = self.client.get(
-                "https://finnhub.io/api/v1/news", params={"category": "general", "token": self.api_key}
-            )
+            r = self.client.get("https://finnhub.io/api/v1/news", params={"category": "general", "token": self.api_key})
             r.raise_for_status()
             rows = r.json()
             today = datetime.now(UTC).date()

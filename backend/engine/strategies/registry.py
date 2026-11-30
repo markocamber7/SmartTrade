@@ -1,0 +1,251 @@
+"""Strategy registry: config -> signals. Used identically by the backtest lab and the live engine."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from engine.features import liquidity_target
+from engine.signals import Signal
+from engine.strategies import families as F
+from engine.strategies.context import Context
+
+# Parameters that only affect exits / management (detection is cached across them).
+MGMT_KEYS = {"exit", "be", "partial", "min_rr"}
+
+BARS_PER_DAY = {"M5": 288, "M15": 96, "H1": 24, "H4": 6, "D": 1}
+
+
+def _intraday_ltf(p: dict) -> bool:
+    return p["tf"] in ("M5", "M15")
+
+
+@dataclass(frozen=True)
+class FamilySpec:
+    name: str
+    detect: Callable[[Context, dict], list[F.Setup]]
+    entry_tf: Callable[[dict], str]
+    intraday: Callable[[dict], bool]
+    hold_days: float = 1.0
+    expiry_bars: int = 12
+    description: str = ""
+
+
+FAMILIES: dict[str, FamilySpec] = {
+    "fvg_trend": FamilySpec(
+        "fvg_trend",
+        F.detect_fvg_trend,
+        lambda p: p["tf"],
+        _intraday_ltf,
+        hold_days=3.0,
+        description="FVG u smjeru HTF trenda, limit na rubu zone, SL iza C1",
+    ),
+    "sweep_cisd": FamilySpec(
+        "sweep_cisd",
+        F.detect_sweep_cisd,
+        lambda p: p["tf"],
+        _intraday_ltf,
+        hold_days=3.0,
+        description="C1 → sweep swing likvidnosti → CISD, ulaz na zatvaranju",
+    ),
+    "asia_sweep": FamilySpec(
+        "asia_sweep",
+        F.detect_asia_sweep,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Sweep Asia raspona (19–24 NY) pa CISD",
+    ),
+    "pdhl_sweep": FamilySpec(
+        "pdhl_sweep", F.detect_pdhl_sweep, lambda p: p["tf"], lambda p: True, description="Sweep PDH/PDL pa CISD"
+    ),
+    "smt_sweep": FamilySpec(
+        "smt_sweep",
+        F.detect_smt_sweep,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Sweep 20-bar ekstrema uz SMT divergenciju s EURUSD/GBPUSD pa CISD",
+    ),
+    "ict_combo": FamilySpec(
+        "ict_combo",
+        F.detect_ict_combo,
+        lambda p: p["tf"],
+        _intraday_ltf,
+        hold_days=3.0,
+        description="HTF FVG zona dodirnuta → LTF sweep → CISD (Markova ICT strategija)",
+    ),
+    "silver_bullet": FamilySpec(
+        "silver_bullet",
+        F.detect_silver_bullet,
+        lambda p: p["tf"],
+        lambda p: True,
+        expiry_bars=6,
+        description="Silver Bullet: FVG u prozoru nakon sweepa",
+    ),
+    "crt": FamilySpec(
+        "crt",
+        F.detect_crt,
+        lambda p: p["tf"],
+        lambda p: p["htf_c"] == "H1",
+        hold_days=3.0,
+        description="Candle Range Theory: C2 sweep C1 i zatvaranje unutra",
+    ),
+    "turtle_soup": FamilySpec(
+        "turtle_soup",
+        F.detect_turtle_soup,
+        lambda p: p["tf"],
+        lambda p: p["tf"] != "H1",
+        hold_days=2.0,
+        description="Turtle Soup: lažni proboj 20-bar ekstrema",
+    ),
+    "donchian": FamilySpec(
+        "donchian",
+        F.detect_donchian,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=20.0,
+        description="Donchian proboj (trend-following)",
+    ),
+    "bollinger": FamilySpec(
+        "bollinger",
+        F.detect_bollinger,
+        lambda p: p["tf"],
+        lambda p: p["tf"] != "H1",
+        hold_days=2.0,
+        description="Bollinger povratak sredini (mean reversion)",
+    ),
+    "orb": FamilySpec(
+        "orb",
+        F.detect_orb,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Proboj raspona otvaranja od 09:00 po Zagrebu",
+    ),
+    "nr7": FamilySpec(
+        "nr7",
+        F.detect_nr7,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=5.0,
+        description="NR7 kompresija volatilnosti pa proboj",
+    ),
+    "ma_cross": FamilySpec(
+        "ma_cross",
+        F.detect_ma_cross,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=30.0,
+        description="Križanje pomičnih prosjeka (trend-following)",
+    ),
+    "asia_dir": FamilySpec(
+        "asia_dir",
+        F.detect_asia_dir,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Smjer Asia sesije u 09:00 po Zagrebu: prati ili suprotno, izlaz do 16:00",
+    ),
+    "tsmom": FamilySpec(
+        "tsmom",
+        F.detect_tsmom,
+        lambda p: "D",
+        lambda p: False,
+        hold_days=0.0,
+        description="Vremenski momentum na dnevnim svijećama",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class StrategyConfig:
+    family: str
+    params: dict = field(default_factory=dict)
+
+    @property
+    def id(self) -> str:
+        blob = json.dumps({"f": self.family, **self.params}, sort_keys=True)
+        return f"{self.family}-{hashlib.sha1(blob.encode()).hexdigest()[:8]}"
+
+    @property
+    def label(self) -> str:
+        return self.family + "(" + ", ".join(f"{k}={v}" for k, v in sorted(self.params.items())) + ")"
+
+    def __hash__(self) -> int:
+        return hash(self.id)
+
+    @property
+    def entry_tf(self) -> str:
+        return FAMILIES[self.family].entry_tf(self.params)
+
+
+def _detect_key(cfg: StrategyConfig) -> tuple:
+    return ("detect", cfg.family, tuple(sorted((k, v) for k, v in cfg.params.items() if k not in MGMT_KEYS)))
+
+
+def detect(ctx: Context, cfg: StrategyConfig) -> list[F.Setup]:
+    spec = FAMILIES[cfg.family]
+    return ctx.cached(_detect_key(cfg), lambda: spec.detect(ctx, cfg.params))
+
+
+def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[Signal]:
+    spec = FAMILIES[cfg.family]
+    p = cfg.params
+    tf = cfg.entry_tf
+    b = ctx.bars[tf]
+    intraday = spec.intraday(p)
+    if spec.name == "tsmom":
+        max_hold = int(p["hold"]) - 1  # fill at next open, exit at the close `hold` bars after the decision
+    else:
+        max_hold = BARS_PER_DAY[tf] if intraday else int(spec.hold_days * BARS_PER_DAY[tf])
+    exit_mode = p.get("exit", "rr2")
+    a = ctx.atr(tf, 20)
+    out: list[Signal] = []
+    for s in setups:
+        risk = abs(s.entry - s.stop)
+        if risk < ctx.min_risk or (s.entry - s.stop) * s.direction <= 0:
+            continue
+        target: float | None
+        trail = None
+        if exit_mode.startswith("rr"):
+            target = s.entry + s.direction * float(exit_mode[2:]) * risk
+        elif exit_mode == "liq":
+            target = liquidity_target(ctx.swings(tf), b, s.i, s.direction, s.entry, risk, p.get("min_rr", 2.0))
+            if target is None:
+                continue
+        elif exit_mode in ("crt", "mid"):
+            target = s.target_hint
+            if target is None or (target - s.entry) * s.direction < 1.0 * risk:
+                continue
+        elif exit_mode == "trail":
+            target = None
+            trail = 3.0 * float(a[s.i]) if not np.isnan(a[s.i]) else 3.0 * risk
+        elif exit_mode == "time":
+            target = None
+        else:
+            raise ValueError(exit_mode)
+        out.append(
+            Signal(
+                i=s.i,
+                direction=s.direction,
+                entry_type=s.entry_type,
+                entry=s.entry,
+                stop=s.stop,
+                target=target,
+                expiry=spec.expiry_bars,
+                max_hold=int(s.meta.get("max_hold", max_hold)),
+                exit_at_day_end=intraday,
+                be_at_r=1.0 if p.get("be") else None,
+                partial_at_r=1.0 if p.get("partial") else None,
+                trail_atr=trail,
+                window_end_hour=16.0 if p.get("session") == "zg" and s.entry_type == "limit" else None,
+                tag=cfg.id,
+                meta={"phases": s.phases, **s.meta},
+            )
+        )
+    return out
+
+
+def generate_signals(ctx: Context, cfg: StrategyConfig) -> list[Signal]:
+    return finalize(ctx, cfg, detect(ctx, cfg))

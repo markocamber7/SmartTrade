@@ -40,3 +40,23 @@ Odluke donesene u autonomnom radu, s razlogom.
   događaj šalje se ~60 min prije objave. Vijesti starije od 6 h se ne šalju. Jedan ključ se nikad ne šalje dvaput.
   Tihi sati (zadano 22–07 po Zagrebu) i limit (zadano 4/h) — potisnute obavijesti se bilježe s razlogom i vide se u
   dnevniku na ekranu Obavijesti. Svaka push poruka nosi "Informativno, nije financijski savjet."
+
+## M3 — backtest laboratorij
+- **Upravljanje tradeom (zadano)**: bez parcijalnog TP-a i bez break-evena; minimalna veličina zone = 0. Obje
+  varijante (BE na 1R; parcijalni 50 % na 1R; min. FVG zona 0,5 × ATR) testiraju se kao eksperimenti (krug 1 i 2).
+  Zadano je odabrano jer je najjednostavnije i najlakše usporedivo; ništa se ne mijenja nakon rezultata.
+- **Troškovi**: EURUSD 1,2 pipa spread + 0,3 pipa slippage po market/stop izvršenju; GBPUSD 1,6 + 0,4. To je
+  razina standardnog retail računa (ECN račun s provizijom ~0,7 pipa round-trip + raw spread bio bi jeftiniji),
+  dakle konzervativno.
+- **Mikro-stopovi**: signal se odbacuje ako je stop < 2 × round-trip trošak (fiksno pravilo motora).
+- **Kraj dana**: trading dan završava u 17:00 New York; intraday tradeovi se zatvaraju na zatvaranju svijeće koja
+  završava u 17:00 (ili na otvaranju prve svijeće novog dana ako je ta svijeća nedostajala). Odluka je kauzalna
+  (ne gleda sljedeću svijeću) — to je otkrio test ponovljivosti live == backtest.
+- **Više timeframeove** gradimo iz M1 (backtest) ili iz M5 (live); H4 i D su poravnati na 17:00 NY. Vikend artefakt
+  fiksnog EST-a (svijeće nakon petka 17:00 NY ljeti) se izbacuje.
+- **Pandas 3** može čuvati vrijeme u µs: pretvorba u unix sekunde ide preko `as_unit("ns")` (greška otkrivena testom
+  ponovljivosti — prije popravka poravnanje timeframeova bilo je grubo).
+- **Random walk za kontrolu**: stvarna vremenska mreža, volatilnost po minuti u tjednu iz stvarnih podataka,
+  32 pod-koraka po minuti (4 pod-koraka daju lažnu prednost stopovima — vidi EXPERIMENTS.md).
+- **Statistika**: p-vrijednost jednostrana, normalna aproksimacija t-statistike (n ≥ 30); 95 % bootstrap CI
+  (5000 uzoraka); BH-FDR q = 0,05 kumulativno; Bonferroni se prijavljuje.

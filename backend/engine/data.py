@@ -1,0 +1,202 @@
+"""Historical data loading and resampling.
+
+HistData ASCII M1: ``YYYYMMDD HHMMSS;open;high;low;close;volume`` in fixed EST (UTC-5, *no* DST), bid prices.
+We convert to UTC by adding 5 hours. Everything inside the engine is UTC; local times (New York, Zagreb) are only
+derived on the edges (sessions, trading-day boundaries).
+"""
+
+from __future__ import annotations
+
+import io
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+HISTDATA_DIRS = [REPO_ROOT / "data" / "histdata", Path("/data/histdata")]
+CACHE_DIR = REPO_ROOT / "data" / "cache"
+
+TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240, "D": 1440}
+NY = "America/New_York"
+ZAGREB = "Europe/Zagreb"
+# Forex trading day rolls over at 17:00 New York. Shifting NY time by +7h puts the rollover at midnight.
+ROLLOVER_SHIFT = pd.Timedelta(hours=7)
+
+
+def histdata_dir() -> Path:
+    for d in HISTDATA_DIRS:
+        if d.exists() and any(d.glob("*.zip")):
+            return d
+    raise FileNotFoundError("HistData ZIP files not found in data/histdata (see docs/BLOCKERS.md)")
+
+
+def available_years(symbol: str) -> list[int]:
+    d = histdata_dir()
+    out = []
+    for p in d.glob(f"HISTDATA_COM_ASCII_{symbol}_M1*.zip"):
+        tail = p.stem.split("_M1")[-1]
+        if tail.isdigit() and len(tail) == 4:
+            out.append(int(tail))
+    return sorted(out)
+
+
+def parse_histdata_csv(raw: bytes | str) -> pd.DataFrame:
+    """Parse one HistData M1 CSV into a UTC-indexed OHLC frame."""
+    buf = io.StringIO(raw.decode() if isinstance(raw, bytes) else raw)
+    df = pd.read_csv(
+        buf, sep=";", header=None, names=["dt", "open", "high", "low", "close", "volume"], dtype={"dt": str}
+    )
+    est = pd.to_datetime(df["dt"], format="%Y%m%d %H%M%S")
+    df.index = (est + pd.Timedelta(hours=5)).dt.tz_localize("UTC")  # fixed EST -> UTC
+    df.index.name = "ts"
+    return df[["open", "high", "low", "close"]].astype(float)
+
+
+def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True) -> pd.DataFrame:
+    years = years or available_years(symbol)
+    frames = []
+    for y in years:
+        cache = CACHE_DIR / f"{symbol}_M1_{y}.pkl"
+        if use_cache and cache.exists():
+            frames.append(pd.read_pickle(cache))
+            continue
+        zpath = histdata_dir() / f"HISTDATA_COM_ASCII_{symbol}_M1{y}.zip"
+        with zipfile.ZipFile(zpath) as z:
+            name = next(n for n in z.namelist() if n.endswith(".csv"))
+            df = parse_histdata_csv(z.read(name))
+        if use_cache:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            df.to_pickle(cache)
+        frames.append(df)
+    out = pd.concat(frames).sort_index()
+    out = out[~out.index.duplicated(keep="first")]
+    return drop_weekend(out)
+
+
+def drop_weekend(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop ticks after the Friday 17:00 NY close / before the Sunday 17:00 NY open (fixed-EST file artefact)."""
+    shifted = df.index.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
+    return df[shifted.day_of_week < 5]
+
+
+def trading_day(ts: pd.DatetimeIndex) -> np.ndarray:
+    """Forex trading day id (days since epoch) with the 17:00 New York rollover (DST aware)."""
+    ny = ts.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
+    return (ny.normalize() - pd.Timestamp("1970-01-01")).days.values.astype(np.int64)
+
+
+def _bucket_start(ts: pd.DatetimeIndex, tf: str) -> pd.DatetimeIndex:
+    minutes = TF_MINUTES[tf]
+    if minutes < 60:
+        return ts.floor(f"{minutes}min")
+    # H1 is aligned to the clock; H4 and D are aligned to the 17:00 NY rollover.
+    if tf == "H1":
+        return ts.floor("60min")
+    ny = ts.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
+    if tf == "H4":
+        start_shifted = ny.floor("240min")
+    else:
+        start_shifted = ny.normalize()
+    local = start_shifted - ROLLOVER_SHIFT
+    return local.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").tz_convert("UTC")
+
+
+def resample(m1: pd.DataFrame, tf: str) -> pd.DataFrame:
+    """OHLC resample; index = bar open time (UTC); column ``close_time`` = nominal bar end (UTC)."""
+    if tf == "M1":
+        out = m1.copy()
+        out["close_time"] = out.index + pd.Timedelta(minutes=1)
+        return out
+    start = _bucket_start(m1.index, tf)
+    g = m1.groupby(start)
+    out = pd.DataFrame(
+        {
+            "open": g["open"].first(),
+            "high": g["high"].max(),
+            "low": g["low"].min(),
+            "close": g["close"].last(),
+        }
+    )
+    out = out[out.index.notna()]
+    out.index.name = "ts"
+    if tf in ("H4", "D"):
+        # nominal end = next bucket start in rollover time (handles DST changes)
+        ny_shift = out.index.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
+        step = pd.Timedelta(hours=4) if tf == "H4" else pd.Timedelta(days=1)
+        end_local = ny_shift + step - ROLLOVER_SHIFT
+        out["close_time"] = end_local.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").tz_convert("UTC")
+    else:
+        out["close_time"] = out.index + pd.Timedelta(minutes=TF_MINUTES[tf])
+    return out
+
+
+def _unix_seconds(idx: pd.DatetimeIndex) -> np.ndarray:
+    """Unix seconds regardless of the index resolution (pandas >= 3 may store s/ms/us)."""
+    return (idx.as_unit("ns").asi8 // 1_000_000_000).astype(np.int64)
+
+
+@dataclass
+class Bars:
+    """Numpy view of a bar series (fast access inside strategies and the simulator)."""
+
+    symbol: str
+    tf: str
+    t: np.ndarray  # open time, int64 seconds UTC
+    ct: np.ndarray  # close time, int64 seconds UTC
+    o: np.ndarray
+    h: np.ndarray
+    l: np.ndarray  # noqa: E741
+    c: np.ndarray
+    day: np.ndarray  # trading-day id
+    zg_hour: np.ndarray  # Zagreb local hour (float, e.g. 9.5) at bar close
+    ny_hour: np.ndarray  # New York local hour (float) at bar close
+
+    def __len__(self) -> int:
+        return len(self.t)
+
+    @classmethod
+    def from_frame(cls, df: pd.DataFrame, symbol: str, tf: str) -> Bars:
+        idx = df.index
+        ct = pd.DatetimeIndex(df["close_time"])
+        zg = ct.tz_convert(ZAGREB)
+        ny = ct.tz_convert(NY)
+        return cls(
+            symbol=symbol,
+            tf=tf,
+            t=_unix_seconds(pd.DatetimeIndex(idx)),
+            ct=_unix_seconds(ct),
+            o=df["open"].to_numpy(float),
+            h=df["high"].to_numpy(float),
+            l=df["low"].to_numpy(float),
+            c=df["close"].to_numpy(float),
+            # trading day of the bar is the day of its *open* time
+            day=trading_day(idx),
+            zg_hour=(zg.hour + zg.minute / 60.0).to_numpy(float),
+            ny_hour=(ny.hour + ny.minute / 60.0).to_numpy(float),
+        )
+
+    def slice(self, start: int, end: int) -> Bars:
+        return Bars(
+            self.symbol,
+            self.tf,
+            *(getattr(self, f)[start:end] for f in ("t", "ct", "o", "h", "l", "c", "day", "zg_hour", "ny_hour")),
+        )
+
+    def to_frame(self) -> pd.DataFrame:
+        df = pd.DataFrame(
+            {"open": self.o, "high": self.h, "low": self.l, "close": self.c},
+            index=pd.to_datetime(self.t, unit="s", utc=True),
+        )
+        df["close_time"] = pd.to_datetime(self.ct, unit="s", utc=True)
+        return df
+
+
+def htf_index_for(ltf: Bars, htf: Bars) -> np.ndarray:
+    """For each LTF bar i, index of the latest HTF bar that is *closed* at LTF bar i's close (-1 if none).
+
+    This is the single place where multi-timeframe alignment happens, so look-ahead is controlled here.
+    """
+    return np.searchsorted(htf.ct, ltf.ct, side="right") - 1

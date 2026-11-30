@@ -59,8 +59,7 @@ def test_live_binance_candles_are_stored(client, monkeypatch):
 
     def handler(req: httpx.Request) -> httpx.Response:
         rows = [
-            [t0 + i * 86400_000, "1", "2", "0.5", str(1 + i / 100), "0", 0, "1000000", 0, 0, 0, 0]
-            for i in range(40)
+            [t0 + i * 86400_000, "1", "2", "0.5", str(1 + i / 100), "0", 0, "1000000", 0, 0, 0, 0] for i in range(40)
         ]
         return httpx.Response(200, json=rows)
 
@@ -90,9 +89,7 @@ def test_twelvedata_parsing_and_error():
             {"datetime": "2024-01-02", "open": "1", "high": "2", "low": "0.5", "close": "1.5", "volume": "9"},
         ],
     }
-    p = TwelveDataProvider(
-        "k", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=ok)))
-    )
+    p = TwelveDataProvider("k", httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=ok))))
     p.throttle.min_interval_s = 0
     c = p.get_candles("AAPL", "1d", 2)
     assert [x.close for x in c] == [1.5, 2.5] and c[0].ts.tzinfo is not None
@@ -115,9 +112,7 @@ def test_oanda_only_complete_candles():
             },
         ]
     }
-    p = OandaProvider(
-        "k", client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body)))
-    )
+    p = OandaProvider("k", client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body))))
     c = p.get_candles("EURUSD", "5m", 10)
     assert len(c) == 1 and c[0].ts == datetime(2024, 1, 2, 10, 0, tzinfo=UTC)
     assert parse_rfc3339("2024-01-02T10:05:00Z").minute == 5

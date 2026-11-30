@@ -82,9 +82,7 @@ def notify(
     now = now or datetime.now(UTC)
     dedup_key = dedup_key or f"{category}:{title}"
     seen = db.scalar(
-        select(NotificationLog.id).where(
-            NotificationLog.user_id == user.id, NotificationLog.dedup_key == dedup_key
-        )
+        select(NotificationLog.id).where(NotificationLog.user_id == user.id, NotificationLog.dedup_key == dedup_key)
     )
     if seen is not None:
         return "duplicate"

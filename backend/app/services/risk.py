@@ -154,9 +154,7 @@ def _corr_factor(corr: float | None, against: str) -> Factor:
         if p
         else "Rizik bi porastao kad bi se počeli kretati zajedno (korelacija iznad 0,5)."
     )
-    return Factor(
-        "correlation", f"Korelacija ({against})", corr, f"{corr:.2f}".replace(".", ","), p, why, change
-    )
+    return Factor("correlation", f"Korelacija ({against})", corr, f"{corr:.2f}".replace(".", ","), p, why, change)
 
 
 def _liq_factor(dollar_volume: float | None, asset_class: str) -> Factor:

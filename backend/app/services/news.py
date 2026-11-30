@@ -89,12 +89,8 @@ def tag_symbols(item: NewsDTO, instruments: list[Instrument]) -> list[str]:
     text = f" {item.title} {item.summary or ''} ".lower()
     for inst in instruments:
         first_word = inst.name.split()[0].lower().strip(".,")
-        if (
-            inst.asset_class in ("stock", "etf") and re.search(rf"\b{re.escape(inst.symbol.lower())}\b", text)
-        ) or (
-            len(first_word) > 3
-            and inst.asset_class == "stock"
-            and re.search(rf"\b{re.escape(first_word)}\b", text)
+        if (inst.asset_class in ("stock", "etf") and re.search(rf"\b{re.escape(inst.symbol.lower())}\b", text)) or (
+            len(first_word) > 3 and inst.asset_class == "stock" and re.search(rf"\b{re.escape(first_word)}\b", text)
         ):
             syms.add(inst.symbol)
     for alias, sym in NAME_ALIASES.items():

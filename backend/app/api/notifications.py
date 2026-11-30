@@ -104,9 +104,7 @@ def subscribe(sub: SubIn, user: User = Depends(current_user), db: Session = Depe
 @router.post("/push/unsubscribe")
 def unsubscribe(sub: SubIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     row = db.scalar(
-        select(PushSubscription).where(
-            PushSubscription.endpoint == sub.endpoint, PushSubscription.user_id == user.id
-        )
+        select(PushSubscription).where(PushSubscription.endpoint == sub.endpoint, PushSubscription.user_id == user.id)
     )
     if row:
         db.delete(row)
@@ -137,9 +135,7 @@ class NotifSettings(BaseModel):
 
 
 @router.put("/settings/notifications")
-def update_settings(
-    body: NotifSettings, user: User = Depends(current_user), db: Session = Depends(get_db)
-) -> dict:
+def update_settings(body: NotifSettings, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     user.quiet_start, user.quiet_end, user.push_max_per_hour = (
         body.quiet_start,
         body.quiet_end,

@@ -33,9 +33,7 @@ class OandaProvider(MarketDataProvider):
     throttle = Throttle(0.1)
 
     def __init__(self, api_key: str, env: str = "practice", client: httpx.Client | None = None) -> None:
-        self.base_url = (
-            "https://api-fxpractice.oanda.com" if env == "practice" else "https://api-fxtrade.oanda.com"
-        )
+        self.base_url = "https://api-fxpractice.oanda.com" if env == "practice" else "https://api-fxtrade.oanda.com"
         self.client = client or httpx.Client(timeout=10, headers={"Authorization": f"Bearer {api_key}"})
 
     def supports(self, symbol: str, asset_class: str) -> bool:

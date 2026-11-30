@@ -1,0 +1,100 @@
+# Eksperimenti — predregistracija
+
+Ovaj dokument je napisan **prije** pokretanja svakog kruga na stvarnim podacima. Kriteriji i podjela podataka se ne
+mijenjaju nakon što se vide rezultati. Kod: `backend/engine/` (strategije, simulator), `backend/lab/` (laboratorij).
+Popis konfiguracija u kodu: `backend/lab/experiments.py` (`ROUND1`, `ROUND2`, `ROUND3`).
+
+## Protokol (vrijedi za sve krugove)
+
+| Stavka | Vrijednost |
+|---|---|
+| Instrumenti | EURUSD, GBPUSD (HistData M1, bid). Drugi instrumenti nisu dostupni u repou (vidi BLOCKERS B3). |
+| Vrijeme | HistData EST (UTC−5, bez DST) → UTC (+5 h). Sesije se računaju u Europe/Zagreb i America/New_York s DST-om. Trading dan se mijenja u 17:00 New York. |
+| Timeframeovi | M5 / M15 za ulaz; H1 / H4 / D za kontekst. Viši TF se koristi samo kad je njegova svijeća **zatvorena** u trenutku odluke (`htf_index_for`). |
+| Podjela | train = 2022-01-01 – 2023-12-31; validacija = 2024; test = 2025 (zapečaćen; učitava se samo naredbom `lab.run test`, koja se smije izvršiti jednom). Trade pripada razdoblju u kojem je **signal** nastao. |
+| Troškovi | EURUSD: spread 1,2 pipa + slippage 0,3 pipa po market/stop izvršenju; GBPUSD: 1,6 + 0,4 pipa. Limit i TP izvršenja bez slippagea, ali preko ask/bid strane. |
+| Simulacija | Odluka na zatvaranju svijeće; market ulaz na otvaranju sljedeće; na svijeći ulaza računa se samo stop; ako su stop i cilj u istoj svijeći, stop ima prednost; gap preko stopa = izvršenje na (lošijem) otvaranju; BE/trailing vrijede od sljedeće svijeće; limit nalog se poništava ako cilj dođe prije ulaza, istekom (12 svijeća, Silver Bullet 6) ili krajem dana/prozora; intraday tradeovi se zatvaraju u 17:00 NY; jedan aktivan nalog/trade po instrumentu i strategiji. |
+| Zaštita od mikro-stopova | Stop mora biti ≥ 2 × ukupni round-trip trošak, inače se signal odbacuje (pravilo motora, fiksno). |
+| R | (izlaz − ulaz) × smjer / planirani rizik, gdje je planirani rizik |planirani ulaz − stop| (troškovi smanjuju R). |
+| Brojanje | Svaka kombinacija (strategija, parametri) = 1 konfiguracija, bez obzira na broj instrumenata. Proračun: ≤ ~500 konfiguracija, ≤ 3 kruga. |
+
+### Kriterij prolaza (train + validacija)
+1. Za **svaki** instrument (EURUSD, GBPUSD) i **svako** razdoblje (train, validacija): broj tradeova ≥ 30 i prosjek R > 0 nakon troškova.
+2. Jednostrana p-vrijednost (H0: prosjek R ≤ 0) na spojenim train+val tradeovima oba instrumenta mora proći
+   **Benjamini–Hochberg FDR na q = 0,05** preko **svih** konfiguracija isprobanih do tog trenutka (kumulativno kroz krugove).
+   Bonferroni se također prijavljuje.
+3. Ako je profit factor > 2 ili win rate > 70 %, rezultat se tretira kao greška u testu dok se ne dokaže suprotno.
+
+### Odabir za test i kriterij testa
+- Test godina (2025) otvara se **jednom**, na kraju, za najviše 3 konfiguracije odabrane isključivo na train+val:
+  one koje prolaze kriterij, rangirane po donjoj granici 95 % bootstrap intervala prosjeka R.
+- Ako **nijedna** ne prođe: test se svejedno otvara jednom, ali **samo deskriptivno**, za (a) Markovu ICT konfiguraciju
+  (`ICT_USER`, jer je aplikacija isporučuje kao NEPOTVRĐENO i treba poštenu statistiku izvan uzorka) i (b) do 2 najbolje
+  konfiguracije po donjoj granici CI na train+val. Takav ishod se ne može proglasiti uspjehom.
+- Prolaz testa: za oba instrumenta n ≥ 30 i prosjek R > 0, te p < 0,05 / (broj kandidata) na spojenim test tradeovima.
+
+### Kontrola lažnih otkrića (nasumični podaci)
+Cijeli postupak (iste konfiguracije, isti kriteriji, ista FDR korekcija) pokreće se i na **random walku** generiranom na
+stvarnoj vremenskoj mreži (iste rupe u podacima) s volatilnošću po minuti u tjednu procijenjenom iz stvarnih podataka:
+- `rw`: s istim troškovima — očekivano 0 pobjednika;
+- `rw0`: bez troškova — mjeri "sirovu" stopu lažnih otkrića (koliko konfiguracija prođe samo kriterij 1 i koliko prođe
+  i FDR). Pod nul-hipotezom BH na q = 0,05 očekuje se 0 (vjerojatnost ≥ 1 lažnog prolaza ≤ ~5 %).
+
+### Napomena o razvoju
+Tijekom razvoja (prije ove predregistracije) pokrenuto je 14 konfiguracija na train podacima (2022–2023, samo EURUSD)
+kao smoke test koda. Sve su uključene u `ROUND1` i ubrajaju se u brojanje. Validacija i test nisu gledani.
+
+## Hipoteze i definicije (Krug 1)
+
+ICT/SMC ideje su hipoteze; ovdje su njihove točne, provjerljive definicije.
+
+| Obitelj | Definicija | Mreža parametara | # |
+|---|---|---|---|
+| `fvg_trend` | 3-svijećni FVG na LTF-u u smjeru HTF trenda (zatvaranje HTF iznad/ispod SMA50). Limit na proksimalnom rubu FVG-a, SL iza C1/C2, istek 12 svijeća. | tf {M5,M15} × HTF {H1,H4} × sesija {09–16 Zagreb, cijeli dan} × izlaz {RR 2, najbliža likvidnost RR≥2} × BE {ne, 1R} | 32 |
+| `sweep_cisd` | C1 → sweep: svijeća probije najbliži nepreuzeti potvrđeni swing (fraktal 3) → CISD: zatvaranje iza otvaranja prve svijeće zadnjeg suprotnog niza unutar 6 svijeća. Market ulaz, SL na ekstremu sweepa. U smjeru HTF trenda. | tf × HTF {H1,H4} × sesija × izlaz × BE | 32 |
+| `ict_combo` | Markova ICT strategija: cijena u neiskorištenoj HTF FVG zoni u smjeru HTF trenda (zona dodirnuta) → LTF sweep swing likvidnosti → CISD → nalog. | tf × HTF {H1,H4} × sesija × izlaz × BE | 32 |
+| `asia_sweep` | Asia raspon 19:00–24:00 NY; u prozoru, prvi sweep high/low tog dana pa CISD. | tf × HTF filter {nema, H4} × prozor {London 02–05 NY, 09–16 Zagreb} × izlaz × BE | 32 |
+| `pdhl_sweep` | Sweep PDH/PDL (prethodni trading dan) pa CISD; prvi po smjeru po danu. | tf × HTF filter {nema, H4} × prozor {09–16 Zagreb, NY 07–11} × izlaz × BE | 32 |
+| `smt_sweep` | Probijanje 20-svijećnog ekstrema dok korelacijski par (EURUSD↔GBPUSD) **ne** potvrđuje novi ekstrem (SMT), pa CISD. | tf × HTF H1 × sesija × izlaz × BE | 16 |
+| `silver_bullet` | U prozoru (10–11 NY ili 03–04/10–11/14–15 NY) prvi FVG nakon sweepa dnevnog ekstrema (≤ 12 svijeća ranije). Limit na FVG, istek 6. | M5 × HTF {nema, H1} × prozor × izlaz × BE | 16 |
+| `crt` | Candle Range Theory: HTF svijeća C2 probije high/low od C1 i zatvori unutar raspona C1 → ulaz suprotno, SL na ekstremu C2, cilj druga strana C1 (ili RR 2). | M15 × HTF svijeća {H1,H4,D} × sesija × izlaz {CRT, RR 2} × BE | 24 |
+| `turtle_soup` | Novi 20-svijećni ekstrem (stari star ≥ 4 svijeće) i zatvaranje natrag unutra → suprotni ulaz, SL na novom ekstremu. | tf {M15,H1} × sesija × izlaz × BE | 16 |
+| `donchian` *(moj)* | Zatvaranje iznad/ispod N-svijećnog kanala (trend-following), SL 2×ATR. | tf {H1,H4} × N {20,55} × D-filter {nema, SMA50} × izlaz {RR 3, trailing 3×ATR} | 16 |
+| `bollinger` *(moj)* | Zatvaranje izvan Bollingerovog pojasa (20, z) → povratak sredini (mean reversion), SL 1,5×ATR. | tf {M15,H1} × z {2,0, 2,5} × sesija × izlaz {sredina, RR 1,5} | 16 |
+| `orb` *(moj)* | Raspon prvih 30/60 min od 09:00 po Zagrebu; prvo zatvaranje izvan raspona do 16:00, SL druga strana raspona. | tf × raspon {30,60} × izlaz {RR 2, kraj dana} × BE | 16 |
+| `nr7` *(moj)* | Najuža HTF svijeća od zadnjih 7 (kompresija volatilnosti) → prvo LTF zatvaranje izvan nje. | H1 × HTF svijeća {D,H4} × D-filter × izlaz {RR 2, trailing} × BE | 16 |
+| `tsmom` *(moj)* | Vremenski momentum: smjer = predznak povrata zadnjih L dana, drži H dana, SL 2×ATR(D). | L {20,60,120} × H {3,5} | 6 |
+| **Ukupno krug 1** | | | **302** |
+
+Markove pretpostavke koje se provjeravaju unutar kruga 1: (a) ulaz samo 09–16 po Zagrebu (os `sesija`),
+(b) cilj = najbliži swing s RR ≥ 2 (izlaz `liq`) naspram fiksnog RR 2, (c) break-even (os BE).
+`ICT_USER` = `ict_combo(tf=M5, htf=H1, session=zg, exit=liq, be=False)`.
+
+Krugovi 2 i 3 bit će predregistrirani ovdje prije pokretanja (uključujući parcijalni TP i minimalnu veličinu zone).
+
+## Krug 1 — ishod (train + validacija)
+Pokrenuto 302 konfiguracije. **Osnovni kriterij (oba instrumenta × oba razdoblja pozitivno, n ≥ 30) ne prolazi
+nijedna; nakon BH-FDR također 0.** Markova `ICT_USER`: n = 309, prosjek −0,32 R. Detalji: `backend/lab/output/
+eval_real_through1.json` i `docs/STRATEGY_REPORT.md`.
+
+Napomena o kontroli: prvi generator random walka koristio je 4 pod-koraka po minuti. Na njemu je bez troškova
+prosjek R bio blago pozitivan (+0,01 do +0,04 R na 4 seeda), što je **artefakt diskretizacije**: stop se izvršava
+točno na razini, a diskretni put je "preskoči" (overshoot), pa stopovi ispadaju povoljniji nego u procesu koji
+generira podatke. Kontrolirani test (`tests/test_null_drift.py`): +0,0375 R (5,7 SE) s 4 pod-koraka, +0,008 R
+(1,2 SE) sa 64. Generator je prebačen na 32 pod-koraka (isti strategije/seedovi tada daju −0,0005 i −0,047 R),
+a kontrola je ponovljena. Ovo je promjena **kontrole**, napravljena prije gledanja stvarnih rezultata, i ne mijenja
+kriterije. Na stvarnim podacima ekvivalent overshoota je slippage, koji je modeliran (0,3–0,4 pipa po stop izlazu).
+
+## Krug 2 — predregistracija (80 konfiguracija, kumulativno 382)
+Odabrano isključivo na temelju train+val rezultata kruga 1 (validacija je dopuštena za odabir; test nije gledan).
+Opažanje iz kruga 1: intraday ICT obitelji imaju prosjek −0,1 do −0,3 R; troškovi su velik dio rizika kod M5/M15
+stopova. Bliže nuli su trend-following na H4/D. Zato:
+
+| Blok | Što | Mreža | # |
+|---|---|---|---|
+| A — upravljanje tradeom (Markov zahtjev) | parcijalni TP 50 % na 1R; minimalna veličina FVG zone 0,5 × ATR | `sweep_cisd`, `ict_combo`, `pdhl_sweep`, `fvg_trend` na M15/H4/09–16 × izlaz {RR 2, liq} × BE {ne, da} × parcijalni {da}; `fvg_trend` × min. zona 0,5 × parcijalni {ne, da}; `ICT_USER` + parcijalni × BE | 26 |
+| B — ICT na višem TF-u | ulaz na H1 (ili M15) s D/H4 kontekstom, zadržavanje do 3 dana | `fvg_trend` H1 × HTF {H4, D}; `sweep_cisd` H1 × {H4, D}; `ict_combo` {M15, H1} × D; × izlaz × BE; `crt` H1 × HTF svijeća {H4, D} × {CRT, RR 2} | 28 |
+| C — trend-following | Donchian na D; križanje SMA (novo); tsmom drugi lookback i širi stop | `donchian` D × N {20,55} × {trail, RR 3}; `ma_cross` {H4,D} × brzi {10,20} × spori {50,100} × trail; `tsmom` L {10,40,250} × H {3,5}; `tsmom` L {20,60} × H {3,5} × stop 5×ATR | 22 |
+| D — nova ideja | smjer Asia sesije (19–24 NY) u 09:00 po Zagrebu: prati ili suprotno; SL druga strana Asia raspona; izlaz RR 1,5 ili do 16:00 | `asia_dir` M15 × {follow, fade} × {RR 1,5, vrijeme} | 4 |
+
+Kriteriji, troškovi i FDR (sada preko 382 konfiguracije) ostaju isti.

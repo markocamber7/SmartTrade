@@ -37,9 +37,7 @@ def upsert_candles(db: Session, symbol: str, timeframe: str, candles: list[Candl
         return 0
     lo, hi = candles[0].ts, candles[-1].ts
     db.execute(
-        delete(Candle).where(
-            Candle.symbol == symbol, Candle.timeframe == timeframe, Candle.ts >= lo, Candle.ts <= hi
-        )
+        delete(Candle).where(Candle.symbol == symbol, Candle.timeframe == timeframe, Candle.ts >= lo, Candle.ts <= hi)
     )
     db.add_all(
         Candle(
@@ -84,9 +82,7 @@ def get_series(
     if prov is None:
         return SeriesResult(symbol, [], "none", False, "no_data", choice.reason)
     if prov.is_demo:
-        return SeriesResult(
-            symbol, prov.get_candles(symbol, timeframe, limit), "demo", True, "ok", choice.reason
-        )
+        return SeriesResult(symbol, prov.get_candles(symbol, timeframe, limit), "demo", True, "ok", choice.reason)
 
     rows = stored_candles(db, symbol, timeframe, limit)
     step = TIMEFRAME_SECONDS[timeframe]
