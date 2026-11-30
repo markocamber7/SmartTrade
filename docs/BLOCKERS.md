@@ -16,3 +16,13 @@ Sav rad je commitan lokalno na grani `claude/exciting-lovelace-ecv40i` i push se
    (odaberi račun `markocamber7` → *Only select repositories* → `SmartTrade`).
 2. Ili ponovo poveži GitHub u claude.ai → Settings → Connectors (GitHub).
 3. Nakon toga pokreni sesiju ponovo / zatraži push grane i otvaranje pull requesta prema `main`.
+
+## B2 — push na telefon (Web Push)
+Ne mogu poslati push na tvoj telefon iz ovog okruženja. **Koraci:**
+1. `make vapid` → kopiraj `VAPID_PUBLIC_KEY` i `VAPID_PRIVATE_KEY` u `.env` (privatni ključ nikad u git), postavi
+   `VAPID_SUBJECT=mailto:tvoj@email`.
+2. Aplikacija mora biti na **HTTPS** adresi da bi push radio na telefonu (localhost radi samo na računalu). Najlakše:
+   `cloudflared tunnel --url http://localhost:8080` (besplatno) ili deploy na VPS s Caddyjem. Dodaj tu adresu u `CORS_ORIGINS`.
+3. Na iPhoneu (iOS 16.4+): otvori adresu u Safariju → Dijeli → *Dodaj na početni zaslon* → otvori s početnog zaslona.
+   Na Androidu: Chrome → *Instaliraj aplikaciju*.
+4. U aplikaciji: Pregled → ⚙︎ Postavke → upiši token → *Uključi na ovom uređaju* → *Pošalji test*.

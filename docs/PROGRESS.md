@@ -19,3 +19,12 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - UI: Pregled (filtri, zvjezdica, rizik, sparkline, DEMO oznake), Detalji (graf svijeća, objašnjenje rizika), Postavke.
 - Provjereno: testovi (mock HTTP) pokazuju "nema podataka" kad izvor padne; u ovom okruženju Binance je blokiran
   pa kripto stvarno prikazuje "nema podataka", a ostalo DEMO PODACI.
+
+## M2 — Obavijesti ✅ (push na telefonu čeka korake iz BLOCKERS B2)
+- `NewsProvider` adapteri: RSS (Fed/ECB/BoE), Forex Factory kalendar, Finnhub, Demo.
+- Deduplikacija (točna + Jaccard), klasifikacija, označavanje simbola, relevantnost za favorite.
+- `notifier.notify()` — jedina točka za sve push obavijesti (vijesti, trading, skener, DCA): dedup, tihi sati,
+  limit po satu, Web Push (VAPID, pywebpush), brisanje isteklih pretplata (404/410).
+- UI: ekran Obavijesti s filtrima i dnevnikom; Postavke: uključivanje pusha, test, tihi sati, limit.
+- Testovi: dedup, relevantnost, limit po satu, tihi sati, duplikati, stvarna pywebpush enkripcija (presretnut samo HTTP POST).
+- U ovom okruženju RSS i kalendar su blokirani mrežom → ekran pošteno prikazuje "Nema vijesti".
