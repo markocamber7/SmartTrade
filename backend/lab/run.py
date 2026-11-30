@@ -191,25 +191,20 @@ def cmd_evaluate(dataset: str, through: int) -> None:
         ps = r["pooled"]
         print(
             f"  {'PASS' if r['passes'] else '    '} {'B' if r['basic_pass'] else ' '} {r['label'][:90]:90s} "
-            f"n={ps['n']:5d} mean={ps['mean_r'] or 0:+.3f} CI=[{ps['ci'][0] or 0:+.3f},{ps['ci'][1] or 0:+.3f}] p={r['p']:.4f} "
+            f"n={ps['n']:5d} mean={ps['mean_r'] or 0:+.3f} "
+            f"CI=[{ps['ci'][0] or 0:+.3f},{ps['ci'][1] or 0:+.3f}] p={r['p']:.4f} "
             f"pBH={r['p_bh']:.3f}"
         )
 
 
-def cmd_test(ids: list[str], reason: str) -> None:
-    from lab.experiments import all_configs_through
-
-    by_id = {c.id: c for c in all_configs_through(max(ROUNDS))}
-    cfgs = [by_id[i] for i in ids]
-    splits.unseal_test(ids, reason)  # raises if already opened
-    ctxs = build_contexts("real", splits.TEST_YEARS)
+def _test_eval(ctxs: dict[str, Context], cfgs: list[StrategyConfig], period: str) -> dict[str, Any]:
     global _CTX
     _CTX = ctxs
     res = dict(_run_group(cfgs))
     out: dict[str, Any] = {}
     for c in cfgs:
-        cells = {sym: summarize(np.array(res[c.id][sym].get("test", []))) for sym in SYMBOLS}
-        pooled = np.concatenate([np.array(res[c.id][sym].get("test", [])) for sym in SYMBOLS])
+        cells = {sym: summarize(np.array(res[c.id][sym].get(period, []))) for sym in SYMBOLS}
+        pooled = np.concatenate([np.array(res[c.id][sym].get(period, [])) for sym in SYMBOLS])
         ps = summarize(pooled)
         p = p_value_positive_mean(pooled) if len(pooled) else 1.0
         passed = all(cells[s]["n"] >= MIN_TRADES and (cells[s]["mean_r"] or 0) > 0 for s in SYMBOLS) and p < 0.05 / len(
@@ -221,8 +216,20 @@ def cmd_test(ids: list[str], reason: str) -> None:
             "pooled": ps,
             "p": p,
             "passes_test": passed,
-            "r": {s: res[c.id][s].get("test", []) for s in SYMBOLS},
+            "r": {s: res[c.id][s].get(period, []) for s in SYMBOLS},
         }
+    return out
+
+
+def cmd_test(ids: list[str], reason: str, dry_run: bool = False) -> None:
+    by_id = {c.id: c for c in all_configs_through(max(ROUNDS))}
+    cfgs = [by_id[i] for i in ids]
+    if dry_run:  # exercise the exact code path on the validation year (already seen) — no vault access
+        out = _test_eval(build_contexts("real", splits.SEARCH_YEARS), cfgs, "val")
+        print("dry run on validation year OK:", {k: (v["pooled"]["n"], v["passes_test"]) for k, v in out.items()})
+        return
+    splits.unseal_test(ids, reason)  # raises if already opened
+    out = _test_eval(build_contexts("real", splits.TEST_YEARS), cfgs, "test")
     (OUT / "test_results.json").write_text(json.dumps(out, indent=1))
     for cid, o in out.items():
         print(cid, o["label"], "PASS" if o["passes_test"] else "FAIL", o["pooled"]["n"], o["pooled"]["mean_r"], o["p"])
@@ -241,13 +248,14 @@ def main() -> None:
     t = sub.add_parser("test")
     t.add_argument("--ids", required=True)
     t.add_argument("--reason", required=True)
+    t.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     if a.cmd == "search":
         cmd_search(a.round, a.dataset, a.workers)
     elif a.cmd == "evaluate":
         cmd_evaluate(a.dataset, a.through)
     else:
-        cmd_test(a.ids.split(","), a.reason)
+        cmd_test(a.ids.split(","), a.reason, a.dry_run)
 
 
 if __name__ == "__main__":

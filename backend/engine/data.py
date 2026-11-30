@@ -8,6 +8,7 @@ derived on the edges (sessions, trading-day boundaries).
 from __future__ import annotations
 
 import io
+import os
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +18,7 @@ import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HISTDATA_DIRS = [REPO_ROOT / "data" / "histdata", Path("/data/histdata")]
-CACHE_DIR = REPO_ROOT / "data" / "cache"
+CACHE_DIR = Path(os.environ.get("SMARTTRADE_CACHE_DIR", str(REPO_ROOT / "data" / "cache")))
 
 TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240, "D": 1440}
 NY = "America/New_York"
@@ -68,8 +69,11 @@ def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True)
             name = next(n for n in z.namelist() if n.endswith(".csv"))
             df = parse_histdata_csv(z.read(name))
         if use_cache:
-            CACHE_DIR.mkdir(parents=True, exist_ok=True)
-            df.to_pickle(cache)
+            try:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                df.to_pickle(cache)
+            except OSError:
+                pass  # read-only location: caching is optional
         frames.append(df)
     out = pd.concat(frames).sort_index()
     out = out[~out.index.duplicated(keep="first")]

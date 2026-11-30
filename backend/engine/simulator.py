@@ -29,6 +29,7 @@ class Outcome:
     fill_i: int | None = None
     end_i: int | None = None  # bar where the order was cancelled/expired or the trade closed
     reason: str = ""
+    signal: Signal | None = None
 
 
 def _views(bars: Bars, sig: Signal, cost: CostModel):
@@ -107,6 +108,8 @@ def run_signal(bars: Bars, sig: Signal, cost: CostModel, last_bar: int | None = 
         return close(fill_i, min(cur_stop, O[fill_i]) - slip, "sl")
     if sig.exit_at_day_end and is_day_last(fill_i):
         return close(fill_i, C[fill_i] - slip, "day_end")
+    if sig.max_hold <= 0:
+        return close(fill_i, C[fill_i] - slip, "time")
 
     for k in range(fill_i + 1, n):
         if sig.exit_at_day_end and day[k] != day[fill_i]:
@@ -145,6 +148,7 @@ def simulate(
         if one_at_a_time and sig.i < busy_until:
             continue
         out = run_signal(bars, sig, cost)
+        out.signal = sig
         outcomes.append(out)
         if out.trade is not None:
             trades.append(out.trade)

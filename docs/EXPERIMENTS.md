@@ -98,3 +98,35 @@ stopova. Bliže nuli su trend-following na H4/D. Zato:
 | D — nova ideja | smjer Asia sesije (19–24 NY) u 09:00 po Zagrebu: prati ili suprotno; SL druga strana Asia raspona; izlaz RR 1,5 ili do 16:00 | `asia_dir` M15 × {follow, fade} × {RR 1,5, vrijeme} | 4 |
 
 Kriteriji, troškovi i FDR (sada preko 382 konfiguracije) ostaju isti.
+
+## Krug 2 — ishod
+80 konfiguracija; kumulativno 382. **0 prolaza** (ni osnovni kriterij). Ispravak greške: 4 konfiguracije
+`tsmom(stop_atr=5)` prvi put su se izvele bez primjene parametra (greška u mom kodu, stop je ostao 2×ATR); kod je
+ispravljen i krug 2 ponovljen s istim, predregistriranim definicijama. Rezultat se nije promijenio (0 prolaza).
+
+## Krug 3 — predregistracija (zadnji krug; 40 konfiguracija, kumulativno 422)
+Na temelju train+val krugova 1–2: najbliže nuli su trend/momentum na H4/D (tsmom ≈ +0,02 R; Donchian H4 i NR7 do
++0,13 R ali s malim n i nekonzistentno po instrumentima), dok intraday ICT gubi ~0,1–0,3 R, velikim dijelom na
+troškovima market ulaza.
+
+| Blok | Što | Mreža | # |
+|---|---|---|---|
+| A — trend/momentum | više tradeova (kraće držanje) i dulji kanali | `tsmom` L {5,10,20} × H {1,2}; `donchian` H4 × N {55,100} × D-filter × RR 4; `donchian` H4 N 100 × {RR 3, trail}; `nr7` M15 (H4 svijeća, D filter) × {trail, RR 3}; `nr7` H1 × RR 3; `ma_cross` H4 × brzi {20,50} × spori 200 | 17 |
+| B — ICT s limit ulazom | umjesto market ulaza nakon CISD-a, limit nalog na CISD razini (bez slippagea, bolji RR) | `sweep_cisd` i `ict_combo` M15/H4, `pdhl_sweep` M15 × sesija {09–16, cijeli dan} × izlaz {RR 2, liq}; `ICT_USER` s limit ulazom | 13 |
+| C — London breakout | prvo zatvaranje izvan Asia raspona 02–05 NY; SL druga strana ili sredina raspona | `asia_breakout` M15 × SL {suprotno, sredina} × izlaz {RR 1, RR 2, kraj dana} | 6 |
+| D — dnevni mean reversion | zatvaranje na novom 5-dnevnom ekstremu → suprotno, s/bez SMA200 filtra, izlaz po vremenu | `daily_mr` × filtar {SMA200, nema} × H {2,5} | 4 |
+
+Prije pokretanja na stvarnim podacima nove obitelji su provjerene samo na random walku (broj signala, tip naloga).
+Tom provjerom nađena je i ispravljena greška simulatora za `max_hold = 0` (H = 1 se ponašao kao H = 2); dodan je test.
+Nakon kruga 3 traženje se završava (proračun: 3 kruga, 422 ≤ ~500 konfiguracija).
+
+## Krug 3 — ishod i odabir za test (prije otvaranja test godine)
+Kumulativno 422 konfiguracije (302 + 80 + 40). Stvarni podaci: **0** prolaza osnovnog kriterija, **0** nakon BH-FDR.
+Random walk s troškovima: 1 / 0; random walk bez troškova: 27 / 0.
+
+Po predregistriranom pravilu ("nijedna ne prođe" → deskriptivni test) test godina 2025 otvara se jednom za:
+1. `ICT_USER` = `ict_combo(be=False, exit=liq, htf=H1, session=zg, tf=M5)` (aplikacija ga isporučuje kao NEPOTVRĐENO),
+2. `tsmom(be=False, exit=time, hold=3, lookback=20, stop_atr=5.0)`,
+3. `tsmom(be=False, exit=time, hold=3, lookback=60, stop_atr=5.0)`
+(2 i 3 = najviša donja granica 95 % bootstrap CI na train+val). Ishod se ne može proglasiti uspjehom jer nijedna
+nije prošla train+val. Kod testa je prije otvaranja isproban na validacijskoj godini (`--dry-run`).

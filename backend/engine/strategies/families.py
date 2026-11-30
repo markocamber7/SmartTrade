@@ -108,6 +108,7 @@ def _sweep_then_cisd(
     window: int = 6,
     once_per_day: bool = False,
     extra_ok=None,
+    state_out: dict | None = None,
 ) -> list[Setup]:
     """Generic: liquidity level taken (wick through), then CISD close within ``window`` bars -> market entry.
 
@@ -186,6 +187,22 @@ def _sweep_then_cisd(
                             meta={"swept": st["level"], "cisd": cisd},
                         )
                     )
+    if state_out is not None:
+        state_out["active"] = {d: dict(st) for d, st in active.items()}
+    return out
+
+
+def _entry_mode(setups: list[Setup], p: dict) -> list[Setup]:
+    """Round 3: optionally enter with a limit order at the CISD level instead of at market (cheaper execution)."""
+    if p.get("entry", "market") != "limit":
+        return setups
+    out = []
+    for st in setups:
+        lvl = float(st.meta["cisd"])
+        if (lvl - st.stop) * st.direction <= 0:
+            continue
+        st.entry_type, st.entry = "limit", lvl
+        out.append(st)
     return out
 
 
@@ -246,7 +263,9 @@ def detect_sweep_cisd(ctx: Context, p: dict) -> list[Setup]:
     tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
     b = ctx.bars[tf]
     below, above = _swing_level_getters(ctx, tf)
-    return _sweep_then_cisd(ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: _bias_ok(ctx, tf, htf, i, d))
+    return _entry_mode(
+        _sweep_then_cisd(ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: _bias_ok(ctx, tf, htf, i, d)), p
+    )
 
 
 # ---------------------------------------------------------------- F2 Asia range sweep (London)
@@ -270,7 +289,7 @@ def detect_pdhl_sweep(ctx: Context, p: dict) -> list[Setup]:
     tf, htf, sess = p["tf"], p["htf"], SESSIONS[p["session"]]
     b = ctx.bars[tf]
     ph, pl = ctx.pdhl(tf)
-    return _sweep_then_cisd(
+    setups = _sweep_then_cisd(
         ctx,
         tf,
         lambda i: pl[i] if sess(b, i) else None,
@@ -279,6 +298,7 @@ def detect_pdhl_sweep(ctx: Context, p: dict) -> list[Setup]:
         lambda i, d: _bias_ok(ctx, tf, htf, i, d),
         once_per_day=True,
     )
+    return _entry_mode(setups, p)
 
 
 # ---------------------------------------------------------------- F8 sweep of 20-bar extreme with SMT divergence
@@ -377,10 +397,22 @@ def detect_ict_combo(ctx: Context, p: dict) -> list[Setup]:
 
     below_t, above_t = below, above
 
+    state = p.get("_state_out")
     setups = _sweep_then_cisd(
-        ctx, tf, below_t, above_t, lambda i: sess(b, i), lambda i, d: _bias_ok(ctx, tf, htf, i, d), extra_ok=Extra()
+        ctx,
+        tf,
+        below_t,
+        above_t,
+        lambda i: sess(b, i),
+        lambda i, d: _bias_ok(ctx, tf, htf, i, d),
+        extra_ok=Extra(),
+        state_out=state,
     )
-    return setups
+    if state is not None and len(b):
+        last = len(b) - 1
+        state["zones"] = {d: active_zone(last, d) for d in (1, -1) if sess(b, last) and _bias_ok(ctx, tf, htf, last, d)}
+        state["zones"] = {d: z for d, z in state["zones"].items() if z is not None}
+    return _entry_mode(setups, p)
 
 
 # ---------------------------------------------------------------- F4 Silver Bullet
@@ -656,6 +688,47 @@ def detect_asia_dir(ctx: Context, p: dict) -> list[Setup]:
     return out
 
 
+# ---------------------------------------------------------------- R3: London breakout of the Asia range
+def detect_asia_breakout(ctx: Context, p: dict) -> list[Setup]:
+    tf, stop_mode = p["tf"], p["stop"]
+    b = ctx.bars[tf]
+    ah, al = ctx.session(tf, 19.0, 24.0, "ny")
+    out = []
+    used: set[int] = set()
+    for i in range(1, len(b)):
+        if np.isnan(ah[i]) or not (2.0 <= b.ny_hour[i] < 5.0) or int(b.day[i]) in used:
+            continue
+        mid = (ah[i] + al[i]) / 2
+        if b.c[i] > ah[i]:
+            used.add(int(b.day[i]))
+            stop = al[i] if stop_mode == "opposite" else mid
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(stop), phases={"order_ready": i}))
+        elif b.c[i] < al[i]:
+            used.add(int(b.day[i]))
+            stop = ah[i] if stop_mode == "opposite" else mid
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(stop), phases={"order_ready": i}))
+    return out
+
+
+# ---------------------------------------------------------------- R3: daily short-term mean reversion
+def detect_daily_mr(ctx: Context, p: dict) -> list[Setup]:
+    """Close at a new N-day closing low (high) -> long (short), optionally only with the SMA200 trend."""
+    b = ctx.bars["D"]
+    n, filt = p.get("n", 5), p["filter"]
+    a = ctx.atr("D", 20)
+    m200 = ctx.sma("D", 200)
+    out = []
+    for i in range(n + 1, len(b)):
+        if np.isnan(a[i]):
+            continue
+        lo, hi = b.c[i - n : i].min(), b.c[i - n : i].max()
+        if b.c[i] < lo and (filt == "none" or (not np.isnan(m200[i]) and b.c[i] > m200[i])):
+            out.append(Setup(i, 1, "market", float(b.c[i]), float(b.c[i] - 2 * a[i]), phases={"order_ready": i}))
+        elif b.c[i] > hi and (filt == "none" or (not np.isnan(m200[i]) and b.c[i] < m200[i])):
+            out.append(Setup(i, -1, "market", float(b.c[i]), float(b.c[i] + 2 * a[i]), phases={"order_ready": i}))
+    return out
+
+
 # ---------------------------------------------------------------- O5 time-series momentum (daily)
 def detect_tsmom(ctx: Context, p: dict) -> list[Setup]:
     b = ctx.bars["D"]
@@ -666,7 +739,8 @@ def detect_tsmom(ctx: Context, p: dict) -> list[Setup]:
         if i % hold != 0 or np.isnan(a[i]):
             continue
         d = 1 if b.c[i] > b.c[i - lb] else -1
+        k = float(p.get("stop_atr", 2.0))
         out.append(
-            Setup(i, d, "market", float(b.c[i]), float(b.c[i] - d * 2 * a[i]), phases={"trigger": i, "order_ready": i})
+            Setup(i, d, "market", float(b.c[i]), float(b.c[i] - d * k * a[i]), phases={"trigger": i, "order_ready": i})
         )
     return out

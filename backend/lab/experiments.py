@@ -61,7 +61,27 @@ ROUND2: list[StrategyConfig] = (
     + grid("asia_dir", tf=["M15"], mode=["follow", "fade"], exit=["rr1.5", "time"], be=[False])  # 4
 )
 
-ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2}
+# ---- Round 3 (final; pre-registered after round 2 on train+val only; docs/EXPERIMENTS.md "Krug 3")
+ROUND3: list[StrategyConfig] = (
+    # A) trend / momentum: more trades and longer channels
+    grid("tsmom", lookback=[5, 10, 20], hold=[1, 2], exit=["time"], be=[False])  # 6
+    + grid("donchian", tf=["H4"], n=[55, 100], htf=["none", "D"], exit=["rr4"], be=[False])  # 4
+    + grid("donchian", tf=["H4"], n=[100], htf=["none"], exit=["rr3", "trail"], be=[False])  # 2
+    + grid("nr7", tf=["M15"], htf_c=["H4"], htf=["D"], exit=["trail", "rr3"], be=[False])  # 2
+    + grid("nr7", tf=["H1"], htf_c=["H4"], htf=["D"], exit=["rr3"], be=[False])  # 1
+    + grid("ma_cross", tf=["H4"], fast=[20, 50], slow=[200], exit=["trail"], be=[False])  # 2
+    # B) ICT with a limit entry at the CISD level (cheaper execution than market)
+    + grid("sweep_cisd", tf=["M15"], htf=["H4"], session=["zg", "all"], exit=EXITS, be=[False], entry=["limit"])  # 4
+    + grid("ict_combo", tf=["M15"], htf=["H4"], session=["zg", "all"], exit=EXITS, be=[False], entry=["limit"])  # 4
+    + grid("pdhl_sweep", tf=["M15"], htf=["none"], session=["zg", "all"], exit=EXITS, be=[False], entry=["limit"])
+    + grid("ict_combo", tf=["M5"], htf=["H1"], session=["zg"], exit=["liq"], be=[False], entry=["limit"])  # 1
+    # C) London breakout of the Asia range
+    + grid("asia_breakout", tf=["M15"], stop=["opposite", "mid"], exit=["rr1", "rr2", "time"], be=[False])  # 6
+    # D) daily short-term mean reversion
+    + grid("daily_mr", filter=["sma200", "none"], hold=[2, 5], exit=["time"], be=[False])  # 4
+)
+
+ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3}
 
 
 def all_configs_through(round_no: int) -> list[StrategyConfig]:

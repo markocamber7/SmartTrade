@@ -147,6 +147,20 @@ FAMILIES: dict[str, FamilySpec] = {
         lambda p: True,
         description="Smjer Asia sesije u 09:00 po Zagrebu: prati ili suprotno, izlaz do 16:00",
     ),
+    "asia_breakout": FamilySpec(
+        "asia_breakout",
+        F.detect_asia_breakout,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="London proboj Asia raspona (02–05 NY)",
+    ),
+    "daily_mr": FamilySpec(
+        "daily_mr",
+        F.detect_daily_mr,
+        lambda p: "D",
+        lambda p: False,
+        description="Dnevni povratak: zatvaranje na novom 5-dnevnom ekstremu, izlaz po vremenu",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
@@ -195,7 +209,7 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
     tf = cfg.entry_tf
     b = ctx.bars[tf]
     intraday = spec.intraday(p)
-    if spec.name == "tsmom":
+    if spec.name in ("tsmom", "daily_mr"):
         max_hold = int(p["hold"]) - 1  # fill at next open, exit at the close `hold` bars after the decision
     else:
         max_hold = BARS_PER_DAY[tf] if intraday else int(spec.hold_days * BARS_PER_DAY[tf])
@@ -249,3 +263,12 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
 
 def generate_signals(ctx: Context, cfg: StrategyConfig) -> list[Signal]:
     return finalize(ctx, cfg, detect(ctx, cfg))
+
+
+def live_state(ctx: Context, cfg: StrategyConfig) -> dict:
+    """Partial setup state at the newest bar (phase alerts before an order exists). Only ict_combo has phases 1-2."""
+    if cfg.family != "ict_combo":
+        return {}
+    state: dict = {}
+    F.detect_ict_combo(ctx, {**cfg.params, "_state_out": state})
+    return state

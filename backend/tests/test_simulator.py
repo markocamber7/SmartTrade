@@ -152,3 +152,9 @@ def test_one_at_a_time():
     s2 = long_sig(i=1)  # arrives while s1 is open -> ignored
     trades, _ = simulate(bars, [s1, s2], ZERO_COST)
     assert len(trades) == 1
+
+
+def test_time_exit_on_fill_bar_when_max_hold_zero():
+    bars = make_bars([FLAT, [100, 100.5, 99.5, 100.3], [100.3, 100.4, 100.1, 100.2]])
+    out = run_signal(bars, long_sig(target=None, max_hold=0), ZERO_COST)
+    assert out.trade.exit_reason == "time" and out.trade.exit_i == 1 and out.trade.r == pytest.approx(0.3)
