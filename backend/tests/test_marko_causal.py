@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-from engine.data import Bars
 from engine.strategies.context import Context
 from engine.strategies.registry import generate_signals
 from lab.experiments import ICT_MARKO
