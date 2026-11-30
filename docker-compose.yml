@@ -24,6 +24,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
       REDIS_URL: redis://redis:6379/0
+      SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
     volumes: ["./data:/data:ro", "./docs:/docs:ro"]
     depends_on:
       db: { condition: service_healthy }
@@ -42,6 +43,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
       REDIS_URL: redis://redis:6379/0
+      SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
     volumes: ["./data:/data:ro", "./docs:/docs:ro"]
     depends_on:
       api: { condition: service_healthy }

@@ -1,0 +1,82 @@
+# Marko, ovo pročitaj prvo
+
+Sve faze M0–M8 su napravljene. Sav kod je **commitan lokalno**, ali **push na GitHub nije prošao**
+(403 — Claude GitHub App nema pristup repou; vidi korak 0 ispod). Zato ni pull request nije otvoren.
+
+## 1. Što radi i kako pokrenuti
+
+**Ekrani** (donja navigacija, tamna tema, PWA):
+1. **Pregled** — watchlist (dionice, ETF, kripto, zlato, valute), zvjezdica za favorite (sprema se na serveru), oznaka
+   rizika Nizak/Srednji/Visok, sparkline. Klik → detalji s grafom i objašnjenjem rizika po faktoru (volatilnost 30 d,
+   najveći pad 12 mj., korelacija, likvidnost — svaki sa "zašto" i "što bi ga promijenilo").
+2. **Obavijesti** — VELIKA VIJEST / KALENDAR / VIJEST / TRŽIŠTE, dnevnik push obavijesti (poslano / potisnuto i zašto).
+   Push samo za favorite i makro događaje visokog utjecaja; deduplikacija, limit po satu, tihi sati (⚙︎ Postavke).
+3. **Ulaganja** — skener (lista u `SCANNER_SYMBOLS`): kartice KUPNJA / DRŽI / PRODAJA s redovima fundamentalno,
+   tehnički, poklapanje; velika vijest na vrhu; "zašto" od Claudea samo iz stvarnih ulaznih podataka, s izvorima.
+4. **Trading** — Markova ICT strategija s oznakom **NEPOTVRĐENO**, fazni prikaz (zona dodirnuta → sweep → nalog spreman
+   → u tradeu), graf svijeća sa zonom i razinama ulaz/SL/TP, povijest live signala, 429 stvarnih backtest tradeova
+   (HistData 2022–2025) s grafom svakog, statistika (train/val/test) uz svaki signal.
+5. **Portfelj** — ručne pozicije, donut alokacije, ukupni rizik s objašnjenjem, rizik po stavci (korelacija s ostatkom
+   portfelja), DCA podsjetnici.
+
+**Pokretanje (5 koraka):**
+1. Instaliraj Docker Desktop (ili Docker + Compose).
+2. `cp .env.example .env` i u `.env` postavi `API_TOKEN` na dugačak nasumičan niz.
+3. `make up`
+4. Otvori <http://localhost:8080> → ⚙︎ (gore desno na Pregledu) → upiši token → Spremi.
+5. (opcionalno) `bash scripts/demo.sh` — primjer portfelja, favoriti i jednokratno pokretanje svih poslova.
+
+Testovi: `make test` (backend 58 testova, od toga 3 spora testa ponovljivosti na stvarnim podacima; frontend lint/tsc/vitest).
+
+## 2. Što ne radi ili je u demo načinu
+- **Bez ključeva sve osim kripta i HistData povijesti je DEMO PODACI** (jasno označeno na svakoj kartici).
+  Kripto (Binance) ne treba ključ — ako Binance nije dostupan, prikazuje se "nema podataka".
+- U razvojnom okruženju mreža je bila zatvorena (samo PyPI/npm/Docker Hub), pa adapteri za Binance, Twelve Data, OANDA,
+  Finnhub, RSS, Forex Factory i Anthropic **nisu isprobani uživo** — samo testovima s lažnim HTTP odgovorima.
+- Push nije isproban na stvarnom telefonu (enkripcija i VAPID potpis jesu, testom kroz pywebpush).
+- Fundamenti samo preko Finnhuba (SEC EDGAR i FMP nisu implementirani). Vijesti: RSS središnjih banaka + Finnhub.
+- Trading live signali trebaju M5 forex podatke (OANDA ili Twelve Data ključ); bez njih rade na demo svijećama.
+
+## 3. Što moraš napraviti
+0. **GitHub** (najvažnije, inače se rad ne vidi u repou): instaliraj Claude GitHub App na `markocamber7/SmartTrade`
+   (<https://github.com/apps/claude/installations/select_target>) ili ponovo poveži GitHub u claude.ai → Settings →
+   Connectors. Zatim pokreni sesiju i zatraži: "pushaj granu `claude/exciting-lovelace-ecv40i` i otvori PR prema main".
+1. **Ključevi** (sve besplatno, upiši u `.env`, nikad u git):
+   - `OANDA_API_KEY` — demo (practice) račun na oanda.com → *Manage API Access* (za live M5 forex i Trading signale).
+   - `TWELVEDATA_API_KEY` — twelvedata.com (dionice, ETF, zlato; 800 zahtjeva/dan).
+   - `FINNHUB_API_KEY` — finnhub.io (vijesti o kompanijama i fundamenti).
+   - `ANTHROPIC_API_KEY` — console.anthropic.com (sažeci; budžet `AI_DAILY_TOKEN_BUDGET`). Ovo je jedini plaćeni
+     servis — bez ključa sažeci su automatski, bez AI-a.
+2. **Push na telefon**: `make vapid` → ključevi u `.env`; aplikaciju izloži preko HTTPS-a (npr.
+   `cloudflared tunnel --url http://localhost:8080`) i dodaj adresu u `CORS_ORIGINS`; na iPhoneu Safari → Dijeli →
+   *Dodaj na početni zaslon*; u aplikaciji ⚙︎ → *Uključi na ovom uređaju* → *Pošalji test*. Detalji: `BLOCKERS.md` B2.
+3. **Više podataka za backtest** (opcionalno, za jači zaključak): HistData M1 ZIP-ovi za USDJPY, XAUUSD, indeks
+   (`BLOCKERS.md` B3).
+4. Za produkciju: `APP_ENV=prod` (gasi /api/docs i odbija slab token).
+
+## 4. Rezultat traženja strategije — **nije prošla nijedna**
+- 3 predregistrirana kruga, **422 konfiguracije** (14 ICT/SMC obitelji + vlastite: trend, mean reversion, breakout,
+  momentum; s varijantama izlaza, BE, parcijalnog TP-a, min. zone, HTF filtera i sesija), troškovi uključeni
+  (EURUSD 1,2 + 0,3 pipa, GBPUSD 1,6 + 0,4), podjela train 2022–23 / val 2024 / test 2025.
+- **0** konfiguracija s pozitivnim prosjekom R na oba instrumenta u train i validaciji; **0** nakon BH-FDR korekcije.
+- Test 2025 otvoren **jednom**, deskriptivno:
+  | Konfiguracija | n | Ø R | 95 % CI | prolaz |
+  |---|---|---|---|---|
+  | Tvoja ICT (H1 FVG → M5 sweep → CISD, 09–16, cilj najbliži swing RR≥2) | 120 | −0,16 | [−0,43; +0,13] | ne |
+  | tsmom L20 H3 | 172 | +0,01 | [−0,02; +0,04] | ne |
+  | tsmom L60 H3 | 172 | −0,03 | [−0,06; +0,01] | ne |
+- Tvoja ICT strategija na train+val: n = 309, win 23 %, Ø −0,32 R, 95 % CI [−0,50; −0,13]; **i bez troškova je
+  negativna** (−0,13 R).
+- Kontrola na random walku: bez korekcije 27 "pobjednika" iz čistog šuma, nakon FDR-a 0 — protokol radi.
+- Od tvojih pretpostavki pomaže M15 umjesto M5 (+0,10 R u prosjeku), prozor 09–16 i BE neznatno (+0,01 R);
+  cilj na likvidnosti i parcijalni TP ≈ 0. Ništa od toga ne daje pozitivan rezultat.
+- Puni izvještaj (dobar za završni rad): `docs/STRATEGY_REPORT.md`; predregistracija: `docs/EXPERIMENTS.md`.
+
+## 5. Poznata ograničenja i rizici
+- Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
+- **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.
+- Spread je modeliran konstantno; u vijestima je stvarni veći.
+- ICT pojmovi su definirani eksplicitno (EXPERIMENTS.md) — druga definicija je nova hipoteza, ne "popravak".
+- Pravila skenera (KUPNJA/DRŽI/PRODAJA) nisu backtestirana; to su objašnjive heuristike, informativne.
+- Jedan korisnik u v1 (token); shema je spremna za više korisnika. Rate-limit je u memoriji procesa (jedan api kontejner).
+- Ništa ovdje nije financijski savjet; aplikacija ne trguje i ne obećava zaradu.

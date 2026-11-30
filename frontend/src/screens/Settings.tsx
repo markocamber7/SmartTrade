@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Card, Disclaimer, TopBar } from "../components/ui";
 import { api, getToken, setToken } from "../lib/api";
 import { PushSettings } from "../components/PushSettings";
+import { InstallCard } from "../components/InstallCard";
 
 export default function Settings() {
   const [tok, setTok] = useState(getToken());
@@ -29,6 +30,7 @@ export default function Settings() {
           </button>
         </div>
       </Card>
+      <InstallCard />
       <PushSettings />
       <Card>
         <h3>Izvori podataka</h3>

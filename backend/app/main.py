@@ -29,7 +29,27 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
 
 def create_app() -> FastAPI:
     s = get_settings()
-    app = FastAPI(title="SmartTrade API", version="0.1.0", lifespan=lifespan)
+    prod = s.app_env == "prod"
+    app = FastAPI(
+        title="SmartTrade API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None if prod else "/api/docs",
+        redoc_url=None,
+        openapi_url=None if prod else "/api/openapi.json",
+    )
+    if prod and (s.api_token == "change-me-local-token" or len(s.api_token) < 16):
+        raise RuntimeError("APP_ENV=prod zahtijeva jak API_TOKEN (min. 16 znakova, ne zadani).")
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):  # type: ignore[no-untyped-def]
+        resp = await call_next(request)
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("Referrer-Policy", "same-origin")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Cache-Control", "no-store")
+        return resp
+
     app.add_middleware(RateLimitMiddleware, per_minute=s.rate_limit_per_minute)
     app.add_middleware(
         CORSMiddleware,

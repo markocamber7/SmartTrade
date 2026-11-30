@@ -72,3 +72,12 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - Rizik po stavci: isti model kao Pregled, ali korelacija se računa s **ostatkom portfelja**.
 - DCA podsjetnici (dan u mjesecu, jednom mjesečno po Zagrebu, push; ništa se ne kupuje automatski).
 - Migracija `0002_widen_agreement` (Postgres je otkrio prekratak stupac koji SQLite testovi nisu).
+
+## M8 — završnica ✅
+- PWA: manifest, ikone, service worker, kartica "Instaliraj aplikaciju" (Android prompt, iOS upute).
+- Sigurnost: tajne samo u `.env` (provjereno pretraživanjem repoa), hash tokena u bazi, CORS na popis izvora,
+  rate-limit po IP-u, sigurnosna zaglavlja (API i nginx), `APP_ENV=prod` gasi docs i odbija slab/zadani token,
+  OANDA samo za čitanje, nema izvršavanja naloga.
+- Dokumentacija: README (5 koraka), ARCHITECTURE, DECISIONS, EXPERIMENTS, STRATEGY_REPORT, BLOCKERS, README_ZA_MARKA.
+- `scripts/demo.sh`; provjereno: `make up` + demo skripta rade end-to-end (svih 5 servisa, svi poslovi).
+- Push na GitHub i PR: blokirano (BLOCKERS B0).
