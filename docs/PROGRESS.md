@@ -37,3 +37,13 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
   troškovi, limit/istek/poništenje, kraj dana, parcijalni, trailing, jedan po jedan), nul-test na random walku,
   test ponovljivosti live == backtest (3 strategije, stvarni EURUSD podaci).
 - Kontrola na random walku (302 konfiguracije, s troškovima i bez): 0 prolaza nakon FDR-a (vidi STRATEGY_REPORT).
+
+## M4 — traženje strategije ✅ (negativan rezultat)
+- 3 predregistrirana kruga, 422 konfiguracije (302 + 80 + 40), BH-FDR kumulativno.
+- Stvarni podaci: 0 prolaza osnovnog kriterija, 0 nakon FDR-a. Random walk bez troškova: 27 naivnih / 0 FDR;
+  s troškovima: 1 / 0.
+- Test 2025 otvoren jednom (deskriptivno): ICT_USER −0,16 R (n = 120), tsmom +0,01 R i −0,03 R — nijedna ne prolazi.
+- `docs/STRATEGY_REPORT.md` napisan; `backend/lab/output/shipped_strategy.json` (+ `shipped_trades.json`) =
+  Markova ICT strategija, `validated=false` → u aplikaciji **NEPOTVRĐENO** sa statistikom.
+- Ispravljene greške nađene usput (sve dokumentirane u EXPERIMENTS.md): `stop_atr` nije bio primijenjen (krug 2 ponovljen),
+  `max_hold=0` u simulatoru (nađeno prije kruga 3), generator random walka (diskretizacija).

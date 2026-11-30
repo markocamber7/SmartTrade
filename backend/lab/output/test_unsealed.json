@@ -1,0 +1,9 @@
+{
+  "opened_at": "2026-11-30T15:05:22.837724+00:00",
+  "candidates": [
+    "ict_combo-f26bd873",
+    "tsmom-2f13dde6",
+    "tsmom-6286f351"
+  ],
+  "reason": "descriptive: no configuration passed train+validation; ICT_USER (shipped as NEPOTVRDJENO) + 2 best by lower bootstrap CI"
+}

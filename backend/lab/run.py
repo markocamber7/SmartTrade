@@ -169,7 +169,9 @@ def evaluate(dataset: str, through: int) -> dict:
         r["p_bonf"] = min(1.0, r["p"] * m)
         r["passes"] = bool(r["basic_pass"] and rej)
     rows.sort(key=lambda r: (not r["passes"], -r["pooled"]["lcb_normal"]))
-    for r in rows[:40]:  # bootstrap CIs for the rows that are reported
+    from lab.experiments import ICT_USER
+
+    for r in rows[:40] + [r for r in rows[40:] if r["id"] == ICT_USER.id]:  # bootstrap CIs for reported rows
         pooled = np.concatenate([np.array(rs[r["id"]][sym].get(p, [])) for sym in SYMBOLS for p in ("train", "val")])
         r["pooled"]["ci"] = list(summarize(pooled)["ci"])
     out: dict[str, Any] = {

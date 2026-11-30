@@ -26,3 +26,11 @@ Ne mogu poslati push na tvoj telefon iz ovog okruženja. **Koraci:**
 3. Na iPhoneu (iOS 16.4+): otvori adresu u Safariju → Dijeli → *Dodaj na početni zaslon* → otvori s početnog zaslona.
    Na Androidu: Chrome → *Instaliraj aplikaciju*.
 4. U aplikaciji: Pregled → ⚙︎ Postavke → upiši token → *Uključi na ovom uređaju* → *Pošalji test*.
+
+## B3 — više instrumenata za backtest (nije blokiralo M4, ali ograničava zaključak)
+U repou su samo EURUSD i GBPUSD (jako korelirani). Za jači test trebaju HistData ASCII M1 ZIP-ovi istog formata
+(2022–2025, ili duže) za: **USDJPY, XAUUSD, SPXUSD (ili NSXUSD), EURJPY**. Preuzimanje: histdata.com →
+*Download Free Forex Data* → *ASCII* → *1-Minute Bar Quotes* → odaberi par i godinu (stranica traži klik po datoteci;
+automatsko preuzimanje nisam radio jer ne želim zaobilaziti njihovu stranicu). Stavi datoteke u `data/histdata/`
+s originalnim imenom (npr. `HISTDATA_COM_ASCII_USDJPY_M12022.zip`). Napomena: **test godina 2025 je potrošena** —
+novi krug traženja treba novu, nikad gledanu test godinu (npr. 2026 kad bude dostupna).
