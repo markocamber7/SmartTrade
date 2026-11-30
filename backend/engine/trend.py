@@ -14,14 +14,24 @@ import pandas as pd
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw" / "trend"
 
 MARKETS: dict[str, tuple[str, str]] = {  # file id -> (display name, class)
-    "DEXUSEU": ("EUR/USD", "fx"), "DEXUSUK": ("GBP/USD", "fx"), "DEXJPUS": ("USD/JPY", "fx"),
-    "DEXSZUS": ("USD/CHF", "fx"), "DEXCAUS": ("USD/CAD", "fx"), "DEXUSAL": ("AUD/USD", "fx"),
-    "DEXUSNZ": ("NZD/USD", "fx"), "DEXSDUS": ("USD/SEK", "fx"), "DEXNOUS": ("USD/NOK", "fx"),
-    "NASDAQCOM": ("Nasdaq Composite", "equity"), "NIKKEI225": ("Nikkei 225", "equity"),
-    "DCOILWTICO": ("WTI nafta", "energy"), "DCOILBRENTEU": ("Brent nafta", "energy"),
+    "DEXUSEU": ("EUR/USD", "fx"),
+    "DEXUSUK": ("GBP/USD", "fx"),
+    "DEXJPUS": ("USD/JPY", "fx"),
+    "DEXSZUS": ("USD/CHF", "fx"),
+    "DEXCAUS": ("USD/CAD", "fx"),
+    "DEXUSAL": ("AUD/USD", "fx"),
+    "DEXUSNZ": ("NZD/USD", "fx"),
+    "DEXSDUS": ("USD/SEK", "fx"),
+    "DEXNOUS": ("USD/NOK", "fx"),
+    "NASDAQCOM": ("Nasdaq Composite", "equity"),
+    "NIKKEI225": ("Nikkei 225", "equity"),
+    "DCOILWTICO": ("WTI nafta", "energy"),
+    "DCOILBRENTEU": ("Brent nafta", "energy"),
     "DHHNGSP": ("Prirodni plin (Henry Hub)", "energy"),
-    "DGS10": ("US obveznica 10 g.", "bond"), "DGS2": ("US obveznica 2 g.", "bond"),
-    "BTCUSDT": ("Bitcoin", "crypto"), "ETHUSDT": ("Ethereum", "crypto"),
+    "DGS10": ("US obveznica 10 g.", "bond"),
+    "DGS2": ("US obveznica 2 g.", "bond"),
+    "BTCUSDT": ("Bitcoin", "crypto"),
+    "ETHUSDT": ("Ethereum", "crypto"),
 }
 COST_BP = {"fx": 2.0, "equity": 5.0, "bond": 3.0, "energy": 10.0, "crypto": 15.0}
 DURATION = {"DGS10": 8.0, "DGS2": 1.9}
@@ -138,16 +148,28 @@ def stats(monthly: pd.Series, target_vol: float = 0.10, seed: int = 3) -> dict:
     p = 0.5 * erfc(t / sqrt(2))
     rng = np.random.default_rng(seed)
     a = m.to_numpy()
-    bs = [np.mean(s) / np.std(s, ddof=1) * np.sqrt(12) for s in (a[rng.integers(0, len(a), len(a))] for _ in range(3000))]
+    bs = [
+        np.mean(s) / np.std(s, ddof=1) * np.sqrt(12) for s in (a[rng.integers(0, len(a), len(a))] for _ in range(3000))
+    ]
     scale = target_vol / ann_vol if ann_vol else 0
     eq = (1 + m * scale).cumprod()
     dd = float((1 - eq / eq.cummax()).max())
     years = len(m) / 12
-    return {"months": len(m), "start": str(m.index[0]), "end": str(m.index[-1]), "ann_return_raw": ann_ret,
-            "ann_vol_raw": ann_vol, "sharpe": sharpe, "sharpe_ci": [float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))],
-            "t": t, "p": p, "win_months": float((m > 0).mean()),
-            f"cagr_at_{int(target_vol * 100)}vol": float(eq.iloc[-1] ** (1 / years) - 1), "max_dd_at_target": dd,
-            "growth_of_10000": float(10000 * eq.iloc[-1])}
+    return {
+        "months": len(m),
+        "start": str(m.index[0]),
+        "end": str(m.index[-1]),
+        "ann_return_raw": ann_ret,
+        "ann_vol_raw": ann_vol,
+        "sharpe": sharpe,
+        "sharpe_ci": [float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))],
+        "t": t,
+        "p": p,
+        "win_months": float((m > 0).mean()),
+        f"cagr_at_{int(target_vol * 100)}vol": float(eq.iloc[-1] ** (1 / years) - 1),
+        "max_dd_at_target": dd,
+        "growth_of_10000": float(10000 * eq.iloc[-1]),
+    }
 
 
 def current_signals(rets: pd.DataFrame, portfolio_vol: float = 0.10) -> list[dict]:
@@ -163,7 +185,15 @@ def current_signals(rets: pd.DataFrame, portfolio_vol: float = 0.10) -> list[dic
         if np.isnan(w):
             continue
         r12 = float(cum[mid].iloc[-1] / cum[mid].asof(pos.index[-1] - pd.DateOffset(months=12)) - 1)
-        out.append({"market": mid, "name": MARKETS[mid][0], "asset_class": MARKETS[mid][1],
-                    "direction": "long" if w > 0 else "short", "weight": float(w / n * scale),
-                    "past_12m": r12, "decided_at": str(pos.index[-1].date())})
+        out.append(
+            {
+                "market": mid,
+                "name": MARKETS[mid][0],
+                "asset_class": MARKETS[mid][1],
+                "direction": "long" if w > 0 else "short",
+                "weight": float(w / n * scale),
+                "past_12m": r12,
+                "decided_at": str(pos.index[-1].date()),
+            }
+        )
     return sorted(out, key=lambda x: -abs(x["weight"]))
