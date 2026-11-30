@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+# data (histdata MUST stay in repo)
+data/raw/
+data/cache/
+backend/lab/output/cache/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# node / build
+node_modules/
+frontend/dist/
+dist/
+build/
+coverage/
+# misc
+.DS_Store
+*.log

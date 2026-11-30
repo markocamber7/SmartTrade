@@ -1,0 +1,75 @@
+"""arq worker: periodic jobs (quotes, news, trading engine, scanner, DCA reminders)."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from arq import cron
+from arq.connections import RedisSettings
+
+from app.core.config import get_settings
+from app.core.db import session_factory
+
+
+def _run_sync(fn_path: str) -> Any:
+    module_name, fn_name = fn_path.rsplit(".", 1)
+    import importlib
+
+    fn = getattr(importlib.import_module(module_name), fn_name)
+    with session_factory()() as db:
+        return fn(db)
+
+
+async def _job(fn_path: str) -> Any:
+    try:
+        return await asyncio.to_thread(_run_sync, fn_path)
+    except Exception as exc:  # keep the worker alive; errors are logged
+        print(f"[worker] {fn_path} failed: {exc!r}")
+        return None
+
+
+JOBS: dict[str, str] = {}
+
+
+def register(name: str, fn_path: str) -> None:
+    JOBS[name] = fn_path
+
+
+register("refresh_quotes", "app.services.market.refresh_watchlist_candles")
+register("refresh_news", "app.services.news.refresh_news_and_notify")
+register("run_trading_engine", "app.services.trading.run_live_engine")
+register("run_scanner", "app.services.scanner.run_scanner_and_notify")
+register("dca_reminders", "app.services.portfolio.send_dca_reminders")
+
+
+async def refresh_quotes(ctx: dict) -> Any:
+    return await _job(JOBS["refresh_quotes"])
+
+
+async def refresh_news(ctx: dict) -> Any:
+    return await _job(JOBS["refresh_news"])
+
+
+async def run_trading_engine(ctx: dict) -> Any:
+    return await _job(JOBS["run_trading_engine"])
+
+
+async def run_scanner(ctx: dict) -> Any:
+    return await _job(JOBS["run_scanner"])
+
+
+async def dca_reminders(ctx: dict) -> Any:
+    return await _job(JOBS["dca_reminders"])
+
+
+class WorkerSettings:
+    redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
+    functions = [refresh_quotes, refresh_news, run_trading_engine, run_scanner, dca_reminders]
+    cron_jobs = [
+        cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
+        cron(refresh_news, minute=set(range(2, 60, 10)), run_at_startup=True),
+        cron(run_trading_engine, minute=set(range(1, 60, 5))),
+        cron(run_scanner, minute={17}, run_at_startup=True),
+        cron(dca_reminders, hour={8}, minute={5}),
+    ]

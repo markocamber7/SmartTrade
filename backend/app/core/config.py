@@ -1,0 +1,67 @@
+"""Application settings loaded from environment variables / .env (never hard-code secrets)."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+
+    app_env: Literal["dev", "test", "prod"] = "dev"
+    database_url: str = "postgresql+psycopg://smarttrade:smarttrade@localhost:5432/smarttrade"
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Single-user v1: bearer token. The schema supports many users.
+    api_token: str = "change-me-local-token"
+    user_display_name: str = "Marko"
+
+    cors_origins: str = "http://localhost:5173,http://localhost:8080"
+    rate_limit_per_minute: int = 120
+
+    # Data mode: auto = live provider when configured, otherwise clearly labelled demo data.
+    data_mode: Literal["auto", "demo", "live"] = "auto"
+
+    twelvedata_api_key: str = ""
+    oanda_api_key: str = ""
+    oanda_account_env: Literal["practice", "live"] = "practice"
+    finnhub_api_key: str = ""
+    fmp_api_key: str = ""
+    fred_api_key: str = ""
+    newsapi_api_key: str = ""
+    sec_user_agent: str = ""  # SEC EDGAR requires "Name contact@email" — set by the user
+    enable_binance: bool = True
+    enable_rss: bool = True
+    enable_calendar: bool = True
+
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-haiku-5-5"
+    ai_daily_token_budget: int = 200_000
+    ai_max_tokens: int = 400
+
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:admin@localhost"
+
+    push_max_per_hour: int = 4
+    quiet_hours_start: int = 22  # Europe/Zagreb local hour
+    quiet_hours_end: int = 7
+    timezone: str = "Europe/Zagreb"
+
+    scanner_symbols: str = Field(
+        default="AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,JPM,XOM,KO,SPY,QQQ,GLD,VWCE,BTCUSDT,ETHUSDT"
+    )
+    trading_symbols: str = "EURUSD,GBPUSD"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

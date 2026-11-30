@@ -1,0 +1,12 @@
+# Napredak
+
+Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
+
+## M0 — temelji ✅
+- Monorepo: `backend/` (FastAPI, SQLAlchemy 2, Alembic, arq worker), `frontend/` (React + Vite + TS PWA), `docs/`, `scripts/`.
+- `docker-compose.yml`: db (TimescaleDB pg16), redis, api, worker, web (nginx s proxyjem na `/api`).
+- Alembic početna migracija; `candles` postaje Timescale hypertable kad je ekstenzija dostupna.
+- Health check `/api/health` (db + redis), token autentikacija (`/api/me`), CORS, rate-limit.
+- PWA kostur: manifest, ikone, service worker (cache ljuske + push), 5 ekrana s donjom navigacijom.
+- CI: ruff, ruff format, mypy, alembic na TimescaleDB, pytest; ESLint, tsc, vitest, build.
+- Provjereno: `make up` digne svih 5 servisa (api healthy, hypertable postoji), `pytest` zelen, frontend lint/typecheck/build zeleni.
