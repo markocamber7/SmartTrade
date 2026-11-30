@@ -135,7 +135,9 @@ def refresh_and_notify(db: Session) -> dict:
     before = {s["market"]: s["direction"] for s in (view().get("signals") or [])}
     status = refresh_data()
     after = view().get("signals") or []
-    users = list(db.scalars(select(User)))
+    from app.core.config import get_settings
+
+    users = list(db.scalars(select(User))) if get_settings().trend_push else []
     pushed = 0
     for s in after:
         if before and before.get(s["market"]) not in (None, s["direction"]):

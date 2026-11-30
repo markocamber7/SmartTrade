@@ -56,6 +56,7 @@ class Settings(BaseSettings):
         default="AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,JPM,XOM,KO,SPY,QQQ,GLD,VWCE,BTCUSDT,ETHUSDT"
     )
     trading_symbols: str = "EURUSD,GBPUSD"
+    trend_push: bool = False  # Trend tab stays visible; push only for the main (Marko) strategy unless enabled
 
     @property
     def cors_origin_list(self) -> list[str]:
