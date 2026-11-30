@@ -92,3 +92,10 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - `engine/trend.py` (TSMOM po MOP 2012), `scripts/fetch_trend_data.py`, `app/services/trend.py` (noćno osvježavanje,
   push na promjenu signala), `/api/trading/trend`, kartica Trend na ekranu Trading, testovi (smjer, bez look-aheada, troškovi).
 - Rezultat: in-sample replicira rad (Sharpe 0,71), izvan uzorka 2012+ Sharpe 0,25, p = 0,17 → NEPOTVRĐENO.
+
+## Noćno traženje (krugovi 5–7) ✅
+- Krug 5 (FX, 16), krug 6 (kripto + orderflow, 24), krug 7 (16): 0 prolaza; ukupno 482.
+- Binance M5 s taker-buy volumenom (`scripts/fetch_crypto_m5.py`), `lab/crypto.py` (log-cijene, troškovi 0,18 %/trade,
+  zapečaćen test 2025-01 → 2026-11, otvoren jednom), orderflow obitelji `cvd_div`, `delta_climax`, `cvd_trend`.
+- Ispravljene greške: `cvd_div` HTF cilj (cache), `cvd_trend` tražio volumen i za varijantu samo-cijena.
+- Novi modul u aplikaciji: Kripto dnevni trend (NEPOTVRĐENO), live s Binance javnih podataka.

@@ -645,13 +645,15 @@ def detect_cvd_trend(ctx: Context, p: dict) -> list[Setup]:
     """Price trend and cumulative-delta trend (30 bars) start agreeing -> follow, 2 ATR stop, trailing exit."""
     tf = p["tf"]
     b = ctx.bars[tf]
+    use_cvd = bool(p.get("cvd", True))
     delta = _delta(b)
     if delta is None:
-        return []
+        if use_cvd:
+            return []
+        delta = np.zeros(len(b))  # price-only variant does not need volume
     cvd = np.cumsum(delta)
     a = ctx.atr(tf, 20)
     n = int(p.get("n", 30))
-    use_cvd = bool(p.get("cvd", True))
     out = []
     prev = 0
     for i in range(n + 1, len(b)):

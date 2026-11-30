@@ -96,22 +96,66 @@ def _v(**kw) -> StrategyConfig:
 
 
 ROUND5: list[StrategyConfig] = [
-    _v(zones="dw"), _v(zones="h4"), _v(zones="h1"), _v(confl=2), _v(entry="market"), _v(stop="zone"),
-    _v(min_rr=3.0), _v(min_risk_mult=6.0), _v(session="zg_am"), _v(session="zg_ny"), _v(one_per_day=True),
-    _v(smt=False), _v(tf="M15", zones="dw"), _v(tf="M15", confl=2), _v(tf="M15", stop="zone"),
+    _v(zones="dw"),
+    _v(zones="h4"),
+    _v(zones="h1"),
+    _v(confl=2),
+    _v(entry="market"),
+    _v(stop="zone"),
+    _v(min_rr=3.0),
+    _v(min_risk_mult=6.0),
+    _v(session="zg_am"),
+    _v(session="zg_ny"),
+    _v(one_per_day=True),
+    _v(smt=False),
+    _v(tf="M15", zones="dw"),
+    _v(tf="M15", confl=2),
+    _v(tf="M15", stop="zone"),
     _v(tf="M15", stop="zone", min_rr=3.0),
 ]  # 16
 
 # ---- Round 6 (crypto, Binance M5 with taker-buy volume = order flow). Evaluated with lab.crypto.
 ROUND6: list[StrategyConfig] = (
-    grid("ict_marko", tf=["M5", "M15"], zones=["all", "dw"], session=["zg"], exit=["htf_liq"], be=[False],
-         market=["crypto"])  # A: Marko v2 ported (SMT = BTC vs ETH)
-    + grid("ict_marko", tf=["M5", "M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False],
-           of=["delta_cisd", "delta_div"], market=["crypto"])  # B: + order-flow confirmation
-    + grid("ict_marko", tf=["M15"], zones=["dw"], session=["zg"], exit=["htf_liq"], be=[False],
-           of=["delta_cisd", "delta_div"], market=["crypto"])
-    + grid("ict_marko", tf=["M5", "M15"], zones=["dw"], session=["zg"], exit=["htf_liq"], be=[False],
-           min_risk_mult=[6.0], of=["none", "delta_div"], market=["crypto"])  # C: direction suggested by FX round 5
+    grid(
+        "ict_marko",
+        tf=["M5", "M15"],
+        zones=["all", "dw"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        market=["crypto"],
+    )  # A: Marko v2 ported (SMT = BTC vs ETH)
+    + grid(
+        "ict_marko",
+        tf=["M5", "M15"],
+        zones=["all"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd", "delta_div"],
+        market=["crypto"],
+    )  # B: + order-flow confirmation
+    + grid(
+        "ict_marko",
+        tf=["M15"],
+        zones=["dw"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd", "delta_div"],
+        market=["crypto"],
+    )
+    + grid(
+        "ict_marko",
+        tf=["M5", "M15"],
+        zones=["dw"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        min_risk_mult=[6.0],
+        of=["none", "delta_div"],
+        market=["crypto"],
+    )  # C: direction suggested by FX round 5
     + grid("cvd_div", tf=["M5", "M15"], session=["all"], exit=["rr2", "htf_liq"], be=[False])  # D1
     + grid("delta_climax", tf=["M5", "M15"], session=["all"], exit=["rr1.5", "rr2"], be=[False])  # D2
     + grid("cvd_trend", tf=["H1", "H4"], exit=["trail"], be=[False])  # D3
@@ -124,14 +168,49 @@ ICT_MARKO_CRYPTO = StrategyConfig(
 ROUND7: list[StrategyConfig] = (
     grid("cvd_trend", tf=["H4", "D"], n=[15, 30, 60], cvd=[True, False], exit=["trail"], be=[False])  # 12 (n=30/H4/cvd
     # duplicates a round-6 config by definition -> same id is skipped by all_configs_through)
-    + grid("ict_marko", tf=["M15"], zones=["h4h1"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
-           market=["crypto"])
-    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
-           confl=[2], market=["crypto"])
-    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
-           one_per_day=[True], market=["crypto"])
-    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
-           smt=[False], market=["crypto"])
+    + grid(
+        "ict_marko",
+        tf=["M15"],
+        zones=["h4h1"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd"],
+        market=["crypto"],
+    )
+    + grid(
+        "ict_marko",
+        tf=["M15"],
+        zones=["all"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd"],
+        confl=[2],
+        market=["crypto"],
+    )
+    + grid(
+        "ict_marko",
+        tf=["M15"],
+        zones=["all"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd"],
+        one_per_day=[True],
+        market=["crypto"],
+    )
+    + grid(
+        "ict_marko",
+        tf=["M15"],
+        zones=["all"],
+        session=["zg"],
+        exit=["htf_liq"],
+        be=[False],
+        of=["delta_cisd"],
+        smt=[False],
+        market=["crypto"],
+    )
 )
 
 ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3, 4: ROUND4, 5: ROUND5, 6: ROUND6, 7: ROUND7}

@@ -42,6 +42,7 @@ register("run_trading_engine", "app.services.trading.run_live_engine")
 register("run_scanner", "app.services.scanner.run_scanner_and_notify")
 register("dca_reminders", "app.services.portfolio.send_dca_reminders")
 register("trend_refresh", "app.services.trend.refresh_and_notify")
+register("crypto_trend", "app.services.crypto_trend.run_and_notify")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -64,13 +65,25 @@ async def trend_refresh(ctx: dict) -> Any:
     return await _job(JOBS["trend_refresh"])
 
 
+async def crypto_trend(ctx: dict) -> Any:
+    return await _job(JOBS["crypto_trend"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
 
 class WorkerSettings:
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
-    functions = [refresh_quotes, refresh_news, run_trading_engine, run_scanner, dca_reminders, trend_refresh]
+    functions = [
+        refresh_quotes,
+        refresh_news,
+        run_trading_engine,
+        run_scanner,
+        dca_reminders,
+        trend_refresh,
+        crypto_trend,
+    ]
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
         cron(refresh_news, minute=set(range(2, 60, 10)), run_at_startup=True),
@@ -78,4 +91,5 @@ class WorkerSettings:
         cron(run_scanner, minute={17}, run_at_startup=True),
         cron(dca_reminders, hour={8}, minute={5}),
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
+        cron(crypto_trend, hour={0}, minute={11}),
     ]

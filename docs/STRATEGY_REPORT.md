@@ -216,3 +216,41 @@ Pontiff (2016): objavljene strategije nakon objave zarađuju manje. Ograničenje
 samo 18 tržišta (fondovi koriste 50–100+ futuresa).
 
 U aplikaciji: modul **Trend** prikazuje mjesečne signale s oznakom NEPOTVRĐENO i ovom statistikom.
+
+---
+
+# Noćno traženje (krugovi 5–7) — rezultat
+
+**Ukupno 482 konfiguracije u 7 krugova (FX + kripto s orderflowom) — nijedna nije prošla predregistrirani kriterij.**
+
+| Krug | Što | Konfiguracija | Prolaz |
+|---|---|---|---|
+| 5 | 16 preformulacija Markove v2 na FX-u (zone, konfluencija, stop, RR, sesija, SMT…) | 16 | 0 |
+| 6 | Kripto (BTC/ETH M5, stvarna taker-buy delta): Markova v2, v2 + orderflow, čisti orderflow (CVD divergencija, delta apsorpcija, CVD trend) | 24 | 0 |
+| 7 | Trend cijene vs. cijene + CVD na H4/D; v2 + delta varijante | 16 | 0 |
+
+Što smo naučili (train + val):
+- Markova v2 na FX-u: jedino D/W zone i veći stopovi izgledaju pozitivno, ali uz premalo tradeova. SMT i limit ulaz
+  pomažu (bez njih je lošije).
+- Markova v2 na kriptu gubi (−0,18 R; na testu 2025–26 −0,78 R).
+- Orderflow (CVD, delta) **nije** pomogao ni kao filtar ni kao samostalna strategija; čisti orderflow fade-ovi gube
+  0,25–0,35 R po tradeu.
+- Najbolje je **dnevni trend na BTC/ETH** (cijena vs. prije 60 dana, SL 2×ATR, trailing 3×ATR) — bez orderflowa.
+
+## Zapečaćeni kripto test 2025-01 → 2026-11 (otvoren jednom, deskriptivno)
+
+| Konfiguracija | n | Ø R | p | Prolaz |
+|---|---|---|---|---|
+| Markova v2 na kriptu (M5) | 125 | −0,78 | 1,00 | ne |
+| **Dnevni trend, 60 dana** | 22 | **+1,28** | 0,003 | **ne** (n < 30 po coinu) |
+| Dnevni trend, 30 dana | 39 | +0,55 | 0,027 | ne (p > 0,05/3) |
+
+**Dnevni trend 60 d, cijelo razdoblje 2020–2026:** 87 tradeova, win 53 %, Ø dobitak +2,00 R, Ø gubitak −0,75 R,
+**Ø +0,70 R po tradeu**, 95 % CI [+0,31; +1,11]; uz 1 % rizika po tradeu ≈ +61 % ukupno (bez slaganja). Po ćelijama:
+BTC 2020–23 +0,97 R (24), ETH 2020–23 +0,52 R (23), BTC 2024 −0,36 R (11), ETH 2024 +0,22 R (7),
+BTC test +1,19 R (12), ETH test +1,39 R (10).
+
+**Iskreno:** to je najbolji nalaz cijelog rada i pozitivan je izvan uzorka, ali (a) odabran je kao najbolji od 482,
+(b) ima malo tradeova (~12 godišnje po coinu), (c) 2024. je na BTC-u bila negativna. Po pravilima zadanim unaprijed
+**nije dokazan**. Slaže se s literaturom o trend-followingu (vremenski momentum). Aplikacija ga prikazuje kao
+**NEPOTVRĐENO** (Trading → Kripto trend (D)) sa svim brojkama; pravi dokaz bit će forward test na novim podacima.

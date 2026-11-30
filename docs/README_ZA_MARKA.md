@@ -95,6 +95,16 @@ osvježavanje svaki dan, push kad se signal promijeni.
 Replicira rad, ali **nakon objave nije statistički dokazano profitabilna** → NEPOTVRĐENO. Detalji: `STRATEGY_REPORT.md`.
 Podatke osvježava `python scripts/fetch_trend_data.py` (ili worker svaku noć).
 
+### Noćno traženje (dok si spavao) — rezultat
+- Probao sam **56 novih konfiguracija** (ukupno 482): tvoja v2 preformulirana na 16 načina, dodan **orderflow**
+  (stvarna taker-buy delta s Binancea, BTC/ETH), čiste orderflow strategije i trend na kriptu. Sve predregistrirano.
+- **Nijedna nije dokazano profitabilna** po pravilima zadanim unaprijed. Orderflow nije pomogao.
+- **Najbolji nalaz: dnevni trend na BTC i ETH** (long ako je cijena viša nego prije 60 dana, short ako je niža;
+  SL 2×ATR, trailing 3×ATR): 2020–2026 **87 tradeova, win 53 %, Ø +0,70 R po tradeu**, pozitivan i na zapečaćenom
+  testu 2025–26 (+1,28 R, ali samo 22 tradea). Oznaka NEPOTVRĐENO dok ga forward test ne potvrdi.
+- U aplikaciji: Trading → **Kripto trend (D)** — trenutna pozicija, zadnji tradeovi i statistika; push kad se otvori novi trade.
+  Radi sa stvarnim Binance cijenama bez ključa.
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

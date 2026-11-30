@@ -13,7 +13,7 @@ _INTERVALS = {"1m": "1m", "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1d"
 
 class BinanceProvider(MarketDataProvider):
     name = "binance"
-    base_url = "https://api.binance.com"
+    base_url = "https://data-api.binance.vision"  # Binance public market-data endpoint (read-only)
     throttle = Throttle(0.25)  # far below the public weight limits
 
     def __init__(self, client: httpx.Client | None = None) -> None:

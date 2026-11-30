@@ -83,3 +83,10 @@ def trend(_: User = Depends(current_user)) -> dict:
     from app.services import trend as trend_service
 
     return trend_service.view()
+
+
+@router.get("/crypto-trend")
+def crypto_trend(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services import crypto_trend as ct
+
+    return ct.view(db)

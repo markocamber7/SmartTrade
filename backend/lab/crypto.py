@@ -1,8 +1,8 @@
 """Crypto lab (Binance M5 with taker-buy volume). Own time split and a sealed test period.
 
-    python -m lab.crypto search --round 6 [--dataset real]
-    python -m lab.crypto evaluate --through 6
-    python -m lab.crypto test --ids a,b,c --reason "..."
+python -m lab.crypto search --round 6 [--dataset real]
+python -m lab.crypto evaluate --through 6
+python -m lab.crypto test --ids a,b,c --reason "..."
 """
 
 from __future__ import annotations
@@ -133,16 +133,29 @@ def evaluate(through: int, n_total: int) -> dict[str, Any]:
                 if sm["n"] < MIN_TRADES or (sm["mean_r"] or 0) <= 0:
                     basic = False
         pooled = np.concatenate([np.array(res[s].get(p, [])) for s in SYMBOLS for p in ("train", "val")])
-        rows.append({"id": cid, "label": cfgs[cid].label, "basic_pass": basic, "pooled": summarize(pooled),
-                     "p": p_value_positive_mean(pooled) if len(pooled) else 1.0, "cells": cells})
+        rows.append(
+            {
+                "id": cid,
+                "label": cfgs[cid].label,
+                "basic_pass": basic,
+                "pooled": summarize(pooled),
+                "p": p_value_positive_mean(pooled) if len(pooled) else 1.0,
+                "cells": cells,
+            }
+        )
     # FDR over ALL configurations tried so far (FX + crypto): pad with p=1 for the FX ones (they all failed)
     ps = [r["p"] for r in rows] + [1.0] * max(0, n_total - len(rows))
     rej, adj = benjamini_hochberg(ps, 0.05)
     for r, a, j in zip(rows, adj[: len(rows)], rej[: len(rows)], strict=True):
         r["p_bh"], r["passes"] = float(a), bool(r["basic_pass"] and j)
     rows.sort(key=lambda r: (not r["passes"], -(r["pooled"]["ci"][0] if r["pooled"]["ci"][0] is not None else -9)))
-    out = {"n_crypto": len(rows), "n_total": n_total, "n_basic": sum(r["basic_pass"] for r in rows),
-           "n_pass": sum(r["passes"] for r in rows), "rows": rows}
+    out = {
+        "n_crypto": len(rows),
+        "n_total": n_total,
+        "n_basic": sum(r["basic_pass"] for r in rows),
+        "n_pass": sum(r["passes"] for r in rows),
+        "rows": rows,
+    }
     (OUT / f"eval_crypto_through{through}.json").write_text(json.dumps(out, indent=1))
     return out
 
@@ -163,8 +176,14 @@ def test(ids: list[str], reason: str) -> None:
         pooled = np.concatenate([np.array(res[cid][s].get("test", [])) for s in SYMBOLS])
         p = p_value_positive_mean(pooled) if len(pooled) else 1.0
         ok = all(cells[s]["n"] >= MIN_TRADES and (cells[s]["mean_r"] or 0) > 0 for s in SYMBOLS) and p < 0.05 / len(ids)
-        out[cid] = {"label": cfgs[cid].label, "cells": cells, "pooled": summarize(pooled), "p": p, "passes_test": ok,
-                    "r": {s: res[cid][s].get("test", []) for s in SYMBOLS}}
+        out[cid] = {
+            "label": cfgs[cid].label,
+            "cells": cells,
+            "pooled": summarize(pooled),
+            "p": p,
+            "passes_test": ok,
+            "r": {s: res[cid][s].get("test", []) for s in SYMBOLS},
+        }
         print(cid, cfgs[cid].label, "PASS" if ok else "FAIL", out[cid]["pooled"]["n"], out[cid]["pooled"]["mean_r"], p)
     (OUT / "crypto_test_results.json").write_text(json.dumps(out, indent=1))
 
@@ -185,12 +204,17 @@ def main() -> None:
         search(a.round, a.workers)
     elif a.cmd == "evaluate":
         out = evaluate(a.through, len(all_configs_through(a.through)))
-        print(f"crypto: {out['n_crypto']} configs (FDR over {out['n_total']}), basic {out['n_basic']}, pass {out['n_pass']}")
+        print(
+            f"crypto: {out['n_crypto']} configs (FDR over {out['n_total']}), "
+            f"basic {out['n_basic']}, pass {out['n_pass']}"
+        )
         for r in out["rows"][:12]:
             ps = r["pooled"]
-            print(f"  {'PASS' if r['passes'] else '    '} {'B' if r['basic_pass'] else ' '} {r['label'][:100]:100s} "
-                  f"n={ps['n']:5d} m={ps['mean_r'] or 0:+.3f} CI=[{ps['ci'][0] or 0:+.3f},{ps['ci'][1] or 0:+.3f}] "
-                  f"p={r['p']:.4f} pBH={r['p_bh']:.3f}")
+            print(
+                f"  {'PASS' if r['passes'] else '    '} {'B' if r['basic_pass'] else ' '} {r['label'][:100]:100s} "
+                f"n={ps['n']:5d} m={ps['mean_r'] or 0:+.3f} CI=[{ps['ci'][0] or 0:+.3f},{ps['ci'][1] or 0:+.3f}] "
+                f"p={r['p']:.4f} pBH={r['p_bh']:.3f}"
+            )
     else:
         test(a.ids.split(","), a.reason)
 

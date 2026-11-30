@@ -4,6 +4,7 @@ import { CandleChart, type Marker, type PriceLevel, type Zone } from "../compone
 import { Card, DemoBadge, Disclaimer, Loading, NoData, TopBar, UnverifiedBadge } from "../components/ui";
 import { api } from "../lib/api";
 import { TrendPanel } from "../components/TrendPanel";
+import { CryptoTrendPanel } from "../components/CryptoTrendPanel";
 import { fmtNum, fmtTime } from "../lib/format";
 import type { CandlePoint } from "../lib/types";
 
@@ -146,15 +147,16 @@ function HistoryChart({ idx }: { idx: number }) {
 }
 
 export default function Trading() {
-  const [mode, setMode] = useState<"day" | "trend">("day");
+  const [mode, setMode] = useState<"day" | "trend" | "crypto">("day");
   return (
     <>
       <TopBar title="Trading" sub="Signali · bez automatskog izvršavanja" />
       <div className="tabs">
         <button className={`tab ${mode === "day" ? "active" : ""}`} onClick={() => setMode("day")}>Day trading (M5)</button>
+        <button className={`tab ${mode === "crypto" ? "active" : ""}`} onClick={() => setMode("crypto")}>Kripto trend (D)</button>
         <button className={`tab ${mode === "trend" ? "active" : ""}`} onClick={() => setMode("trend")}>Trend (mjesečno)</button>
       </div>
-      {mode === "day" ? <DayTrading /> : <TrendPanel />}
+      {mode === "day" ? <DayTrading /> : mode === "crypto" ? <CryptoTrendPanel /> : <TrendPanel />}
     </>
   );
 }
