@@ -613,9 +613,6 @@ def detect_cvd_div(ctx: Context, p: dict) -> list[Setup]:
             out.append(Setup(i, 1, "market", float(b.c[i]), float(b.l[i]), phases={"order_ready": i}))
         elif b.h[i] > hi20[i] and cvd[i] < chi[i] and b.c[i] < b.h[i] - 0.5 * rng:
             out.append(Setup(i, -1, "market", float(b.c[i]), float(b.h[i]), phases={"order_ready": i}))
-    if p.get("exit") == "htf_liq":
-        for st in out:
-            st.target_hint = htf_liquidity_target(ctx, tf, st.i, st.direction, st.entry, abs(st.entry - st.stop))
     return out
 
 
@@ -653,11 +650,13 @@ def detect_cvd_trend(ctx: Context, p: dict) -> list[Setup]:
         return []
     cvd = np.cumsum(delta)
     a = ctx.atr(tf, 20)
-    n = 30
+    n = int(p.get("n", 30))
+    use_cvd = bool(p.get("cvd", True))
     out = []
     prev = 0
     for i in range(n + 1, len(b)):
-        pr, fl = b.c[i] - b.c[i - n], cvd[i] - cvd[i - n]
+        pr = b.c[i] - b.c[i - n]
+        fl = (cvd[i] - cvd[i - n]) if use_cvd else pr
         state = 1 if pr > 0 and fl > 0 else -1 if pr < 0 and fl < 0 else 0
         if state != 0 and state != prev and not np.isnan(a[i]):
             out.append(

@@ -120,7 +120,21 @@ ICT_MARKO_CRYPTO = StrategyConfig(
     "ict_marko", dict(tf="M5", zones="all", session="zg", exit="htf_liq", be=False, market="crypto")
 )
 
-ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3, 4: ROUND4, 5: ROUND5, 6: ROUND6}
+# ---- Round 7 (final crypto round; directions from round-6 train+val only)
+ROUND7: list[StrategyConfig] = (
+    grid("cvd_trend", tf=["H4", "D"], n=[15, 30, 60], cvd=[True, False], exit=["trail"], be=[False])  # 12 (n=30/H4/cvd
+    # duplicates a round-6 config by definition -> same id is skipped by all_configs_through)
+    + grid("ict_marko", tf=["M15"], zones=["h4h1"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
+           market=["crypto"])
+    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
+           confl=[2], market=["crypto"])
+    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
+           one_per_day=[True], market=["crypto"])
+    + grid("ict_marko", tf=["M15"], zones=["all"], session=["zg"], exit=["htf_liq"], be=[False], of=["delta_cisd"],
+           smt=[False], market=["crypto"])
+)
+
+ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3, 4: ROUND4, 5: ROUND5, 6: ROUND6, 7: ROUND7}
 
 
 def all_configs_through(round_no: int) -> list[StrategyConfig]:

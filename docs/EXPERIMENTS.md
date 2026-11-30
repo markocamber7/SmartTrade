@@ -226,3 +226,17 @@ bez `test` naredbe, koja se izvršava jednom). SMT par = BTC ↔ ETH. Sesija 09�
 **Kriterij:** BTC i ETH × train i val: n ≥ 30 i Ø R > 0; BH-FDR q = 0,05 preko **svih 466** konfiguracija.
 **Test:** do 3 kandidata koja prođu (rangirano po donjoj granici CI); ako nijedna ne prođe, deskriptivno
 `ICT_MARKO` na kripto + 2 najbolje po donjoj granici CI. Prolaz testa: oba coina n ≥ 30, Ø R > 0, p < 0,05/k.
+
+## Krug 6 — ishod
+0 prolaza (kumulativno 466). Ispravak greške: `cvd_div` s izlazom na HTF likvidnost dijelio je predmemoriranu
+detekciju s RR-2 varijantom pa cilj nije bio postavljen (0 tradeova); cilj se sada računa u završnom koraku, krug je
+ponovljen s istim definicijama, rezultat isti (0 prolaza). Na train+val najbliže nuli: `cvd_trend` H4 (+0,09 R,
+n = 615, p = 0,08; BTC train −0,01) i `ICT_MARKO` M15 + `delta_cisd` (−0,01 R; ETH train +0,26, BTC −0,14).
+Čisti orderflow fade-ovi (`cvd_div`, `delta_climax`) gube ~0,25–0,35 R.
+
+## Krug 7 — zadnji (predregistracija; 16 konfiguracija, kumulativno 482)
+- `cvd_trend` na H4 i D × lookback {15, 30, 60} × {s CVD potvrdom, samo cijena} — provjerava donosi li orderflow išta
+  preko običnog trenda (konfiguracija H4/30/CVD je ista pravila kao u krugu 6 i broji se ponovo, konzervativno). 12
+- `ICT_MARKO` M15 + `delta_cisd` na kripto: samo H4/H1 zone; konfluencija ≥ 2; jedan trade dnevno; bez SMT-a. 4
+
+Nakon kruga 7 traženje se zatvara i kripto test (2025-01 → 2026-11) otvara se jednom po pravilu iz kruga 6.

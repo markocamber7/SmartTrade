@@ -263,6 +263,8 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
                 continue
         elif exit_mode in ("crt", "mid", "htf_liq"):
             target = s.target_hint
+            if target is None and exit_mode == "htf_liq":  # families that do not set it themselves
+                target = F.htf_liquidity_target(ctx, tf, s.i, s.direction, s.entry, risk)
             min_rr = float(s.meta.get("min_rr", 2.0)) if exit_mode == "htf_liq" else 1.0
             if target is None or (target - s.entry) * s.direction < min_rr * risk - 1e-12:
                 continue
