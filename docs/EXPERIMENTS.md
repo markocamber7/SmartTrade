@@ -240,3 +240,13 @@ n = 615, p = 0,08; BTC train −0,01) i `ICT_MARKO` M15 + `delta_cisd` (−0,01 
 - `ICT_MARKO` M15 + `delta_cisd` na kripto: samo H4/H1 zone; konfluencija ≥ 2; jedan trade dnevno; bez SMT-a. 4
 
 Nakon kruga 7 traženje se zatvara i kripto test (2025-01 → 2026-11) otvara se jednom po pravilu iz kruga 6.
+
+## Krug 7 — ishod i odabir za kripto test (prije otvaranja)
+0 prolaza; ukupno **482 konfiguracije, 0 prolaza** (ni osnovni kriterij ni FDR). Orderflow (CVD) nije pomogao: trend
+same cijene na D svijećama bio je bolji od iste verzije s CVD potvrdom.
+
+Po pravilu "nijedna ne prođe → deskriptivno" kripto test (2025-01-01 → 2026-11) otvara se **jednom** za:
+1. `ict_marko(…, market=crypto, tf=M5, zones=all)` — Markova v2 prenesena na kripto,
+2. `cvd_trend(cvd=False, n=60, tf=D)` i 3. `cvd_trend(cvd=False, n=30, tf=D)` — najviša donja granica 95 % CI na
+   train+val (n po ćeliji < 30, dakle ni oni nisu kandidati koji prolaze).
+Ishod ne može potvrditi strategiju; prijavljuje se kao opis.
