@@ -157,3 +157,30 @@ traži podatke koje još nitko nije gledao (npr. 2026).
 2025 (već viđena) −0,29 R (n = 127); win ~18 %, planirani RR ~1 : 4,7; bruto +0,006 R. Uzročnost provjerena testom
 `tests/test_marko_causal.py` (signal se reproducira iz podataka zatvorenih do trenutka odluke). Aplikacija isporučuje
 `ICT_MARKO` kao NEPOTVRĐENO (`python -m lab.ship ict_marko-a09ab598`).
+
+---
+
+# Trend modul — predregistracija (prije preuzimanja podataka)
+
+Na Markov zahtjev ("nađi dokazano profitabilnu strategiju") odabrana je strategija s najjačim javnim dokazima:
+**time-series momentum** (Moskowitz, Ooi & Pedersen, *Journal of Financial Economics* 2012; Hurst, Ooi & Pedersen 2017,
+67 tržišta od 1880.). Implementiraju se **pravila iz rada, bez ikakvog podešavanja** — zato nema traženja ni korekcije
+za višestruko testiranje (testira se točno 1 konfiguracija).
+
+**Pravila (MOP 2012):**
+- Svaki mjesec, za svako tržište: signal = predznak povrata zadnjih 12 mjeseci (long ako > 0, short ako < 0).
+- Veličina pozicije = 40 % / σ, gdje je σ ex-ante godišnja volatilnost (EWMA dnevnih povrata, centar mase 60 dana,
+  ×√261), poznata na kraju mjeseca. Portfelj = prosjek preko dostupnih tržišta (jednak rizik).
+- Rebalans na zadnji trgovinski dan u mjesecu; povrat se računa od sljedećeg dana (bez gledanja u budućnost).
+
+**Podaci (besplatni, javni):** FRED (St. Louis Fed) dnevne cijene — 9 valuta prema USD, Nasdaq Composite, Nikkei 225,
+WTI, Brent, prirodni plin, sintetički povrat 10-g. i 2-g. US obveznice iz prinosa (trajanje 8 / 1,9); Binance BTC i ETH.
+Ograničenje: spot/indeks cijene, ne futuresi — nema carryja ni dividendi (to strategiji uglavnom šteti, ne pomaže).
+
+**Troškovi** na promet |Δpozicija|: valute 2 bp, indeksi 5 bp, obveznice 3 bp, energija 10 bp, kripto 15 bp.
+
+**Test:** in-sample (replikacija razdoblja iz rada) do 2011-12-31; **izvan uzorka = 2012-01 do zadnjeg podatka**
+(nakon objave rada; nitko ga nije koristio za odabir pravila). Kriterij prolaza (unaprijed): prosječni mjesečni povrat
+portfelja nakon troškova u razdoblju 2012+ > 0 s jednostranim p < 0,05. Prijavljuje se: godišnji prinos i volatilnost,
+Sharpe (95 % bootstrap CI), najveći pad, udio pozitivnih mjeseci, i za usporedbu kupi-i-drži istih tržišta.
+Rezultat se prijavljuje kakav god bio.
