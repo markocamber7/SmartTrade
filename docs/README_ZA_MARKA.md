@@ -82,6 +82,19 @@ TP sljedeća HTF likvidnost (RR ≥ 2), 09–16, drži preko noći. Uz 1 % rizik
 Bruto (bez troškova) je na nuli (+0,006 R) — najbliže od svega testiranog, ali troškovi je guraju u minus.
 Aplikacija sada prikazuje **ovu** verziju (NEPOTVRĐENO). Detalji: `STRATEGY_REPORT.md` → Krug 4.
 
+### Dodatak: Trend modul (strategija s najjačim javnim dokazima)
+Trading → kartica **Trend (mjesečno)**. Pravila iz objavljenog rada (Moskowitz, Ooi & Pedersen 2012), bez
+podešavanja, 18 tržišta (valute, Nasdaq, Nikkei, nafta, plin, US obveznice, BTC, ETH), besplatni podaci (FRED, Binance),
+osvježavanje svaki dan, push kad se signal promijeni.
+
+| Razdoblje | Sharpe | p | Godišnje uz 10 % volatilnosti | Max pad |
+|---|---|---|---|---|
+| 1950–2011 (razdoblje iz rada) | 0,71 | < 0,0001 | 6,8 % | 33 % |
+| **2012–2026 (nakon objave, pravi test)** | 0,25 | 0,17 | 2,0 % | 25 % |
+
+Replicira rad, ali **nakon objave nije statistički dokazano profitabilna** → NEPOTVRĐENO. Detalji: `STRATEGY_REPORT.md`.
+Podatke osvježava `python scripts/fetch_trend_data.py` (ili worker svaku noć).
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

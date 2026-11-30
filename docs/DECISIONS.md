@@ -69,3 +69,9 @@ Odluke donesene u autonomnom radu, s razlogom.
   mapiranje CIK-a i User-Agent s kontaktom; Finnhub pokriva potrebne omjere jednim pozivom).
 - **Pravila preporuke** (fiksna, objašnjiva): KUPNJA ako su oba rezultata ≥ 60; PRODAJA ako su oba ≤ 40; za ETF,
   kripto i zlato samo tehnika (≥ 65 / ≤ 35); inače DRŽI. Ovo nije backtestirana strategija i UI to ne tvrdi.
+
+## Trend modul
+- Izvori: FRED CSV (bez ključa) i Binance javni podaci. Stooq je odbačen jer traži JavaScript provjeru (ne zaobilazi se).
+- Sirovi podaci su u `data/raw/trend/` (nije u gitu: Nasdaq/Nikkei imaju vlasnička prava); skripta ih skida ponovo.
+- Obveznice: sintetički višak povrata iz prinosa (trajanje 8 / 1,9 g., minus 3-mj. T-bill). WTI dan s negativnom cijenom
+  (travanj 2020.) ima povrat 0 (nije definiran) — jedino odstupanje od predregistracije, zabilježeno ovdje.

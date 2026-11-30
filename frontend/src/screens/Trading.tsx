@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { CandleChart, type Marker, type PriceLevel, type Zone } from "../components/CandleChart";
 import { Card, DemoBadge, Disclaimer, Loading, NoData, TopBar, UnverifiedBadge } from "../components/ui";
 import { api } from "../lib/api";
+import { TrendPanel } from "../components/TrendPanel";
 import { fmtNum, fmtTime } from "../lib/format";
 import type { CandlePoint } from "../lib/types";
 
@@ -145,6 +146,20 @@ function HistoryChart({ idx }: { idx: number }) {
 }
 
 export default function Trading() {
+  const [mode, setMode] = useState<"day" | "trend">("day");
+  return (
+    <>
+      <TopBar title="Trading" sub="Signali · bez automatskog izvršavanja" />
+      <div className="tabs">
+        <button className={`tab ${mode === "day" ? "active" : ""}`} onClick={() => setMode("day")}>Day trading (M5)</button>
+        <button className={`tab ${mode === "trend" ? "active" : ""}`} onClick={() => setMode("trend")}>Trend (mjesečno)</button>
+      </div>
+      {mode === "day" ? <DayTrading /> : <TrendPanel />}
+    </>
+  );
+}
+
+function DayTrading() {
   const ov = useQuery({ queryKey: ["trading-ov"], queryFn: () => api<{ strategy: Strategy; symbols: string[] }>("/api/trading/overview") });
   const sig = useQuery({ queryKey: ["trading-signals"], queryFn: () => api<{ items: { id: number; symbol: string; direction: string; phase: string; entry: number; stop: number; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; validated: boolean; created_at: string }[] }>("/api/trading/signals"), refetchInterval: 60_000 });
   const [period, setPeriod] = useState<string>("");
@@ -155,7 +170,6 @@ export default function Trading() {
 
   return (
     <>
-      <TopBar title="Trading" sub="Day trading signali · bez automatskog izvršavanja" />
       {ov.isLoading ? <Loading /> : null}
       {s ? (
         <Card>

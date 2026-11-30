@@ -76,3 +76,10 @@ def history_chart(idx: int, _: User = Depends(current_user)) -> dict:
     if out.get("status") != "ok" and "trade" not in out and out.get("message") is None:
         raise HTTPException(404, "Nema tradea")
     return out
+
+
+@router.get("/trend")
+def trend(_: User = Depends(current_user)) -> dict:
+    from app.services import trend as trend_service
+
+    return trend_service.view()

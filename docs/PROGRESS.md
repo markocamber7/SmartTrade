@@ -86,3 +86,9 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - DA/NE intervju → nova obitelj `ict_marko` (W/D/H4/H1 FVG zone, tjedne svijeće, sweep + SMT + CISD, limit ulaz,
   HTF likvidnost kao TP), test uzročnosti, statistika uz 1 % rizika, aplikacija isporučuje v2 (NEPOTVRĐENO);
   live servis dohvaća dnevne svijeće za W/D zone i povezuje EURUSD/GBPUSD za SMT.
+
+## Dodatak — Trend modul ✅
+- Okruženje: dopušteni `fred.stlouisfed.org` i `data-api.binance.vision` (Stooq odbačen: ima zaštitu protiv botova).
+- `engine/trend.py` (TSMOM po MOP 2012), `scripts/fetch_trend_data.py`, `app/services/trend.py` (noćno osvježavanje,
+  push na promjenu signala), `/api/trading/trend`, kartica Trend na ekranu Trading, testovi (smjer, bez look-aheada, troškovi).
+- Rezultat: in-sample replicira rad (Sharpe 0,71), izvan uzorka 2012+ Sharpe 0,25, p = 0,17 → NEPOTVRĐENO.

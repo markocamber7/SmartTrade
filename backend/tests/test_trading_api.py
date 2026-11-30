@@ -27,3 +27,9 @@ def test_live_engine_job_runs_and_stores_signals(client):
 def test_history_endpoint(client):
     d = client.get("/api/trading/history?limit=5").json()
     assert "total" in d and len(d["items"]) <= 5
+
+
+def test_trend_endpoint(client):
+    d = client.get("/api/trading/trend").json()
+    assert d["validated"] is False and "nije financijski savjet" in d["disclaimer"]
+    assert d["status"] in ("ok", "no_data")
