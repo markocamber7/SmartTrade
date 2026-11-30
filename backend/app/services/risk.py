@@ -224,7 +224,7 @@ def score_risk(
     core = [f for f in factors if f.key in ("volatility", "drawdown") and f.points is not None]
     if not core:
         return RiskScore(None, None, factors, "Nema dovoljno podataka za ocjenu rizika.")
-    score = sum(f.points * w for f, w in scored) / sum(w for _, w in scored)  # type: ignore[operator]
+    score = sum(float(f.points or 0) * w for f, w in scored) / sum(w for _, w in scored)
     idx = 0 if score < 0.5 else 1 if score < 1.25 else 2
     if any(f.points == 2 for f in core):
         idx = max(idx, 1)  # a single extreme core factor can never be "low risk"

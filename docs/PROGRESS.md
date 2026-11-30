@@ -10,3 +10,12 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - PWA kostur: manifest, ikone, service worker (cache ljuske + push), 5 ekrana s donjom navigacijom.
 - CI: ruff, ruff format, mypy, alembic na TimescaleDB, pytest; ESLint, tsc, vitest, build.
 - Provjereno: `make up` digne svih 5 servisa (api healthy, hypertable postoji), `pytest` zelen, frontend lint/typecheck/build zeleni.
+
+## M1 — podaci i Pregled ✅
+- `MarketDataProvider` sučelje + adapteri: Binance, Twelve Data, OANDA (bid, samo zatvorene svijeće), Demo.
+- Svijeće u `candles` (hypertable), upsert, worker posao `refresh_quotes` svakih 5 min.
+- API: `/api/watchlist`, `/api/instruments/{s}`, `/api/candles/{s}`, `/api/favorites` (na serveru), `/api/sources`.
+- Ocjena rizika s objašnjenjem po faktoru (`app/services/risk.py`).
+- UI: Pregled (filtri, zvjezdica, rizik, sparkline, DEMO oznake), Detalji (graf svijeća, objašnjenje rizika), Postavke.
+- Provjereno: testovi (mock HTTP) pokazuju "nema podataka" kad izvor padne; u ovom okruženju Binance je blokiran
+  pa kripto stvarno prikazuje "nema podataka", a ostalo DEMO PODACI.

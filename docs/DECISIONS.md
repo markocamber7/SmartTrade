@@ -12,3 +12,17 @@ Odluke donesene u autonomnom radu, s razlogom.
   stranični ključevi) podržava više korisnika.
 - **Docker build iza TLS proxyja**: opcionalni build secret `extra_ca` (`EXTRA_CA_FILE` u `.env`); ne ulazi u image.
 - **Vrijeme**: sve se sprema u UTC; konverzija u Europe/Zagreb / America/New_York samo na rubovima (UI, sesijski filtri).
+
+## M1 — tržišni podaci i rizik
+- **Izvori** (redoslijed): OANDA v20 practice (FX/zlato, bid svijeće, samo čitanje) → Twelve Data free (dionice, ETF,
+  zlato, FX; 8 zahtjeva/min, 800/dan — poštuje se `Throttle`) → Binance javni API (kripto, bez ključa) → Demo.
+  Alpha Vantage nije uključen: 25 zahtjeva/dan na besplatnom tieru je premalo za watchlist.
+- **DATA_MODE**: `auto` (zadano) = stvarni izvor ako je konfiguriran, inače jasno označeni demo; `live` = nikad demo
+  (kad izvor padne → "nema podataka"); `demo` = sve demo. Ako je stvarni izvor konfiguriran a padne, prikazuje se
+  "nema podataka" — **nikad** se tiho ne prelazi na demo.
+- Demo svijeće se ne spremaju u bazu (generiraju se deterministički), da se nikad ne pomiješaju sa stvarnima.
+- Neuspjeli dohvat se ne ponavlja češće od 10 min po (simbol, timeframe) — zaštita rate-limita izvora.
+- **Ocjena rizika** (dnevne svijeće): volatilnost 30 d (godišnja; prag 15 % / 35 %), najveći pad 12 mj. (15 % / 35 %),
+  korelacija sa SPY ili portfeljem (|ρ| 0,5 / 0,8), likvidnost (prosječni dnevni promet 100 M / 5 M USD).
+  Bodovi 0/1/2, težine 2/2/1/1; prosjek < 0,5 Nizak, < 1,25 Srednji, inače Visok; ekstremna volatilnost ili pad
+  ne mogu dati "Nizak". Svaki faktor ima "zašto" i "što bi je promijenilo".
