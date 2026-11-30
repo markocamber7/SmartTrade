@@ -18,7 +18,7 @@ from engine.simulator import Outcome, run_signal
 from engine.strategies.context import Context
 from engine.strategies.registry import StrategyConfig, generate_signals
 
-HTF_LIST = ["M15", "H1", "H4", "D"]
+HTF_LIST = ["M15", "H1", "H4", "D", "W"]
 
 
 @dataclass

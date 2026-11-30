@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models import TradeSignal, User
-from app.services.market import get_series
+from app.services.market import SeriesResult, get_series
 from app.services.notifier import notify
 from engine.costs import cost_for
 from engine.data import Bars, resample
@@ -72,9 +72,49 @@ def m5_context(candles, symbol: str) -> tuple[Context, pd.DataFrame]:
     m5 = df.copy()
     m5["close_time"] = m5.index + pd.Timedelta(minutes=5)
     bars = {"M5": Bars.from_frame(m5, symbol, "M5")}
-    for tf in ("M15", "H1", "H4", "D"):
+    for tf in ("M15", "H1", "H4", "D", "W"):
         bars[tf] = Bars.from_frame(resample(df, tf), symbol, tf)
     return Context(bars, cost_for(symbol)), df
+
+
+def with_daily(db: Session, ctx: Context, symbol: str) -> Context:
+    """W/D zones need months of history: replace D (and W) built from 10 days of M5 with real daily candles."""
+    res = get_series(db, symbol, "1d", 400)
+    if res.status != "ok" or len(res.candles) < 60:
+        return ctx
+    df = pd.DataFrame(
+        {
+            "open": [c.open for c in res.candles],
+            "high": [c.high for c in res.candles],
+            "low": [c.low for c in res.candles],
+            "close": [c.close for c in res.candles],
+        },
+        index=pd.DatetimeIndex([c.ts for c in res.candles]).tz_convert("UTC"),
+    )
+    d = df.copy()
+    d["close_time"] = d.index + pd.Timedelta(days=1)
+    ctx.bars["D"] = Bars.from_frame(d, symbol, "D")
+    ctx.bars["W"] = Bars.from_frame(resample(df, "W"), symbol, "W")
+    ctx._cache.clear()
+    return ctx
+
+
+def build_live_contexts(db: Session, symbols: list[str]) -> dict[str, tuple[Context | None, SeriesResult]]:
+    """Contexts for all trading symbols, linked as SMT peers (EURUSD <-> GBPUSD)."""
+    out: dict[str, tuple[Context | None, SeriesResult]] = {}
+    for symbol in symbols:
+        res = get_series(db, symbol, "5m", 3000)
+        if res.status != "ok" or len(res.candles) < 300:
+            out[symbol] = (None, res)
+            continue
+        ctx, _ = m5_context(res.candles, symbol)
+        out[symbol] = (with_daily(db, ctx, symbol), res)
+    ok = [s for s, (c, _) in out.items() if c is not None]
+    if len(ok) == 2:
+        a, b = (out[ok[0]][0], out[ok[1]][0])
+        if a is not None and b is not None:
+            a.peer, b.peer = b, a
+    return out
 
 
 def _prefix(is_demo: bool) -> str:
@@ -95,12 +135,11 @@ def run_live_engine(db: Session) -> dict:
     users = list(db.scalars(select(User)))
     s = get_settings()
     report: dict = {}
-    for symbol in [x.strip() for x in s.trading_symbols.split(",") if x.strip()]:
-        res = get_series(db, symbol, "5m", 3000)
-        if res.status != "ok" or len(res.candles) < 300:
+    syms = [x.strip() for x in s.trading_symbols.split(",") if x.strip()]
+    for symbol, (ctx, res) in build_live_contexts(db, syms).items():
+        if ctx is None:
             report[symbol] = f"nema podataka ({res.message})"
             continue
-        ctx, df = m5_context(res.candles, symbol)
         b = ctx.bars[cfg.entry_tf]
         sigs = generate_signals(ctx, cfg)
         _, outcomes = simulate(b, sigs, ctx.cost)
@@ -161,14 +200,15 @@ def run_live_engine(db: Session) -> dict:
         # phases 1-2 (before an order exists)
         state = live_state(ctx, cfg)
         for d, z in (state.get("zones") or {}).items():
-            k = f"{symbol}:zone:{int(ctx.bars[cfg.params.get('htf', 'H1')].t[z[0]])}:{d}"
+            zk = f"{z[0]}:{z[1]}" if isinstance(z[0], str) else str(int(ctx.bars[cfg.params.get("htf", "H1")].t[z[0]]))
+            k = f"{symbol}:zone:{zk}:{d}"
             for u in users:
                 notify(
                     db,
                     u,
                     "TRADING",
                     f"{_prefix(res.is_demo)}{symbol}: zona dodirnuta ({'bullish' if d > 0 else 'bearish'})",
-                    f"HTF FVG {z[2]:.5f}–{z[3]:.5f} · čeka se sweep i CISD",
+                    f"{z[0] if isinstance(z[0], str) else 'HTF'} FVG {z[2]:.5f}–{z[3]:.5f} · čeka se sweep, SMT i CISD",
                     url="/trading",
                     dedup_key=k,
                 )
@@ -195,10 +235,12 @@ def run_live_engine(db: Session) -> dict:
 
 def live_view(db: Session, symbol: str) -> dict:
     cfg = shipped_config()
-    res = get_series(db, symbol, "5m", 3000)
-    if res.status != "ok" or len(res.candles) < 300:
+    settings = get_settings()
+    syms = [x.strip() for x in settings.trading_symbols.split(",") if x.strip()]
+    ctxs = build_live_contexts(db, syms if symbol in syms else [symbol])
+    ctx, res = ctxs[symbol]
+    if ctx is None:
         return {"symbol": symbol, "status": "no_data", "message": res.message, "is_demo": res.is_demo, "candles": []}
-    ctx, _ = m5_context(res.candles, symbol)
     b = ctx.bars[cfg.entry_tf]
     state = live_state(ctx, cfg)
     sigs = generate_signals(ctx, cfg)
@@ -217,8 +259,19 @@ def live_view(db: Session, symbol: str) -> dict:
     zones = []
     htf = cfg.params.get("htf", "H1")
     for d, z in (state.get("zones") or {}).items():
+        if isinstance(z[0], str):  # ict_marko: (tf, k, bottom, top)
+            start = int(ctx.bars[z[0]].t[max(z[1] - 2, 0)])
+        else:
+            start = int(ctx.bars[htf].t[z[0]])
         zones.append(
-            {"from": int(ctx.bars[htf].t[z[0]]), "to": int(b.t[-1]), "bottom": z[2], "top": z[3], "direction": d}
+            {
+                "from": max(start, int(b.t[0])),
+                "to": int(b.t[-1]),
+                "bottom": z[2],
+                "top": z[3],
+                "direction": d,
+                "tf": z[0] if isinstance(z[0], str) else htf,
+            }
         )
     markers, levels = [], []
     for o in outs:
@@ -307,6 +360,7 @@ def strategy_overview() -> dict:
         "validated": bool(sh.get("validated")),
         "stats": sh.get("stats", {}),
         "note": sh.get("note", ""),
+        "test_is_clean": bool(sh.get("test_is_clean", True)),
         "history_count": len(history()),
     }
 

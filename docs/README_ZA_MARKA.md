@@ -69,6 +69,19 @@ Testovi: `make test` (backend 58 testova, od toga 3 spora testa ponovljivosti na
   cilj na likvidnosti i parcijalni TP ≈ 0. Ništa od toga ne daje pozitivan rezultat.
 - Puni izvještaj (dobar za završni rad): `docs/STRATEGY_REPORT.md`; predregistracija: `docs/EXPERIMENTS.md`.
 
+### Dodatak: tvoja strategija v2 (iz DA/NE intervjua)
+Najnoviji FVG na W/D/H4/H1 u trendu → ulazak u zonu → M5 sweep + SMT + CISD → limit na CISD, SL iza sweepa,
+TP sljedeća HTF likvidnost (RR ≥ 2), 09–16, drži preko noći. Uz 1 % rizika po tradeu:
+
+| | n | Win | RR | Ø R | Račun |
+|---|---|---|---|---|---|
+| 2022–23 | 242 | 19,8 % | 1 : 4,6 | −0,04 | −14 % |
+| 2024 | 115 | 16,5 % | 1 : 4,9 | −0,19 | −21 % |
+| 2025 (već viđena, nije čisti test) | 127 | 17,3 % | 1 : 4,9 | −0,29 | −33 % |
+
+Bruto (bez troškova) je na nuli (+0,006 R) — najbliže od svega testiranog, ali troškovi je guraju u minus.
+Aplikacija sada prikazuje **ovu** verziju (NEPOTVRĐENO). Detalji: `STRATEGY_REPORT.md` → Krug 4.
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

@@ -415,6 +415,129 @@ def detect_ict_combo(ctx: Context, p: dict) -> list[Setup]:
     return _entry_mode(setups, p)
 
 
+# ---------------------------------------------------------------- R4: Marko's described strategy (interview)
+ZONE_SETS = {"all": ("W", "D", "H4", "H1"), "h4h1": ("H4", "H1")}
+
+
+def _newest_zone(ctx: Context, ltf: str, ztf: str, i: int, d: int, cache: dict):
+    """Newest FVG on ``ztf`` in direction d, formed on closed bars, trend (close vs SMA50) agrees, not invalidated."""
+    hb = ctx.bars[ztf]
+    h = int(ctx.hidx(ltf, ztf)[i])
+    if h < 2 or int(ctx.bias(ltf, ztf)[i]) != d:
+        return None
+    key = (ztf, d)
+    if key not in cache:
+        bull, bear = ctx.fvgs(ztf)
+        cache[key] = np.flatnonzero(bull if d > 0 else bear)
+    ks = cache[key]
+    pos = np.searchsorted(ks, h, side="right") - 1
+    if pos < 0:
+        return None
+    k = int(ks[pos])
+    bot, top = (float(hb.h[k - 2]), float(hb.l[k])) if d > 0 else (float(hb.h[k]), float(hb.l[k - 2]))
+    closes = hb.c[k + 1 : h + 1]
+    if (d > 0 and (closes < bot).any()) or (d < 0 and (closes > top).any()):
+        return None
+    return (ztf, k, bot, top)
+
+
+def htf_liquidity_target(ctx: Context, ltf: str, i: int, d: int, entry: float, risk: float, min_rr: float = 2.0):
+    """Nearest HTF liquidity beyond entry with RR >= min_rr: unswept H1/H4 swings, previous day / week high-low."""
+    b = ctx.bars[ltf]
+    cands: list[float] = []
+    for tf in ("H1", "H4"):
+        hb = ctx.bars[tf]
+        h = int(ctx.hidx(ltf, tf)[i])
+        if h < 0:
+            continue
+        book = ctx.swings(tf)
+        idx, px = book.highs_known_at(h, 120) if d > 0 else book.lows_known_at(h, 120)
+        start_ltf = int(np.searchsorted(b.ct, hb.ct[h], side="right"))
+        for j, v in zip(idx, px, strict=True):
+            if d > 0:
+                swept = (
+                    hb.h[j + 1 : h + 1].max(initial=-np.inf) >= v or b.h[start_ltf : i + 1].max(initial=-np.inf) >= v
+                )
+            else:
+                swept = hb.l[j + 1 : h + 1].min(initial=np.inf) <= v or b.l[start_ltf : i + 1].min(initial=np.inf) <= v
+            if not swept:
+                cands.append(float(v))
+    ph, pl = ctx.pdhl(ltf)
+    if not np.isnan(ph[i]):
+        cands.append(float(ph[i] if d > 0 else pl[i]))
+    w = ctx.bars["W"]
+    hw = int(ctx.hidx(ltf, "W")[i])
+    if hw >= 0:
+        cands.append(float(w.h[hw] if d > 0 else w.l[hw]))
+    ok = [c for c in cands if (c - entry) * d >= min_rr * risk]
+    if not ok:
+        return None
+    return min(ok) if d > 0 else max(ok)
+
+
+def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
+    """HTF zone (newest FVG on W/D/H4/H1 in MA trend) -> price enters -> LTF sweep + SMT + CISD -> limit at CISD level,
+    SL behind the sweep extreme, TP = next HTF liquidity (RR >= 2), 09-16 Zagreb, held overnight."""
+    tf, sess = p["tf"], SESSIONS[p["session"]]
+    ztfs = ZONE_SETS[p["zones"]]
+    b = ctx.bars[tf]
+    if ctx.peer is None:
+        return []
+    pb = ctx.peer.bars[tf]
+    pidx = ctx.peer_index(tf)
+    below, above = _swing_level_getters(ctx, tf)
+    zcache: dict = {}
+
+    def zone_at(i: int, d: int):
+        for ztf in ztfs:
+            z = _newest_zone(ctx, tf, ztf, i, d, zcache)
+            if z is not None and b.l[i] <= z[3] and b.h[i] >= z[2]:
+                return z
+        return None
+
+    def smt(i: int, d: int) -> bool:
+        j = pidx[i]
+        if j < 20:
+            return False
+        if d > 0:  # we swept a low; peer did not make a new 20-bar low
+            return bool(pb.l[j] >= pb.l[j - 20 : j].min())
+        return bool(pb.h[j] <= pb.h[j - 20 : j].max())
+
+    class Extra:
+        def on_sweep(self, i, d, st):
+            z = zone_at(i, d)
+            if z is None or not smt(i, d):
+                return False
+            j = i
+            while j - 1 >= max(i - 48, 0) and zone_at(j - 1, d) == z:
+                j -= 1
+            st["zone_i"], st["zone"] = j, z
+            return True
+
+        def __call__(self, i, d, st):
+            return True
+
+    state = p.get("_state_out")
+    setups = _sweep_then_cisd(
+        ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: True, extra_ok=Extra(), state_out=state
+    )
+    out = []
+    for st in setups:
+        lvl = float(st.meta["cisd"])
+        risk = (lvl - st.stop) * st.direction
+        if risk <= 0:
+            continue
+        tgt = htf_liquidity_target(ctx, tf, st.i, st.direction, lvl, risk)
+        if tgt is None:
+            continue
+        st.entry_type, st.entry, st.target_hint = "limit", lvl, tgt
+        out.append(st)
+    if state is not None and len(b):
+        last = len(b) - 1
+        state["zones"] = {d: z for d in (1, -1) if sess(b, last) and (z := zone_at(last, d)) is not None}
+    return out
+
+
 # ---------------------------------------------------------------- F4 Silver Bullet
 def detect_silver_bullet(ctx: Context, p: dict) -> list[Setup]:
     """First FVG inside the window that forms after the window started, in the direction of an earlier sweep of

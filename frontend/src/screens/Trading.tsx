@@ -9,7 +9,7 @@ import type { CandlePoint } from "../lib/types";
 interface Cell { n: number; win: number | null; mean_r: number | null; max_dd_r: number; ci: (number | null)[] }
 interface Strategy {
   name: string; id: string; family: string; description: string; validated: boolean; note: string;
-  params: Record<string, unknown>; history_count: number;
+  params: Record<string, unknown>; history_count: number; test_is_clean?: boolean;
   stats: { cells?: Record<string, Cell>; pooled_all?: Cell; pooled_test?: Cell };
 }
 interface LiveView {
@@ -32,7 +32,7 @@ const PHASES = [
 
 const PERIOD: Record<string, string> = { train: "Train 2022–23", val: "Validacija 2024", test: "Test 2025" };
 
-function StatsTable({ s }: { s: Strategy["stats"] }) {
+function StatsTable({ s, testClean = true }: { s: Strategy["stats"]; testClean?: boolean }) {
   if (!s.cells) return <NoData text="Backtest statistika nije dostupna." />;
   const rows = Object.entries(s.cells);
   return (
@@ -48,7 +48,7 @@ function StatsTable({ s }: { s: Strategy["stats"] }) {
             const [sym, per] = k.split("/");
             return (
               <tr key={k} style={{ textAlign: "right", borderTop: "1px solid var(--border)" }}>
-                <td style={{ textAlign: "left", padding: "4px 0" }}>{sym} · {PERIOD[per] ?? per}</td>
+                <td style={{ textAlign: "left", padding: "4px 0" }}>{sym} · {per === "test" && !testClean ? "2025 (već viđena)" : PERIOD[per] ?? per}</td>
                 <td>{c.n}</td>
                 <td>{c.win === null ? "—" : `${Math.round(c.win * 100)} %`}</td>
                 <td className={(c.mean_r ?? 0) >= 0 ? "up" : "down"}>{fmtNum(c.mean_r, 2)}</td>
@@ -170,7 +170,7 @@ export default function Trading() {
             </div>
           ) : null}
           {s.note ? <div className="small" style={{ marginBottom: 6 }}>{s.note}</div> : null}
-          <StatsTable s={s.stats} />
+          <StatsTable s={s.stats} testClean={s.test_is_clean !== false} />
         </Card>
       ) : null}
       {s && ov.data?.symbols.map((sym) => <LivePanel key={sym} symbol={sym} strategy={s} />)}

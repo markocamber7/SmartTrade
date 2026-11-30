@@ -1,4 +1,4 @@
-1. **Nijedna od 422 predregistrirane konfiguracije nije prošla protokol.** Nijedna nije imala pozitivan prosjek R
+1. **Nijedna od 426 konfiguracija (422 predregistrirane u 3 kruga + 4 iz Markovog intervjua) nije prošla protokol.** Nijedna nije imala pozitivan prosjek R
    nakon troškova istovremeno na EURUSD i GBPUSD, u train (2022–2023) i u validaciji (2024). Nakon korekcije za
    broj pokušaja (BH-FDR) nema ni jednog kandidata. Test godina 2025 zato je otvorena samo deskriptivno i potvrđuje
    sliku: nijedna od tri konfiguracije nije pozitivna sa značajnošću.
@@ -14,7 +14,7 @@
 5. **Kontrola lažnih otkrića radi kako treba.** Na čistom šumu bez troškova naivni kriterij proglasi 27 od 422
    konfiguracije (6,4 %) "pobjednicima", a FDR ih svede na 0. Bez protokola bismo lako "našli" strategiju koja ne
    postoji.
-6. **Posljedica za aplikaciju** (pravilo 3.3): Trading modul isporučuje Markovu ICT strategiju s oznakom
+6. **Posljedica za aplikaciju** (pravilo 3.3): Trading modul isporučuje Markovu strategiju (sada v2 iz kruga 4) s oznakom
    **NEPOTVRĐENO** i uz svaki signal prikazuje ovu backtest statistiku (train, val i test, s troškovima).
    Ništa u aplikaciji ne obećava zaradu.
 7. **Što bi bio pošten sljedeći korak** (izvan proračuna ovog rada): više nekoreliranih instrumenata (USDJPY,

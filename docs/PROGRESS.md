@@ -81,3 +81,8 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - Dokumentacija: README (5 koraka), ARCHITECTURE, DECISIONS, EXPERIMENTS, STRATEGY_REPORT, BLOCKERS, README_ZA_MARKA.
 - `scripts/demo.sh`; provjereno: `make up` + demo skripta rade end-to-end (svih 5 servisa, svi poslovi).
 - Push na GitHub i PR: nakon što je Marko instalirao Claude GitHub App, grana je pushana i PR otvoren.
+
+## Dodatak — krug 4 (Markova strategija v2) ✅
+- DA/NE intervju → nova obitelj `ict_marko` (W/D/H4/H1 FVG zone, tjedne svijeće, sweep + SMT + CISD, limit ulaz,
+  HTF likvidnost kao TP), test uzročnosti, statistika uz 1 % rizika, aplikacija isporučuje v2 (NEPOTVRĐENO);
+  live servis dohvaća dnevne svijeće za W/D zone i povezuje EURUSD/GBPUSD za SMT.

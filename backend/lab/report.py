@@ -289,6 +289,9 @@ def write() -> None:
         if concl.exists()
         else "_(zaključak se piše nakon pregleda brojki: lab/output/report_conclusion.md)_\n"
     )
+    r4 = OUT / "report_round4.md"
+    if r4.exists():
+        w(r4.read_text())
     w("## Ograničenja\n")
     w(
         "- Samo dva, jako korelirana instrumenta (EURUSD, GBPUSD); USDJPY, zlato i indeks nisu bili dostupni "
@@ -301,7 +304,13 @@ def write() -> None:
         "Drugačija definicija je nova hipoteza i treba novi, predregistrirani test na novim podacima.\n"
     )
     (DOCS / "STRATEGY_REPORT.md").write_text("\n".join(L))
-    print("wrote docs/STRATEGY_REPORT.md; shipped:", ship_id, "validated" if validated else "NEPOTVRĐENO")
+    override = OUT / "ship_override.txt"
+    if override.exists():
+        from lab.ship import ship
+
+        ship(override.read_text().strip())
+    shipped_now = override.read_text().strip() if override.exists() else ship_id
+    print("wrote docs/STRATEGY_REPORT.md; shipped:", shipped_now, "validated" if validated else "NEPOTVRĐENO")
 
 
 def _write_shipped_trades(cfg: StrategyConfig) -> None:

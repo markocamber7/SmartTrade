@@ -161,6 +161,15 @@ FAMILIES: dict[str, FamilySpec] = {
         lambda p: False,
         description="Dnevni povratak: zatvaranje na novom 5-dnevnom ekstremu, izlaz po vremenu",
     ),
+    "ict_marko": FamilySpec(
+        "ict_marko",
+        F.detect_ict_marko,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=5.0,
+        description="Markova strategija: najnoviji FVG na W/D/H4/H1 u trendu → ulazak u zonu → sweep + SMT + CISD → "
+        "limit na CISD, TP sljedeća HTF likvidnost",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
@@ -228,9 +237,10 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
             target = liquidity_target(ctx.swings(tf), b, s.i, s.direction, s.entry, risk, p.get("min_rr", 2.0))
             if target is None:
                 continue
-        elif exit_mode in ("crt", "mid"):
+        elif exit_mode in ("crt", "mid", "htf_liq"):
             target = s.target_hint
-            if target is None or (target - s.entry) * s.direction < 1.0 * risk:
+            min_rr = 2.0 if exit_mode == "htf_liq" else 1.0
+            if target is None or (target - s.entry) * s.direction < min_rr * risk - 1e-12:
                 continue
         elif exit_mode == "trail":
             target = None
@@ -267,8 +277,9 @@ def generate_signals(ctx: Context, cfg: StrategyConfig) -> list[Signal]:
 
 def live_state(ctx: Context, cfg: StrategyConfig) -> dict:
     """Partial setup state at the newest bar (phase alerts before an order exists). Only ict_combo has phases 1-2."""
-    if cfg.family != "ict_combo":
+    fn = {"ict_combo": F.detect_ict_combo, "ict_marko": F.detect_ict_marko}.get(cfg.family)
+    if fn is None:
         return {}
     state: dict = {}
-    F.detect_ict_combo(ctx, {**cfg.params, "_state_out": state})
+    fn(ctx, {**cfg.params, "_state_out": state})
     return state

@@ -130,3 +130,30 @@ Po predregistriranom pravilu ("nijedna ne prođe" → deskriptivni test) test go
 3. `tsmom(be=False, exit=time, hold=3, lookback=60, stop_atr=5.0)`
 (2 i 3 = najviša donja granica 95 % bootstrap CI na train+val). Ishod se ne može proglasiti uspjehom jer nijedna
 nije prošla train+val. Kod testa je prije otvaranja isproban na validacijskoj godini (`--dry-run`).
+
+## Krug 4 — Markova strategija iz intervjua (predregistracija, dodano na Markov izričit zahtjev)
+Traženje je završilo nakon kruga 3. Marko je nakon toga opisao svoju strategiju točnije (DA/NE pitanja), pa je dodan
+**jedan mali krug izvan prvobitnog proračuna** (kumulativno 426 konfiguracija). Pravila su preuzeta iz njegovih
+odgovora, ne iz podataka:
+
+1. **Zona**: najnoviji FVG u smjeru trenda na W, D, H4 ili H1 (trend = zatvaranje iznad/ispod SMA50 tog TF-a),
+   formiran na zatvorenim svijećama, nije poništen zatvaranjem iza daljeg ruba.
+2. **Čekanje**: ništa dok LTF svijeća ne uđe u zonu.
+3. **Ulaz (M5 ili M15)**: u zoni sweep najbližeg LTF swinga **i** SMT (korelacijski par ne radi novi 20-svijećni
+   ekstrem) → CISD unutar 6 svijeća → **limit nalog na CISD razini**, SL iza ekstrema sweepa.
+4. **TP**: najbliža HTF likvidnost u smjeru tradea s RR ≥ 2 (nepreuzeti H1/H4 swing, PDH/PDL, high/low prošlog
+   tjedna); ako je nema, nema tradea.
+5. Ulazi samo 09–16 po Zagrebu; trade se drži preko noći (najviše 5 dana); bez BE-a i parcijala.
+
+Mreža: tf {M5, M15} × zone {W/D/H4/H1, samo H4/H1} = 4 konfiguracije. `ICT_MARKO` = M5, sve zone.
+Kriterij isti kao prije (oba para × train/val pozitivno, n ≥ 30, BH-FDR preko 426).
+
+**Važno:** test godina 2025 već je otvorena u krugu 3 (za staru verziju strategije), pa rezultat ovog kruga na
+2025 **nije čisti test izvan uzorka** — prijavljuje se odvojeno i ne može potvrditi strategiju. Čista provjera
+traži podatke koje još nitko nije gledao (npr. 2026).
+
+## Krug 4 — ishod
+0 od 4 prolazi (kumulativno 426, 0 prolaza). `ICT_MARKO` (M5, sve zone): train −0,04 R (n = 242), val −0,19 R (n = 115),
+2025 (već viđena) −0,29 R (n = 127); win ~18 %, planirani RR ~1 : 4,7; bruto +0,006 R. Uzročnost provjerena testom
+`tests/test_marko_causal.py` (signal se reproducira iz podataka zatvorenih do trenutka odluke). Aplikacija isporučuje
+`ICT_MARKO` kao NEPOTVRĐENO (`python -m lab.ship ict_marko-a09ab598`).

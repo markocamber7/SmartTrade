@@ -81,7 +81,13 @@ ROUND3: list[StrategyConfig] = (
     + grid("daily_mr", filter=["sma200", "none"], hold=[2, 5], exit=["time"], be=[False])  # 4
 )
 
-ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3}
+# ---- Round 4 (added on Marko's explicit request after the search ended; rules from his interview, not from data)
+ROUND4: list[StrategyConfig] = grid(
+    "ict_marko", tf=["M5", "M15"], zones=["all", "h4h1"], session=["zg"], exit=["htf_liq"], be=[False]
+)  # 4
+ICT_MARKO = StrategyConfig("ict_marko", dict(tf="M5", zones="all", session="zg", exit="htf_liq", be=False))
+
+ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3, 4: ROUND4}
 
 
 def all_configs_through(round_no: int) -> list[StrategyConfig]:

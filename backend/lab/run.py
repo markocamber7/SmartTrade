@@ -31,7 +31,7 @@ from lab.experiments import ROUNDS, all_configs_through
 from lab.randomwalk import random_walk_like
 
 SYMBOLS = ["EURUSD", "GBPUSD"]
-TFS = ["M5", "M15", "H1", "H4", "D"]
+TFS = ["M5", "M15", "H1", "H4", "D", "W"]
 OUT = splits.OUTPUT
 CACHE = OUT / "cache"
 RW_SEEDS = {"EURUSD": 101, "GBPUSD": 202}

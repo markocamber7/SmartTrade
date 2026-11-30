@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 HISTDATA_DIRS = [REPO_ROOT / "data" / "histdata", Path("/data/histdata")]
 CACHE_DIR = Path(os.environ.get("SMARTTRADE_CACHE_DIR", str(REPO_ROOT / "data" / "cache")))
 
-TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240, "D": 1440}
+TF_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240, "D": 1440, "W": 10080}
 NY = "America/New_York"
 ZAGREB = "Europe/Zagreb"
 # Forex trading day rolls over at 17:00 New York. Shifting NY time by +7h puts the rollover at midnight.
@@ -102,6 +102,8 @@ def _bucket_start(ts: pd.DatetimeIndex, tf: str) -> pd.DatetimeIndex:
     ny = ts.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
     if tf == "H4":
         start_shifted = ny.floor("240min")
+    elif tf == "W":  # trading week starts Sunday 17:00 NY (= Monday 00:00 in rollover-shifted time)
+        start_shifted = ny.normalize() - pd.to_timedelta(ny.day_of_week, unit="D")
     else:
         start_shifted = ny.normalize()
     local = start_shifted - ROLLOVER_SHIFT
@@ -126,10 +128,10 @@ def resample(m1: pd.DataFrame, tf: str) -> pd.DataFrame:
     )
     out = out[out.index.notna()]
     out.index.name = "ts"
-    if tf in ("H4", "D"):
+    if tf in ("H4", "D", "W"):
         # nominal end = next bucket start in rollover time (handles DST changes)
         ny_shift = out.index.tz_convert(NY).tz_localize(None) + ROLLOVER_SHIFT
-        step = pd.Timedelta(hours=4) if tf == "H4" else pd.Timedelta(days=1)
+        step = {"H4": pd.Timedelta(hours=4), "D": pd.Timedelta(days=1), "W": pd.Timedelta(days=7)}[tf]
         end_local = ny_shift + step - ROLLOVER_SHIFT
         out["close_time"] = end_local.tz_localize(NY, ambiguous="NaT", nonexistent="shift_forward").tz_convert("UTC")
     else:
