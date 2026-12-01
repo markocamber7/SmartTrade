@@ -37,10 +37,16 @@ _TP_NAME = {"rr2": "TP 1:2", "rr3": "TP 1:3", "liq": "TP HTF likvidnost"}
 # All combinations of Marko's strategy (entry TF x take profit x sweep rule), locked on 2026-12-01.
 STRATEGIES: dict[str, dict] = {
     key: {
-        "name": f"Markova v2 · {key.split('_')[1].upper()} · {_TP_NAME[key.split('_')[2]]}"
-        + (" · sweep zatvori natrag" if key.endswith("_cb") else " · sweep wick"),
+        "name": (
+            f"Markova v2 · {key.split('_')[1].upper()} · {_TP_NAME[key.split('_')[2]]}"
+            + (" · sweep zatvori natrag" if key.endswith("_cb") else " · sweep wick")
+            if key.startswith("fx_")
+            else f"Markova v3.2 čisti · {ref['params']['tf']} · "
+            + ("TP prvi liquidity" if ref["params"].get("tp") == "first" else "TP 1:2")
+            + (" · SMT" if ref["params"].get("smt") else " · bez SMT")
+        ),
         "market": "fx",
-        "cfg": StrategyConfig("ict_marko", ref["params"]),
+        "cfg": StrategyConfig(ref.get("family", "ict_marko"), ref["params"]),
         "backtest_mean_r": ref["mean_r"],
     }
     for key, ref in _REFS.items()

@@ -373,3 +373,25 @@ Mreža `ict_marko_v31`: entry {M5, M15} × čisti trade {ne, da} × TP {prvi liq
 × sesija {09–16 Zagreb, cijeli dan} × SMT {da, ne} × narativ {da, ne} = 128.
 Prijava: (a) službeni kriterij (oba para × train/val pozitivno, n ≥ 30, BH-FDR preko 646); (b) Markovi ciljevi na
 train+val (tradeova/tjedan, win %, RR); (c) "granica mogućeg": najveći win % pri RR ≥ 2 i najviše tradeova tjedno.
+
+## Krug 13 — ishod
+128 varijanti: 0 prolaza. Najviše 6 tradeova tjedno, najveći win 46 % (n = 13), uz RR ≥ 2 najviše 39 %;
+0 varijanti zadovoljava "≥ 20/tj, win ≥ 60 %, RR ≥ 2". 14 je pozitivno na train+val ali s 0,1–0,4 tradea tjedno.
+Dvije najbolje dodane su u forward test (zaključane 2026-12-01, prije FX forward podataka).
+Preko svih 642 testirane konfiguracije: 179 ima ≥ 5 tradeova tjedno — **nijedna nije pozitivna, nijedna nema win ≥ 60 %**.
+
+## Krug 14 — kripto dnevni trend na NOVIM coinovima (predregistracija, 2026-12-01)
+Pravilo je **zaključano** iz kruga 7 (cijena vs. prije 60 dana, SL 2×ATR, trailing 3×ATR, troškovi 0,18 %/trade) i
+primjenjuje se **bez ikakve promjene** na 20 likvidnih Binance USDT parova koji u ovom radu nikad nisu gledani:
+BNB, SOL, XRP, ADA, DOGE, TRX, LINK, AVAX, DOT, LTC, BCH, XLM, ATOM, ETC, FIL, NEAR, UNI, AAVE, ICP, HBAR —
+cijela dostupna povijest (od listanja do 2026-11). To je čist test izvan uzorka (novi instrumenti), jedna konfiguracija.
+**Kriterij prolaza:** n ≥ 200, Ø R > 0, jednostrani p < 0,05; uz to se prijavljuje broj tradeova tjedno (cilj ≥ 5),
+win %, Ø dobitak/gubitak, rezultat po coinu i po godini, te koliko je coinova pozitivno.
+
+## Krug 14 — ishod: **PROLAZ** (prvi u cijelom radu)
+Zaključano pravilo kripto dnevnog trenda na 20 nikad gledanih coinova (2018–2026): n = 1158, win 43 %,
+Ø dobitak +1,34 R / Ø gubitak −0,80 R, **Ø +0,122 R po tradeu, 95 % CI [+0,04; +0,20], p = 0,0012**; 15/20 coinova
+pozitivno; ~2,5 tradea tjedno. Po godinama: 2018 +0,16 · 2019 +0,07 · 2020 +0,48 · 2021 +0,16 · 2022 +0,04 ·
+2023 +0,19 · **2024 −0,28** · 2025 −0,01 · 2026 +0,49. Ograničenja: preživljavanje (odabrani su današnji likvidni
+coinovi, propali nisu u uzorku → rezultat je vjerojatno precijenjen), jedan tip tržišta (kripto), ovisnost o
+trending godinama. Rezultati: `backend/lab/output/round14_crypto_universe.json`.
