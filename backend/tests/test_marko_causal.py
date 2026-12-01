@@ -6,9 +6,9 @@ import pytest
 from engine.strategies.context import Context
 from engine.strategies.registry import StrategyConfig, generate_signals
 from lab.experiments import ICT_MARKO
+from lab.run import build_contexts
 
 V3 = StrategyConfig("ict_marko_v3", dict(tf="M5", session="zg", be=False, exit="htf_liq"))
-from lab.run import build_contexts
 
 
 def _truncate(ctx: Context, t_close: int) -> Context:
