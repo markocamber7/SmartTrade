@@ -12,6 +12,7 @@ import argparse
 import json
 import multiprocessing as mp
 import random
+from typing import Any
 
 import numpy as np
 
@@ -20,7 +21,7 @@ from engine.strategies.registry import StrategyConfig, generate_signals
 from lab import splits
 from lab.run import OUT, build_contexts
 
-SPACE = {
+SPACE: dict[str, dict[str, list[Any]]] = {
     "ict_marko_v31": dict(
         tf=["M5", "M15"],
         session=["zg", "all", "zg_am", "zg_ny"],
@@ -87,7 +88,8 @@ _CTX: dict = {}
 def sample(n: int, seed: int = 2026) -> list[StrategyConfig]:
     rnd = random.Random(seed)
     fams = list(SPACE)
-    out, seen = [], set()
+    out: list[StrategyConfig] = []
+    seen: set[str] = set()
     while len(out) < n:
         f = rnd.choice(fams)
         p = {k: rnd.choice(v) for k, v in SPACE[f].items()}
@@ -106,7 +108,7 @@ def _eval(cfg: StrategyConfig) -> dict:
             p = splits.period_of(int(b.t[t.signal.i]))
             if p in per:
                 per[p].append(t.r)
-    res = {"id": cfg.id, "label": cfg.label}
+    res: dict[str, Any] = {"id": cfg.id, "label": cfg.label}
     for p, w in (("train", WEEKS_TRAIN), ("val", WEEKS_VAL)):
         r = np.array(per[p])
         res[p] = {
