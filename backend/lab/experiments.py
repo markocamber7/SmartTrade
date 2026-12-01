@@ -239,6 +239,13 @@ ROUND9: list[StrategyConfig] = [
     for r in _SWEEP_RULES
 ]  # 16
 
+# ---- Round 10 (Marko's v3 rules from the trade review, 2026-12-01; outside the original 500 budget, on his request)
+ROUND10: list[StrategyConfig] = [
+    StrategyConfig("ict_marko_v3", {**dict(tf=tf, session="zg", be=False), **tp})
+    for tf in ("M5", "M15")
+    for tp in (dict(exit="rr2", tp="fixed"), dict(exit="rr3", tp="fixed"), dict(exit="htf_liq"))
+]  # 6
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -249,6 +256,7 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     7: ROUND7,
     8: ROUND8,
     9: ROUND9,
+    10: ROUND10,
 }
 
 

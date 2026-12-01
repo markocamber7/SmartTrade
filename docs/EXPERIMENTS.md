@@ -320,3 +320,22 @@ Backtest reference (EURUSD + GBPUSD, 2022–2024, s troškovima):
 | `fx_h1_rr3_cb` | H1 | 1:3 | zatvori natrag | 58 | 31 % | +0.168 |
 | `fx_h1_liq` | H1 | HTF likvidnost | wick | 71 | 23 % | -0.208 |
 | `fx_h1_liq_cb` | H1 | HTF likvidnost | zatvori natrag | 48 | 29 % | +0.059 |
+
+## Krug 10 — Markova v3 iz pregleda tradeova (predregistracija, 2026-12-01; 6 konfiguracija, kumulativno 506)
+Nakon što je Marko pregledao video zadnjih 10 tradeova (trade 1: kod je uzeo H4 FVG širok 0,2 pipa, a ispod je bio
+aktivan D FVG), pravila su dopunjena (`ict_marko_v3`):
+1. **Prioritet:** vrijedi FVG najvećeg TF-a (W > D > H4 > H1) u smjeru trenda tog TF-a (SMA50). Ako u smjeru tradea
+   postoji neispunjen FVG većeg TF-a do kojeg cijena još nije došla → nema tradea (čeka se).
+2. **Narativ / entry:** W → H4 / M15; D → H1 / M5; H4 → M15 / M15; H1 → M5 / M5.
+3. **Narativ:** nakon ulaska u zonu, na narativ TF-u CISD ili proboj strukture (zatvaranje kroz zadnji potvrđeni swing),
+   što prvo; vrijedi 24 svijeće narativ TF-a. Ako su narativ i entry isti TF, ulogu preuzima entry CISD.
+4. **Entry (na entry TF-u):** sweep + SMT (EURUSD↔GBPUSD na entry TF-u) + CISD → limit na CISD, SL na wick sweepa.
+5. TP ∈ {1:2, 1:3, HTF likvidnost}; 09–16 Zagreb; drži preko noći.
+Mreža: entry TF {M5 (D i H1 zone), M15 (W i H4 zone)} × TP = 6. Prijava: train 2022–23, val 2024; 2025 već viđena.
+Nakon toga v3 ulazi u forward test (zaključano prije prvih FX forward podataka).
+
+## Krug 10 — ishod (train+val) i pregled Markovog tradea
+6 konfiguracija, ~25 tradeova godišnje, sve negativne (−0,11 do −0,39 R). Markov primjer (EURUSD long 09.12.2025.)
+v3 nije uzeo: zona D, H1 narativ, M5 sweep i SMT su se poklopili, ali kod računa CISD kao otvaranje **prve** svijeće
+silaznog niza (1,16423), a Marko ~1,16395, pa je RR do prvog liquidityja (1,16572) bio 1,67 < 2 i trade je preskočen.
+Marko je potvrdio: TP = **prvi liquidity bez obzira na RR**; točno CISD pravilo šalje naknadno (v3.1 čeka to pravilo).

@@ -194,6 +194,15 @@ FAMILIES: dict[str, FamilySpec] = {
         hold_days=20.0,
         description="Orderflow: trend cijene i kumulativne delte se poklope",
     ),
+    "ict_marko_v3": FamilySpec(
+        "ict_marko_v3",
+        F.detect_ict_marko_v3,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=5.0,
+        description="Markova v3: prioritet većeg TF FVG-a, narativ (CISD/struktura) na mapiranom TF-u, "
+        "entry sweep + SMT + CISD",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
@@ -303,7 +312,9 @@ def generate_signals(ctx: Context, cfg: StrategyConfig) -> list[Signal]:
 
 def live_state(ctx: Context, cfg: StrategyConfig) -> dict:
     """Partial setup state at the newest bar (phase alerts before an order exists). Only ict_combo has phases 1-2."""
-    fn = {"ict_combo": F.detect_ict_combo, "ict_marko": F.detect_ict_marko}.get(cfg.family)
+    fn = {"ict_combo": F.detect_ict_combo, "ict_marko": F.detect_ict_marko, "ict_marko_v3": F.detect_ict_marko_v3}.get(
+        cfg.family
+    )
     if fn is None:
         return {}
     state: dict = {}

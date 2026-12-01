@@ -637,6 +637,121 @@ def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
     return out
 
 
+# ---------------------------------------------------------------- R10: Marko v3 (zone priority + narrative timeframe)
+V3_MAP = {"W": ("H4", "M15"), "D": ("H1", "M5"), "H4": ("M15", "M15"), "H1": ("M5", "M5")}  # zone -> (narrative, entry)
+V3_ORDER = ("W", "D", "H4", "H1")
+
+
+def _narrative_confirms(ctx: Context, tf: str, d: int) -> np.ndarray:
+    """Narrative confirmation on ``tf``: a CISD close or a structure break (close through the last confirmed swing)."""
+
+    def build() -> np.ndarray:
+        nb = ctx.bars[tf]
+        n = len(nb)
+        out = np.zeros(n, bool)
+        book = ctx.swings(tf, 3)
+        for k in range(2, n):
+            lvl = _cisd_level(nb, k - 1, d)
+            cisd = lvl is not None and ((nb.c[k] > lvl >= nb.c[k - 1]) if d > 0 else (nb.c[k] < lvl <= nb.c[k - 1]))
+            if d > 0:
+                _, px = book.highs_known_at(k - 1, 60)
+                bos = len(px) > 0 and nb.c[k] > px[-1] >= nb.c[k - 1]
+            else:
+                _, px = book.lows_known_at(k - 1, 60)
+                bos = len(px) > 0 and nb.c[k] < px[-1] <= nb.c[k - 1]
+            out[k] = bool(cisd or bos)
+        return out
+
+    return ctx.cached(("narr", tf, d), build)
+
+
+def detect_ict_marko_v3(ctx: Context, p: dict) -> list[Setup]:
+    """Marko v3: highest-timeframe FVG wins (wait if a higher-TF FVG lies ahead), narrative confirmation on the mapped
+    narrative TF (CISD or structure break, whichever first), then entry-TF sweep + SMT + CISD -> limit at CISD."""
+    tf, sess = p["tf"], SESSIONS[p["session"]]
+    if ctx.peer is None:
+        return []
+    b, pb = ctx.bars[tf], ctx.peer.bars[tf]
+    pidx = ctx.peer_index(tf)
+    below, above = _swing_level_getters(ctx, tf)
+    zcache: dict = {}
+    max_narr_age = int(p.get("narr_age", 24))
+
+    def zone_for(i: int, d: int):
+        price_lo, price_hi = b.l[i], b.h[i]
+        for ztf in V3_ORDER:
+            z = _newest_zone(ctx, tf, ztf, i, d, zcache)
+            if z is None:
+                continue
+            inside = price_lo <= z[3] and price_hi >= z[2]
+            ahead = (z[3] < price_lo) if d > 0 else (z[2] > price_hi)  # unfilled higher-TF zone still to come
+            if ahead:
+                return None  # a higher timeframe has priority: wait for it
+            if inside:
+                return z if V3_MAP[ztf][1] == tf else None
+        return None
+
+    def smt(i: int, d: int) -> bool:
+        j = pidx[i]
+        if j < 20:
+            return False
+        if d > 0:
+            return bool(pb.l[j] >= pb.l[j - 20 : j].min())
+        return bool(pb.h[j] <= pb.h[j - 20 : j].max())
+
+    def narrative_ok(i: int, d: int, z, touch_i: int) -> bool:
+        ntf, etf = V3_MAP[z[0]]
+        if ntf == etf:
+            return True  # the entry CISD is the narrative confirmation
+        conf = _narrative_confirms(ctx, ntf, d)
+        hidx = ctx.hidx(tf, ntf)
+        k_now, k_touch = int(hidx[i]), int(hidx[touch_i])
+        if k_now < 0:
+            return False
+        lo = max(k_touch, k_now - max_narr_age)
+        return bool(conf[lo : k_now + 1].any())
+
+    class Extra:
+        def on_sweep(self, i, d, st):
+            z = zone_for(i, d)
+            if z is None or not smt(i, d):
+                return False
+            j = i
+            while j - 1 >= max(i - 288, 0) and zone_for(j - 1, d) == z:
+                j -= 1
+            if not narrative_ok(i, d, z, j):
+                return False
+            st["zone_i"], st["zone"] = j, z
+            return True
+
+        def __call__(self, i, d, st):
+            return True
+
+    state = p.get("_state_out")
+    setups = _sweep_then_cisd(
+        ctx, tf, below, above, lambda i: sess(b, i), lambda i, d: True, extra_ok=Extra(), state_out=state
+    )
+    min_risk = 2.0 * ctx.cost.round_trip
+    out = []
+    for st in setups:
+        d = st.direction
+        entry = float(st.meta["cisd"])
+        risk = (entry - st.stop) * d
+        if risk <= 0 or risk < min_risk:
+            continue
+        st.entry_type, st.entry = "limit", entry
+        if p.get("tp", "htf") != "fixed":
+            tgt = htf_liquidity_target(ctx, tf, st.i, d, entry, risk, 2.0)
+            if tgt is None:
+                continue
+            st.target_hint = tgt
+        out.append(st)
+    if state is not None and len(b):
+        last = len(b) - 1
+        state["zones"] = {d: z for d in (1, -1) if sess(b, last) and (z := zone_for(last, d)) is not None}
+    return out
+
+
 # ---------------------------------------------------------------- R6: pure order-flow ideas (crypto, needs volume)
 def detect_cvd_div(ctx: Context, p: dict) -> list[Setup]:
     """New 20-bar price extreme that cumulative delta does NOT confirm, with a rejection close -> fade it."""

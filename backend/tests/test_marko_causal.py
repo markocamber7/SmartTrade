@@ -4,8 +4,10 @@ import numpy as np
 import pytest
 
 from engine.strategies.context import Context
-from engine.strategies.registry import generate_signals
+from engine.strategies.registry import StrategyConfig, generate_signals
 from lab.experiments import ICT_MARKO
+
+V3 = StrategyConfig("ict_marko_v3", dict(tf="M5", session="zg", be=False, exit="htf_liq"))
 from lab.run import build_contexts
 
 
@@ -33,3 +35,18 @@ def test_ict_marko_no_lookahead():
         assert len(got) == 1, f"signal at {s.i} not reproducible from past data"
         assert got[0].entry == pytest.approx(s.entry) and got[0].stop == pytest.approx(s.stop)
         assert got[0].target == pytest.approx(s.target)
+
+
+@pytest.mark.slow
+def test_ict_marko_v3_no_lookahead():
+    ctxs = build_contexts("real", [2024, 2025])
+    e, g = ctxs["EURUSD"], ctxs["GBPUSD"]
+    full = generate_signals(e, V3)
+    assert len(full) >= 5
+    b = e.bars["M5"]
+    for s in full[-5:]:
+        cut = int(b.ct[s.i])
+        te, tg = _truncate(e, cut), _truncate(g, cut)
+        te.peer, tg.peer = tg, te
+        got = [x for x in generate_signals(te, V3) if x.i == s.i]
+        assert len(got) == 1 and got[0].entry == pytest.approx(s.entry) and got[0].stop == pytest.approx(s.stop)
