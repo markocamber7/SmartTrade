@@ -577,9 +577,12 @@ def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
         risk = (entry - st.stop) * d
         if risk <= 0 or risk < min_risk:
             continue
-        tgt = htf_liquidity_target(ctx, tf, st.i, d, entry, risk, min_rr)
-        if tgt is None:
-            continue
+        if p.get("tp", "htf") == "fixed":  # fixed-RR target applied later in finalize (exit="rrX")
+            tgt = None
+        else:
+            tgt = htf_liquidity_target(ctx, tf, st.i, d, entry, risk, min_rr)
+            if tgt is None:
+                continue
         st.entry_type = "limit" if p.get("entry", "limit") == "limit" else "market"
         st.entry, st.target_hint = entry, tgt
         st.meta["min_rr"] = min_rr

@@ -250,3 +250,10 @@ Po pravilu "nijedna ne prođe → deskriptivno" kripto test (2025-01-01 → 2026
 2. `cvd_trend(cvd=False, n=60, tf=D)` i 3. `cvd_trend(cvd=False, n=30, tf=D)` — najviša donja granica 95 % CI na
    train+val (n po ćeliji < 30, dakle ni oni nisu kandidati koji prolaze).
 Ishod ne može potvrditi strategiju; prijavljuje se kao opis.
+
+## Krug 8 — fiksni TP 1:2 (Markov zahtjev; 2 konfiguracije, kumulativno 484)
+`ICT_MARKO` s istim ulazom i SL-om, ali TP = ulaz ± 2R umjesto sljedeće HTF likvidnosti; M5 i M15.
+Rezultat (troškovi uključeni; 2025 već viđena):
+- M5: win 30 %, Ø −0,13 R (train −0,13 / val −0,19 / 2025 −0,09), bruto +0,04 R.
+- M15: win 31 %, Ø −0,10 R (train −0,14 / val −0,13 / 2025 +0,01), bruto +0,03 R.
+Za RR 1:2 uz troškove treba ~34 % pogođenih; ima ~30 %. 0 prolaza.

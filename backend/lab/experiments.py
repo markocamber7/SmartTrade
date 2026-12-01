@@ -213,7 +213,22 @@ ROUND7: list[StrategyConfig] = (
     )
 )
 
-ROUNDS: dict[int, list[StrategyConfig]] = {1: ROUND1, 2: ROUND2, 3: ROUND3, 4: ROUND4, 5: ROUND5, 6: ROUND6, 7: ROUND7}
+# ---- Round 8 (Marko's request): ICT_MARKO with a fixed 1:2 target instead of the next HTF liquidity
+ROUND8: list[StrategyConfig] = [
+    StrategyConfig("ict_marko", dict(tf=tf, zones="all", session="zg", exit="rr2", be=False, tp="fixed"))
+    for tf in ("M5", "M15")
+]
+
+ROUNDS: dict[int, list[StrategyConfig]] = {
+    1: ROUND1,
+    2: ROUND2,
+    3: ROUND3,
+    4: ROUND4,
+    5: ROUND5,
+    6: ROUND6,
+    7: ROUND7,
+    8: ROUND8,
+}
 
 
 def all_configs_through(round_no: int) -> list[StrategyConfig]:
