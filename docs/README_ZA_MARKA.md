@@ -106,8 +106,8 @@ Podatke osvježava `python scripts/fetch_trend_data.py` (ili worker svaku noć).
   Radi sa stvarnim Binance cijenama bez ključa.
 
 ### Forward test (od 1. 12. 2026.)
-Prate se 4 zaključane strategije (tvoja v2 M5, v2 + "sweep zatvori natrag", v2 M15 1:2, kripto dnevni trend) na novim
-podacima; rezultat je u aplikaciji (Trading → **Forward test**) i u `forward/REPORT.md`.
+Prati se **19 zaključanih strategija**: sve kombinacije tvoje (M5/M15/H1 × TP 1:2 / 1:3 / HTF likvidnost × sweep wick /
+zatvori natrag) + kripto dnevni trend, na novim podacima; rezultat je u aplikaciji (Trading → **Forward test**) i u `forward/REPORT.md`.
 **Da radi bez tvog računala:**
 1. Spoji PR u `main` (zakazani GitHub workflowi rade samo s glavne grane).
 2. GitHub → repo → Settings → Secrets and variables → Actions → *New repository secret*: `OANDA_API_KEY`

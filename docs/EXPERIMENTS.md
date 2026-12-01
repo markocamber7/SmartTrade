@@ -290,3 +290,33 @@ kao backtest (`backend/lab/forward.py`). Pravila i parametri su zaključani u ko
 troškova > 0 s jednostranim p < 0,05/4 (Bonferroni za 4 strategije). Prije toga — NEPOTVRĐENO, bez obzira na brojke.
 Pokreće se svaku noć (GitHub Actions `forward-test.yml` i worker u aplikaciji); dnevnik: `forward/journal.json`,
 `forward/REPORT.md`.
+
+
+## Forward test — proširenje na sve kombinacije (zaključano 2026-12-01, prije ikakvih FX forward podataka)
+Na Markov zahtjev forward test prati **sve kombinacije** njegove strategije: ulazni TF {M5, M15, H1} × TP
+{fiksno 1:2, fiksno 1:3, sljedeća HTF likvidnost} × sweep {samo wick, sweep svijeća zatvori natrag} = 18 + kripto
+dnevni trend = **19 strategija**. Prijašnje tri (`v2_m5`, `v2_m5_close_back`, `v2_m15_rr2`) su sada `fx_m5_liq`,
+`fx_m5_liq_cb`, `fx_m15_rr2`. Kriterij potvrde se zato strože korigira: ≥ 100 zatvorenih tradeova i p < 0,05/19.
+
+Backtest reference (EURUSD + GBPUSD, 2022–2024, s troškovima):
+
+| Ključ | Ulaz | TP | Sweep | n | Win | Ø R |
+|---|---|---|---|---|---|---|
+| `fx_m5_rr2` | M5 | 1:2 | wick | 417 | 29 % | -0.147 |
+| `fx_m5_rr2_cb` | M5 | 1:2 | zatvori natrag | 243 | 31 % | -0.104 |
+| `fx_m5_rr3` | M5 | 1:3 | wick | 415 | 22 % | -0.144 |
+| `fx_m5_rr3_cb` | M5 | 1:3 | zatvori natrag | 245 | 23 % | -0.102 |
+| `fx_m5_liq` | M5 | HTF likvidnost | wick | 357 | 19 % | -0.084 |
+| `fx_m5_liq_cb` | M5 | HTF likvidnost | zatvori natrag | 214 | 20 % | +0.020 |
+| `fx_m15_rr2` | M15 | 1:2 | wick | 251 | 30 % | -0.140 |
+| `fx_m15_rr2_cb` | M15 | 1:2 | zatvori natrag | 159 | 32 % | -0.064 |
+| `fx_m15_rr3` | M15 | 1:3 | wick | 251 | 22 % | -0.185 |
+| `fx_m15_rr3_cb` | M15 | 1:3 | zatvori natrag | 160 | 21 % | -0.195 |
+| `fx_m15_liq` | M15 | HTF likvidnost | wick | 209 | 21 % | -0.152 |
+| `fx_m15_liq_cb` | M15 | HTF likvidnost | zatvori natrag | 134 | 19 % | -0.219 |
+| `fx_h1_rr2` | H1 | 1:2 | wick | 87 | 25 % | -0.263 |
+| `fx_h1_rr2_cb` | H1 | 1:2 | zatvori natrag | 59 | 32 % | -0.058 |
+| `fx_h1_rr3` | H1 | 1:3 | wick | 86 | 24 % | -0.098 |
+| `fx_h1_rr3_cb` | H1 | 1:3 | zatvori natrag | 58 | 31 % | +0.168 |
+| `fx_h1_liq` | H1 | HTF likvidnost | wick | 71 | 23 % | -0.208 |
+| `fx_h1_liq_cb` | H1 | HTF likvidnost | zatvori natrag | 48 | 29 % | +0.059 |
