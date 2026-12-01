@@ -145,7 +145,7 @@ def _sweep_then_cisd(
                             float(b.c[i]),
                             float(st["ext"]),
                             phases=phases,
-                            meta={"swept": st["level"], "cisd": st["cisd"]},
+                            meta={"swept": st["level"], "cisd": st["cisd"], "zone": st.get("zone")},
                         )
                     )
         # new sweeps
@@ -186,7 +186,7 @@ def _sweep_then_cisd(
                             float(b.c[i]),
                             float(st["ext"]),
                             phases=phases,
-                            meta={"swept": st["level"], "cisd": cisd},
+                            meta={"swept": st["level"], "cisd": cisd, "zone": st.get("zone")},
                         )
                     )
     if state_out is not None:
