@@ -693,10 +693,11 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
     """Marko v3.1 = v3 zones/narrative + liquidity sweep with SMT, then HIS wick-CISD; limit at the CISD level, SL at
     the extreme from the sweep to the CISD, TP = first liquidity (no minimum RR) or a fixed RR."""
     tf, sess = p["tf"], SESSIONS[p["session"]]
-    if ctx.peer is None:
+    if ctx.peer is None and bool(p.get("smt", True)):
         return []
-    b, pb = ctx.bars[tf], ctx.peer.bars[tf]
-    pidx = ctx.peer_index(tf)
+    b = ctx.bars[tf]
+    pb = ctx.peer.bars[tf] if ctx.peer is not None else None
+    pidx = ctx.peer_index(tf) if ctx.peer is not None else None
     zcache: dict = {}
     window = int(p.get("cisd_window", 12))
     liq_tf = p.get("liq", "ltf")
@@ -743,6 +744,7 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
     def smt(i: int, d: int) -> bool:
         if not use_smt:
             return True
+        assert pb is not None and pidx is not None
         j = pidx[i]
         if j < 20:
             return False

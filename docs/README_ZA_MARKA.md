@@ -117,6 +117,28 @@ zatvori natrag) + kripto dnevni trend, na novim podacima; rezultat je u aplikaci
 Napomena: Binance ponekad blokira GitHubove (US) servere — ako u izvještaju piše "nedostupno", kripto dio forward
 testa radit će u aplikaciji (worker) na tvom računalu.
 
+### Druga noć (2.–3. 12. 2026.) — što je napravljeno dok si spavao
+**Tvoja strategija (iz tvojih videa i slika):**
+- Ugrađeno sve što si rekao: prioritet većeg TF FVG-a, narativ/entry mapiranje (W→H4/M15, D→H1/M5, H4→M15, H1→M5),
+  tvoj CISD (fitilj sweepa prethodnu svijeću, tijelo zatvori iza nje), TP prvi liquidity, "čisti trade"
+  (prvi dodir svježe zone, prva sesija), sweep **značajne (H1) likvidnosti**. Tvoj trade (2) od 29.10.2025. kod sada
+  uzima gotovo točno kao ti (ulaz 1,16563, SL 1,1666, TP 1,16255) — ali samo ako dopustimo cijeli dan (CISD u 18:30).
+- Testirano **224 nove varijante** na forexu (EURUSD/GBPUSD), kriptu (BTC/ETH) i **zlatu** (PAXG). Rezultat:
+  **nijedna nije profitabilna**; što su pravila bliže tvojima, to je manje tradeova (s H1 likvidnošću 0,04–0,3 tjedno).
+- Tvoji ciljevi (≥ 5 ili 20 tradeova tjedno, win ≥ 60 %, RR ≥ 1:2): od 179 testiranih strategija s ≥ 5 tradeova
+  tjedno **nijedna nije pozitivna ni ima win ≥ 60 %**. Takva strategija bi zarađivala +0,8 R po tradeu — to nismo
+  našli ni blizu (najbolje izmjereno je ~+0,1 R).
+
+**Jedino što je prošlo pošten test: kripto dnevni trend** (zaključano pravilo, primijenjeno bez promjene na 20 coinova
+koje nikad nisam gledao): 1158 tradeova 2018–2026, win 43 %, Ø +0,12 R po tradeu, p = 0,001, 15/20 coinova pozitivno.
+Nije "vrhunski" (mali rub, 2024. negativna, pristranost preživjelih coinova), ne radi dokazano na zlatu ni forexu.
+U aplikaciji: Trading → **Kripto trend (D)** sada prati **22 coina** (~2,7 tradea tjedno) i nalazi se u forward testu.
+
+**Što trebaš odlučiti / poslati:**
+1. Za trade (2): uzimaš li tradeove i **izvan 09–16** (CISD je bio u 18:30)?
+2. Smije li sweep ići **izvan zone** (iznad/ispod FVG-a) dok se zona ne poništi zatvaranjem?
+3. Je li "značajna likvidnost" = H1 swing, ili nešto drugo (high/low dana, Asia, London)?
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import User
+from app.services.catalog import CRYPTO_TREND_EXTRA
 from app.services.market import get_series
 from app.services.notifier import notify
 from engine.costs import CRYPTO_COST
@@ -23,7 +24,7 @@ from engine.strategies.registry import StrategyConfig, generate_signals
 
 CFG = StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D"))
 OUT = Path(__file__).resolve().parents[2] / "lab" / "output"
-COINS = ["BTCUSDT", "ETHUSDT"]
+COINS = ["BTCUSDT", "ETHUSDT"] + [f"{c}USDT" for c in CRYPTO_TREND_EXTRA]  # round 14: rule passed on the 20 extra
 
 
 def backtest_stats() -> dict:
@@ -44,6 +45,11 @@ def backtest_stats() -> dict:
             r = t.get("r", {}).get(s, [])
             cells[f"{s}/test"] = summarize(np.array(r))
             allr += r
+    uni = OUT / "round14_crypto_universe.json"
+    if uni.exists():
+        u = json.loads(uni.read_text())
+        cells["20 novih coina/2018–26 (test)"] = u["pooled"]
+        return {"cells": cells, "pooled_all": u["pooled"]}
     return {"cells": cells, "pooled_all": summarize(np.array(allr))}
 
 
@@ -98,12 +104,13 @@ def view(db: Session) -> dict:
             }
         )
     return {
-        "name": "Kripto dnevni trend (BTC, ETH)",
+        "name": "Kripto dnevni trend (22 coina)",
         "validated": False,
         "rule": "Svaki dan: ako je cijena viša nego prije 60 dana → long (niža → short); SL 2×ATR, zatim "
         "trailing stop 3×ATR. Jedan trade po coinu.",
-        "note": "Najbolji rezultat noćnog traženja (482 konfiguracije). Pozitivan na zapečaćenom testu 2025–26, ali s "
-        "premalo tradeova (22) za predregistrirani kriterij → NEPOTVRĐENO.",
+        "note": "Zaključano pravilo prošlo je predregistrirani test na 20 nikad gledanih coinova (2018–2026: n = 1158, "
+        "win 43 %, Ø +0,12 R, p = 0,001), ali je rub mali, 2024. je bila negativna, a uzorak su današnji preživjeli "
+        "coinovi. Oznaka ostaje NEPOTVRĐENO dok ga forward test ne potvrdi.",
         "stats": backtest_stats(),
         "coins": coins,
         "disclaimer": "Informativno, nije financijski savjet.",

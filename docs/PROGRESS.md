@@ -104,3 +104,10 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - `lab/forward.py` (svaki dan: svježi podaci, isti kod, dnevnik od 2026-12-01; samo zatvorene svijeće), `forward/`
   (dnevnik i izvještaj), GitHub Actions `forward-test.yml` (noćno, commit na granu `forward-test`), worker posao i
   kartica "Forward test" u aplikaciji. Binance adapter vraća samo zatvorene svijeće.
+
+## Druga noć — v3 → v3.3, zlato, kripto univerzum ✅
+- `ict_marko_v3` (prioritet zone, narativ TF), `ict_marko_v31` (Markov wick-CISD, TP prvi liquidity, čisti trade,
+  H1 likvidnost, sweep kroz zonu), krugovi 10–13, 15–16 (FX, kripto, zlato/PAXG): 0 profitabilnih.
+- Krug 14: zaključani kripto dnevni trend prolazi na 20 novih coinova (p = 0,001); krug 17: na zlatu/FX nije dokazan.
+- Aplikacija i forward test: kripto trend na 22 coina; dvije najbolje v3.2 varijante u forward testu.
+- Ispravljene greške: H1 likvidnost off-by-one, v3.1 bez SMT para (zlato).

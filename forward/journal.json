@@ -1,14 +1,35 @@
 {
  "meta": {
   "forward_start": "2026-12-01T00:00:00+00:00",
-  "updated_at": "2026-12-01T23:15:12.860925+00:00",
+  "updated_at": "2026-12-01T23:40:28.311588+00:00",
   "data": {
    "crypto": "ok",
+   "crypto_d": "ok",
    "fx": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
   },
   "last_bar": {
-   "BTCUSDT": "2026-12-01 23:05:00+00:00",
-   "ETHUSDT": "2026-12-01 23:10:00+00:00"
+   "BTCUSDT": "2026-11-30 00:00:00+00:00",
+   "ETHUSDT": "2026-11-30 00:00:00+00:00",
+   "BNBUSDT": "2026-11-30 00:00:00+00:00",
+   "SOLUSDT": "2026-11-30 00:00:00+00:00",
+   "XRPUSDT": "2026-11-30 00:00:00+00:00",
+   "ADAUSDT": "2026-11-30 00:00:00+00:00",
+   "DOGEUSDT": "2026-11-30 00:00:00+00:00",
+   "TRXUSDT": "2026-11-30 00:00:00+00:00",
+   "LINKUSDT": "2026-11-30 00:00:00+00:00",
+   "AVAXUSDT": "2026-11-30 00:00:00+00:00",
+   "DOTUSDT": "2026-11-30 00:00:00+00:00",
+   "LTCUSDT": "2026-11-30 00:00:00+00:00",
+   "BCHUSDT": "2026-11-30 00:00:00+00:00",
+   "XLMUSDT": "2026-11-30 00:00:00+00:00",
+   "ATOMUSDT": "2026-11-30 00:00:00+00:00",
+   "ETCUSDT": "2026-11-30 00:00:00+00:00",
+   "FILUSDT": "2026-11-30 00:00:00+00:00",
+   "NEARUSDT": "2026-11-30 00:00:00+00:00",
+   "UNIUSDT": "2026-11-30 00:00:00+00:00",
+   "AAVEUSDT": "2026-11-30 00:00:00+00:00",
+   "ICPUSDT": "2026-11-30 00:00:00+00:00",
+   "HBARUSDT": "2026-11-30 00:00:00+00:00"
   }
  },
  "summary": {
@@ -91,6 +112,17 @@
   "v32_m15_first_w6_smt": {
    "name": "Markova v3.2 \u010disti \u00b7 M15 \u00b7 TP prvi liquidity \u00b7 SMT",
    "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "crypto_trend_22": {
+   "name": "Kripto dnevni trend (22 coina)",
+   "status": "ok",
+   "closed": {
+    "n": 0
+   },
+   "open": 0,
+   "pending": 0,
+   "sum_r": 0.0,
+   "backtest_mean_r": 0.122
   },
   "crypto_trend_d": {
    "name": "Kripto dnevni trend (BTC, ETH)",

@@ -51,6 +51,36 @@ STRATEGIES: dict[str, dict] = {
     }
     for key, ref in _REFS.items()
 }
+STRATEGIES["crypto_trend_22"] = {
+    "name": "Kripto dnevni trend (22 coina)",
+    "market": "crypto_d",
+    "cfg": StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D")),
+    "backtest_mean_r": 0.122,
+}
+CRYPTO_D = [
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL",
+    "XRP",
+    "ADA",
+    "DOGE",
+    "TRX",
+    "LINK",
+    "AVAX",
+    "DOT",
+    "LTC",
+    "BCH",
+    "XLM",
+    "ATOM",
+    "ETC",
+    "FIL",
+    "NEAR",
+    "UNI",
+    "AAVE",
+    "ICP",
+    "HBAR",
+]
 STRATEGIES["crypto_trend_d"] = {
     "name": "Kripto dnevni trend (BTC, ETH)",
     "market": "crypto",
@@ -95,6 +125,20 @@ def binance_m5(sym: str, start: pd.Timestamp, client: httpx.Client) -> pd.DataFr
     return df[df["volume"] > 0]
 
 
+def binance_d(sym: str, start: pd.Timestamp, client: httpx.Client) -> pd.DataFrame:
+    r = client.get(
+        "https://data-api.binance.vision/api/v3/klines",
+        params={"symbol": sym, "interval": "1d", "limit": 1000, "startTime": int(start.timestamp() * 1000)},
+    )
+    r.raise_for_status()
+    now_ms = int(datetime.now(UTC).timestamp() * 1000)
+    rows = [k for k in r.json() if k[6] < now_ms]
+    return pd.DataFrame(
+        {c: np.log([float(k[i]) for k in rows]) for c, i in (("open", 1), ("high", 2), ("low", 3), ("close", 4))},
+        index=pd.to_datetime([k[0] for k in rows], unit="ms", utc=True),
+    )
+
+
 def oanda_m5(sym: str, start: pd.Timestamp, key: str, client: httpx.Client) -> pd.DataFrame:
     inst = f"{sym[:3]}_{sym[3:]}"
     rows, t = [], start
@@ -125,6 +169,12 @@ def oanda_m5(sym: str, start: pd.Timestamp, key: str, client: httpx.Client) -> p
 
 
 def contexts(frames: dict[str, pd.DataFrame], market: str) -> dict[str, Context]:
+    if market == "crypto_d":
+        out = {}
+        for sym, d in frames.items():
+            d = d.assign(close_time=d.index + pd.Timedelta(days=1))
+            out[sym] = Context({"D": Bars.from_frame(d, sym, "D")}, CRYPTO_COST)
+        return out
     ctxs = {}
     for sym, m5 in frames.items():
         bars = {}
@@ -142,7 +192,7 @@ def contexts(frames: dict[str, pd.DataFrame], market: str) -> dict[str, Context]
 
 # ------------------------------------------------------------------ run
 def price(v: float, market: str) -> float:
-    return float(np.exp(v)) if market == "crypto" else float(v)
+    return float(np.exp(v)) if market.startswith("crypto") else float(v)
 
 
 def journal_for(key: str, spec: dict, ctxs: dict[str, Context]) -> list[dict]:
@@ -186,6 +236,11 @@ def run(out_dir: Path) -> dict:
         status["crypto"] = "ok"
     except httpx.HTTPError as exc:
         status["crypto"] = f"nedostupno: {exc}"[:150]
+    try:
+        data["crypto_d"] = {f"{c}USDT": binance_d(f"{c}USDT", start, client) for c in CRYPTO_D}
+        status["crypto_d"] = "ok"
+    except httpx.HTTPError as exc:
+        status["crypto_d"] = f"nedostupno: {exc}"[:150]
     key = os.environ.get("OANDA_API_KEY", "")
     if key:
         try:

@@ -37,7 +37,7 @@ def test_trend_endpoint(client):
 
 def test_crypto_trend_endpoint(client):
     d = client.get("/api/trading/crypto-trend").json()
-    assert d["validated"] is False and len(d["coins"]) == 2
+    assert d["validated"] is False and len(d["coins"]) == 22
     assert all(c["status"] in ("ok", "no_data") for c in d["coins"])
 
 

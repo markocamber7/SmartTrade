@@ -6,6 +6,29 @@ from sqlalchemy.orm import Session
 
 from app.models import Instrument
 
+CRYPTO_TREND_EXTRA = [
+    "BNB",
+    "SOL",
+    "XRP",
+    "ADA",
+    "DOGE",
+    "TRX",
+    "LINK",
+    "AVAX",
+    "DOT",
+    "LTC",
+    "BCH",
+    "XLM",
+    "ATOM",
+    "ETC",
+    "FIL",
+    "NEAR",
+    "UNI",
+    "AAVE",
+    "ICP",
+    "HBAR",
+]
+
 DEFAULT_INSTRUMENTS: list[dict] = [
     {"symbol": "AAPL", "name": "Apple Inc.", "asset_class": "stock"},
     {"symbol": "MSFT", "name": "Microsoft Corp.", "asset_class": "stock"},
@@ -24,6 +47,7 @@ DEFAULT_INSTRUMENTS: list[dict] = [
     {"symbol": "XAUUSD", "name": "Zlato (XAU/USD)", "asset_class": "metal", "provider_symbol": "XAU/USD"},
     {"symbol": "BTCUSDT", "name": "Bitcoin", "asset_class": "crypto"},
     {"symbol": "ETHUSDT", "name": "Ethereum", "asset_class": "crypto"},
+    *[{"symbol": f"{c}USDT", "name": c, "asset_class": "crypto", "in_watchlist": False} for c in CRYPTO_TREND_EXTRA],
     {"symbol": "EURUSD", "name": "EUR/USD", "asset_class": "fx", "provider_symbol": "EUR/USD"},
     {"symbol": "GBPUSD", "name": "GBP/USD", "asset_class": "fx", "provider_symbol": "GBP/USD"},
 ]

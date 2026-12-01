@@ -405,3 +405,13 @@ Markov trade (2): ulaz 1,16563 (Marko ~1,1658), SL 1,1666, TP 1,16255 — samo u
 Mreža: tf {M5, M15} × čisti {ne, da} × TP {prvi liquidity, 1:2} × sesija {09–16, cijeli dan} × zona {unutra, nedavno}
 = 32, na **FX** (EURUSD/GBPUSD, train 2022–23, val 2024), **kripto** (BTC/ETH, train 2020–23, val 2024) i **zlato**
 (Binance PAXGUSDT, token pokriven zlatom, train 2020–23, val 2024, bez SMT-a jer nema para). Kumulativno 646 + 96.
+
+## Krug 15/16 — ishod
+H1-likvidnost drastično smanjuje broj tradeova: FX 0,04–0,3 tradea tjedno (6/32 pozitivno, nijedna s dovoljno
+tradeova), kripto BTC/ETH 0/32 pozitivno, zlato (PAXG) 0/28 pozitivno. (Ispravak: `ict_marko_v31` se gasio bez
+SMT para i kad je SMT isključen — popravljeno, zlato ponovljeno.)
+
+## Krug 17 — zaključano pravilo kripto dnevnog trenda na zlatu i forexu (predregistracija, 1 pravilo)
+Isto pravilo iz kruga 7/14 bez promjene, na dnevnim svijećama: zlato (PAXGUSDT, 2019–2026) i EURUSD/GBPUSD (HistData
+2022–2025). Troškovi: zlato kao kripto (0,18 %), FX standardni (spread + slippage). Deskriptivno: prijavljuje se
+broj tradeova, win %, Ø R i p.

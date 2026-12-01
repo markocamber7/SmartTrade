@@ -20,8 +20,11 @@ CFG = StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, 
 
 
 def run() -> dict:
-    per_coin, allr, years = {}, [], {}
-    first, last = None, None
+    per_coin: dict = {}
+    allr: list[float] = []
+    years: dict[int, list[float]] = {}
+    first: pd.Timestamp | None = None
+    last: pd.Timestamp | None = None
     for f in sorted(RAW.glob("*_D.csv")):
         sym = f.name.split("_")[0]
         df = pd.read_csv(f)
@@ -39,6 +42,7 @@ def run() -> dict:
         first = min(first or df.index[0], df.index[0])
         last = max(last or df.index[-1], df.index[-1])
     a = np.array(allr)
+    assert first is not None and last is not None
     weeks = (last - first).days / 7
     out = {
         "pooled": summarize(a),
