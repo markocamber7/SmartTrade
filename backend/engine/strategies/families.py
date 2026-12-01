@@ -665,6 +665,114 @@ def _narrative_confirms(ctx: Context, tf: str, d: int) -> np.ndarray:
     return ctx.cached(("narr", tf, d), build)
 
 
+def wick_cisd(b: Bars, start: int, d: int, window: int = 12, last: int | None = None):
+    """Marko's CISD (from his drawing). Bearish: a candle B sweeps the HIGH of the previous candle A with its wick only
+    (body stays at/below A.high); later a candle closes its body below A.low -> CISD level = A.low. Bullish = mirror.
+
+    Searches from ``start``; returns (cisd_bar, level, extreme) or None. Causal: uses bars <= cisd_bar only.
+    """
+    n = len(b) if last is None else last + 1
+    a_lvl = None  # level of the latest wick-swept candle A (A.high for bullish, A.low for bearish)
+    for k in range(max(start, 1), min(start + window, n)):
+        a = k - 1
+        if d > 0:
+            if a_lvl is not None and b.c[k] > a_lvl:
+                return k, float(a_lvl), float(b.l[start : k + 1].min())
+            if b.l[k] < b.l[a] and min(b.o[k], b.c[k]) >= b.l[a]:
+                a_lvl = b.h[a]
+        else:
+            if a_lvl is not None and b.c[k] < a_lvl:
+                return k, float(a_lvl), float(b.h[start : k + 1].max())
+            if b.h[k] > b.h[a] and max(b.o[k], b.c[k]) <= b.h[a]:
+                a_lvl = b.l[a]
+    return None
+
+
+def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
+    """Marko v3.1 = v3 zones/narrative + liquidity sweep with SMT, then HIS wick-CISD; limit at the CISD level, SL at
+    the extreme from the sweep to the CISD, TP = first liquidity (no minimum RR) or a fixed RR."""
+    tf, sess = p["tf"], SESSIONS[p["session"]]
+    if ctx.peer is None:
+        return []
+    b, pb = ctx.bars[tf], ctx.peer.bars[tf]
+    pidx = ctx.peer_index(tf)
+    tracker = LiquidityTracker(b, ctx.swings(tf), 100)
+    zcache: dict = {}
+    window = int(p.get("cisd_window", 12))
+
+    def zone_for(i: int, d: int):
+        for ztf in V3_ORDER:
+            z = _newest_zone(ctx, tf, ztf, i, d, zcache)
+            if z is None:
+                continue
+            if (z[3] < b.l[i]) if d > 0 else (z[2] > b.h[i]):
+                return None
+            if b.l[i] <= z[3] and b.h[i] >= z[2]:
+                return z if V3_MAP[ztf][1] == tf else None
+        return None
+
+    def smt(i: int, d: int) -> bool:
+        j = pidx[i]
+        if j < 20:
+            return False
+        return bool(pb.l[j] >= pb.l[j - 20 : j].min()) if d > 0 else bool(pb.h[j] <= pb.h[j - 20 : j].max())
+
+    def narrative_ok(i: int, d: int, z, touch_i: int) -> bool:
+        ntf, etf = V3_MAP[z[0]]
+        if ntf == etf:
+            return True
+        conf = _narrative_confirms(ctx, ntf, d)
+        hidx = ctx.hidx(tf, ntf)
+        k_now, k_touch = int(hidx[i]), int(hidx[touch_i])
+        return k_now >= 0 and bool(conf[max(k_touch, k_now - 24) : k_now + 1].any())
+
+    out: list[Setup] = []
+    busy = {1: -1, -1: -1}
+    for i in range(2, len(b)):
+        for d, getter in ((1, tracker.below), (-1, tracker.above)):
+            lvl = getter(i)
+            if lvl is None or i <= busy[d]:
+                continue
+            if not ((b.l[i] < lvl) if d > 0 else (b.h[i] > lvl)):
+                continue
+            z = zone_for(i, d)
+            if z is None or not smt(i, d):
+                continue
+            j = i
+            while j - 1 >= max(i - 288, 0) and zone_for(j - 1, d) == z:
+                j -= 1
+            if not narrative_ok(i, d, z, j):
+                continue
+            res = wick_cisd(b, i, d, window)
+            if res is None:
+                busy[d] = i + window
+                continue
+            c, level, ext = res
+            busy[d] = c
+            if not sess(b, c) or b.day[c] != b.day[i]:
+                continue
+            risk = (level - ext) * d
+            if risk <= 0 or risk < 2.0 * ctx.cost.round_trip:
+                continue
+            st = Setup(
+                c,
+                d,
+                "limit",
+                level,
+                ext,
+                phases={"zone_touched": j, "trigger": i, "order_ready": c},
+                meta={"swept": float(lvl), "cisd": level, "zone": z},
+            )
+            if p.get("tp", "first") != "fixed":
+                tgt = htf_liquidity_target(ctx, tf, c, d, level, risk, 1e-6)
+                if tgt is None:
+                    continue
+                st.target_hint = tgt
+                st.meta["min_rr"] = 1e-6
+            out.append(st)
+    return out
+
+
 def detect_ict_marko_v3(ctx: Context, p: dict) -> list[Setup]:
     """Marko v3: highest-timeframe FVG wins (wait if a higher-TF FVG lies ahead), narrative confirmation on the mapped
     narrative TF (CISD or structure break, whichever first), then entry-TF sweep + SMT + CISD -> limit at CISD."""

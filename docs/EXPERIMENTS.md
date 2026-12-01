@@ -339,3 +339,17 @@ Nakon toga v3 ulazi u forward test (zaključano prije prvih FX forward podataka)
 v3 nije uzeo: zona D, H1 narativ, M5 sweep i SMT su se poklopili, ali kod računa CISD kao otvaranje **prve** svijeće
 silaznog niza (1,16423), a Marko ~1,16395, pa je RR do prvog liquidityja (1,16572) bio 1,67 < 2 i trade je preskočen.
 Marko je potvrdio: TP = **prvi liquidity bez obzira na RR**; točno CISD pravilo šalje naknadno (v3.1 čeka to pravilo).
+
+## Krug 11 — Markova v3.1 (predregistracija; 6 konfiguracija, kumulativno 512)
+v3 + **Markov CISD** (iz njegovog crteža): bearish — svijeća fitiljem (ne tijelom) prođe high prethodne svijeće A,
+zatim neka kasnija svijeća zatvori tijelom ispod A.low → CISD razina = A.low (bullish zrcalno, razina = A.high);
+traži se unutar 12 svijeća nakon sweepa likvidnosti. Ulaz limit na CISD razini, SL na ekstrem od sweepa do CISD-a.
+**TP = prvi liquidity bez minimalnog RR-a** (nepreuzeti H1/H4 swing, PDH/PDL, high/low prošlog tjedna), ili fiksno 1:2 / 1:3.
+Mreža: entry TF {M5, M15} × TP {prvi liquidity, 1:2, 1:3}.
+Napomena: Markov primjer (EURUSD long 09.12.2025.) na HistData feedu ne daje CISD jer svijeća 09:10 ima low 0,4 pipa
+iznad prethodne (na FXCM-u je ispod) — pravilo je osjetljivo na razlike između brokera.
+
+## Krug 11 — ishod
+Sve negativno (train+val, s troškovima): M5 prvi liquidity −0,31 R (win 21 %), M5 1:2 −0,30, M5 1:3 −0,21;
+M15 prvi liquidity −0,22 (win 26 %), M15 1:2 −0,20, M15 1:3 −0,19. Video zadnjih 10 tradeova v3.1:
+`scripts/explain_trades_video_v31.py`.

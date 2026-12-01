@@ -246,6 +246,13 @@ ROUND10: list[StrategyConfig] = [
     for tp in (dict(exit="rr2", tp="fixed"), dict(exit="rr3", tp="fixed"), dict(exit="htf_liq"))
 ]  # 6
 
+# ---- Round 11 (Marko v3.1: his wick-CISD + first-liquidity TP; 2026-12-01)
+ROUND11: list[StrategyConfig] = [
+    StrategyConfig("ict_marko_v31", {**dict(tf=tf, session="zg", be=False), **tp})
+    for tf in ("M5", "M15")
+    for tp in (dict(exit="htf_liq", tp="first"), dict(exit="rr2", tp="fixed"), dict(exit="rr3", tp="fixed"))
+]  # 6
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -257,6 +264,7 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     8: ROUND8,
     9: ROUND9,
     10: ROUND10,
+    11: ROUND11,
 }
 
 

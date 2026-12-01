@@ -203,6 +203,15 @@ FAMILIES: dict[str, FamilySpec] = {
         description="Markova v3: prioritet većeg TF FVG-a, narativ (CISD/struktura) na mapiranom TF-u, "
         "entry sweep + SMT + CISD",
     ),
+    "ict_marko_v31": FamilySpec(
+        "ict_marko_v31",
+        F.detect_ict_marko_v31,
+        lambda p: p["tf"],
+        lambda p: False,
+        hold_days=5.0,
+        description="Markova v3.1: v3 + njegov CISD (sweep prethodne svijeće fitiljem, zatvaranje tijelom iza nje), "
+        "TP prvi liquidity",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
