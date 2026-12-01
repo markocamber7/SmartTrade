@@ -483,6 +483,45 @@ def _delta(b: Bars) -> np.ndarray | None:
     return 2.0 * b.vb - b.v
 
 
+SWEEP_RULES = (
+    "close_back",
+    "reject_wick",
+    "shallow",
+    "fast",
+    "displacement",
+    "no_close_beyond",
+    "close_shallow",
+    "strict",
+)
+
+
+def _sweep_ok(b: Bars, atr14: np.ndarray, st: Setup, rule: str) -> bool:
+    """Round 9: rules that try to tell a liquidity sweep (rejected) from a breakout (continued). Causal: bars <= CISD."""
+    d, sw, c = st.direction, int(st.phases.get("trigger", st.i)), st.i
+    lvl, ext = float(st.meta["swept"]), float(st.stop)
+    a_s, a_c = atr14[sw], atr14[c]
+    if np.isnan(a_s) or np.isnan(a_c):
+        return False
+    closes = b.c[sw:c]  # sweep bar .. bar before CISD
+    close_back = b.c[sw] > lvl if d > 0 else b.c[sw] < lvl
+    rng = b.h[sw] - b.l[sw]
+    wick = (min(b.o[sw], b.c[sw]) - b.l[sw]) if d > 0 else (b.h[sw] - max(b.o[sw], b.c[sw]))
+    shallow = abs(lvl - ext) <= 0.5 * a_s
+    no_close_beyond = bool((closes > lvl).all()) if d > 0 else bool((closes < lvl).all())
+    displacement = abs(b.c[c] - b.o[c]) >= 1.0 * a_c
+    checks = {
+        "close_back": close_back,
+        "reject_wick": close_back and rng > 0 and wick >= 0.5 * rng,
+        "shallow": shallow,
+        "fast": c - sw <= 3,
+        "displacement": displacement,
+        "no_close_beyond": no_close_beyond,
+        "close_shallow": close_back and shallow,
+        "strict": no_close_beyond and displacement,
+    }
+    return bool(checks[rule])
+
+
 def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
     """HTF zone (newest FVG on W/D/H4/H1 in MA trend) -> price enters -> LTF sweep + SMT + CISD -> limit at CISD level,
     SL behind the sweep extreme, TP = next HTF liquidity (RR >= 2), 09-16 Zagreb, held overnight.
@@ -565,8 +604,12 @@ def detect_ict_marko(ctx: Context, p: dict) -> list[Setup]:
     min_risk = float(p.get("min_risk_mult", 2.0)) * ctx.cost.round_trip
     used_days: set[int] = set()
     out = []
+    rule = p.get("sweep_rule", "none")
+    atr14 = ctx.atr(tf, 14)
     for st in setups:
         if p.get("one_per_day") and int(b.day[st.i]) in used_days:
+            continue
+        if rule != "none" and not _sweep_ok(b, atr14, st, rule):
             continue
         d = st.direction
         entry = float(st.meta["cisd"]) if p.get("entry", "limit") == "limit" else float(b.c[st.i])

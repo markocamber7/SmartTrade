@@ -257,3 +257,12 @@ Rezultat (troškovi uključeni; 2025 već viđena):
 - M5: win 30 %, Ø −0,13 R (train −0,13 / val −0,19 / 2025 −0,09), bruto +0,04 R.
 - M15: win 31 %, Ø −0,10 R (train −0,14 / val −0,13 / 2025 +0,01), bruto +0,03 R.
 Za RR 1:2 uz troškove treba ~34 % pogođenih; ima ~30 %. 0 prolaza.
+
+## Krug 9 — pravila "sweep ili proboj" (predregistracija; 16 konfiguracija, kumulativno 500 = kraj proračuna)
+Analiza tradeova v2 pokazala je da nakon probijenog stopa cijena češće nastavi protiv tradea (74 %) nego do TP-a
+(57 %), tj. dio "sweepova" su zapravo proboji. Testira se 8 pravila (sve kauzalno, do CISD svijeće):
+`close_back` (sweep svijeća zatvori natrag preko razine), `reject_wick` (+ wick ≥ 50 % svijeće), `shallow`
+(prodor iza razine ≤ 0,5×ATR), `fast` (CISD ≤ 3 svijeće nakon sweepa), `displacement` (tijelo CISD svijeće ≥ 1×ATR),
+`no_close_beyond` (nijedna svijeća od sweepa do CISD-a ne zatvori iza razine), `close_shallow` (close_back + shallow),
+`strict` (no_close_beyond + displacement) — svako na **M5 + HTF cilj** i **M15 + TP 1:2**.
+Kriterij isti (oba para × train/val, n ≥ 30, BH-FDR preko 500). 2025 se prijavljuje odvojeno (već viđena).
