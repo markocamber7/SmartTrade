@@ -105,6 +105,18 @@ Podatke osvježava `python scripts/fetch_trend_data.py` (ili worker svaku noć).
 - U aplikaciji: Trading → **Kripto trend (D)** — trenutna pozicija, zadnji tradeovi i statistika; push kad se otvori novi trade.
   Radi sa stvarnim Binance cijenama bez ključa.
 
+### Forward test (od 1. 12. 2026.)
+Prate se 4 zaključane strategije (tvoja v2 M5, v2 + "sweep zatvori natrag", v2 M15 1:2, kripto dnevni trend) na novim
+podacima; rezultat je u aplikaciji (Trading → **Forward test**) i u `forward/REPORT.md`.
+**Da radi bez tvog računala:**
+1. Spoji PR u `main` (zakazani GitHub workflowi rade samo s glavne grane).
+2. GitHub → repo → Settings → Secrets and variables → Actions → *New repository secret*: `OANDA_API_KEY`
+   (OANDA practice račun → *Manage API Access*). Bez njega se prati samo kripto.
+3. GitHub → Actions → *Forward test* → *Run workflow* (prvi put ručno); dalje svaku noć u 00:23 UTC sam.
+   Dnevnik se sprema na granu `forward-test`.
+Napomena: Binance ponekad blokira GitHubove (US) servere — ako u izvještaju piše "nedostupno", kripto dio forward
+testa radit će u aplikaciji (worker) na tvom računalu.
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import UTC, datetime
 
 import httpx
@@ -39,6 +40,8 @@ class BinanceProvider(MarketDataProvider):
             rows = r.json()
         except (httpx.HTTPError, ValueError, KeyError) as exc:
             raise ProviderUnavailable(f"binance: {exc}") from exc
+        now_ms = time.time() * 1000
+        rows = [row for row in rows if row[6] < now_ms]  # closed candles only (no look-ahead in live signals)
         return [
             CandleDTO(
                 datetime.fromtimestamp(row[0] / 1000, UTC),

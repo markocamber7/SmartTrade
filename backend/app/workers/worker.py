@@ -43,6 +43,7 @@ register("run_scanner", "app.services.scanner.run_scanner_and_notify")
 register("dca_reminders", "app.services.portfolio.send_dca_reminders")
 register("trend_refresh", "app.services.trend.refresh_and_notify")
 register("crypto_trend", "app.services.crypto_trend.run_and_notify")
+register("forward_test", "app.services.forward.run_daily")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -69,6 +70,10 @@ async def crypto_trend(ctx: dict) -> Any:
     return await _job(JOBS["crypto_trend"])
 
 
+async def forward_test(ctx: dict) -> Any:
+    return await _job(JOBS["forward_test"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -92,4 +97,5 @@ class WorkerSettings:
         cron(dca_reminders, hour={8}, minute={5}),
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
         cron(crypto_trend, hour={0}, minute={11}),
+        cron(forward_test, hour={0}, minute={23}, run_at_startup=True),
     ]

@@ -5,6 +5,7 @@ import { Card, DemoBadge, Disclaimer, Loading, NoData, TopBar, UnverifiedBadge }
 import { api } from "../lib/api";
 import { TrendPanel } from "../components/TrendPanel";
 import { CryptoTrendPanel } from "../components/CryptoTrendPanel";
+import { ForwardPanel } from "../components/ForwardPanel";
 import { fmtNum, fmtTime } from "../lib/format";
 import type { CandlePoint } from "../lib/types";
 
@@ -147,7 +148,7 @@ function HistoryChart({ idx }: { idx: number }) {
 }
 
 export default function Trading() {
-  const [mode, setMode] = useState<"day" | "trend" | "crypto">("day");
+  const [mode, setMode] = useState<"day" | "trend" | "crypto" | "forward">("day");
   return (
     <>
       <TopBar title="Trading" sub="Signali · bez automatskog izvršavanja" />
@@ -155,8 +156,9 @@ export default function Trading() {
         <button className={`tab ${mode === "day" ? "active" : ""}`} onClick={() => setMode("day")}>Day trading (M5)</button>
         <button className={`tab ${mode === "crypto" ? "active" : ""}`} onClick={() => setMode("crypto")}>Kripto trend (D)</button>
         <button className={`tab ${mode === "trend" ? "active" : ""}`} onClick={() => setMode("trend")}>Trend (mjesečno)</button>
+        <button className={`tab ${mode === "forward" ? "active" : ""}`} onClick={() => setMode("forward")}>Forward test</button>
       </div>
-      {mode === "day" ? <DayTrading /> : mode === "crypto" ? <CryptoTrendPanel /> : <TrendPanel />}
+      {mode === "day" ? <DayTrading /> : mode === "crypto" ? <CryptoTrendPanel /> : mode === "forward" ? <ForwardPanel /> : <TrendPanel />}
     </>
   );
 }

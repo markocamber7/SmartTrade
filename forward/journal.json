@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "forward_start": "2026-12-01T00:00:00+00:00",
+  "updated_at": "2026-12-01T07:08:34.818346+00:00",
+  "data": {
+   "crypto": "ok",
+   "fx": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "last_bar": {
+   "BTCUSDT": "2026-12-01 07:00:00+00:00",
+   "ETHUSDT": "2026-12-01 07:00:00+00:00"
+  }
+ },
+ "summary": {
+  "v2_m5": {
+   "name": "Markova v2 (M5, TP HTF likvidnost)",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "v2_m5_close_back": {
+   "name": "Markova v2 + sweep zatvori natrag (M5)",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "v2_m15_rr2": {
+   "name": "Markova v2 (M15, TP 1:2)",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "crypto_trend_d": {
+   "name": "Kripto dnevni trend (BTC, ETH)",
+   "status": "ok",
+   "closed": {
+    "n": 0
+   },
+   "open": 0,
+   "pending": 0,
+   "sum_r": 0.0,
+   "backtest_mean_r": 0.703
+  }
+ },
+ "trades": []
+}

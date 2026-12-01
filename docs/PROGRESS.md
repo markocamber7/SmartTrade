@@ -99,3 +99,8 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
   zapečaćen test 2025-01 → 2026-11, otvoren jednom), orderflow obitelji `cvd_div`, `delta_climax`, `cvd_trend`.
 - Ispravljene greške: `cvd_div` HTF cilj (cache), `cvd_trend` tražio volumen i za varijantu samo-cijena.
 - Novi modul u aplikaciji: Kripto dnevni trend (NEPOTVRĐENO), live s Binance javnih podataka.
+
+## Forward test ✅ (pokrenut 2026-12-01)
+- `lab/forward.py` (svaki dan: svježi podaci, isti kod, dnevnik od 2026-12-01; samo zatvorene svijeće), `forward/`
+  (dnevnik i izvještaj), GitHub Actions `forward-test.yml` (noćno, commit na granu `forward-test`), worker posao i
+  kartica "Forward test" u aplikaciji. Binance adapter vraća samo zatvorene svijeće.

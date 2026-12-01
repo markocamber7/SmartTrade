@@ -271,3 +271,22 @@ Kriterij isti (oba para × train/val, n ≥ 30, BH-FDR preko 500). 2025 se prija
 0 prolaza. Pravila "sweep ili proboj" malo popravljaju v2 na train+val (`close_back`, `shallow`, `no_close_beyond`:
 Ø ≈ +0,02 R umjesto −0,08 R; `strict` +0,24 R uz n = 77), ali ćelije su miješane, a na 2025 (već viđena) **sva su
 negativna** (−0,15 do −0,45 R). Poboljšanje na train podacima ne prenosi se na novu godinu → nema stabilnog ruba.
+
+---
+
+# Forward test (zaključano 2026-12-01)
+
+Jedini preostali pošten dokaz: strategije se **od 2026-12-01** prate na podacima koje nitko još nije vidio, istim kodom
+kao backtest (`backend/lab/forward.py`). Pravila i parametri su zaključani u kodu (`STRATEGIES`) i ne mijenjaju se.
+
+| Ključ | Strategija | Backtest Ø R (train+val) |
+|---|---|---|
+| `v2_m5` | Markova v2 (M5, limit na CISD, SL na wick, TP HTF likvidnost RR ≥ 2) | −0,08 |
+| `v2_m5_close_back` | isto + sweep svijeća zatvori natrag preko razine | +0,02 |
+| `v2_m15_rr2` | Markova v2 na M15 s TP 1:2 | −0,14 |
+| `crypto_trend_d` | Kripto dnevni trend BTC/ETH (60 d, SL 2×ATR, trailing 3×ATR) | +0,70 (2020–26) |
+
+**Kriterij (unaprijed):** strategija se smatra potvrđenom tek kad ima **≥ 100 zatvorenih tradeova** i prosjek R nakon
+troškova > 0 s jednostranim p < 0,05/4 (Bonferroni za 4 strategije). Prije toga — NEPOTVRĐENO, bez obzira na brojke.
+Pokreće se svaku noć (GitHub Actions `forward-test.yml` i worker u aplikaciji); dnevnik: `forward/journal.json`,
+`forward/REPORT.md`.

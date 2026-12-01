@@ -90,3 +90,10 @@ def crypto_trend(_: User = Depends(current_user), db: Session = Depends(get_db))
     from app.services import crypto_trend as ct
 
     return ct.view(db)
+
+
+@router.get("/forward")
+def forward(_: User = Depends(current_user)) -> dict:
+    from app.services import forward as fw
+
+    return fw.view()
