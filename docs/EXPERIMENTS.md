@@ -415,3 +415,10 @@ SMT para i kad je SMT isključen — popravljeno, zlato ponovljeno.)
 Isto pravilo iz kruga 7/14 bez promjene, na dnevnim svijećama: zlato (PAXGUSDT, 2019–2026) i EURUSD/GBPUSD (HistData
 2022–2025). Troškovi: zlato kao kripto (0,18 %), FX standardni (spread + slippage). Deskriptivno: prijavljuje se
 broj tradeova, win %, Ø R i p.
+
+## Krug 18 — pretraga po Markovim ciljevima (predregistracija)
+Marko traži strategiju s **≥ 5 tradeova tjedno, win ≥ 60 %, RR ≥ 1:2** ("sve iskombiniraj"). Nasumičnih 600
+kombinacija iz prostora 10 obitelji (Markova v2/v3.1 sa svim pravilima, sweep/CISD, FVG, PDH/PDL, Asia, Silver Bullet,
+Turtle Soup, ORB, Bollinger) s izlazima RR 2 / 2,5 / 3 (fiksno, seed 2026). Faza 1 (train 2022–23): pogodak = svi ciljevi
++ Ø R > 0. Faza 2: pogodak mora ponoviti ciljeve na validaciji 2024. **Kontrola:** isti 600 kombinacija na random walku
+bez troškova (`rw0`) — broj pogodaka tamo = pogodci iz čiste slučajnosti. Kriteriji se ne mijenjaju.
