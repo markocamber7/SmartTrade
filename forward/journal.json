@@ -1,27 +1,87 @@
 {
  "meta": {
   "forward_start": "2026-12-01T00:00:00+00:00",
-  "updated_at": "2026-12-01T07:08:34.818346+00:00",
+  "updated_at": "2026-12-01T07:17:42.039899+00:00",
   "data": {
    "crypto": "ok",
    "fx": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
   },
   "last_bar": {
-   "BTCUSDT": "2026-12-01 07:00:00+00:00",
-   "ETHUSDT": "2026-12-01 07:00:00+00:00"
+   "BTCUSDT": "2026-12-01 07:10:00+00:00",
+   "ETHUSDT": "2026-12-01 07:10:00+00:00"
   }
  },
  "summary": {
-  "v2_m5": {
-   "name": "Markova v2 (M5, TP HTF likvidnost)",
+  "fx_m5_rr2": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:2 \u00b7 sweep wick",
    "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
   },
-  "v2_m5_close_back": {
-   "name": "Markova v2 + sweep zatvori natrag (M5)",
+  "fx_m5_rr2_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
    "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
   },
-  "v2_m15_rr2": {
-   "name": "Markova v2 (M15, TP 1:2)",
+  "fx_m5_rr3": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_rr3_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_liq": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_liq_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr2": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:2 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr2_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr3": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr3_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_liq": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_liq_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr2": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:2 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr2_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr3": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr3_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_liq": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_liq_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
    "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
   },
   "crypto_trend_d": {

@@ -31,33 +31,25 @@ FORWARD_START = pd.Timestamp("2026-12-01", tz="UTC")  # fixed when the strategie
 WARMUP_DAYS = 420  # weekly SMA50 needs ~1 year of history
 TFS = ["M5", "M15", "H1", "H4", "D", "W"]
 
+_REFS = json.loads((Path(__file__).resolve().parent / "output" / "forward_backtest_refs.json").read_text())
+_TP_NAME = {"rr2": "TP 1:2", "rr3": "TP 1:3", "liq": "TP HTF likvidnost"}
+
+# All combinations of Marko's strategy (entry TF x take profit x sweep rule), locked on 2026-12-01.
 STRATEGIES: dict[str, dict] = {
-    "v2_m5": {
-        "name": "Markova v2 (M5, TP HTF likvidnost)",
+    key: {
+        "name": f"Markova v2 · {key.split('_')[1].upper()} · {_TP_NAME[key.split('_')[2]]}"
+        + (" · sweep zatvori natrag" if key.endswith("_cb") else " · sweep wick"),
         "market": "fx",
-        "cfg": StrategyConfig("ict_marko", dict(tf="M5", zones="all", session="zg", exit="htf_liq", be=False)),
-        "backtest_mean_r": -0.084,
-    },
-    "v2_m5_close_back": {
-        "name": "Markova v2 + sweep zatvori natrag (M5)",
-        "market": "fx",
-        "cfg": StrategyConfig(
-            "ict_marko", dict(tf="M5", zones="all", session="zg", exit="htf_liq", be=False, sweep_rule="close_back")
-        ),
-        "backtest_mean_r": 0.020,
-    },
-    "v2_m15_rr2": {
-        "name": "Markova v2 (M15, TP 1:2)",
-        "market": "fx",
-        "cfg": StrategyConfig("ict_marko", dict(tf="M15", zones="all", session="zg", exit="rr2", be=False, tp="fixed")),
-        "backtest_mean_r": -0.140,
-    },
-    "crypto_trend_d": {
-        "name": "Kripto dnevni trend (BTC, ETH)",
-        "market": "crypto",
-        "cfg": StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D")),
-        "backtest_mean_r": 0.703,
-    },
+        "cfg": StrategyConfig("ict_marko", ref["params"]),
+        "backtest_mean_r": ref["mean_r"],
+    }
+    for key, ref in _REFS.items()
+}
+STRATEGIES["crypto_trend_d"] = {
+    "name": "Kripto dnevni trend (BTC, ETH)",
+    "market": "crypto",
+    "cfg": StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D")),
+    "backtest_mean_r": 0.703,
 }
 UA = {"User-Agent": "SmartTrade-forward-test/0.1"}
 
