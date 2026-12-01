@@ -422,3 +422,14 @@ kombinacija iz prostora 10 obitelji (Markova v2/v3.1 sa svim pravilima, sweep/CI
 Turtle Soup, ORB, Bollinger) s izlazima RR 2 / 2,5 / 3 (fiksno, seed 2026). Faza 1 (train 2022–23): pogodak = svi ciljevi
 + Ø R > 0. Faza 2: pogodak mora ponoviti ciljeve na validaciji 2024. **Kontrola:** isti 600 kombinacija na random walku
 bez troškova (`rw0`) — broj pogodaka tamo = pogodci iz čiste slučajnosti. Kriteriji se ne mijenjaju.
+
+## Krug 18 — ishod
+| | Stvarni podaci (FX, s troškovima) | Random walk (bez troškova) |
+|---|---|---|
+| Kombinacija | 600 | 600 |
+| Pogodaka Markovih ciljeva na train (≥ 5/tj, win ≥ 60 %, RR ≥ 2, Ø R > 0) | **0** | **0** |
+| Ponovljeno na val 2024 | 0 | 0 |
+| Najveći win % uz RR ≥ 2 (n ≥ 100) | 39 % (Ø −0,04 R) | 43 % |
+| "Pozitivnih" na train (n ≥ 30) | 30 | 241 (čista slučajnost) |
+Zaključak: uz RR ≥ 1:2 win rate od 60 % ne pojavljuje se nigdje — ni na stvarnim podacima ni na šumu. Na RR 1:2
+slučajni ulaz pogađa ~33 %; 60 % bi značilo predvidjeti smjer daleko bolje od svega izmjerenog.
