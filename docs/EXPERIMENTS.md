@@ -266,3 +266,8 @@ Analiza tradeova v2 pokazala je da nakon probijenog stopa cijena češće nastav
 `no_close_beyond` (nijedna svijeća od sweepa do CISD-a ne zatvori iza razine), `close_shallow` (close_back + shallow),
 `strict` (no_close_beyond + displacement) — svako na **M5 + HTF cilj** i **M15 + TP 1:2**.
 Kriterij isti (oba para × train/val, n ≥ 30, BH-FDR preko 500). 2025 se prijavljuje odvojeno (već viđena).
+
+## Krug 9 — ishod (proračun od 500 konfiguracija iskorišten; traženje zatvoreno)
+0 prolaza. Pravila "sweep ili proboj" malo popravljaju v2 na train+val (`close_back`, `shallow`, `no_close_beyond`:
+Ø ≈ +0,02 R umjesto −0,08 R; `strict` +0,24 R uz n = 77), ali ćelije su miješane, a na 2025 (već viđena) **sva su
+negativna** (−0,15 do −0,45 R). Poboljšanje na train podacima ne prenosi se na novu godinu → nema stabilnog ruba.

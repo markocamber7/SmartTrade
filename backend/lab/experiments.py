@@ -219,6 +219,26 @@ ROUND8: list[StrategyConfig] = [
     for tf in ("M5", "M15")
 ]
 
+# ---- Round 9 (last; budget reaches 500): sweep-vs-breakout rules on both Marko variants
+_SWEEP_RULES = [
+    "close_back",
+    "reject_wick",
+    "shallow",
+    "fast",
+    "displacement",
+    "no_close_beyond",
+    "close_shallow",
+    "strict",
+]
+ROUND9: list[StrategyConfig] = [
+    StrategyConfig("ict_marko", {**base, "sweep_rule": r})
+    for base in (
+        dict(tf="M5", zones="all", session="zg", exit="htf_liq", be=False),
+        dict(tf="M15", zones="all", session="zg", exit="rr2", be=False, tp="fixed"),
+    )
+    for r in _SWEEP_RULES
+]  # 16
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -228,6 +248,7 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     6: ROUND6,
     7: ROUND7,
     8: ROUND8,
+    9: ROUND9,
 }
 
 

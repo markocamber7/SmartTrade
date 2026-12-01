@@ -496,7 +496,7 @@ SWEEP_RULES = (
 
 
 def _sweep_ok(b: Bars, atr14: np.ndarray, st: Setup, rule: str) -> bool:
-    """Round 9: rules that try to tell a liquidity sweep (rejected) from a breakout (continued). Causal: bars <= CISD."""
+    """Round 9: rules telling a liquidity sweep (rejected) from a breakout (continued). Causal: bars <= CISD."""
     d, sw, c = st.direction, int(st.phases.get("trigger", st.i)), st.i
     lvl, ext = float(st.meta["swept"]), float(st.stop)
     a_s, a_c = atr14[sw], atr14[c]
