@@ -275,6 +275,17 @@ ROUND13: list[StrategyConfig] = [
     for narr in (True, False)
 ]  # 128
 
+# ---- Round 15 (Marko's 2nd video review: sweep must take SIGNIFICANT (H1 swing) liquidity, may poke through the zone)
+ROUND15: list[StrategyConfig] = [
+    StrategyConfig("ict_marko_v31", {**dict(tf=tf, session=sess, be=False, clean=clean, liq="H1", zone_mode=zm), **tp})
+    for tf in ("M5", "M15")
+    for clean in (False, True)
+    for tp in (dict(exit="htf_liq", tp="first"), dict(exit="rr2", tp="fixed"))
+    for sess in ("zg", "all")
+    for zm in ("inside", "recent")
+]  # 32 (run on FX, BTC/ETH and gold/PAXG without SMT)
+ROUND15_GOLD: list[StrategyConfig] = [StrategyConfig(c.family, {**c.params, "smt": False}) for c in ROUND15]
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -289,6 +300,9 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     11: ROUND11,
     12: ROUND12,
     13: ROUND13,
+    14: [],
+    15: ROUND15,
+    16: ROUND15_GOLD,
 }
 
 

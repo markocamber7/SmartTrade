@@ -40,11 +40,18 @@ def run() -> dict:
         last = max(last or df.index[-1], df.index[-1])
     a = np.array(allr)
     weeks = (last - first).days / 7
-    out = {"pooled": summarize(a), "p": p_value_positive_mean(a), "trades_per_week": len(a) / weeks,
-           "avg_win": float(a[a > 0].mean()), "avg_loss": float(a[a <= 0].mean()),
-           "coins_positive": sum(1 for v in per_coin.values() if (v["mean_r"] or 0) > 0), "coins": len(per_coin),
-           "per_coin": per_coin, "per_year": {int(y): summarize(np.array(v), with_ci=False) for y, v in sorted(years.items())},
-           "passes": bool(len(a) >= 200 and a.mean() > 0 and p_value_positive_mean(a) < 0.05)}
+    out = {
+        "pooled": summarize(a),
+        "p": p_value_positive_mean(a),
+        "trades_per_week": len(a) / weeks,
+        "avg_win": float(a[a > 0].mean()),
+        "avg_loss": float(a[a <= 0].mean()),
+        "coins_positive": sum(1 for v in per_coin.values() if (v["mean_r"] or 0) > 0),
+        "coins": len(per_coin),
+        "per_coin": per_coin,
+        "per_year": {int(y): summarize(np.array(v), with_ci=False) for y, v in sorted(years.items())},
+        "passes": bool(len(a) >= 200 and a.mean() > 0 and p_value_positive_mean(a) < 0.05),
+    }
     (Path(__file__).resolve().parent / "output" / "round14_crypto_universe.json").write_text(json.dumps(out, indent=1))
     return out
 
@@ -52,8 +59,10 @@ def run() -> dict:
 if __name__ == "__main__":
     o = run()
     ps = o["pooled"]
-    print(f"n={ps['n']} win={ps['win']*100:.1f}% Ø={ps['mean_r']:+.3f}R CI={ps['ci']} p={o['p']:.4f} "
-          f"tradeova/tjedan={o['trades_per_week']:.2f} avgW={o['avg_win']:+.2f} avgL={o['avg_loss']:+.2f} "
-          f"pozitivnih coinova {o['coins_positive']}/{o['coins']} PROLAZ={o['passes']}")
+    print(
+        f"n={ps['n']} win={ps['win'] * 100:.1f}% Ø={ps['mean_r']:+.3f}R CI={ps['ci']} p={o['p']:.4f} "
+        f"tradeova/tjedan={o['trades_per_week']:.2f} avgW={o['avg_win']:+.2f} avgL={o['avg_loss']:+.2f} "
+        f"pozitivnih coinova {o['coins_positive']}/{o['coins']} PROLAZ={o['passes']}"
+    )
     for y, v in o["per_year"].items():
-        print(f"  {y}: n={v['n']} win={v['win']*100:.0f}% Ø={v['mean_r']:+.2f}R")
+        print(f"  {y}: n={v['n']} win={v['win'] * 100:.0f}% Ø={v['mean_r']:+.2f}R")

@@ -395,3 +395,13 @@ pozitivno; ~2,5 tradea tjedno. Po godinama: 2018 +0,16 · 2019 +0,07 · 2020 +0,
 2023 +0,19 · **2024 −0,28** · 2025 −0,01 · 2026 +0,49. Ograničenja: preživljavanje (odabrani su današnji likvidni
 coinovi, propali nisu u uzorku → rezultat je vjerojatno precijenjen), jedan tip tržišta (kripto), ovisnost o
 trending godinama. Rezultati: `backend/lab/output/round14_crypto_universe.json`.
+
+## Krug 15 — v3.3: značajna likvidnost (predregistracija; 32 konfiguracije × 3 tržišta)
+Iz Markovog pregleda tradea 4 (EURUSD short 29.10.2025.): kod je ušao nakon sweepa najbližeg sitnog fraktala, a pravi
+sweep je bio kasnije, kad je cijena uzela značajne highove. Promjene (`ict_marko_v31`): `liq=H1` — sweep mora uzeti
+**nepreuzeti potvrđeni H1 swing** (ispravljen i off-by-one: razina se čita sa stanja prije svijeće koja sweepa);
+`zone_mode=recent` — sweep smije probiti zonu ako je zona dodirnuta u zadnjih 24 svijeće. S tim pravilima kod uzima
+Markov trade (2): ulaz 1,16563 (Marko ~1,1658), SL 1,1666, TP 1,16255 — samo uz sesiju "cijeli dan" (CISD u 18:30).
+Mreža: tf {M5, M15} × čisti {ne, da} × TP {prvi liquidity, 1:2} × sesija {09–16, cijeli dan} × zona {unutra, nedavno}
+= 32, na **FX** (EURUSD/GBPUSD, train 2022–23, val 2024), **kripto** (BTC/ETH, train 2020–23, val 2024) i **zlato**
+(Binance PAXGUSDT, token pokriven zlatom, train 2020–23, val 2024, bez SMT-a jer nema para). Kumulativno 646 + 96.

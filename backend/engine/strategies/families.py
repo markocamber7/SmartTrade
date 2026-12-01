@@ -697,9 +697,34 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
         return []
     b, pb = ctx.bars[tf], ctx.peer.bars[tf]
     pidx = ctx.peer_index(tf)
-    tracker = LiquidityTracker(b, ctx.swings(tf), 100)
     zcache: dict = {}
     window = int(p.get("cisd_window", 12))
+    liq_tf = p.get("liq", "ltf")
+    if liq_tf == "ltf":
+        tracker = LiquidityTracker(b, ctx.swings(tf), 100)
+        get_below, get_above = tracker.below, tracker.above
+    else:  # significant liquidity: confirmed swings of a higher timeframe (e.g. H1), still untouched
+        htr = LiquidityTracker(ctx.bars[liq_tf], ctx.swings(liq_tf), 120)
+        hix = ctx.hidx(tf, liq_tf)
+        hct = ctx.bars[liq_tf].ct
+
+        def _htf_level(i: int, d: int):
+            h = int(hix[i - 1])  # HTF bars closed before bar i opened (bar i must not "see" its own sweep)
+            if h < 0:
+                return None
+            lvl = htr.below(h + 1) if d > 0 else htr.above(h + 1)
+            if lvl is None:
+                return None
+            k0 = int(np.searchsorted(b.ct, hct[h], side="right"))  # entry bars after the last closed HTF bar
+            if k0 < i and ((b.l[k0:i].min() < lvl) if d > 0 else (b.h[k0:i].max() > lvl)):
+                return None  # already taken earlier in this hour
+            return lvl
+
+        def get_below(i: int):
+            return _htf_level(i, 1)
+
+        def get_above(i: int):
+            return _htf_level(i, -1)
 
     def zone_for(i: int, d: int):
         for ztf in V3_ORDER:
@@ -770,13 +795,19 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
     out: list[Setup] = []
     busy = {1: -1, -1: -1}
     for i in range(2, len(b)):
-        for d, getter in ((1, tracker.below), (-1, tracker.above)):
+        for d, getter in ((1, get_below), (-1, get_above)):
             lvl = getter(i)
             if lvl is None or i <= busy[d]:
                 continue
             if not ((b.l[i] < lvl) if d > 0 else (b.h[i] > lvl)):
                 continue
             z = zone_for(i, d)
+            if z is None and p.get("zone_mode", "inside") == "recent":
+                # sweep may poke through the zone: accept a zone touched within the last 24 entry bars
+                for jj in range(i - 1, max(i - 24, 0), -1):
+                    z = zone_for(jj, d)
+                    if z is not None:
+                        break
             if z is None or not smt(i, d):
                 continue
             if clean and not clean_ok(i, z):
