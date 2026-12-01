@@ -353,3 +353,23 @@ iznad prethodne (na FXCM-u je ispod) — pravilo je osjetljivo na razlike izmeđ
 Sve negativno (train+val, s troškovima): M5 prvi liquidity −0,31 R (win 21 %), M5 1:2 −0,30, M5 1:3 −0,21;
 M15 prvi liquidity −0,22 (win 26 %), M15 1:2 −0,20, M15 1:3 −0,19. Video zadnjih 10 tradeova v3.1:
 `scripts/explain_trades_video_v31.py`.
+
+## Krug 12 — Markova v3.2 "čisti trade" (predregistracija; 6 konfiguracija, kumulativno 518)
+Marko je za trade 1 iz videa v3.1 (GBPUSD short 28.11.2025., ulaz 2 dana nakon ulaska u W FVG) rekao da nije čist;
+trade 5 (GBPUSD short 08.12.2025.) je uzor. Dodano (`clean=True`): (1) svježa zona — samo **prvi** ulazak cijene u FVG
+od njegovog nastanka, cijena ne smije izaći iz zone između prvog dodira i sweepa; (2) sweep mora biti u **prvoj sesiji
+09–16** nakon prvog dodira (ista sesija ako je dodir u sesiji, inače sljedeća); (3) jedan trade po zoni.
+Provjera: trade 1 se više ne uzima, trade 5 ostaje. Mreža i TP kao krug 11.
+
+## Krug 12 — ishod
+v3.2 ("čisti trade") na train+val: ~22 tradea godišnje (oba para), sve negativno: M5 prvi liquidity −0,26 R,
+M5 1:2 −0,18, M5 1:3 −0,12; M15 −0,28 do −0,50 R.
+
+## Krug 13 — noćna mreža Markove strategije (predregistracija; 128 konfiguracija, kumulativno 646)
+Marko traži "najbolju varijantu svoje strategije" s ciljem **≥ 20 tradeova tjedno, win ≥ 60 %, RR ≥ 1:2**.
+Napomena unaprijed: to znači očekivanje ≥ +0,8 R po tradeu i ≥ +16 R tjedno — daleko iznad svega izmjerenog
+(najbolje ~+0,1 R uz ~2 tradea tjedno), pa se ishod "nijedna ne zadovoljava" očekuje i prijavit će se kao takav.
+Mreža `ict_marko_v31`: entry {M5, M15} × čisti trade {ne, da} × TP {prvi liquidity, 1:2} × CISD prozor {6, 24 svijeće}
+× sesija {09–16 Zagreb, cijeli dan} × SMT {da, ne} × narativ {da, ne} = 128.
+Prijava: (a) službeni kriterij (oba para × train/val pozitivno, n ≥ 30, BH-FDR preko 646); (b) Markovi ciljevi na
+train+val (tradeova/tjedan, win %, RR); (c) "granica mogućeg": najveći win % pri RR ≥ 2 i najviše tradeova tjedno.

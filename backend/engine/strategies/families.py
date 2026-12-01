@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+import pandas as pd
 
 from engine.data import Bars
 from engine.strategies.context import Context
@@ -711,7 +712,12 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
                 return z if V3_MAP[ztf][1] == tf else None
         return None
 
+    use_smt = bool(p.get("smt", True))
+    use_narr = bool(p.get("narrative", True))
+
     def smt(i: int, d: int) -> bool:
+        if not use_smt:
+            return True
         j = pidx[i]
         if j < 20:
             return False
@@ -719,12 +725,47 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
 
     def narrative_ok(i: int, d: int, z, touch_i: int) -> bool:
         ntf, etf = V3_MAP[z[0]]
-        if ntf == etf:
+        if ntf == etf or not use_narr:
             return True
         conf = _narrative_confirms(ctx, ntf, d)
         hidx = ctx.hidx(tf, ntf)
         k_now, k_touch = int(hidx[i]), int(hidx[touch_i])
         return k_now >= 0 and bool(conf[max(k_touch, k_now - 24) : k_now + 1].any())
+
+    clean = bool(p.get("clean", False))
+    zg_date = ctx.cached(
+        ("zg_date", tf),
+        lambda: (
+            pd.to_datetime(b.ct, unit="s", utc=True).tz_convert("Europe/Zagreb").normalize().asi8 // 86_400_000_000_000
+        ),
+    )
+    first_touch: dict = {}
+    used_zones: set = set()
+
+    def zone_first_touch(z) -> int:
+        """First entry-TF bar overlapping the zone after the zone was formed (fresh-zone rule)."""
+        if z not in first_touch:
+            zb = ctx.bars[z[0]]
+            k0 = int(np.searchsorted(b.ct, zb.ct[z[1]], side="left"))
+            hit = np.flatnonzero((b.l[k0:] <= z[3]) & (b.h[k0:] >= z[2]))
+            first_touch[z] = k0 + int(hit[0]) if len(hit) else -1
+        return first_touch[z]
+
+    def clean_ok(i: int, z) -> bool:
+        """Clean trade: first visit of a fresh zone, sweep in the first 09-16 session after the first touch."""
+        if z in used_zones:
+            return False
+        ft = zone_first_touch(z)
+        if ft < 0 or ft > i:
+            return False
+        # still the first visit: price has not left the zone between the first touch and now
+        seg_l, seg_h = b.l[ft : i + 1], b.h[ft : i + 1]
+        if not ((seg_l <= z[3]) & (seg_h >= z[2])).all():
+            return False
+        first_day = zg_date[ft] if b.zg_hour[ft] < 16.0 else zg_date[ft] + 1
+        nxt = np.flatnonzero(zg_date[ft : i + 1] >= first_day)
+        session_day = zg_date[ft + int(nxt[0])] if len(nxt) else first_day
+        return bool(zg_date[i] == session_day)
 
     out: list[Setup] = []
     busy = {1: -1, -1: -1}
@@ -738,9 +779,12 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
             z = zone_for(i, d)
             if z is None or not smt(i, d):
                 continue
-            j = i
-            while j - 1 >= max(i - 288, 0) and zone_for(j - 1, d) == z:
-                j -= 1
+            if clean and not clean_ok(i, z):
+                continue
+            j = zone_first_touch(z) if clean else i
+            if not clean:
+                while j - 1 >= max(i - 288, 0) and zone_for(j - 1, d) == z:
+                    j -= 1
             if not narrative_ok(i, d, z, j):
                 continue
             res = wick_cisd(b, i, d, window)
@@ -769,6 +813,8 @@ def detect_ict_marko_v31(ctx: Context, p: dict) -> list[Setup]:
                     continue
                 st.target_hint = tgt
                 st.meta["min_rr"] = 1e-6
+            if clean:
+                used_zones.add(z)
             out.append(st)
     return out
 

@@ -253,6 +253,28 @@ ROUND11: list[StrategyConfig] = [
     for tp in (dict(exit="htf_liq", tp="first"), dict(exit="rr2", tp="fixed"), dict(exit="rr3", tp="fixed"))
 ]  # 6
 
+# ---- Round 12 (Marko v3.2 = v3.1 + "clean trade": fresh zone, first visit, first 09-16 session, one trade per zone)
+ROUND12: list[StrategyConfig] = [
+    StrategyConfig("ict_marko_v31", {**dict(tf=tf, session="zg", be=False, clean=True), **tp})
+    for tf in ("M5", "M15")
+    for tp in (dict(exit="htf_liq", tp="first"), dict(exit="rr2", tp="fixed"), dict(exit="rr3", tp="fixed"))
+]  # 6
+
+# ---- Round 13 (overnight, Marko's request: "find the best variant of my strategy"): systematic v3.1 grid
+ROUND13: list[StrategyConfig] = [
+    StrategyConfig(
+        "ict_marko_v31",
+        {**dict(tf=tf, session=sess, be=False, clean=clean, cisd_window=w, smt=smt, narrative=narr), **tp},
+    )
+    for tf in ("M5", "M15")
+    for clean in (False, True)
+    for tp in (dict(exit="htf_liq", tp="first"), dict(exit="rr2", tp="fixed"))
+    for w in (6, 24)
+    for sess in ("zg", "all")
+    for smt in (True, False)
+    for narr in (True, False)
+]  # 128
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -265,6 +287,8 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     9: ROUND9,
     10: ROUND10,
     11: ROUND11,
+    12: ROUND12,
+    13: ROUND13,
 }
 
 
