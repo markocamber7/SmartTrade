@@ -48,6 +48,7 @@ register("news_desk", "app.services.news_desk.run")
 register("price_alerts", "app.services.tools.check_alerts")
 register("congress", "app.services.congress.refresh")
 register("opportunities", "app.services.opportunities.run")
+register("warm_queue", "app.services.market.process_warm_queue")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -94,12 +95,18 @@ async def opportunities(ctx: dict) -> Any:
     return await _job(JOBS["opportunities"])
 
 
+async def warm_queue(ctx: dict) -> Any:
+    return await _job(JOBS["warm_queue"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
 
 class WorkerSettings:
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
+    job_timeout = 1800  # first fill of a rate-limited source (Twelve Data, 8 calls/min) can take several minutes
+    max_jobs = 6
     functions = [
         refresh_quotes,
         refresh_news,
@@ -112,6 +119,7 @@ class WorkerSettings:
         price_alerts,
         congress,
         opportunities,
+        warm_queue,
     ]
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
@@ -123,6 +131,7 @@ class WorkerSettings:
         cron(price_alerts, minute=set(range(3, 60, 5))),
         cron(congress, hour={6}, minute={41}, run_at_startup=True),
         cron(opportunities, hour={0, 14}, minute={37}, run_at_startup=True),
+        cron(warm_queue, minute=set(range(1, 60, 2)), run_at_startup=True),
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
         cron(crypto_trend, hour={0}, minute={11}),
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),

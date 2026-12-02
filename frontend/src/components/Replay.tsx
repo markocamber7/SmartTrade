@@ -1,0 +1,253 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createChart, LineStyle, type IChartApi, type IPriceLine, type ISeriesApi, type SeriesMarker, type Time, type UTCTimestamp } from "lightweight-charts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, post } from "../lib/api";
+import type { ChartData } from "../lib/desk";
+import { fmtPrice } from "../lib/format";
+import { Panel } from "./Shell";
+
+interface Active { dir: 1 | -1; idx: number; time: number; entry: number; sl: number | null; tp: number | null }
+const TAGS = ["HTF FVG zona", "Sweep likvidnosti", "CISD", "SMT", "Narativ / struktura", "PDH/PDL", "PWH/PWL", "London sesija", "NY sesija"];
+
+function randomDay(): number {
+  const start = Date.UTC(2022, 0, 10), end = Date.UTC(2025, 11, 12);
+  for (;;) {
+    const t = start + Math.random() * (end - start);
+    const d = new Date(t);
+    if (d.getUTCDay() >= 1 && d.getUTCDay() <= 5) return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 6) / 1000);
+  }
+}
+
+/** Dry-run backtesting: the chart is revealed candle by candle (the future is hidden); the user enters, sets stop and
+ *  target on the chart, and the trade is closed by the next candles (stop first) or by hand. Every trade is saved. */
+export function Replay({ onGenerate }: { onGenerate: () => void }) {
+  const qc = useQueryClient();
+  const [symbol, setSymbol] = useState("EURUSD");
+  const [tf, setTf] = useState("M15");
+  const [anchor, setAnchor] = useState<number>(() => randomDay());
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [active, setActive] = useState<Active | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState("");
+  const [auto, setAuto] = useState(false);
+  const { data } = useQuery({
+    queryKey: ["replay", symbol, tf, anchor],
+    queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=histdata&around=${anchor}`),
+  });
+  const { data: saved } = useQuery({ queryKey: ["bt-manual"], queryFn: () => api<{ items: { id: number; symbol: string; time: number; exit_time: number | null; direction: string; outcome: { r?: number | null; status?: string } }[]; n: number; sum_r: number; win: number | null }>("/api/backtest/manual") });
+  const save = useMutation({
+    mutationFn: (b: Record<string, unknown>) => post("/api/backtest/manual", b),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["bt-manual"] }),
+  });
+  const all = useMemo(() => data?.candles ?? [], [data]);
+
+  // start position: the anchor candle (history before it is visible, the future after it hidden)
+  useEffect(() => {
+    if (!all.length) return;
+    setCursor((cur) => {
+      if (cur !== null && cur < all.length) return cur;
+      const k = all.findIndex((c) => c.time >= anchor);
+      return Math.max(30, k < 0 ? all.length - 100 : k);
+    });
+  }, [all, anchor]);
+  useEffect(() => { setCursor(null); setActive(null); }, [symbol, tf]);
+
+  const box = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const lines = useRef<IPriceLine[]>([]);
+  const clickRef = useRef<(price: number) => void>(() => undefined);
+
+  useEffect(() => {
+    if (!box.current) return;
+    const chart = createChart(box.current, {
+      autoSize: true,
+      layout: { background: { color: "#0D1014" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: true },
+      grid: { vertLines: { color: "#12161B" }, horzLines: { color: "#12161B" } },
+      timeScale: { timeVisible: true, borderColor: "#1A1F26", rightOffset: 12 },
+      rightPriceScale: { borderColor: "#1A1F26" },
+    });
+    const s = chart.addCandlestickSeries({ upColor: "#6EE7A0", downColor: "#FB7185", borderVisible: false, wickUpColor: "#6EE7A0", wickDownColor: "#FB7185", priceFormat: { type: "price", precision: 5, minMove: 0.00001 } });
+    chart.subscribeClick((p) => {
+      if (!p.point) return;
+      const price = s.coordinateToPrice(p.point.y);
+      if (price !== null) clickRef.current(price);
+    });
+    chartRef.current = chart;
+    seriesRef.current = s;
+    return () => { chart.remove(); chartRef.current = null; seriesRef.current = null; };
+  }, []);
+
+  const visible = useMemo(() => (cursor === null ? [] : all.slice(0, cursor + 1)), [all, cursor]);
+  const last = visible[visible.length - 1];
+
+  // draw candles, the active trade's lines and markers of saved trades
+  useEffect(() => {
+    const s = seriesRef.current;
+    if (!s) return;
+    s.setData(visible.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+    lines.current.forEach((l) => s.removePriceLine(l));
+    lines.current = [];
+    if (active) {
+      lines.current.push(s.createPriceLine({ price: active.entry, color: "#E9ECEF", lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: active.dir > 0 ? "ULAZ (kupnja)" : "ULAZ (prodaja)" }));
+      if (active.sl !== null) lines.current.push(s.createPriceLine({ price: active.sl, color: "#FB7185", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "STOP" }));
+      if (active.tp !== null) lines.current.push(s.createPriceLine({ price: active.tp, color: "#6EE7A0", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "CILJ" }));
+    }
+    const lastT = last?.time ?? 0;
+    const marks: SeriesMarker<Time>[] = [];
+    for (const t of saved?.items ?? []) {
+      if (t.symbol !== symbol || t.time > lastT || t.time < (visible[0]?.time ?? 0)) continue;
+      marks.push({ time: t.time as UTCTimestamp, position: t.direction === "long" ? "belowBar" : "aboveBar", color: "#E9A94A", shape: t.direction === "long" ? "arrowUp" : "arrowDown", text: `${t.outcome.r != null ? `${t.outcome.r > 0 ? "+" : ""}${t.outcome.r}R` : ""}` });
+    }
+    if (active) marks.push({ time: active.time as UTCTimestamp, position: active.dir > 0 ? "belowBar" : "aboveBar", color: "#E9ECEF", shape: active.dir > 0 ? "arrowUp" : "arrowDown", text: "otvoren" });
+    marks.sort((a, b) => (a.time as number) - (b.time as number));
+    s.setMarkers(marks);
+  }, [visible, active, saved, symbol, last]);
+
+  useEffect(() => {
+    if (cursor !== null && chartRef.current && visible.length) {
+      const range = chartRef.current.timeScale().getVisibleLogicalRange();
+      if (!range || range.to < visible.length - 3) chartRef.current.timeScale().setVisibleLogicalRange({ from: visible.length - 90, to: visible.length + 10 });
+    }
+  }, [cursor, visible.length]);
+
+  const finish = useCallback((a: Active, exitIdx: number, exitPrice: number, reason: string) => {
+    const c = all[exitIdx];
+    save.mutate({
+      symbol, timeframe: tf, direction: a.dir > 0 ? "long" : "short", time: a.time, entry: a.entry, stop: a.sl, target: a.tp,
+      exit_time: c?.time ?? null, exit_price: exitPrice, exit_reason: reason, tags, note: note || null,
+    });
+    const r = ((exitPrice - a.entry) * a.dir) / Math.abs(a.entry - (a.sl ?? a.entry));
+    setMsg(`Trade zatvoren (${reason}): ${r >= 0 ? "+" : ""}${r.toFixed(2)} R. Spremljeno.`);
+    setActive(null);
+    setTags([]);
+    setNote("");
+  }, [all, save, symbol, tf, tags, note]);
+
+  const step = useCallback((n: number) => {
+    if (cursor === null) return;
+    if (active && (active.sl === null || active.tp === null)) { setMsg("Prvo postavi STOP i CILJ klikom na chart."); setAuto(false); return; }
+    let cur = cursor;
+    for (let k = 0; k < n; k++) {
+      if (cur + 1 >= all.length) {
+        // move the window forward around the current candle
+        setAnchor(all[cur].time);
+        setCursor(null);
+        setAuto(false);
+        return;
+      }
+      cur += 1;
+      const c = all[cur];
+      if (active && active.sl !== null && active.tp !== null) {
+        const hitS = active.dir > 0 ? c.low <= active.sl : c.high >= active.sl;
+        const hitT = active.dir > 0 ? c.high >= active.tp : c.low <= active.tp;
+        if (hitS) { setCursor(cur); finish(active, cur, active.sl, "stop"); setAuto(false); return; }
+        if (hitT) { setCursor(cur); finish(active, cur, active.tp, "cilj"); setAuto(false); return; }
+      }
+    }
+    setCursor(cur);
+  }, [cursor, all, active, finish]);
+
+  useEffect(() => {
+    if (!auto) return;
+    const id = setInterval(() => step(1), 450);
+    return () => clearInterval(id);
+  }, [auto, step]);
+
+  clickRef.current = (price: number) => {
+    if (!active) return;
+    if (active.sl === null) {
+      if ((price - active.entry) * active.dir >= 0) { setMsg("STOP mora biti ispod ulaza za kupnju / iznad za prodaju."); return; }
+      setActive({ ...active, sl: price });
+      setMsg("Sad klikni CILJ (take profit).");
+    } else if (active.tp === null) {
+      if ((price - active.entry) * active.dir <= 0) { setMsg("CILJ mora biti iznad ulaza za kupnju / ispod za prodaju."); return; }
+      setActive({ ...active, tp: price });
+      setMsg("Trade je otvoren. Pomiči svijeće naprijed; zatvara se sam na stopu ili cilju, ili ga zatvori ručno.");
+    }
+  };
+
+  const enter = (dir: 1 | -1) => {
+    if (!last || cursor === null) return;
+    setActive({ dir, idx: cursor, time: last.time, entry: last.close, sl: null, tp: null });
+    setMsg(`Ulaz ${dir > 0 ? "KUPNJA" : "PRODAJA"} na ${fmtPrice(last.close)}. Sad klikni na chart gdje je STOP.`);
+  };
+
+  const n = saved?.n ?? 0;
+  const rr = active && active.sl !== null && active.tp !== null ? Math.abs(active.tp - active.entry) / Math.abs(active.entry - active.sl) : null;
+  return (
+    <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) 320px", alignItems: "start" }}>
+      <div className="panel" style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 230px)", minHeight: 520 }}>
+        <div className="row wrap" style={{ gap: 8, padding: 10, borderBottom: "1px solid var(--border)" }}>
+          <select value={symbol} onChange={(e) => setSymbol(e.target.value)} style={{ width: 110, minHeight: 32 }} aria-label="Par"><option>EURUSD</option><option>GBPUSD</option></select>
+          <div className="seg">{["M5", "M15", "H1"].map((t) => <button key={t} className={t === tf ? "on" : ""} onClick={() => setTf(t)}>{t}</button>)}</div>
+          <input type="date" min="2022-01-10" max="2025-12-12" aria-label="Početni dan" style={{ width: 150, minHeight: 32 }}
+            value={new Date(anchor * 1000).toISOString().slice(0, 10)}
+            onChange={(e) => { if (e.target.value) { setAnchor(Math.floor(new Date(`${e.target.value}T06:00:00Z`).getTime() / 1000)); setCursor(null); setActive(null); } }} />
+          <button className="btn" onClick={() => { setAnchor(randomDay()); setCursor(null); setActive(null); }} title="Nasumičan dan: ne znaš što slijedi">🎲 Nasumičan dan</button>
+          <span className="grow" />
+          <span className="mono small dim">{last ? new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" }) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
+        </div>
+        <div ref={box} style={{ flex: 1, minHeight: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />
+        <div className="row wrap" style={{ gap: 8, padding: 10, borderTop: "1px solid var(--border)" }}>
+          <button className="btn" onClick={() => step(1)}>▶ 1 svijeća</button>
+          <button className="btn" onClick={() => step(10)}>▶▶ 10</button>
+          <button className={`btn ${auto ? "on" : ""}`} onClick={() => setAuto(!auto)}>{auto ? "⏸ Pauza" : "⏵ Auto"}</button>
+          <span className="grow" />
+          {!active ? (
+            <>
+              <button className="btn go" style={{ minWidth: 120 }} onClick={() => enter(1)}>KUPI (long)</button>
+              <button className="btn" style={{ minWidth: 120, color: "var(--red)", borderColor: "rgba(251,113,133,.5)" }} onClick={() => enter(-1)}>PRODAJ (short)</button>
+            </>
+          ) : (
+            <>
+              {active.sl !== null && active.tp !== null && last ? <button className="btn primary" onClick={() => finish(active, cursor ?? active.idx, last.close, "ručno")}>Zatvori ručno ({fmtPrice(last.close)})</button> : null}
+              <button className="btn" onClick={() => { setActive(null); setMsg("Ulaz otkazan."); }}>Odustani</button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel title="Kako radi" sub="backtest na suho">
+          <div className="small muted">
+            1. Izaberi dan (ili 🎲). Budućnost je skrivena.<br />
+            2. Pomiči svijeće ▶ i analiziraj kao uživo.<br />
+            3. <b>KUPI/PRODAJ</b> = ulaz na zatvaranju zadnje svijeće, zatim klikni na chart <b>STOP</b> pa <b>CILJ</b>.<br />
+            4. Označi zašto si ušao (dolje) i nastavi ▶: trade se zatvara sam na stopu/cilju, ili ručno.<br />
+            5. Nakon ~10 tradeova: <b>Generiraj strategiju i kod</b>.
+          </div>
+          {msg ? <div className="summary info" style={{ marginTop: 8, padding: "6px 10px" }}>{msg}</div> : null}
+        </Panel>
+        <Panel title="Zašto ulaziš" sub="snima se uz trade">
+          <div className="row wrap" style={{ gap: 6 }}>
+            {TAGS.map((t) => (
+              <button key={t} className={`btn ${tags.includes(t) ? "on" : ""}`} style={{ minHeight: 28, fontSize: 11 }} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}>{t}</button>
+            ))}
+          </div>
+          <textarea rows={2} placeholder="bilješka (npr. D FVG, sweep azijskog lowa, CISD M5)" value={note} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 8 }} />
+          {active ? (
+            <div className="kv small" style={{ marginTop: 8 }}>
+              <span className="k">Ulaz</span><span className="v">{fmtPrice(active.entry)}</span>
+              <span className="k">Stop</span><span className="v">{active.sl === null ? "klikni na chart" : fmtPrice(active.sl)}</span>
+              <span className="k">Cilj</span><span className="v">{active.tp === null ? "klikni na chart" : fmtPrice(active.tp)}</span>
+              <span className="k">R:R</span><span className="v">{rr ? `1 : ${rr.toFixed(2)}` : "—"}</span>
+            </div>
+          ) : null}
+        </Panel>
+        <Panel title="Napredak" right={`${n}/10`}>
+          <div className="bar"><i style={{ width: `${Math.min(100, n * 10)}%` }} /></div>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Tradeova</span><span className="v">{n}</span>
+            <span className="k">Win</span><span className="v">{saved?.win == null ? "—" : `${Math.round(saved.win * 100)} %`}</span>
+            <span className="k">Ukupno</span><span className={`v ${(saved?.sum_r ?? 0) >= 0 ? "up" : "down"}`}>{saved?.sum_r ?? 0} R</span>
+          </div>
+          <button className="btn primary" style={{ width: "100%", marginTop: 10, minHeight: 38 }} disabled={n < 5} onClick={onGenerate}>
+            {n < 5 ? `Još ${5 - n} do generiranja (preporuka 10)` : "Generiraj strategiju i kod →"}
+          </button>
+        </Panel>
+      </div>
+    </div>
+  );
+}

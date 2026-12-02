@@ -62,6 +62,10 @@ class TradeIn(BaseModel):
     stop: float = Field(gt=0)
     target: float | None = Field(default=None, gt=0)
     note: str | None = Field(default=None, max_length=500)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+    exit_time: int | None = None
+    exit_price: float | None = Field(default=None, gt=0)
+    exit_reason: str | None = Field(default=None, max_length=20)
 
 
 def _trade(t: ManualTrade) -> dict:
@@ -76,6 +80,9 @@ def _trade(t: ManualTrade) -> dict:
         "target": t.target,
         "note": t.note,
         "outcome": t.outcome,
+        "tags": t.tags or [],
+        "exit_time": t.exit_time,
+        "exit_price": t.exit_price,
         "created_at": t.created_at.isoformat(),
     }
 
@@ -100,8 +107,13 @@ def add_manual(body: TradeIn, user: User = Depends(current_user), db: Session = 
         raise HTTPException(400, "Stop mora biti na strani gubitka")
     if body.target is not None and (body.target - body.entry) * d <= 0:
         raise HTTPException(400, "Cilj mora biti na strani dobiti")
-    oc = BL.outcome_of(body.symbol.upper(), body.time, d, body.entry, body.stop, body.target)
-    t = ManualTrade(user_id=user.id, **{**body.model_dump(), "symbol": body.symbol.upper()}, outcome=oc)
+    if body.exit_price is not None:  # dry-run replay: the user's own exit
+        r = round((body.exit_price - body.entry) * d / abs(body.entry - body.stop), 2)
+        oc = {"status": body.exit_reason or "ručno", "r": r, "exit_time": body.exit_time}
+    else:
+        oc = BL.outcome_of(body.symbol.upper(), body.time, d, body.entry, body.stop, body.target)
+    data = body.model_dump(exclude={"exit_reason"})
+    t = ManualTrade(user_id=user.id, **{**data, "symbol": body.symbol.upper()}, outcome=oc)
     db.add(t)
     db.commit()
     return _trade(t)
@@ -118,16 +130,16 @@ def del_manual(tid: int, user: User = Depends(current_user), db: Session = Depen
 
 
 class AnalyseIn(BaseModel):
-    family: str = "ict_marko_v31"
+    family: str = "auto"
 
 
 @router.post("/analyse")
 def analyse(body: AnalyseIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    if body.family not in BL.FAMILIES:
+    if body.family != "auto" and body.family not in BL.FAMILIES:
         raise HTTPException(400, "Nepoznata strategija")
     rows = db.scalars(select(ManualTrade).where(ManualTrade.user_id == user.id).order_by(ManualTrade.time)).all()
-    if len(rows) < 3:
-        raise HTTPException(400, "Označi barem 3 tradea (preporuka: 10)")
+    if len(rows) < 5:
+        raise HTTPException(400, "Odradi barem 5 tradeova na suho (preporuka: 10)")
     trades = [_trade(t) for t in rows]
 
     def fn(job: str, fam: str, tr: list[dict]) -> dict:

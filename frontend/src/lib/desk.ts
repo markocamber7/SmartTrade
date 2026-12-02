@@ -20,6 +20,7 @@ export interface Overview {
   strategy_status: string; guard: Guard;
 }
 export interface Bias { dir: number; target: number; close: number }
+export interface SideRisk { level: string; points: number; reasons: { tone: string; text: string }[] }
 export interface Position {
   risk_fraction: number; risk_amount: number; stop_distance: number; stop_pips: number | null; size: number | null; size_unit: string;
   rr: number | null; actual_risk_amount: number | null; message: string;
@@ -32,6 +33,8 @@ export interface Analysis {
     level: string; base_level: string | null; risk_fraction: number;
     setup: null | { source: string; dir: number; entry: number; stop: number; target: number | null };
     position: Position | null; guard: Guard; account: number; account_currency: string; atr_h1: number | null;
+    short_term?: { long: SideRisk; short: SideRisk; trend: string };
+    long_term?: { level: string; reasons: { tone: string; text: string }[]; applicable: boolean };
   };
   reasons: { tone: string; text: string }[];
   bias: Record<string, Bias | null>; htf_dir: number; levels: Record<string, number>;

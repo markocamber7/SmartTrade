@@ -93,6 +93,9 @@ def to_config(family: str, params: dict):
     if family == "ict_marko_v31" and p["exit"] != "htf_liq":
         p["tp"] = "fixed"
     p["be"] = False
+    for k, v in params.items():  # filters learned from manual trades (applied in registry.apply_filters)
+        if k.startswith("f_") and v is not None:
+            p[k] = v
     return StrategyConfig(family, p)
 
 
@@ -355,33 +358,50 @@ def job_analyse(job: str, family: str, trades: list[dict]) -> dict:
         )
         rows.append({"id": t["id"], **f})
     summary = summarize_features(rows)
-    spec = FAMILIES[family]
-    keys = spec["search"]
-    base = {k: v[0] for k, v in spec["params"].items()}
-    grid = [
-        dict(base, **dict(zip(keys, combo, strict=True)))
-        for combo in itertools.product(*(spec["params"][k] for k in keys))
-    ]
+    filters = learn_filters(rows, fx)
+    fams = list(FAMILIES) if family == "auto" else [family]
+    grid: list[tuple[str, dict]] = []
+    for fam in fams:
+        spec = FAMILIES[fam]
+        keys = spec["search"]
+        base = {k: v[0] for k, v in spec["params"].items()}
+        for combo in itertools.product(*(SEARCH_VALUES.get((fam, k), spec["params"][k]) for k in keys)):
+            grid.append((fam, dict(base, **dict(zip(keys, combo, strict=True)))))
+    from engine.strategies.registry import apply_filters
+
     ranked: list[dict[str, Any]] = []
-    for n, params in enumerate(grid):
-        _job_set(job, progress=0.1 + 0.8 * n / len(grid), message=f"pretražujem postavke {n + 1}/{len(grid)}…")
+    for n, (fam, params) in enumerate(grid):
+        _job_set(job, progress=0.1 + 0.8 * n / len(grid), message=f"isprobavam pravila {n + 1}/{len(grid)}…")
         try:
-            cfg = to_config(family, params)
+            cfg = to_config(fam, params)
+            cfg_f = to_config(fam, {**params, **filters})
         except ValueError:
             continue
-        sigs = {
-            s: [(int(ctxs[s].bars[cfg.entry_tf].t[x.i]), x.direction) for x in generate_signals(ctxs[s], cfg)]
-            for s in SYMBOLS
-        }
-        hits = _match(sigs, fx)
-        total = sum(len(v) for v in sigs.values())
-        ranked.append({"params": params, "matched": sum(hits), "hits": hits, "signals": total})
+        raw = {s: generate_signals(ctxs[s], cfg) for s in SYMBOLS}
+        for with_f, c in ((False, cfg), (True, cfg_f)):
+            if with_f and not filters:
+                continue
+            sig_list = {s: (apply_filters(ctxs[s], c, raw[s]) if with_f else raw[s]) for s in SYMBOLS}
+            sigs = {s: [(int(ctxs[s].bars[c.entry_tf].t[x.i]), x.direction) for x in v] for s, v in sig_list.items()}
+            hits = _match(sigs, fx)
+            total = sum(len(v) for v in sigs.values())
+            ranked.append(
+                {
+                    "family": fam,
+                    "params": {**params, **(filters if with_f else {})},
+                    "matched": sum(hits),
+                    "hits": hits,
+                    "signals": total,
+                    "filters": with_f,
+                }
+            )
+    # most of the user's trades first; then fewer extra signals (closer to how the user actually trades)
     ranked.sort(key=lambda r: (-r["matched"], r["signals"]))
     best = ranked[0] if ranked else None
     bt = None
     if best:
         _job_set(job, progress=0.92, message="backtest najbolje postavke…")
-        bt = run_backtest(family, best["params"], years)
+        bt = run_backtest(best["family"], best["params"], years)
         bt.pop("trades", None)
     per_trade = []
     for t, f, hit in zip(fx, rows, best["hits"] if best else [False] * len(fx), strict=True):
@@ -407,7 +427,7 @@ def job_analyse(job: str, family: str, trades: list[dict]) -> dict:
         )
     return {
         "status": "ok",
-        "family": family,
+        "family": best["family"] if best else family,
         "years": list(years),
         "summary": summary,
         "per_trade": per_trade,
@@ -415,11 +435,119 @@ def job_analyse(job: str, family: str, trades: list[dict]) -> dict:
         "top": [{k: v for k, v in r.items() if k != "hits"} for r in ranked[:5]],
         "backtest": bt,
         "n_configs": len(ranked),
+        "filters": filters,
+        "strategy": (
+            {
+                "family": best["family"],
+                "name": FAMILIES[best["family"]]["name"],
+                "params": best["params"],
+                "rules": (rl := rules_text(best["family"], best["params"])),
+                "code": code_text(best["family"], to_config(best["family"], best["params"]).params, rl, len(fx)),
+                "match": f"{best['matched']}/{len(fx)}",
+            }
+            if best
+            else None
+        ),
+        "tags": {
+            t: sum(1 for x in fx if t in (x.get("tags") or []))
+            for t in sorted({g for x in fx for g in (x.get("tags") or [])})
+        },
         "note": "Kod pronalazi postavke postojeće strategije koje ponavljaju najviše tvojih tradeova "
         "(±2 h, isti smjer). "
         "Ako ih nijedna ne ponavlja, pravilo koje koristiš nije u parametrima: izvezi tradeove i pošalji ih Claudeu da "
         "napiše novi kod. NEPOTVRĐENO.",
     }
+
+
+SEARCH_VALUES = {("ict_marko_v31", "session"): ["zg", "all"]}
+
+
+def learn_filters(rows: list[dict], trades: list[dict]) -> dict:
+    """Filters the user's trades clearly share: trading hours, daily-bias direction, minimum reward/risk."""
+    out: dict[str, Any] = {}
+    hours = sorted(r["zg_hour"] for r in rows if r.get("zg_hour") is not None)
+    if len(hours) >= 5:
+        out["f_hours"] = [float(np.floor(hours[0])), float(np.ceil(hours[-1]))]
+    agree = [r["bias"].get("D") for r in rows if r["bias"].get("D") is not None]
+    if agree and sum(agree) / len(agree) >= 0.8:
+        out["f_dbias"] = True
+    rrs = sorted(r["rr"] for r in rows if r.get("rr"))
+    if len(rrs) >= 5:
+        out["f_min_rr"] = round(float(np.percentile(rrs, 10)) * 0.9, 1)
+    return out
+
+
+VALUE_TXT = {
+    "zg": "09–16 h (Zagreb)",
+    "all": "cijeli dan",
+    "london": "London sesija",
+    "ny_am": "New York jutro",
+    "ltf": "bilo koji swing na ulaznom TF-u",
+    "H1": "značajni H1 swing",
+    "inside": "sweep unutar HTF zone",
+    "recent": "zona dodirnuta u zadnja 24 bara (sweep smije probiti zonu)",
+}
+
+
+def rules_text(family: str, params: dict) -> list[str]:
+    p = params
+    out: list[str] = []
+    if family == "ict_marko_v31":
+        out += [
+            "Najnovija otvorena FVG zona na W/D/H4/H1 u smjeru trenda (viši TF ima prednost).",
+            f"Čekaj da cijena uđe u zonu{' — samo prvi dodir (čisti trade)' if p.get('clean') else ''}.",
+            f"Sweep: {VALUE_TXT.get(str(p.get('liq', 'ltf')), p.get('liq'))}; "
+            f"{VALUE_TXT.get(str(p.get('zone_mode', 'inside')), '')}.",
+            f"Ulaz na Markov CISD na {p.get('tf', 'M5')} "
+            "(fitilj uzme high/low prethodne svijeće, tijelo zatvori iza nje), "
+            f"unutar {p.get('cisd_window', 6)} svijeća.",
+            "Stop iza sweepa.",
+            f"Cilj: {p.get('izlaz')}.",
+            f"Sesija: {VALUE_TXT.get(str(p.get('session')), p.get('session'))}.",
+        ]
+        if p.get("smt"):
+            out.append("Potrebna SMT divergencija EURUSD/GBPUSD.")
+    elif family == "orb2":
+        out += [
+            f"Opening range {p.get('range_min')} min na otvaranju ({p.get('session')}).",
+            f"Pravilo: {VALUE_TXT.get(str(p.get('rule')), p.get('rule'))}; "
+            f"stop: {p.get('stop')}; izlaz: {p.get('izlaz')}.",
+        ]
+    elif family == "quarterly":
+        out += [
+            f"Quarterly ciklus {p.get('model')} na {p.get('tf')}: Q1 raspon, Q2 sweep, ulaz {p.get('entry')}.",
+            f"Izlaz: {p.get('izlaz')}.",
+        ]
+    if p.get("f_hours"):
+        out.append(f"Samo između {p['f_hours'][0]:.0f} i {p['f_hours'][1]:.0f} h po Zagrebu (kao tvoji tradeovi).")
+    if p.get("f_dbias"):
+        out.append("Samo u smjeru dnevnog biasa (kao ≥ 80 % tvojih tradeova).")
+    if p.get("f_min_rr"):
+        out.append(f"Samo ako je cilj barem 1:{p['f_min_rr']} (kao tvoji tradeovi).")
+    return out
+
+
+def code_text(family: str, cfg_params: dict, rules: list[str], n_trades: int) -> str:
+    lines = [
+        f"# SmartTrade · generirana strategija iz tvojih {n_trades} ručnih tradeova ({datetime.now(UTC).date()})",
+        "# Pravila:",
+        *[f"#  {i + 1}. {r}" for i, r in enumerate(rules)],
+        "# Pokreće je isti engine kao backtest i signale uživo (backend/engine/strategies). NEPOTVRĐENO.",
+        "from engine.strategies.registry import StrategyConfig, generate_signals",
+        "",
+        "STRATEGY = StrategyConfig(",
+        f'    "{family}",',
+        "    {",
+        *[f'        "{k}": {v!r},' for k, v in cfg_params.items()],
+        "    },",
+        ")",
+        "",
+        "",
+        "def signals(ctx):",
+        '    """Signali (ulaz, stop, cilj) na zatvorenim svijećama, bez gledanja unaprijed."""',
+        "    return generate_signals(ctx, STRATEGY)",
+    ]
+    return "\n".join(lines)
 
 
 def export_for_claude(trades: list[dict], analysis: dict | None) -> dict:

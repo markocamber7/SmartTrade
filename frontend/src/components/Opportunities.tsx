@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, post } from "../lib/api";
+import type { Analysis } from "../lib/desk";
+import { hhmm } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
 import { DemoTag, Panel, Unverified } from "./Shell";
 
@@ -13,13 +15,91 @@ interface Opp {
 interface Resp { at: string | null; items: Opp[]; n_real: number; n_demo: number; rules: string; notify: boolean; note: string }
 const CLS: Record<string, string> = { stock: "dionica", etf: "ETF", index: "indeks", crypto: "kripto" };
 
+interface Puls {
+  components: Record<string, number | null>; total: number | null; rec: string; confidence: string;
+  reasons: { tone: string; text: string; source: string; url: string | null; time: string | null }[]; risks: string[];
+  news?: { time: string; title: string; source: string; url: string | null; impact: string; sentiment: number; kind: string }[];
+}
+const IMPACT: Record<string, number> = { high: 0, medium: 1, low: 2 };
+const COMP: Record<string, string> = { macro: "Makro", micro: "Fundamenti tvrtke / coina", news: "Ton vijesti", cot: "COT pozicioniranje" };
+
+/** Detail of one opportunity: why invest, the latest most important news, fundamentals, long-term risk, how much. */
+export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void }) {
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const { data: p } = useQuery({ queryKey: ["news-desk", "detail", o.symbol], queryFn: () => api<Puls>(`/api/news-desk/${o.symbol}`) });
+  const { data: an } = useQuery({ queryKey: ["desk", "analysis", o.symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${o.symbol}`) });
+  const follow = useMutation({ mutationFn: () => post(`/api/favorites/${o.symbol}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
+  const news = [...(p?.news ?? [])].sort((a, b) => (IMPACT[a.impact] ?? 3) - (IMPACT[b.impact] ?? 3) || b.time.localeCompare(a.time)).slice(0, 8);
+  const lt = an?.risk.long_term;
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Prilika ${o.symbol}`} onClick={onClose}
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 50, display: "flex", justifyContent: "flex-end" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "min(760px, 100%)", height: "100%", overflowY: "auto", background: "var(--bg)", borderLeft: "1px solid var(--border)", padding: 20 }}>
+        <div className="row between">
+          <div>
+            <div className="eyebrow">PRILIKA ZA ULAGANJE · {CLS[o.asset_class] ?? o.asset_class}</div>
+            <div style={{ fontSize: 24, fontWeight: 500 }}>{o.name} <span className="mono dim" style={{ fontSize: 16 }}>{o.symbol}</span></div>
+            <div className="row" style={{ gap: 6, marginTop: 4 }}><span className="mono">{fmtPrice(o.price)}</span><Unverified /><DemoTag show={o.is_demo} />{o.followed ? <span className="tag amber">pratiš</span> : null}</div>
+          </div>
+          <div style={{ textAlign: "right" }}><div className="mono up" style={{ fontSize: 30 }}>{o.score.toFixed(0)}</div><div className="dim small">ocjena /100</div><button className="btn" style={{ marginTop: 6 }} onClick={onClose}>Zatvori ✕</button></div>
+        </div>
+
+        <Panel title="Zašto uložiti" style={{ marginTop: 16 }}>
+          {o.why.map((w, i) => <div key={i} className="reason good">{w}</div>)}
+          {(p?.reasons ?? []).filter((r) => r.tone === "good").map((r, i) => (
+            <div key={`p${i}`} className="reason good"><span>{r.url ? <a href={r.url} target="_blank" rel="noreferrer noopener" style={{ color: "inherit" }}>{r.text}</a> : r.text} <span className="dim small mono">· {r.source}</span></span></div>
+          ))}
+        </Panel>
+
+        <Panel title="Najnovije i najvažnije vijesti" sub="prvo visok utjecaj, zatim najnovije" style={{ marginTop: 12 }}>
+          {news.length ? news.map((n, i) => (
+            <div key={i} className="row" style={{ gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border)", alignItems: "flex-start" }}>
+              <span className="mono dim small" style={{ width: 92, flexShrink: 0 }}>{new Date(n.time).toLocaleDateString("hr-HR")} {hhmm(n.time)}</span>
+              <span className="grow">{n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title} <span className="dim small">· {n.source}</span></span>
+              <span className={`tag ${n.impact === "high" ? "red" : n.impact === "medium" ? "amber" : ""}`}>{n.impact === "high" ? "važno" : n.impact === "medium" ? "srednje" : "nisko"}</span>
+              <span className={`tag ${n.sentiment > 0 ? "green" : n.sentiment < 0 ? "red" : ""}`}>{n.sentiment > 0 ? "za rast" : n.sentiment < 0 ? "za pad" : "neutralno"}</span>
+            </div>
+          )) : <div className="nodata">nema povezanih vijesti u zadnjih 7 dana (za vijesti o tvrtkama dodaj FINNHUB_API_KEY)</div>}
+        </Panel>
+
+        <div className="grid g2" style={{ marginTop: 12 }}>
+          <Panel title="Fundamenti i makro" right={p?.total != null ? <span className="mono">{p.total > 0 ? "+" : ""}{p.total.toFixed(1)}</span> : undefined}>
+            {Object.entries(p?.components ?? {}).map(([k, v]) => (
+              <div key={k} className="row between small" style={{ padding: "3px 0" }}><span className="muted">{COMP[k] ?? k}</span><span className={`mono ${v == null ? "dim" : v > 0 ? "up" : v < 0 ? "down" : ""}`}>{v == null ? "nema podataka" : `${v > 0 ? "+" : ""}${v.toFixed(1)}`}</span></div>
+            ))}
+            {(an?.fundamentals.items ?? []).slice(0, 5).map((f, i) => <div key={i} className="reason info small">{f.label}</div>)}
+          </Panel>
+          <Panel title="Rizik dugoročno" right={lt?.applicable ? <span className={`tag ${lt.level === "Nizak" ? "green" : lt.level === "Srednji" ? "amber" : "red"}`}>{lt.level}</span> : undefined}>
+            {(lt?.reasons ?? []).map((x, i) => <div key={i} className={`reason ${x.tone} small`}>{x.text}</div>)}
+            <div className="eyebrow" style={{ marginTop: 10, color: "var(--amber)" }}>Na što paziti</div>
+            {[...o.risks, ...(p?.risks ?? [])].filter((v, i, arr) => arr.indexOf(v) === i).slice(0, 5).map((r, i) => <div key={i} className="reason warn small">{r}</div>)}
+          </Panel>
+        </div>
+
+        <Panel title="Koliko uložiti" style={{ marginTop: 12 }}>
+          <div className="reason info">Najviše {(o.allocation.max_fraction * 100).toFixed(0)} % računa u ovu poziciju ({o.allocation.max_amount.toLocaleString("hr-HR")}). {o.allocation.rule}</div>
+          <div className="reason info">Postupno ulaganje (npr. mjesečni DCA) smanjuje rizik krivog trenutka. Podsjetnik možeš postaviti u Portfelju.</div>
+        </Panel>
+
+        <div className="row wrap" style={{ gap: 8, marginTop: 14 }}>
+          {!o.followed ? <button className="btn go" onClick={() => follow.mutate()} disabled={follow.isPending}>{follow.isSuccess ? "Pratiš ✓" : "Prati (obavijesti)"}</button> : null}
+          <button className="btn" onClick={() => nav(`/trzista/${o.symbol}`)}>Detalj instrumenta i alarmi</button>
+          <button className="btn" onClick={() => nav(`/chart?s=${o.symbol}&tf=D`)}>Chart</button>
+        </div>
+        <div className="footnote">Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži. NEPOTVRĐENO.</div>
+      </div>
+    </div>
+  );
+}
+
 /** "Trenutne prilike za ulaganje": the best current opportunities as cards (real prices first, then DEMO). */
 export function TopOpportunities() {
-  const nav = useNavigate();
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["opportunities"], queryFn: () => api<Resp>("/api/opportunities"), refetchInterval: 300_000 });
   const follow = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
   const best = (data?.items ?? []).slice(0, 6);
+  const [sel, setSel] = useState<Opp | null>(null);
   return (
     <section style={{ marginBottom: 16 }}>
       <div className="row between" style={{ marginBottom: 10 }}>
@@ -33,7 +113,7 @@ export function TopOpportunities() {
         <div className="m2" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
           {best.map((o, i) => (
             <div key={o.symbol} className="panel" style={{ padding: 14, cursor: "pointer", borderColor: i === 0 ? "var(--amber)" : undefined, boxShadow: i === 0 ? "0 0 18px rgba(233,169,74,.12)" : undefined }}
-              onClick={() => nav(`/trzista/${o.symbol}`)} role="button">
+              onClick={() => setSel(o)} role="button">
               <div className="row between">
                 <span><span className="mono dim small">#{i + 1}</span> <b style={{ fontSize: 15 }}>{o.symbol}</b></span>
                 <span className="mono up" style={{ fontSize: 22 }}>{o.score.toFixed(0)}</span>
@@ -49,6 +129,7 @@ export function TopOpportunities() {
           ))}
         </div>
       ) : <div className="panel nodata">{data?.at ? "trenutačno nema prilika po pravilima" : "prilike se računaju dvaput dnevno; klikni „Traži sada“ ispod"}</div>}
+      {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
       {best.some((o) => o.is_demo) ? <div className="dim small" style={{ marginTop: 6 }}>Oznaka DEMO: cijene nisu stvarne (dodaj TWELVEDATA_API_KEY / OANDA_API_KEY). DEMO prilike se nikad ne šalju kao push.</div> : null}
     </section>
   );
@@ -56,7 +137,6 @@ export function TopOpportunities() {
 
 export function OpportunitiesPanel() {
   const qc = useQueryClient();
-  const nav = useNavigate();
   const { data } = useQuery({ queryKey: ["opportunities"], queryFn: () => api<Resp>("/api/opportunities"), refetchInterval: 300_000 });
   const run = useMutation({ mutationFn: () => post("/api/opportunities/run"), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
   const toggle = useMutation({
@@ -66,6 +146,7 @@ export function OpportunitiesPanel() {
   const follow = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => { qc.invalidateQueries({ queryKey: ["watchlist"] }); run.mutate(); } });
   const [cls, setCls] = useState("sve");
   const [open, setOpen] = useState<string | null>(null);
+  const [sel, setSel] = useState<Opp | null>(null);
   const items = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls);
   return (
     <Panel title="Sve prilike" sub="i za instrumente koje ne pratiš · dionice, ETF, indeksi, kripto" style={{ marginBottom: 16 }}
@@ -97,7 +178,7 @@ export function OpportunitiesPanel() {
                   <td className="n">
                     <span className="row" style={{ gap: 4, justifyContent: "flex-end" }}>
                       {!o.followed ? <button className="btn go" onClick={(e) => { e.stopPropagation(); follow.mutate(o.symbol); }}>Prati</button> : null}
-                      <button className="btn" onClick={(e) => { e.stopPropagation(); nav(`/trzista/${o.symbol}`); }}>Detalj</button>
+                      <button className="btn" onClick={(e) => { e.stopPropagation(); setSel(o); }}>Zašto?</button>
                     </span>
                   </td>
                 </tr>
@@ -119,6 +200,7 @@ export function OpportunitiesPanel() {
           </tbody>
         </table>
       ) : <div className="nodata">{data?.at ? "trenutačno nema prilika po pravilima" : "klikni „Traži sada“ ili pričekaj noćnu provjeru"}</div>}
+      {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
       <div className="row" style={{ gap: 6, marginTop: 8 }}><Unverified /><span className="dim small">{data?.rules}</span></div>
       {data && data.n_demo > 0 ? <div className="dim small" style={{ marginTop: 4 }}>DEMO redovi se ne šalju kao push. Za stvarne cijene dionica i ETF-ova dodaj u .env TWELVEDATA_API_KEY (besplatno na twelvedata.com).</div> : null}
     </Panel>

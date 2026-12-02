@@ -149,3 +149,11 @@ Ugrađeno kao vlastiti kod s testovima (bez kopiranja tuđih repozitorija i bez 
 - **Backtesting**: `app/services/backtest_lab.py` + `/api/backtest/*` (backtest po parametrima, ručni tradeovi s ishodom
   na M1, analiza značajki i pretraga postavki koje ponavljaju ručne tradeove, aktivacija strategije, izvoz).
   Chart: alat "Označi trade", birač datuma za HistData, ispravljen z-index sloja (FVG zone, crteži sada vidljivi).
+
+## Replay backtest, generator strategije, dnevnik tradeova, rizik po smjeru (2026-12-02) ✅
+- Backtesting → Na suho (replay) i Generiraj strategiju i kod (filteri f_hours / f_dbias / f_min_rr u registry.apply_filters,
+  rade i uživo), Automatiziraj = aktivna strategija.
+- Portfelj i dnevnik: `executed_trades` (migracija 0008), dnevni/tjedni limit i pauza iz stvarnih tradeova.
+- Rizik u Tržištima: kratkoročno kupnja vs prodaja, dugoročno (kupi i drži) s razlozima.
+- Detalj prilike (zašto uložiti, vijesti po važnosti, fundamenti, rizik, koliko uložiti).
+- Twelve Data: web zahtjevi ne čekaju limit (red čekanja `warm_queue` u radniku); ErrorBoundary umjesto crnog ekrana.

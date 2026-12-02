@@ -218,23 +218,23 @@ def _live_signal(db: Session, symbol: str) -> TradeSignal | None:
 
 
 def risk_today(db: Session) -> dict:
-    """Risk already taken from signals the user was shown today (v1 has no broker: signals = proxy)."""
+    """Risk the user actually took (trades entered in Portfelj i dnevnik), not strategy signals."""
+    from app.models import ExecutedTrade
+
     now = datetime.now(UTC)
     day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
     week0 = day0 - timedelta(days=day0.weekday())
-    rows = db.scalars(select(TradeSignal).where(TradeSignal.created_at >= week0).order_by(TradeSignal.created_at)).all()
-    taken = [r for r in rows if r.phase in ("filled",) or r.result_r is not None]
-    today = [r for r in taken if r.created_at >= day0]
-    risk_of = lambda r: float((r.meta or {}).get("risk_fraction", SZ.BASE_RISK))  # noqa: E731
-    closed = [
-        r.result_r
-        for r in db.scalars(
-            select(TradeSignal).where(TradeSignal.result_r.is_not(None)).order_by(TradeSignal.created_at)
-        ).all()
-    ]
-    used_d = sum(risk_of(r) for r in today)
-    used_w = sum(risk_of(r) for r in taken)
-    cons = SZ.consecutive_losses([float(x) for x in closed if x is not None])
+    week = db.scalars(select(ExecutedTrade).where(ExecutedTrade.opened_at >= week0)).all()
+
+    def aware(t: datetime) -> datetime:
+        return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+    used_w = sum(t.risk_pct / 100 for t in week)
+    used_d = sum(t.risk_pct / 100 for t in week if aware(t.opened_at) >= day0)
+    closed = db.scalars(
+        select(ExecutedTrade).where(ExecutedTrade.r.is_not(None)).order_by(ExecutedTrade.closed_at)
+    ).all()
+    cons = SZ.consecutive_losses([float(t.r) for t in closed if t.r is not None])
     return SZ.daily_guard(used_d, used_w, cons).to_dict()
 
 
@@ -312,48 +312,95 @@ def analyse(db: Session, user: User, symbol: str) -> dict:
             pos = None
     guard = risk_today(db)
 
-    # --- reasons and level
-    reasons = []
-    if h1_against:
-        reasons.append(
-            {"tone": "warn", "text": "H1 ide protiv višeg TF-a (W/D): sukob timeframeova, rizik smanjen na 0,5 %."}
-        )
-    elif htf_dir:
-        reasons.append({"tone": "good", "text": "W/D i H1 gledaju u isti smjer."})
-    if event is not None:
-        reasons.append({"tone": "warn", "text": f"Unutar 24 h: {event.title} (visok utjecaj)."})
-    if fund["score"] is None:
-        reasons.append({"tone": "info", "text": f"Fundamenti: nema podataka ({fund.get('message', '')})."})
-    elif setup and fund["score"] * setup["dir"] < 0:
-        reasons.append({"tone": "bad", "text": "Tehnika i fundamenti se ne slažu (PROTIV FUNDAMENTALA)."})
-    else:
-        reasons.append(
-            {"tone": "good", "text": f"Fundamentalni rezultat {fund['score']:+d} podržava ili je neutralan."}
-        )
-    if setup and pos and pos.get("rr") is not None:
-        tone = "good" if pos["rr"] >= 2 else "warn"
-        reasons.append({"tone": tone, "text": f"Cilj je prva likvidnost, omjer 1:{pos['rr']:.1f}."})
-    elif setup:
-        reasons.append({"tone": "warn", "text": "Nema likvidnosti u smjeru na razumnoj udaljenosti (cilj nejasan)."})
+    # --- risk, explained per side (short term) and for long-term investing
+    word = {1: "RAST", -1: "PAD", 0: "BOČNO / NEJASNO"}[htf_dir]
+    tf_txt = ", ".join(
+        f"{t} {'▲' if (bias.get(t) or {}).get('dir') == 1 else '▼'}" for t in ("W", "D", "H4", "H1") if bias.get(t)
+    )
     base = (view.get("risk") or {}).get("level")
-    pts = {"Nizak": 0, "Srednji": 1, "Visok": 2}.get(base or "", 1)
-    pts += int(h1_against) + int(event is not None) + int(against_fund)
-    level = "Nizak" if pts <= 0 else "Srednji" if pts <= 2 else "Visok"
+    base_pts = {"Nizak": 0, "Srednji": 1, "Visok": 2}.get(base or "", 1)
+
+    def side_risk(d: int) -> dict:
+        pts, why = base_pts, []
+        why.append({"tone": "info", "text": f"Kolebanje cijene (volatilnost) je {(base or 'nepoznato').lower()}."})
+        if htf_dir and d != htf_dir:
+            pts += 2
+            why.append({"tone": "bad", "text": f"Protiv trenda: W/D gledaju na {word.lower()} ({tf_txt})."})
+        elif htf_dir:
+            why.append({"tone": "good", "text": f"U smjeru trenda W/D ({tf_txt})."})
+        h1 = (bias.get("H1") or {}).get("dir")
+        if h1 and h1 != d:
+            pts += 1
+            why.append({"tone": "warn", "text": "H1 trenutačno ide suprotno."})
+        if event is not None:
+            pts += 1
+            why.append({"tone": "warn", "text": f"Vijest visokog utjecaja u 24 h: {event.title}."})
+        if fund["score"] is not None and fund["score"] * d < 0:
+            pts += 1
+            why.append({"tone": "bad", "text": f"Fundamenti ({fund['score']:+d}) su protiv ovog smjera."})
+        elif fund["score"] is not None and fund["score"] * d > 0:
+            why.append({"tone": "good", "text": f"Fundamenti ({fund['score']:+d}) podržavaju ovaj smjer."})
+        tgt_keys = ("PDH", "PWH") if d > 0 else ("PDL", "PWL")
+        risk_dist = 1.5 * a if a else None
+        has_tgt = bool(
+            price
+            and risk_dist
+            and any((lv - price) * d >= risk_dist for lv in (levels.get(k) for k in tgt_keys) if lv is not None)
+        )
+        if not has_tgt:
+            pts += 1
+            why.append({"tone": "warn", "text": "Nema likvidnosti (PDH/PWH ili PDL/PWL) dovoljno daleko za cilj ≥ 1R."})
+        lvl = "Nizak" if pts <= 1 else "Srednji" if pts <= 3 else "Visok"
+        return {"level": lvl, "points": pts, "reasons": why}
+
+    long_r, short_r = side_risk(1), side_risk(-1)
+    # long term: buy and hold for months
+    lt_why, lt_pts = [], base_pts
+    applicable = inst.asset_class not in ("fx",)
+    closes = [c.close for c in ser["D"]]
+    if len(closes) >= 200:
+        sma200 = sum(closes[-200:]) / 200
+        if closes[-1] < sma200:
+            lt_pts += 1
+            lt_why.append({"tone": "bad", "text": "Cijena je ispod prosjeka zadnjih 200 dana (dugoročni trend dolje)."})
+        else:
+            lt_why.append({"tone": "good", "text": "Cijena je iznad prosjeka zadnjih 200 dana (dugoročni trend gore)."})
+    if (bias.get("W") or {}).get("dir") == -1:
+        lt_pts += 1
+        lt_why.append({"tone": "warn", "text": "Tjedni smjer je trenutačno prema dolje."})
+    if fund["score"] is not None:
+        lt_pts += 1 if fund["score"] < 0 else 0
+        lt_why.append({"tone": "good" if fund["score"] >= 0 else "bad", "text": f"Fundamenti {fund['score']:+d}."})
+    ir = view.get("risk") or {}
+    for f in (ir.get("factors") or [])[:2]:
+        lt_why.append({"tone": "info", "text": f"{f['label']}: {f['display']}."})
+    lt_level = "Nizak" if lt_pts <= 1 else "Srednji" if lt_pts <= 2 else "Visok"
+    if not applicable:
+        lt_why = [
+            {
+                "tone": "info",
+                "text": "Valutni par nije dugoročno ulaganje (nema dividende ni rasta vrijednosti); samo trading.",
+            }
+        ]
+        lt_level = "—"
+    long_term = {"level": lt_level, "reasons": lt_why, "applicable": applicable}
+
+    d_setup = setup["dir"] if setup else 0
+    level = (long_r if d_setup > 0 else short_r)["level"] if setup else "Srednji"
+    reasons = (long_r if d_setup > 0 else short_r)["reasons"] if setup else []
 
     if setup is None:
         summary = {"tone": "info", "text": "Nema dovoljno podataka za procjenu smjera (nema svijeća)."}
-    elif setup["source"] == "signal":
-        side = "kupovni" if setup["dir"] > 0 else "prodajni"
-        summary = {
-            "tone": "good" if level == "Nizak" else "warn",
-            "text": f"{side.capitalize()} signal je aktivan; rizik je {level.lower()}"
-            + (" jer H1 ide protiv višeg TF-a." if h1_against else "."),
-        }
     else:
-        side = "rast" if setup["dir"] > 0 else "pad"
+        sig_txt = (
+            "Aktivan signal: " + ("KUPNJA" if d_setup > 0 else "PRODAJA") + ". " if setup["source"] == "signal" else ""
+        )
+        lt = f" Dugoročno ulaganje: {lt_level.lower()} rizik." if applicable else ""
+        tone = "bad" if long_r["level"] == "Visok" and short_r["level"] == "Visok" else "warn"
         summary = {
-            "tone": "warn" if level != "Visok" else "bad",
-            "text": f"Nema aktivnog signala. Viši TF gleda na {side}; rizik ulaska bi bio {level.lower()}.",
+            "tone": tone,
+            "text": f"{sig_txt}Trend (W/D): {word}. Kupnja sada: {long_r['level'].lower()} rizik; "
+            f"prodaja (short): {short_r['level'].lower()} rizik.{lt}",
         }
 
     return {
@@ -370,6 +417,8 @@ def analyse(db: Session, user: User, symbol: str) -> dict:
         "summary": summary,
         "risk": {
             "level": level,
+            "short_term": {"long": long_r, "short": short_r, "trend": word},
+            "long_term": long_term,
             "base_level": base,
             "risk_fraction": rf,
             "setup": setup,

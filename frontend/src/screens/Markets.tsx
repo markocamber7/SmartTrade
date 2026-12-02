@@ -72,30 +72,50 @@ function Detail({ symbol }: { symbol: string }) {
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <Panel title="Rizik ulaganja" right={<span className={`tag ${r.level === "Nizak" ? "green" : r.level === "Srednji" ? "amber" : "red"}`}>{r.level}</span>}>
-          <div className="scale"><i style={{ left: `${LEVEL_POS[r.level] ?? 50}%` }} /></div>
+        <Panel title="Rizik" sub={`trend W/D: ${r.short_term?.trend ?? "—"}`}>
+          {r.short_term ? (
+            <>
+              <div className="eyebrow">Kratkoročno · trading (sati – dani)</div>
+              <div className="grid g2" style={{ marginTop: 6, gap: 10 }}>
+                {([["KUPNJA (long)", r.short_term.long], ["PRODAJA (short)", r.short_term.short]] as const).map(([name, sr]) => (
+                  <div key={name} style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 10 }}>
+                    <div className="row between"><b className="small">{name}</b><span className={`tag ${sr.level === "Nizak" ? "green" : sr.level === "Srednji" ? "amber" : "red"}`}>{sr.level} rizik</span></div>
+                    <div className="scale" style={{ margin: "8px 0 8px" }}><i style={{ left: `${LEVEL_POS[sr.level] ?? 50}%` }} /></div>
+                    {sr.reasons.map((x, i) => <div key={i} className={`reason ${x.tone} small`}>{x.text}</div>)}
+                  </div>
+                ))}
+              </div>
+              <div className="eyebrow" style={{ marginTop: 14 }}>Dugoročno · ulaganje (mjeseci – godine)</div>
+              <div style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 10, marginTop: 6 }}>
+                <div className="row between"><b className="small">KUPI I DRŽI</b>{r.long_term?.applicable ? <span className={`tag ${r.long_term.level === "Nizak" ? "green" : r.long_term.level === "Srednji" ? "amber" : "red"}`}>{r.long_term.level} rizik</span> : <span className="tag">nije primjenjivo</span>}</div>
+                {(r.long_term?.reasons ?? []).map((x, i) => <div key={i} className={`reason ${x.tone} small`}>{x.text}</div>)}
+              </div>
+            </>
+          ) : <div className="nodata">nema podataka</div>}
+          <div style={{ marginTop: 10 }}><Unverified /> <span className="dim small">procjena iz pravila, nije potvrđena backtestom</span></div>
+        </Panel>
+        <Panel title="Veličina pozicije" sub={r.setup ? `za ${r.setup.dir > 0 ? "KUPNJU (long)" : "PRODAJU (short)"} u smjeru trenda` : ""}>
           {p ? (
             <div className="kv">
               <span className="k">Rizik po poziciji{r.risk_fraction < 0.01 ? " (smanjen)" : ""}</span>
               <span className="v">{pct(r.risk_fraction, 1)} · {p.risk_amount.toLocaleString("hr-HR")} {ccy}</span>
+              <span className="k">Ulaz / stop</span>
+              <span className="v">{fmtPrice(r.setup?.entry)} / {fmtPrice(r.setup?.stop)}</span>
               <span className="k">Stop</span>
               <span className="v">{p.stop_pips !== null ? `${p.stop_pips.toLocaleString("hr-HR")} pipsa` : fmtPrice(p.stop_distance)}</span>
               <span className="k">Veličina pozicije</span>
               <span className="v">{p.size === null ? p.message : `${p.size.toLocaleString("hr-HR")} ${p.size_unit}`}</span>
-              <span className="k">Omjer rizik : dobit</span>
-              <span className="v">{p.rr ? `1 : ${p.rr.toLocaleString("hr-HR")}` : "nema cilja ≥ 1R"}</span>
-              <span className="k">Dnevni limit</span>
+              <span className="k">Cilj i omjer</span>
+              <span className="v">{r.setup?.target ? `${fmtPrice(r.setup.target)} · 1 : ${p.rr?.toLocaleString("hr-HR") ?? "—"}` : "nema cilja ≥ 1R"}</span>
+              <span className="k">Tvoj dnevni limit</span>
               <span className="v">{pct(r.guard.used_today, 1)} od 2 % · {r.guard.allowed ? "u redu" : r.guard.reason}</span>
             </div>
           ) : <div className="nodata">nema podataka za izračun</div>}
           <div className="dim small" style={{ marginTop: 10 }}>
             Račun {r.account.toLocaleString("hr-HR")} {ccy}.{" "}
             {r.setup?.source === "orientation" ? "Nema signala: orijentacijski stop = 1,5 × ATR(H1), cilj = prva likvidnost ≥ 1R." : "Prema aktivnom signalu."}
+            {" "}Dnevni limit broji samo tradeove koje upišeš u Portfelj i dnevnik.
           </div>
-        </Panel>
-        <Panel title={`Zašto je rizik ${r.level.toLowerCase()}`}>
-          {a.reasons.map((x, i) => <div key={i} className={`reason ${x.tone}`}>{x.text}</div>)}
-          <div style={{ marginTop: 10 }}><Unverified /> <span className="dim small">strategija nije potvrđena backtestom</span></div>
         </Panel>
         <Panel title="Bias i tehnika" sub="smjer prema najbližoj likvidnosti">
           <div className="kv">

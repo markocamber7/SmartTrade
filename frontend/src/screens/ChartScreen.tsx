@@ -406,7 +406,8 @@ export default function ChartScreen() {
         <Panel title="Fundamentalno" right={an?.fundamentals.score != null ? <span className={`mono ${an.fundamentals.score > 0 ? "up" : an.fundamentals.score < 0 ? "down" : ""}`} style={{ fontSize: 15 }}>{an.fundamentals.score > 0 ? "+" : ""}{an.fundamentals.score}</span> : undefined}>
           {an?.fundamentals.status === "ok" ? an.fundamentals.items.slice(0, 4).map((x, i) => <div key={i} className="reason info">{x.label}</div>) : <div className="muted small">nema podataka — {an?.fundamentals.message}</div>}
         </Panel>
-        <Panel title="Provjeri setup" sub={el ? el.kind : "—"} style={{ flex: 1 }}>
+        <Panel title="Provjeri oznaku" sub={el ? el.kind : "—"} style={{ flex: 1 }}>
+          <div className="dim small" style={{ marginBottom: 8 }}>Algoritam je na chartu označio sweep (S), CISD (C) i prvu svijeću u zoni (C1). Pogledaj oznaku i reci je li dobro prepoznata. Tvoje ocjene se spremaju i pokazuju koliko se algoritam slaže s tobom.</div>
           {el ? (
             <>
               <div className="row between mono small dim">
@@ -416,13 +417,13 @@ export default function ChartScreen() {
               </div>
               <div style={{ margin: "12px 0", color: "var(--text-2)" }}>{(EXPLAIN[el.kind] ?? (() => el.kind))(el)}</div>
               <div className="dim small mono">{new Date(el.time * 1000).toLocaleString("hr-HR")} · {tf}</div>
-              <textarea rows={3} placeholder="Bilješka (npr. računaj samo u NY sesiji)" value={note} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 10 }} />
+              <textarea rows={3} placeholder="Ako nije točno: zašto? (npr. to nije pravi sweep, računaj samo u NY sesiji)" value={note} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 10 }} />
               <div className="row" style={{ marginTop: 10 }}>
-                <button className="btn go" style={{ flex: 1, minHeight: 38 }} onClick={() => review.mutate("klopi")} disabled={review.isPending}>Klopi</button>
-                <button className="btn" style={{ flex: 1, minHeight: 38 }} onClick={() => review.mutate("ne_klopi")} disabled={review.isPending}>Ne klopi</button>
+                <button className="btn go" style={{ flex: 1, minHeight: 38 }} onClick={() => review.mutate("klopi")} disabled={review.isPending}>✓ Točno označeno</button>
+                <button className="btn" style={{ flex: 1, minHeight: 38 }} onClick={() => review.mutate("ne_klopi")} disabled={review.isPending}>✗ Nije točno</button>
               </div>
               <div className="dim small" style={{ marginTop: 8 }}>
-                Ocjena {revs?.items.length ?? 0} · slaganje s algoritmom {revs?.agreement == null ? "—" : `${Math.round(revs.agreement * 100)} %`}. Pravila se ne mijenjaju automatski.
+                Ocijenjeno {revs?.items.length ?? 0} · točno označeno {revs?.agreement == null ? "—" : `${Math.round(revs.agreement * 100)} %`}. Pravila se ne mijenjaju automatski.
               </div>
             </>
           ) : <div className="muted small">Uključi sloj „Sweep i CISD“ — na prikazanim svijećama nema označenih elemenata.</div>}

@@ -330,8 +330,42 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
     return out
 
 
+def apply_filters(ctx: Context, cfg: StrategyConfig, sigs: list[Signal]) -> list[Signal]:
+    """Generic filters learned from the user's manual trades (keys starting with "f_"); causal, closed bars only.
+
+    f_hours=[a, b]: signal bar closes between a and b o'clock Zagreb time; f_dbias=True: only in the direction of the
+    daily bias (last closed D close vs the middle of the D bar before it); f_min_rr=x: reward/risk to target ≥ x.
+    """
+    p = cfg.params
+    if not any(k.startswith("f_") for k in p):
+        return sigs
+    b = ctx.bars[cfg.entry_tf]
+    hours = p.get("f_hours")
+    min_rr = p.get("f_min_rr")
+    dbias = None
+    if p.get("f_dbias") and "D" in ctx.bars:
+        d = ctx.bars["D"]
+        k = ctx.hidx(cfg.entry_tf, "D")
+        mid_prev = np.full(len(d), np.nan)
+        mid_prev[1:] = (d.h[:-1] + d.l[:-1]) / 2
+        dir_d = np.where(d.c >= mid_prev, 1, -1)
+        dbias = np.where(k >= 1, dir_d[np.clip(k, 0, len(d) - 1)], 0)
+    out = []
+    for s in sigs:
+        if hours is not None and not (hours[0] <= b.zg_hour[s.i] <= hours[1]):
+            continue
+        if dbias is not None and dbias[s.i] != s.direction:
+            continue
+        if min_rr is not None and s.target is not None:
+            risk = abs(s.entry - s.stop)
+            if risk <= 0 or (s.target - s.entry) * s.direction < min_rr * risk - 1e-12:
+                continue
+        out.append(s)
+    return out
+
+
 def generate_signals(ctx: Context, cfg: StrategyConfig) -> list[Signal]:
-    return finalize(ctx, cfg, detect(ctx, cfg))
+    return apply_filters(ctx, cfg, finalize(ctx, cfg, detect(ctx, cfg)))
 
 
 def live_state(ctx: Context, cfg: StrategyConfig) -> dict:

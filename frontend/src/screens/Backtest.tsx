@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
+import { Replay } from "../components/Replay";
 import { api, del, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
 
@@ -20,6 +21,8 @@ interface Analysis {
   per_trade?: { id: number; symbol: string; direction: string; time: number; matched: boolean; missing: string[]; features: { htf_zone: string | null; sweep: boolean; cisd: boolean; zg_hour: number | null; rr: number | null; bias: Record<string, boolean | null> } }[];
   best?: { params: Params; matched: number; signals: number } | null; top?: { params: Params; matched: number; signals: number }[];
   backtest?: BT | null; n_configs?: number; note?: string;
+  filters?: Record<string, unknown>; tags?: Record<string, number>;
+  strategy?: null | { family: string; name: string; params: Params; rules: string[]; code: string; match: string };
 }
 
 const PARAM_LABEL: Record<string, string> = {
@@ -182,14 +185,16 @@ function ManualTrades() {
   );
 }
 
-function AnalyseToCode({ fams }: { fams: Families }) {
+function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolean }) {
   const qc = useQueryClient();
-  const [family, setFamily] = useState("ict_marko_v31");
+  const [family, setFamily] = useState("auto");
   const [job, setJob] = useState<string | null>(null);
   const { data: last } = useQuery({ queryKey: ["bt-analysis"], queryFn: () => api<Analysis>("/api/backtest/analysis") });
   const status = useJob<Analysis>(job, () => qc.invalidateQueries({ queryKey: ["bt-analysis"] }));
   const go = useMutation({ mutationFn: () => post<{ job: string }>("/api/backtest/analyse", { family }), onSuccess: (d) => setJob(d.job) });
-  const activate = useMutation({ mutationFn: (p: Params) => post("/api/backtest/activate", { family: last?.family, params: p, stats: last?.backtest ? { cells: last.backtest.cells } : null }), onSuccess: () => qc.invalidateQueries() });
+  const [started, setStarted] = useState(false);
+  useEffect(() => { if (autoStart && !started) { setStarted(true); go.mutate(); } }, [autoStart, started, go]);
+  const activate = useMutation({ mutationFn: (p: Params) => post("/api/backtest/activate", { family: (status?.result ?? last)?.strategy?.family ?? last?.family, params: p, stats: (status?.result ?? last)?.backtest ? { cells: (status?.result ?? last)!.backtest!.cells } : null }), onSuccess: () => qc.invalidateQueries() });
   const exportJson = async () => {
     const d = await api<unknown>("/api/backtest/export");
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
@@ -203,8 +208,8 @@ function AnalyseToCode({ fams }: { fams: Families }) {
   return (
     <Panel title="Analiza tvojih tradeova → kod" sub="što imaju zajedničko i koje postavke ih ponavljaju"
       right={<span className="row" style={{ gap: 6 }}>
-        <select value={family} onChange={(e) => setFamily(e.target.value)} style={{ width: 260, minHeight: 30 }}>{Object.entries(fams.families).map(([k, f]) => <option key={k} value={k}>{f.name}</option>)}</select>
-        <button className="btn primary" onClick={() => go.mutate()} disabled={go.isPending || status?.status === "running"}>{status?.status === "running" ? `${Math.round((status.progress ?? 0) * 100)} %` : "Analiziraj"}</button>
+        <select value={family} onChange={(e) => setFamily(e.target.value)} style={{ width: 260, minHeight: 30 }}><option value="auto">Sve strategije (automatski)</option>{Object.entries(fams.families).map(([k, f]) => <option key={k} value={k}>{f.name}</option>)}</select>
+        <button className="btn primary" onClick={() => go.mutate()} disabled={go.isPending || status?.status === "running"}>{status?.status === "running" ? `${Math.round((status.progress ?? 0) * 100)} %` : "Generiraj"}</button>
         <button className="btn" onClick={exportJson}>Izvezi za Claude</button>
       </span>}>
       {go.error ? <div className="summary bad">{(go.error as Error).message}</div> : null}
@@ -212,6 +217,28 @@ function AnalyseToCode({ fams }: { fams: Families }) {
       {status?.status === "error" ? <div className="summary bad">{status.error}</div> : null}
       {a && a.status === "ok" && s ? (
         <>
+          {a.strategy ? (
+            <div style={{ marginBottom: 16 }}>
+              <div className="summary good" style={{ display: "block" }}>
+                <b>Generirana strategija: {a.strategy.name}</b> · ponavlja <b>{a.strategy.match}</b> tvojih tradeova.
+              </div>
+              <div className="grid g2" style={{ marginTop: 10 }}>
+                <div>
+                  <div className="eyebrow">Pravila (iz tvojih tradeova)</div>
+                  <ol style={{ margin: "6px 0 0 18px", padding: 0, color: "var(--text-2)" }}>{a.strategy.rules.map((x, i) => <li key={i} style={{ marginBottom: 4 }}>{x}</li>)}</ol>
+                  {a.tags && Object.keys(a.tags).length ? <div className="dim small" style={{ marginTop: 8 }}>Tvoje oznake: {Object.entries(a.tags).map(([k, v]) => `${k} ×${v}`).join(", ")}</div> : null}
+                </div>
+                <div>
+                  <div className="row between"><div className="eyebrow">Kod strategije</div><button className="btn" onClick={() => navigator.clipboard?.writeText(a.strategy!.code)}>Kopiraj</button></div>
+                  <pre className="mono" style={{ fontSize: 11, background: "var(--panel-2)", border: "1px solid var(--border)", borderRadius: 4, padding: 10, overflowX: "auto", maxHeight: 280, marginTop: 6 }}>{a.strategy.code}</pre>
+                </div>
+              </div>
+              <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+                <button className="btn primary" onClick={() => activate.mutate(a.strategy!.params)} disabled={activate.isPending}>Automatiziraj: signali + push po ovoj strategiji</button>
+                {activate.isSuccess ? <span className="up small">Aktivirano. Signali (EURUSD/GBPUSD) sada koriste ovu strategiju. NEPOTVRĐENO.</span> : null}
+              </div>
+            </div>
+          ) : null}
           <div className="eyebrow">Što tvoji tradeovi imaju zajedničko ({s.n} tradeova)</div>
           <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4, marginTop: 6 }}>
             <div className="kpi"><div className="l">U smjeru D biasa</div><div className="v">{pct(s.bias_D)}</div><div className="s">W {pct(s.bias_W)} · H4 {pct(s.bias_H4)} · H1 {pct(s.bias_H1)}</div></div>
@@ -261,20 +288,21 @@ function AnalyseToCode({ fams }: { fams: Families }) {
 export default function Backtest() {
   const { data: fams } = useQuery({ queryKey: ["bt-families"], queryFn: () => api<Families>("/api/backtest/families") });
   const qc = useQueryClient();
-  const [tab, setTab] = useState("strategy");
+  const [tab, setTab] = useState("dry");
+  const [autoGen, setAutoGen] = useState(false);
   const off = useMutation({ mutationFn: () => api("/api/backtest/activate", { method: "DELETE" }), onSuccess: () => qc.invalidateQueries() });
   if (!fams) return <div className="nodata">Učitavanje…</div>;
   return (
     <>
-      <PageHead eyebrow="LAB · BACKTESTING · MIJENJAJ I TESTIRAJ SVOJU STRATEGIJU" title="Backtesting"
-        lead="Mijenjaj pravila strategije i odmah vidi backtest, ili sam označi svoje tradeove na chartu pa neka aplikacija nađe postavke koda koje ih ponavljaju." />
+      <PageHead eyebrow="BACKTESTING · NA SUHO → STRATEGIJA → AUTOMATIZACIJA" title="Backtesting"
+        lead="Tradaj na povijesnom chartu svijeću po svijeću (budućnost je skrivena). Aplikacija snima svaki ulaz, stop, cilj i izlaz, a nakon ~10 tradeova generira strategiju i kod koji tradaju kao ti." />
       <div className="row between wrap" style={{ marginBottom: 12, gap: 8 }}>
         <div className="seg">
-          {[["strategy", "1 · Backtest strategije"], ["manual", "2 · Moji tradeovi"], ["analyse", "3 · Analiza → kod"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+          {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
         </div>
         {fams.active ? <span className="row" style={{ gap: 6 }}><span className="tag amber">aktivna: {fams.active.name}</span><button className="btn" onClick={() => off.mutate()}>Vrati zadanu</button></span> : <span className="dim small">aktivna: zadana strategija (Markova v2)</span>}
       </div>
-      {tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} />}
+      {tab === "dry" ? <Replay onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
       <Disclaimer />
     </>
   );

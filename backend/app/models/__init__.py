@@ -3,6 +3,7 @@ from app.models.entities import (  # noqa: F401
     Candle,
     ChartDrawing,
     DcaReminder,
+    ExecutedTrade,
     Favorite,
     Instrument,
     ManualTrade,

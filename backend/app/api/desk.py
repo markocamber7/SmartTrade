@@ -195,3 +195,113 @@ def journal(user: User = Depends(current_user), db: Session = Depends(get_db)) -
         "paper": {"meta": fw.get("meta", {}), "summary": fw.get("summary", {}), "trades": fw.get("trades", [])[-100:]},
         "limits": {"per_trade": 0.01, "reduced": 0.005, "daily": 0.02, "weekly": 0.05, "pause_after_losses": 3},
     }
+
+
+# ------------------------------------------------------------------ trades the user actually took
+class TakenIn(BaseModel):
+    symbol: str = Field(max_length=32)
+    direction: str = Field(pattern="^(long|short)$")
+    opened_at: datetime | None = None
+    entry: float = Field(gt=0)
+    stop: float = Field(gt=0)
+    target: float | None = Field(default=None, gt=0)
+    size: float | None = Field(default=None, gt=0)
+    risk_pct: float = Field(default=1.0, gt=0, le=10)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class CloseIn(BaseModel):
+    exit_price: float = Field(gt=0)
+    closed_at: datetime | None = None
+
+
+def _taken(t) -> dict:
+    return {
+        "id": t.id,
+        "symbol": t.symbol,
+        "direction": t.direction,
+        "opened_at": t.opened_at.isoformat(),
+        "entry": t.entry,
+        "stop": t.stop,
+        "target": t.target,
+        "size": t.size,
+        "risk_pct": t.risk_pct,
+        "closed_at": t.closed_at.isoformat() if t.closed_at else None,
+        "exit_price": t.exit_price,
+        "r": t.r,
+        "pnl_pct": round(t.r * t.risk_pct, 2) if t.r is not None else None,
+        "note": t.note,
+        "status": "zatvoren" if t.closed_at else "otvoren",
+    }
+
+
+def r_multiple(direction: str, entry: float, stop: float, exit_price: float) -> float:
+    d = 1 if direction == "long" else -1
+    return round((exit_price - entry) * d / abs(entry - stop), 2)
+
+
+@router.get("/trades")
+def trades(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.models import ExecutedTrade
+
+    rows = db.scalars(
+        select(ExecutedTrade).where(ExecutedTrade.user_id == user.id).order_by(ExecutedTrade.opened_at.desc())
+    ).all()
+    items = [_taken(t) for t in rows]
+    closed = [t for t in items if t["r"] is not None]
+    rs = [t["r"] for t in closed]
+    return {
+        "items": items,
+        "stats": {
+            "n": len(items),
+            "closed": len(closed),
+            "open": len(items) - len(closed),
+            "win": (sum(1 for r in rs if r > 0) / len(rs)) if rs else None,
+            "sum_r": round(sum(rs), 2) if rs else 0.0,
+            "avg_r": round(sum(rs) / len(rs), 2) if rs else None,
+            "pnl_pct": round(sum(t["pnl_pct"] for t in closed), 2) if closed else 0.0,
+        },
+        "guard": A.risk_today(db),
+    }
+
+
+@router.post("/trades")
+def add_trade(body: TakenIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.models import ExecutedTrade
+
+    d = 1 if body.direction == "long" else -1
+    if (body.entry - body.stop) * d <= 0:
+        raise HTTPException(400, "Stop mora biti na strani gubitka (ispod ulaza za kupnju, iznad za prodaju)")
+    t = ExecutedTrade(
+        user_id=user.id,
+        **{**body.model_dump(), "symbol": body.symbol.upper(), "opened_at": body.opened_at or datetime.now(UTC)},
+    )
+    db.add(t)
+    db.commit()
+    return _taken(t)
+
+
+@router.put("/trades/{tid}/close")
+def close_trade(tid: int, body: CloseIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.models import ExecutedTrade
+
+    t = db.get(ExecutedTrade, tid)
+    if t is None or t.user_id != user.id:
+        raise HTTPException(404, "Nema tradea")
+    t.exit_price = body.exit_price
+    t.closed_at = body.closed_at or datetime.now(UTC)
+    t.r = r_multiple(t.direction, t.entry, t.stop, body.exit_price)
+    db.commit()
+    return _taken(t)
+
+
+@router.delete("/trades/{tid}")
+def delete_trade(tid: int, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.models import ExecutedTrade
+
+    t = db.get(ExecutedTrade, tid)
+    if t is None or t.user_id != user.id:
+        raise HTTPException(404, "Nema tradea")
+    db.delete(t)
+    db.commit()
+    return {"ok": True}

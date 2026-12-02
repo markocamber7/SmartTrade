@@ -44,3 +44,18 @@ def test_crypto_trend_endpoint(client):
 def test_forward_endpoint(client):
     d = client.get("/api/trading/forward").json()
     assert "summary" in d and "trades" in d
+
+
+def test_taken_trades_and_guard(client):
+    r = client.post(
+        "/api/desk/trades", json={"symbol": "EURUSD", "direction": "long", "entry": 1.10, "stop": 1.09, "target": 1.12}
+    )
+    assert r.status_code == 200, r.text
+    tid = r.json()["id"]
+    bad = client.post("/api/desk/trades", json={"symbol": "EURUSD", "direction": "long", "entry": 1.10, "stop": 1.11})
+    assert bad.status_code == 400
+    c = client.put(f"/api/desk/trades/{tid}/close", json={"exit_price": 1.12}).json()
+    assert c["r"] == 2.0 and c["pnl_pct"] == 2.0 and c["status"] == "zatvoren"
+    t = client.get("/api/desk/trades").json()
+    assert t["stats"]["closed"] == 1 and t["stats"]["sum_r"] == 2.0
+    assert t["guard"]["used_today"] == 0.01

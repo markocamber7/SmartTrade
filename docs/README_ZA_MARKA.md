@@ -26,12 +26,14 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
    ne pratiš**. Pravila: trend ≥ 70, fundamenti ≥ 60 (dionice), vijesti nisu negativne; kripto: novi long po dnevnom
    trendu. Push za nove prilike (samo stvarne cijene, najviše 3 dnevno, isti simbol jednom u 14 dana), isključiv
    kvačicom "push za prilike". Za stvarne cijene dionica/ETF-ova treba `TWELVEDATA_API_KEY` (besplatno).
-9. **Backtesting** (LAB → Backtesting): (1) biraš strategiju (Markova ICT, ORB, Quarterly) i svaki parametar (TF,
-   sesija, čisti trade, sweep, SMT, narativ, CISD prozor, izlaz) pa pokrećeš backtest na HistData 2022–2025 s troškovima;
-   (2) **ručni backtest**: na Chartu (izvor HISTDATA, birač datuma) alat „Označi trade“ → klik ulaz, stop, cilj;
-   aplikacija izmjeri ishod; (3) **Analiza → kod**: skenira tvoje tradeove (bias, HTF FVG zona, sweep, CISD, sat, R:R),
-   isproba stotine postavki i pokaže koje ponavljaju najviše tvojih tradeova + njihov backtest; gumb „Postavi kao aktivnu
-   strategiju“ (signali tada koriste te postavke, NEPOTVRĐENO); „Izvezi za Claude“ za pravila koja parametri ne pokrivaju.
+9. **Backtesting**: (1) **Na suho (replay)**: povijesni chart (HistData 2022–2025) otkriva se svijeću po svijeću,
+   budućnost je skrivena; KUPI/PRODAJ → klik STOP → klik CILJ, označiš zašto ulaziš (FVG, sweep, CISD…), trade se zatvara
+   sam na stopu/cilju ili ručno; sve se snima. (2) **Generiraj strategiju i kod**: nakon ~10 tradeova aplikacija izmjeri
+   što tvoji ulazi imaju zajedničko, pronađe pravila (strategija + filteri sata, dnevnog biasa i R:R) koja ih ponavljaju,
+   napiše pravila na hrvatskom i kod, backtestira ih, a gumb **Automatiziraj** pokreće signale i push po njima
+   (NEPOTVRĐENO). Uz to: popis tvojih replay tradeova i ručni "Backtest pravila".
+10. **Portfelj i dnevnik**: tradeovi koje si stvarno uzeo (unos, zatvaranje na TP/SL/cijeni, R i % računa, limiti 2 %/5 %
+   i pauza nakon 3 gubitka računaju se iz njih) + tvoja ulaganja (pozicije, alokacija, DCA).
 Ključevi i izvori: `docs/KLJUCEVI.md`. Detalji i usporedba s dizajnom: `docs/design/PROVJERA.md`.
 
 **Pokretanje (5 koraka):**

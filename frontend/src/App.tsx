@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNav, SideNav, Ticker, TopBar } from "./components/Shell";
 import Overview from "./screens/Overview";
 import Markets from "./screens/Markets";
@@ -22,12 +23,14 @@ function OldInstrument() {
 const Legacy = ({ children }: { children: React.ReactNode }) => <div className="legacy">{children}</div>;
 
 export default function App() {
+  const loc = useLocation();
   return (
     <div className="shell">
       <TopBar />
       <Ticker />
       <SideNav />
       <main className="main">
+        <ErrorBoundary key={loc.pathname} name={loc.pathname}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/trzista" element={<Markets />} />
@@ -48,6 +51,7 @@ export default function App() {
           <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </ErrorBoundary>
       </main>
       <MobileNav />
     </div>

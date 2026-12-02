@@ -28,6 +28,9 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
 
 
 def create_app() -> FastAPI:
+    from app.services import market
+
+    market.DEFER_SLOW_FETCH = True  # web requests never wait on rate-limited sources (see market.py)
     s = get_settings()
     prod = s.app_env == "prod"
     app = FastAPI(

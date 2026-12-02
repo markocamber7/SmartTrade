@@ -14,6 +14,42 @@ from app.services.providers.registry import choose_provider
 from app.services.risk import score_risk
 
 _ATTEMPT_COOLDOWN = timedelta(minutes=10)
+# The API process sets this: rate-limited sources (Twelve Data: 8 calls/min) are never fetched inside a web request
+# (a list of 70 instruments would take ~10 minutes). The request uses stored candles and queues the symbol; the worker
+# fetches it within a few minutes (job "warm_queue").
+DEFER_SLOW_FETCH = False
+WARM_KEY = "warm_queue"
+
+
+def is_slow(prov) -> bool:
+    t = getattr(prov, "throttle", None)
+    return bool(t is not None and getattr(t, "min_interval_s", 0) >= 1.0)
+
+
+def queue_warm(symbol: str, timeframe: str) -> None:
+    from app.core import state
+
+    q = state.get(WARM_KEY) or []
+    if [symbol, timeframe] not in q:
+        q.append([symbol, timeframe])
+        state.put(WARM_KEY, q[-200:])
+
+
+def process_warm_queue(db: Session, max_items: int = 12) -> dict:
+    """Worker job: fetch the series that web requests asked for (rate limits respected by the provider throttle)."""
+    from app.core import state
+
+    q = state.get(WARM_KEY) or []
+    todo, rest = q[:max_items], q[max_items:]
+    state.put(WARM_KEY, rest)
+    done = {}
+    for sym, tf in todo:
+        _last_attempt.pop((sym, tf), None)
+        res = get_series(db, sym, tf, 500 if tf != "1d" else 400)
+        done[f"{sym}/{tf}"] = res.status
+    return {"fetched": len(todo), "left": len(rest), "status": done}
+
+
 _last_attempt: dict[tuple[str, str], datetime] = {}
 _last_error: dict[tuple[str, str], str] = {}
 
@@ -90,7 +126,9 @@ def get_series(
     key = (symbol, timeframe)
     now = datetime.now(UTC)
     recently_tried = now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < _ATTEMPT_COOLDOWN
-    if stale and fetch_if_stale and not recently_tried:
+    if stale and fetch_if_stale and not recently_tried and DEFER_SLOW_FETCH and is_slow(prov):
+        queue_warm(symbol, timeframe)
+    elif stale and fetch_if_stale and not recently_tried:
         _last_attempt[key] = now
         try:
             fetched = prov.get_candles(symbol, timeframe, limit, inst.provider_symbol)
@@ -102,7 +140,8 @@ def get_series(
     if not rows and key in _last_error:
         return SeriesResult(symbol, [], prov.name, False, "no_data", f"Izvor nedostupan: {_last_error[key]}")
     if not rows:
-        return SeriesResult(symbol, [], prov.name, False, "no_data", "Nema podataka")
+        msg = "dohvaća se (pričekaj par minuta)" if DEFER_SLOW_FETCH and is_slow(prov) else "Nema podataka"
+        return SeriesResult(symbol, [], prov.name, False, "no_data", msg)
     candles = [CandleDTO(_as_utc(r.ts), r.open, r.high, r.low, r.close, r.volume) for r in rows]
     return SeriesResult(symbol, candles, rows[-1].source, False, "ok")
 
