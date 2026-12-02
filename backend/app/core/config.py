@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     enable_binance: bool = True
     enable_rss: bool = True
     enable_calendar: bool = True
+    enable_openbb: bool = False  # needs `pip install openbb`
+    openbb_provider: str = "fmp"
+    enable_congress: bool = True
 
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-opus-5-5"

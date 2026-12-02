@@ -45,6 +45,8 @@ register("trend_refresh", "app.services.trend.refresh_and_notify")
 register("crypto_trend", "app.services.crypto_trend.run_and_notify")
 register("forward_test", "app.services.forward.run_daily")
 register("news_desk", "app.services.news_desk.run")
+register("price_alerts", "app.services.tools.check_alerts")
+register("congress", "app.services.congress.refresh")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -79,6 +81,14 @@ async def news_desk(ctx: dict) -> Any:
     return await _job(JOBS["news_desk"])
 
 
+async def price_alerts(ctx: dict) -> Any:
+    return await _job(JOBS["price_alerts"])
+
+
+async def congress(ctx: dict) -> Any:
+    return await _job(JOBS["congress"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -94,6 +104,8 @@ class WorkerSettings:
         trend_refresh,
         crypto_trend,
         news_desk,
+        price_alerts,
+        congress,
     ]
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
@@ -102,6 +114,8 @@ class WorkerSettings:
         cron(run_scanner, minute={17}, run_at_startup=True),
         cron(dca_reminders, hour={8}, minute={5}),
         cron(news_desk, minute={27}, run_at_startup=True),
+        cron(price_alerts, minute=set(range(3, 60, 5))),
+        cron(congress, hour={6}, minute={41}, run_at_startup=True),
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
         cron(crypto_trend, hour={0}, minute={11}),
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),

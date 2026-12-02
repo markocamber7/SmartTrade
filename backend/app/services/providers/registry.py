@@ -24,6 +24,10 @@ def live_providers(s: Settings) -> list[MarketDataProvider]:
         out.append(OandaProvider(s.oanda_api_key, s.oanda_account_env))
     if s.twelvedata_api_key:
         out.append(TwelveDataProvider(s.twelvedata_api_key))
+    if s.enable_openbb:
+        from app.services.providers.openbb_provider import OpenBBProvider
+
+        out.append(OpenBBProvider(s.openbb_provider))
     if s.enable_binance:
         out.append(BinanceProvider())
     return out

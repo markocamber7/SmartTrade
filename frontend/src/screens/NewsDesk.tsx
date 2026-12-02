@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { DemoTag, Panel, Unverified } from "../components/Shell";
+import { CongressPanel } from "../components/Tools";
 import { api, post } from "../lib/api";
 import { hhmm } from "../lib/desk";
 import { fmtPct, fmtPrice } from "../lib/format";
@@ -230,6 +231,7 @@ export default function NewsDesk() {
           </div>
         </Panel>
       </div>
+      <CongressPanel />
       <div className="footnote">Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži. Aplikacija samo upozorava i šalje push, nikad ne izvršava naloge.</div>
     </>
   );

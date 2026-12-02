@@ -34,3 +34,10 @@ U repou su samo EURUSD i GBPUSD (jako korelirani). Za jači test trebaju HistDat
 automatsko preuzimanje nisam radio jer ne želim zaobilaziti njihovu stranicu). Stavi datoteke u `data/histdata/`
 s originalnim imenom (npr. `HISTDATA_COM_ASCII_USDJPY_M12022.zip`). Napomena: **test godina 2025 je potrošena** —
 novi krug traženja treba novu, nikad gledanu test godinu (npr. 2026 kad bude dostupna).
+
+## Alati iz videa (2026-12-02)
+- House Clerk (PTR indeks) i SEC EDGAR su u razvojnom okruženju vraćali 403 (mrežna politika); kod je testiran s lažnim
+  HTTP odgovorima. Kod tebe: Kongres radi bez ključa; SEC traži `SEC_USER_AGENT="Ime email"` u `.env`.
+- OpenBB nije instaliran u slici (velika ovisnost). Za uključivanje: `pip install openbb` u backend slici, `ENABLE_OPENBB=true`,
+  `OPENBB_PROVIDER` (fmp/polygon/tiingo traže vlastite ključeve; `yfinance` koristi neslužbeni Yahoo API — provjeri uvjete).
+- Transakcije unutar PTR PDF-ova se ne čitaju (samo popis objava s poveznicom).

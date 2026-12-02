@@ -9,9 +9,11 @@ from app.models.entities import (  # noqa: F401
     NewsRecommendation,
     NotificationLog,
     Position,
+    PriceAlert,
     PushSubscription,
     ScanResult,
     SetupReview,
+    TradeChecklist,
     TradeSignal,
     User,
 )

@@ -5,6 +5,7 @@ import { DemoTag, Disclaimer, Panel, Unverified } from "../components/Shell";
 import { api, del, post } from "../lib/api";
 import { ASSET_TABS, hhmm, pct, useWatchlist, type Analysis } from "../lib/desk";
 import { RecPanel, type Assess } from "./NewsDesk";
+import { ToolsPanel } from "../components/Tools";
 import { fmtPct, fmtPrice } from "../lib/format";
 
 const LEVEL_POS: Record<string, number> = { Nizak: 16, Srednji: 50, Visok: 84 };
@@ -128,6 +129,8 @@ function Detail({ symbol }: { symbol: string }) {
           {a.event ? <div className="reason warn" style={{ marginTop: 6 }}>Kalendar: {a.event.title} · {hhmm(a.event.time)}</div> : null}
         </Panel>
       </div>
+
+      <ToolsPanel symbol={a.symbol} assetClass={a.asset_class} />
 
       <div style={{ marginTop: 16 }}>{nd ? <RecPanel a={nd} history={nd.history} /> : null}</div>
 

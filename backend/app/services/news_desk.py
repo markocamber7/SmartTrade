@@ -277,6 +277,13 @@ def macro_score(asset_class: str, symbol: str, m: dict) -> tuple[float | None, l
 
 
 def micro_score(db: Session, symbol: str) -> tuple[float | None, list[str], bool]:
+    """SEC XBRL facts (latest quarter) when available, otherwise the stored fundamentals scan."""
+    from app.services import sec_facts
+
+    sec = sec_facts.facts_for(symbol, fetch=False)
+    sc_sec, why_sec = sec_facts.score(sec)
+    if sc_sec is not None:
+        return sc_sec, why_sec, False
     row = db.scalars(
         select(ScanResult).where(ScanResult.symbol == symbol).order_by(ScanResult.created_at.desc()).limit(1)
     ).first()
@@ -450,6 +457,12 @@ def run(db: Session) -> dict:
         return {"assessed": 0}
     user = users[0]
     macro = macro_inputs()
+    from app.core.config import get_settings
+    from app.services import sec_facts
+
+    if get_settings().sec_user_agent:
+        for inst in db.scalars(select(Instrument).where(Instrument.asset_class == "stock")):
+            sec_facts.facts_for(inst.symbol)
     bench_v = get_series(db, BENCH, "1d", 5)
     bench_p = bench_v.candles[-1].close if bench_v.candles else None
     day0 = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)

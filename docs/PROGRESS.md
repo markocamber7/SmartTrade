@@ -121,3 +121,17 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - Backend: `app/services/{sizing,analysis,desk,news_desk}.py`, rute `/api/desk/*` i `/api/news-desk/*`, migracije 0003–0004,
   radnik `news_desk` (svaki sat), `lab/summary.py` → `lab/output/lab_summary.json`.
 - Testovi: 88 backend (novi `test_sizing.py`, `test_news_desk.py`), 2 frontend. Provjera izgleda: `docs/design/PROVJERA.md`.
+
+## Alati iz videa (day-trader-skill, TradingAgents, OpenBB…) ✅ (2026-12-02)
+Ugrađeno kao vlastiti kod s testovima (bez kopiranja tuđih repozitorija i bez izvršavanja naloga):
+- **Time Machine** (`app/services/timemachine.py`): ostatak sesije 10.000× iz stvarnih 5-min svijeća (bootstrap po dobu
+  dana), stop prije cilja, udio cilj/stop/otvoreno naspram praga isplativosti.
+- **Bik vs medvjed + tim za rizik** (`app/services/tools.py`): argumenti samo iz vijesti, fundamenata i biasa; Claude
+  samo prepričava (bez ključa deterministički tekst).
+- **Tutor prije tradea**: 5 pitanja, automatske provjere (R:R ≥ 2, limiti, viši TF, fundamenti, vijesti), spremanje.
+- **Cjenovni alarmi**: push kad cijena prijeđe razinu (radnik svakih 5 min).
+- **Kongres (Pelosi tracker)** (`app/services/congress.py`): PTR objave House Clerka kao vijesti tipa CONGRESS.
+- **SEC izvještaji** (`app/services/sec_facts.py`): zadnji kvartal iz XBRL-a (prihod g/g, marža, EPS, dug/kapital),
+  koriste se kao mikro fundamenti u Vijesti desku (traži `SEC_USER_AGENT`).
+- **OpenBB** (`app/services/providers/openbb_provider.py`): opcijski izvor cijena dionica/ETF-ova (`ENABLE_OPENBB`).
+- Namjerno izostavljeno: Alpaca MCP / Order Executor i trading botovi (pravilo v1: bez naloga i brokera).

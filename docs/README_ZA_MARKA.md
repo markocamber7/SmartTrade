@@ -18,6 +18,10 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
    sentiment), težine mijenjaš ti, papirno praćenje naspram SPY (1/5/20 dana), push samo na prijelaz praga.
 6. **Ulaganja**, **Vijesti i obavijesti**, **Laboratorij**, **Krivulje kapitala**, **Strategije**, **Portfelj i dnevnik**
    (limiti 1 % / 2 % dnevno / 5 % tjedno, pauza nakon 3 gubitka), **Postavke** (veličina računa, izvori, push).
+7. **Alati** (u detalju instrumenta): **Time Machine** (ostatak dana simuliran 10.000× iz stvarnih svijeća: koliko
+   često prvo dođe cilj, a koliko stop), **Bik vs medvjed + tim za rizik**, **Tutor** (5 pitanja prije tradea + automatske
+   provjere), **cjenovni alarmi** (push), **SEC izvještaji** za dionice. Na Vijesti desku: **Kongres** (javne objave
+   trgovanja članova Zastupničkog doma, npr. Pelosi).
 Detalji i usporedba s dizajnom: `docs/design/PROVJERA.md`.
 
 **Pokretanje (5 koraka):**

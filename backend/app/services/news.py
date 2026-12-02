@@ -76,7 +76,7 @@ def jaccard(a: str, b: str) -> float:
 
 
 def classify(item: NewsDTO) -> tuple[str, str]:
-    if item.kind in ("CALENDAR", "MARKET", "BIG_NEWS"):
+    if item.kind in ("CALENDAR", "MARKET", "BIG_NEWS", "CONGRESS", "FILING"):
         return item.kind, item.impact
     text = f"{item.title} {item.summary or ''}".lower()
     if any(re.search(p, text) for p in BIG_NEWS_PATTERNS):
