@@ -137,7 +137,7 @@ Ugrađeno kao vlastiti kod s testovima (bez kopiranja tuđih repozitorija i bez 
 - Namjerno izostavljeno: Alpaca MCP / Order Executor i trading botovi (pravilo v1: bez naloga i brokera).
 
 ## Prilike (2026-12-02) ✅
-- `app/services/opportunities.py`: dnevni pregled šireg skupa (38 dionica, 14 ETF-ova, 42 coina) uključujući neprađene
+- `app/services/opportunities.py`: dnevni pregled šireg skupa (38 dionica, 14 ETF-ova, 42 coina) uključujući nepraćene
   instrumente; fiksna pravila (trend, fundamenti, vijesti; kripto dnevni trend), push za nove stvarne prilike
   (max 3/dan, 14 dana razmak), korisnik ga može isključiti (`users.notify_opportunities`, migracija 0006).
 - Ekran Ulaganja: panel Prilike (filtri, razlozi, rizici, limit pozicije, gumb Prati).
