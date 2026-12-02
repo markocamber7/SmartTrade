@@ -301,6 +301,20 @@ ROUND20_OF: list[StrategyConfig] = [
     for x in ("range", "rr2", "rr3")
 ]  # 18 orderflow-confirmed (needs volume: gold PAXG, BTC/ETH only)
 
+# ---- Round 22 (opening range breakout: Zarattini & Aziz 2023 first-candle rule + classic breakout)
+ROUND22: list[StrategyConfig] = [
+    StrategyConfig("orb2", dict(tf="M5", session=s, rule="first_candle", range_min=m, exit=x, be=False))
+    for s in ("ny_open", "ny_fx", "london")
+    for m in (5, 15, 30)
+    for x in ("rr10", "rr2", "rr3", "time")
+] + [
+    StrategyConfig("orb2", dict(tf="M5", session=s, rule="breakout", range_min=m, stop=st, exit=x, be=False))
+    for s in ("ny_open", "ny_fx", "london")
+    for m in (5, 15, 30)
+    for st in ("range", "mid")
+    for x in ("rr10", "rr2", "rr3", "time")
+]  # 36 + 72 = 108 (FX, gold, BTC/ETH)
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -320,6 +334,7 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     16: ROUND15_GOLD,
     20: ROUND20,
     21: ROUND20_OF,
+    22: ROUND22,
 }
 
 

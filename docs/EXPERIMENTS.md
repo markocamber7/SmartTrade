@@ -480,3 +480,29 @@ repou — potrebni HistData ZIP-ovi (SPXUSD, NSXUSD) u `data/histdata/`.
 Win rate uz RR 1:2 je 26–41 %, uz TP na Q1 rasponu 27–49 %. Delta potvrda (orderflow) ne mijenja ništa bitno.
 Zaključak: Quarterly Theory u ovoj (izvorima vjernoj) mehaničkoj formi nema mjerljivu prednost ni na jednom tržištu.
 Test razdoblje se ne otvara (nema kandidata). Kumulativno ~1450 konfiguracija.
+
+## Krug 22 — Opening Range Breakout (predregistracija, 2026-12-02)
+Izvor: Zarattini & Aziz (2023), "Can Day Trading Really Be Profitable?" (SSRN 4416622) — 5-min ORB na QQQ: smjer prve
+5-min svijeće, ulaz na otvaranju druge, SL na suprotnom ekstremu prve svijeće, TP 10 R ili zatvaranje na kraju dana,
+doji se preskače. Rad pretpostavlja nula slippagea; replikacije (QuantInsti; MQL5 blog na 5 indeksa) javljaju da
+rezultat ovisi o par dana ili nestaje nakon troškova. Pravilo `orb2`:
+- Sesije (NY sat): `ny_open` 09:30–16:00, `ny_fx` 08:00–16:00, `london` 03:00–11:30. Izlaz najkasnije na zatvaranju sesije.
+- Raspon: prvih {5, 15, 30} min.
+- `first_candle` (Zarattini): smjer raspona (zatvaranje vs otvaranje), ulaz na zatvaranju raspona, SL suprotni ekstrem,
+  preskače se ako je tijelo < 10 % raspona.
+- `breakout`: prvo zatvaranje M5 izvan raspona do najviše 3 h nakon otvaranja; SL suprotna strana raspona ili sredina.
+- TP: 10 R, 2 R, 3 R ili samo izlaz na kraju sesije. Jedan trade dnevno, bez BE.
+- 36 + 72 = **108** konfiguracija na FX (EURUSD/GBPUSD), zlatu (PAXG) i BTC/ETH, isti split i troškovi kao prije.
+**Kriteriji nepromijenjeni** (svaki simbol train i val n ≥ 30 i Ø R > 0, BH-FDR p < 0,05 preko svih konfiguracija).
+Indeksi (QQQ/NQ, za koje je rad napisan): nema podataka u repou.
+
+## Krug 22 — ishod: **0 prolaza od 324** (108 × 3 tržišta)
+| Tržište | Pozitivnih (train+val) | Najbolja | Ø R | n |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 0/108 | London, prva 5-min svijeća, izlaz na kraju sesije | −0,05 | 822 |
+| FX | | NY 09:30, proboj 30-min raspona, RR 2 (train EUR +0,05 → val −0,24) | −0,09 | 1376 |
+| Zlato PAXG | 0/108 | NY 09:30, prva 5-min svijeća, RR 3 (samo 27 tradeova: PAXG svijeće su često doji) | −0,15 | 27 |
+| BTC/ETH | 0/108 | NY 09:30, proboj 30-min raspona | −0,09 | 3041 |
+Zarattinijevo pravilo prve svijeće s TP 10 R na FX-u: win 11–15 %, uz troškove negativno. Klasični proboj daje 30–46 %
+win uz RR 2, ispod praga isplativosti (~36–40 % s troškovima). Ništa ne prelazi kriterije; test se ne otvara.
+Kumulativno ~1770 konfiguracija.

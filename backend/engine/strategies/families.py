@@ -1315,6 +1315,61 @@ def detect_orb(ctx: Context, p: dict) -> list[Setup]:
     return out
 
 
+# ---------------------------------------------------------------- R22: opening range breakout (literature versions)
+ORB_SESSIONS = {"ny_open": (9.5, 16.0), "ny_fx": (8.0, 16.0), "london": (3.0, 11.5)}  # (open, close) NY hour
+
+
+def detect_orb2(ctx: Context, p: dict) -> list[Setup]:
+    """ORB on a session open (NY clock). rule="first_candle" (Zarattini & Aziz 2023): direction of the opening range
+    candle(s), market entry at its close, stop at its opposite extreme, skip doji. rule="breakout": first close beyond
+    the range before the cutoff, stop at the opposite side ("range") or the range middle ("mid"). One trade per day,
+    flat at the session close."""
+    b = ctx.bars[p["tf"]]
+    o_h, c_h = ORB_SESSIONS[p["session"]]
+    r_h = o_h + p["range_min"] / 60.0
+    cutoff = min(o_h + 3.0, c_h - 1.0)
+    bar_h = (b.ct - b.t) / 3600.0
+    open_h = (b.ny_hour - bar_h) % 24.0
+    out: list[Setup] = []
+    n = len(b)
+    cur, rh, rl, ro, rc, done = None, -np.inf, np.inf, None, None, False
+    for i in range(n):
+        if b.day[i] != cur:
+            cur, rh, rl, ro, rc, done = b.day[i], -np.inf, np.inf, None, None, False
+        if o_h - 1e-9 <= open_h[i] < r_h - 1e-9:
+            if ro is None:
+                ro = float(b.o[i])
+            rh, rl, rc = max(rh, b.h[i]), min(rl, b.l[i]), float(b.c[i])
+            if p["rule"] == "first_candle" and open_h[i] + bar_h[i] >= r_h - 1e-9 and not done:
+                done = True
+                rng = rh - rl
+                if ro is None or rng <= 0 or abs(rc - ro) < 0.1 * rng:
+                    continue
+                d = 1 if rc > ro else -1
+                out.append(_orb_setup(b, i, d, rc, rl if d > 0 else rh, c_h, open_h, bar_h))
+            continue
+        if done or not np.isfinite(rh) or not (r_h - 1e-9 <= open_h[i] < cutoff):
+            continue
+        if p["rule"] != "breakout":
+            continue
+        d = 1 if b.c[i] > rh else -1 if b.c[i] < rl else 0
+        if d == 0:
+            continue
+        done = True
+        stop = (rl if d > 0 else rh) if p.get("stop", "range") == "range" else (rh + rl) / 2.0
+        out.append(_orb_setup(b, i, d, float(b.c[i]), float(stop), c_h, open_h, bar_h))
+    return out
+
+
+def _orb_setup(b: Bars, i: int, d: int, entry: float, stop: float, close_h: float, open_h, bar_h) -> Setup:
+    end = i
+    while end + 1 < len(b) and b.day[end + 1] == b.day[i] and open_h[end + 1] + bar_h[end + 1] <= close_h + 1e-9:
+        end += 1
+    return Setup(
+        i, d, "market", entry, float(stop), phases={"trigger": i, "order_ready": i}, meta={"max_hold": max(end - i, 0)}
+    )
+
+
 # ---------------------------------------------------------------- O4 NR7 volatility-compression breakout
 def detect_nr7(ctx: Context, p: dict) -> list[Setup]:
     tf, htf_c, htf = p["tf"], p["htf_c"], p["htf"]

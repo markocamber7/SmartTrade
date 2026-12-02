@@ -124,6 +124,13 @@ FAMILIES: dict[str, FamilySpec] = {
         lambda p: True,
         description="Proboj raspona otvaranja od 09:00 po Zagrebu",
     ),
+    "orb2": FamilySpec(
+        "orb2",
+        F.detect_orb2,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Opening range breakout na otvaranju sesije (Zarattini & Aziz 2023 i klasični proboj)",
+    ),
     "nr7": FamilySpec(
         "nr7",
         F.detect_nr7,
