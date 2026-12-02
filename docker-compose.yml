@@ -29,7 +29,8 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
-    ports: ["8000:8000"]
+    # host port for direct API access (the web app talks to the API inside Docker); change API_PORT if 8000 is taken
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 10s
@@ -54,7 +55,7 @@ services:
       args:
         VITE_API_TOKEN: ${WEB_PREFILL_TOKEN:-}
     depends_on: [api]
-    ports: ["8080:8080"]
+    ports: ["${WEB_PORT:-8080}:8080"]
 volumes:
   dbdata:
 secrets:
