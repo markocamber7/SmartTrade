@@ -433,3 +433,10 @@ bez troškova (`rw0`) — broj pogodaka tamo = pogodci iz čiste slučajnosti. K
 | "Pozitivnih" na train (n ≥ 30) | 30 | 241 (čista slučajnost) |
 Zaključak: uz RR ≥ 1:2 win rate od 60 % ne pojavljuje se nigdje — ni na stvarnim podacima ni na šumu. Na RR 1:2
 slučajni ulaz pogađa ~33 %; 60 % bi značilo predvidjeti smjer daleko bolje od svega izmjerenog.
+
+## Krug 19 — kripto dnevni trend na DRUGOM skupu novih coinova (predregistracija, 2026-12-02)
+Isto zaključano pravilo (krug 7/14, bez promjene) na sljedećih likvidnih Binance USDT parovima koji nisu korišteni ni u
+jednom prijašnjem krugu: ALGO, VET, EGLD, THETA, XTZ, EOS, NEO, IOTA, ZEC, DASH, KAVA, RUNE, LDO, IMX, GRT, SAND, MANA,
+AXS, CRV, COMP, SNX, INJ, OP, ARB, APT (oni koje Binance više ne nudi se preskaču; prvih 20 dostupnih se koristi).
+**Kriterij (isti kao krug 14):** n ≥ 200, Ø R > 0, jednostrani p < 0,05. Uz to: portfelj svih coinova (BTC, ETH + 20 iz
+kruga 14 + 20 novih) uz 1 % rizika po tradeu — tradeova tjedno, win %, Ø R, krivulja kapitala, najveći pad.
