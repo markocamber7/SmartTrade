@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<title>Instrument</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Inter,sans-serif;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#12161B;border:1px solid #1B2028;border-radius:16px;padding:16px 18px;box-sizing:border-box}
+.h{font-size:14px;font-weight:600;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;font-size:13px;line-height:1.9}
+.mut{color:#8A93A1}
+.tag{font-size:11px;color:#8A93A1;background:#161B21;border-radius:6px;padding:3px 8px}
+.item{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 12px;border-radius:10px;font-size:13px}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#0B0D10;color:#EDEFF2;font-family:Inter,sans-serif;display:flex;overflow:hidden">
+
+<nav style="width:232px;box-sizing:border-box;border-right:1px solid #1B2028;padding:24px 16px;display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+<div style="font-size:18px;font-weight:600;letter-spacing:-0.01em;padding:0 12px 22px;display:flex;align-items:center;gap:10px"><span style="width:22px;height:22px;border-radius:7px;background:#6EE7A0;display:inline-block"></span>SmartTrade</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Pregled</div>
+<div style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;background:#151A20;font-size:14px;font-weight:500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6EE7A0" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Tržišta</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3v4M7 17v4M17 6v3M17 15v4"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="9" width="4" height="6" rx="1"/></svg>Chart</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>Signali</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Ulaganja</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3v6l-5 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8"/></svg>Laboratorij</div>
+<div class="mut" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg>Portfelj</div>
+<div style="margin-top:auto;border:1px solid #3A3320;border-radius:10px;padding:10px 12px;font-size:12px;color:#E9C46A;line-height:1.4">Demo podaci<br><span class="mut">Spoji izvore u Postavkama</span></div>
+</nav>
+
+<main style="flex-grow:1;min-width:0;padding:24px 32px;display:flex;gap:16px">
+
+<section style="width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:10px">
+<div style="height:40px;box-sizing:border-box;background:#12161B;border:1px solid #1B2028;border-radius:10px;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:13px;color:#8A93A1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Traži par, ETF, dionicu</div>
+<div style="display:flex;gap:6px;font-size:12px"><span style="padding:6px 10px;border-radius:999px;background:#232A33;font-weight:600">Valute</span><span class="mut" style="padding:6px 10px">ETF</span><span class="mut" style="padding:6px 10px">Dionice</span><span class="mut" style="padding:6px 10px">Sirovine</span></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<div class="item" style="background:#151A20;border-left:2px solid #6EE7A0"><span><b style="font-weight:600">EUR/USD</b></span><span style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:#6EE7A0;background:#10261B;border-radius:6px;padding:2px 7px">signal</span><span class="num" style="color:#6EE7A0">1.0849</span></span></div>
+<div class="item"><span><b style="font-weight:600">GBP/USD</b></span><span class="num" style="color:#FB7185">1.2712</span></div>
+<div class="item"><span><b style="font-weight:600">USD/JPY</b></span><span class="num" style="color:#6EE7A0">151.40</span></div>
+<div class="item"><span><b style="font-weight:600">AUD/USD</b></span><span class="num" style="color:#FB7185">0.6554</span></div>
+<div class="item"><span><b style="font-weight:600">USD/CHF</b></span><span class="num" style="color:#6EE7A0">0.8821</span></div>
+<div class="item"><span><b style="font-weight:600">XAU/USD</b></span><span style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:#E9C46A;background:#2A2412;border-radius:6px;padding:2px 7px">pazi</span><span class="num" style="color:#6EE7A0">2358</span></span></div>
+<div class="item"><span><b style="font-weight:600">VWCE</b></span><span class="num" style="color:#6EE7A0">118.2</span></div>
+<div class="item"><span><b style="font-weight:600">SPY</b></span><span class="num" style="color:#6EE7A0">521.9</span></div>
+</div>
+</section>
+
+<section style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<div style="display:flex;align-items:center;gap:16px;height:56px">
+<div><div style="font-size:24px;font-weight:600;letter-spacing:-0.02em">EUR/USD <span class="num" style="font-weight:500;color:#B4BCC8;margin-left:8px">1.0849</span> <span class="num" style="font-size:14px;color:#6EE7A0">+0,21%</span></div><div class="mut" style="font-size:13px">Euro / američki dolar · ažurirano prije 2 min</div></div>
+<div style="margin-left:auto;display:flex;gap:8px"><button style="height:40px;padding:0 16px;border:1px solid #2C333D;border-radius:10px;background:transparent;color:#EDEFF2;font-size:14px;font-weight:600">Otvori chart</button><button style="height:40px;padding:0 16px;border:0;border-radius:10px;background:#6EE7A0;color:#0B0D10;font-size:14px;font-weight:600">Obavijesti me</button></div>
+</div>
+
+<div class="card" style="display:flex;align-items:center;gap:16px;padding:12px 18px;border-color:#2C4A3A;background:#0F1A15">
+<span style="width:10px;height:10px;border-radius:50%;background:#6EE7A0;flex-shrink:0"></span>
+<div style="font-size:14px;line-height:1.4"><b style="font-weight:600">Sažetak:</b> kupovni setup je aktivan, ali rizik je srednji jer kratki TF (H1) ide protiv višeg. Fundamenti podržavaju eur.</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center" class="h"><span>Rizik ulaganja</span><span style="font-size:12px;font-weight:600;color:#E9C46A;background:#2A2412;border-radius:999px;padding:3px 10px">Srednji</span></div>
+<div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#6EE7A0,#E9C46A,#FB7185);position:relative;margin:4px 0 12px"><span style="position:absolute;left:46%;top:-4px;width:4px;height:14px;border-radius:2px;background:#EDEFF2"></span></div>
+<div class="row"><span class="mut">Rizik po poziciji (smanjen)</span><span class="num">0,5% · 50 €</span></div>
+<div class="row"><span class="mut">Stop</span><span class="num">40 pipsa</span></div>
+<div class="row"><span class="mut">Veličina pozicije</span><span class="num">1,25 lot</span></div>
+<div class="row"><span class="mut">Omjer rizik:dobit</span><span class="num">1 : 3,2</span></div>
+<div style="font-size:12px;color:#8A93A1;margin-top:6px;line-height:1.4">Račun 10.000 €. Danas iskorišteno 0,5% od 2% dnevnog limita.</div>
+</div>
+
+<div class="card">
+<div class="h">Zašto rizik nije nizak</div>
+<div style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.4;color:#B4BCC8">
+<div><b style="color:#E9C46A">●</b> H1 je medvjeđi, W/D/H4 bikovski: sukob timeframeova.</div>
+<div><b style="color:#E9C46A">●</b> Za 2 sata izlazi američka inflacija (CPI): visoka volatilnost.</div>
+<div><b style="color:#6EE7A0">●</b> Fundamenti i COT podržavaju smjer.</div>
+<div><b style="color:#6EE7A0">●</b> Cilj je prva sljedeća likvidnost (PDH), realan.</div>
+</div>
+<div class="tag" style="display:inline-block;margin-top:10px">Strategija: nepotvrđena backtestom</div>
+</div>
+
+<div class="card">
+<div class="h">Bias i tehnika</div>
+<div class="row"><span class="mut">Tjedni (W)</span><span class="num"><b style="color:#6EE7A0">▲</b> prema 1.1120</span></div>
+<div class="row"><span class="mut">Dnevni (D)</span><span class="num"><b style="color:#6EE7A0">▲</b> prema 1.0871</span></div>
+<div class="row"><span class="mut">H4</span><span class="num"><b style="color:#6EE7A0">▲</b> FVG 1.0836–1.0842</span></div>
+<div class="row"><span class="mut">H1</span><span class="num"><b style="color:#FB7185">▼</b> prema 1.0820</span></div>
+<div class="row"><span class="mut">Ulaz</span><span>M15 (bias na H4)</span></div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center" class="h"><span>Fundamenti</span><span class="num" style="font-size:16px;color:#6EE7A0">+1 podržavaju</span></div>
+<div class="row"><span class="mut">Kamatne stope (ECB / Fed)</span><span style="color:#6EE7A0">Razlika se sužava</span></div>
+<div class="row"><span class="mut">Inflacija i rast</span><span style="color:#E9C46A">Mješovito</span></div>
+<div class="row"><span class="mut">COT pozicije</span><span style="color:#6EE7A0">Neto long raste</span></div>
+<div class="row"><span class="mut">Kalendar</span><span>CPI SAD, 14:30</span></div>
+</div>
+</div>
+
+<div class="card" style="flex-grow:1;min-height:0">
+<div style="display:flex;justify-content:space-between" class="h"><span>Najnovije vijesti za EUR/USD</span><span class="mut" style="font-weight:400;font-size:12px">Reuters · ECB · Fed · FRED</span></div>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:12px;height:40px;border-bottom:1px solid #171C23;font-size:13px"><span class="mut num" style="width:54px">12:10</span><span style="flex-grow:1">ECB signalizira oprezno spuštanje kamata do ljeta</span><span class="tag">Reuters</span><span style="font-size:11px;color:#6EE7A0;background:#10261B;border-radius:6px;padding:3px 8px;width:56px;text-align:center">za euro</span></div>
+<div style="display:flex;align-items:center;gap:12px;height:40px;border-bottom:1px solid #171C23;font-size:13px"><span class="mut num" style="width:54px">10:45</span><span style="flex-grow:1">Njemačka industrijska proizvodnja iznad očekivanja</span><span class="tag">Destatis</span><span style="font-size:11px;color:#6EE7A0;background:#10261B;border-radius:6px;padding:3px 8px;width:56px;text-align:center">za euro</span></div>
+<div style="display:flex;align-items:center;gap:12px;height:40px;font-size:13px"><span class="mut num" style="width:54px">09:30</span><span style="flex-grow:1">Fed: tržište očekuje jedno sniženje stope ove godine</span><span class="tag">Fed</span><span style="font-size:11px;color:#E9C46A;background:#2A2412;border-radius:6px;padding:3px 8px;width:56px;text-align:center">neutralno</span></div>
+</div>
+</div>
+
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

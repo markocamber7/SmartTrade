@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<title>Desktop: Pregled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes flow{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes lon{0%{transform:scaleX(1)}50%{transform:scaleX(0.06)}100%{transform:scaleX(1)}}
+@keyframes lat{0%{transform:scaleY(1)}50%{transform:scaleY(0.7)}100%{transform:scaleY(1)}}
+@keyframes ring{0%{transform:scale(1);opacity:0.5}100%{transform:scale(9);opacity:0}}
+@keyframes core{0%,100%{opacity:0.6}50%{opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
+.p{offset-rotate:0deg;animation:flow 3.4s linear infinite}
+.lon{transform-origin:560px 165px;animation:lon 10s ease-in-out infinite}
+.lat{transform-origin:560px 165px;animation:lat 7s ease-in-out infinite}
+.ring{transform-origin:560px 165px;animation:ring 2.6s ease-out infinite}
+.core{animation:core 1.3s ease-in-out infinite}
+.dot{animation:blink 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.p,.lon,.lat,.ring,.core,.dot{animation:none}.p{opacity:0}}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;background:#090B0E;color:#E6EAF0;font-family:Inter,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="height:44px;box-sizing:border-box;border-bottom:1px solid #1A1F26;display:flex;align-items:center;gap:12px;padding:0 16px;flex-shrink:0">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;font-weight:600">SMARTTRADE <span style="color:#6B7686">//</span> <span style="color:#9AA4B2">LABORATORIJ</span></span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9AA4B2;border:1px solid #232A33;border-radius:6px;padding:5px 9px"><span class="dot" style="color:#6EE7A0">●</span> MOTOR RADI</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9AA4B2;border:1px solid #232A33;border-radius:6px;padding:5px 9px"><span class="dot" style="color:#6EE7A0">●</span> IZVORI ČITAJU</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9AA4B2;border:1px solid #232A33;border-radius:6px;padding:5px 9px">AI PRORAČUN <b style="color:#E6EAF0">$0,31</b> od $1,50 / dan</span>
+<span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6B7686;letter-spacing:0.1em">KRUGOVI <b style="color:#E6EAF0;font-size:12px">12.479</b> &nbsp; ODLUKE <b style="color:#E9A94A;font-size:12px">2</b></span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.06em">12:11:08 <span style="font-size:9px;color:#6B7686">CET</span></span>
+</div>
+
+<div style="height:26px;box-sizing:border-box;border-bottom:1px solid #151A20;display:flex;align-items:center;gap:12px;padding:0 16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#7C8696;flex-shrink:0;overflow:hidden;white-space:nowrap">
+<span style="color:#6EE7A0;letter-spacing:0.12em">● UŽIVO</span>
+<span>12:11:02 <b style="color:#E9A94A">PRETRAGA</b> demo: izvor A vratio 4 stavke, 1 nova</span>
+<span style="color:#3A4350">·</span>
+<span>12:10:58 <b style="color:#E9A94A">KALENDAR</b> demo: sljedeći događaj visokog utjecaja za 3 h</span>
+<span style="color:#3A4350">·</span>
+<span>12:10:41 <b style="color:#E9A94A">PRORAČUN</b> dnevni limit AI poziva nije dosegnut</span>
+</div>
+
+<div style="display:flex;flex-grow:1;min-height:0">
+
+<nav style="width:196px;box-sizing:border-box;border-right:1px solid #1A1F26;padding:14px 10px;display:flex;flex-direction:column;gap:3px;flex-shrink:0">
+<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;color:#566070;padding:6px 8px">PREGLED</span>
+<div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;background:#141A20;border-left:2px solid #6EE7A0;font-size:13px">Pregled</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;color:#566070;padding:12px 8px 6px">ISTRAŽIVANJE</span>
+<div style="display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Laboratorij <span class="dot" style="color:#6EE7A0;font-size:8px">●</span></div>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Izvori</div>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Strategije</div>
+<div style="display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Baza znanja <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#090B0E;background:#E9A94A;border-radius:4px;padding:1px 5px">6</span></div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;color:#566070;padding:12px 8px 6px">TRADING</span>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Signali</div>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Papirnato</div>
+<div style="display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Odluke <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#090B0E;background:#E9A94A;border-radius:4px;padding:1px 5px">2</span></div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;color:#566070;padding:12px 8px 6px">PORTFELJ</span>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Portfelj i rizik</div>
+<div style="display:flex;align-items:center;height:34px;padding:0 10px;font-size:13px;color:#9AA4B2">Dnevnik</div>
+<span style="margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;color:#F5C451;border:1px solid #4A3E18;border-radius:6px;padding:5px 8px;text-align:center">DEMO PODACI</span>
+</nav>
+
+<main style="flex-grow:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+<div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;color:#566070">SMARTTRADE · FOREX · MJERENO NA TVOJIM PODACIMA</div>
+<div style="font-size:30px;font-weight:500;margin-top:4px">Pregled</div>
+</div>
+<div style="max-width:430px;text-align:right">
+<div style="font-size:13px;color:#9AA4B2;line-height:1.45">Čita izvore, gradi i testira strategije na tvojim povijesnim podacima. Aplikacija šalje samo signale, pozicije otvaraš ti.</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6EE7A0;margin-top:6px"><span class="dot">●</span> SAD: laboratorij testira "bias + sweep + CISD" · M5</div>
+</div>
+</div>
+
+<div style="border:1px solid #1A1F26;border-radius:10px;background:#0D1014;padding:14px 16px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#9AA4B2;margin-bottom:12px">▪ REZULTATI <span style="color:#566070">· od ideje do papirnatog trgovanja</span></div>
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0">
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">IDEJE</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px">1.293</div><div style="font-size:11px;color:#566070;margin-top:2px">zapisano unaprijed</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">TESTIRANO</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px">1.234</div><div style="font-size:11px;color:#566070;margin-top:2px">95% od ideja</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#E9A94A">PROŠLO FILTER</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px">336</div><div style="font-size:11px;color:#566070;margin-top:2px">27% testiranih</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6EE7A0">PROŠLO TEST</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px">0</div><div style="font-size:11px;color:#566070;margin-top:2px">neviđena godina</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">PAPIRNATO</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px">3</div><div style="height:3px;border-radius:2px;background:#1A1F26;margin-top:8px"><div style="width:42%;height:3px;border-radius:2px;background:#6EE7A0"></div></div><div style="font-size:11px;color:#566070;margin-top:4px">dan 9 od 21</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">PROSJEK R</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px;color:#566070">—</div><div style="font-size:11px;color:#566070;margin-top:2px;border:1px dashed #2A323C;border-radius:6px;padding:3px 6px;display:inline-block">čeka 30 tradeova</div></div>
+<div style="padding-right:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">UŽIVO</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px;color:#566070">—</div><div style="font-size:11px;color:#566070;margin-top:2px;border:1px dashed #2A323C;border-radius:6px;padding:3px 6px;display:inline-block">samo signali</div></div>
+<div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;color:#6B7686">AI PRORAČUN</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;margin-top:6px;color:#E9A94A">$31<span style="font-size:13px;color:#566070">/$50</span></div><div style="height:3px;border-radius:2px;background:#1A1F26;margin-top:8px"><div style="width:62%;height:3px;border-radius:2px;background:#6EE7A0"></div></div><div style="font-size:11px;color:#566070;margin-top:4px">mjesečno</div></div>
+</div>
+</div>
+
+<div style="border:1px solid #1A1F26;border-radius:10px;background:#0D1014;padding:12px 8px 8px;flex-grow:1;min-height:0;position:relative">
+<div style="display:flex;justify-content:space-between;padding:0 8px"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#9AA4B2">▪ JEZGRA <span style="color:#566070">· danas: izvori ulaze, ideje i varijante izlaze</span></span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6EE7A0"><span class="dot">●</span> RADI</span></div>
+<svg viewBox="0 0 1120 330" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Izvori podataka teku u jezgru, a iz nje izlaze ideje, testirane varijante i odobreno" style="display:block;margin:0 auto">
+<g fill="none" stroke="#243040" stroke-width="1">
+<path d="M262 60 C 380 60, 420 140, 500 150"/>
+<path d="M262 130 C 380 130, 420 160, 498 160"/>
+<path d="M262 200 C 380 200, 420 180, 500 172"/>
+<path d="M262 270 C 380 270, 430 210, 504 186"/>
+<path d="M620 150 C 700 140, 760 60, 858 60"/>
+<path d="M624 165 C 720 165, 780 165, 858 165"/>
+<path d="M620 180 C 700 190, 760 270, 858 270"/>
+</g>
+<g id="sph"></g>
+<circle class="ring" cx="560" cy="165" r="10" fill="none" stroke="#6EE7A0" stroke-width="1"/>
+<circle class="core" cx="560" cy="165" r="5" fill="#6EE7A0"/>
+<g fill="#9FE8BF">
+<circle class="p" r="2.4" style="offset-path:path('M262 60 C 380 60, 420 140, 500 150')"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 60 C 380 60, 420 140, 500 150');animation-delay:-1.7s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 130 C 380 130, 420 160, 498 160');animation-delay:-0.8s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 130 C 380 130, 420 160, 498 160');animation-delay:-2.5s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 200 C 380 200, 420 180, 500 172');animation-delay:-1.2s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 200 C 380 200, 420 180, 500 172');animation-delay:-2.9s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 270 C 380 270, 430 210, 504 186');animation-delay:-0.4s"/>
+<circle class="p" r="2.4" style="offset-path:path('M262 270 C 380 270, 430 210, 504 186');animation-delay:-2.1s"/>
+</g>
+<g fill="#E9A94A">
+<circle class="p" r="2.4" style="offset-path:path('M620 150 C 700 140, 760 60, 858 60');animation-delay:-0.6s"/>
+<circle class="p" r="2.4" style="offset-path:path('M620 150 C 700 140, 760 60, 858 60');animation-delay:-2.2s"/>
+<circle class="p" r="2.4" style="offset-path:path('M624 165 C 720 165, 780 165, 858 165');animation-delay:-1.1s"/>
+<circle class="p" r="2.4" style="offset-path:path('M624 165 C 720 165, 780 165, 858 165');animation-delay:-2.7s"/>
+<circle class="p" r="2.4" style="offset-path:path('M620 180 C 700 190, 760 270, 858 270');animation-delay:-0.3s"/>
+<circle class="p" r="2.4" style="offset-path:path('M620 180 C 700 190, 760 270, 858 270');animation-delay:-1.9s"/>
+</g>
+<g font-family="JetBrains Mono, monospace">
+<g><rect x="42" y="36" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="42" y="36" width="2" height="48" fill="#4F8FD6"/><text x="56" y="56" font-size="10" letter-spacing="1.2" fill="#9AA4B2">VIJESTI (RSS)</text><text x="248" y="58" font-size="20" fill="#E6EAF0" text-anchor="end">36</text><path d="M56 76 L90 70 L120 74 L150 66 L180 72 L210 62 L240 60" fill="none" stroke="#4F8FD6" stroke-width="1.2"/></g>
+<g><rect x="42" y="106" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="42" y="106" width="2" height="48" fill="#4F8FD6"/><text x="56" y="126" font-size="10" letter-spacing="1.2" fill="#9AA4B2">KALENDAR</text><text x="248" y="128" font-size="20" fill="#E6EAF0" text-anchor="end">16</text><path d="M56 146 L90 142 L120 146 L150 140 L180 144 L210 138 L240 132" fill="none" stroke="#4F8FD6" stroke-width="1.2"/></g>
+<g><rect x="42" y="176" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="42" y="176" width="2" height="48" fill="#4F8FD6"/><text x="56" y="196" font-size="10" letter-spacing="1.2" fill="#9AA4B2">FRED · MAKRO</text><text x="248" y="198" font-size="20" fill="#E6EAF0" text-anchor="end">9</text><path d="M56 216 L90 210 L120 216 L150 208 L180 214 L210 206 L240 210" fill="none" stroke="#4F8FD6" stroke-width="1.2"/></g>
+<g><rect x="42" y="246" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="42" y="246" width="2" height="48" fill="#4F8FD6"/><text x="56" y="266" font-size="10" letter-spacing="1.2" fill="#9AA4B2">COT</text><text x="248" y="268" font-size="20" fill="#E6EAF0" text-anchor="end">14</text><path d="M56 286 L90 284 L120 286 L150 280 L180 284 L210 278 L240 270" fill="none" stroke="#4F8FD6" stroke-width="1.2"/></g>
+<g><rect x="858" y="36" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="1076" y="36" width="2" height="48" fill="#E9A94A"/><text x="872" y="56" font-size="10" letter-spacing="1.2" fill="#9AA4B2">IDEJE ZAPISANE</text><text x="1060" y="58" font-size="20" fill="#E6EAF0" text-anchor="end">88</text><text x="872" y="74" font-size="9" fill="#566070">hipoteze danas</text></g>
+<g><rect x="858" y="141" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="1076" y="141" width="2" height="48" fill="#E9A94A"/><text x="872" y="161" font-size="10" letter-spacing="1.2" fill="#9AA4B2">VARIJANTE TESTIRANE</text><text x="1060" y="163" font-size="20" fill="#E6EAF0" text-anchor="end">365</text><text x="872" y="179" font-size="9" fill="#566070">testova u laboratoriju</text></g>
+<g><rect x="858" y="246" width="220" height="48" rx="4" fill="#10141A" stroke="#1E2630"/><rect x="1076" y="246" width="2" height="48" fill="#6EE7A0"/><text x="872" y="266" font-size="10" letter-spacing="1.2" fill="#9AA4B2">ODOBRENO</text><text x="1060" y="268" font-size="20" fill="#E6EAF0" text-anchor="end">0</text><text x="872" y="284" font-size="9" fill="#566070">prošlo neviđenu godinu</text></g>
+<text x="40" y="22" font-size="9" letter-spacing="1.6" fill="#566070">IZVORI DANAS</text>
+<text x="1078" y="22" font-size="9" letter-spacing="1.6" fill="#566070" text-anchor="end">IZLAZ DANAS</text>
+</g>
+</svg>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script>
+(function(){var g=document.getElementById('sph');if(!g)return;var N=900,P=[],ga=Math.PI*(3-Math.sqrt(5));
+for(var i=0;i<N;i++){var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=ga*i;P.push([Math.cos(t)*r,y,Math.sin(t)*r]);}
+var ns='http://www.w3.org/2000/svg',C=[];for(var i=0;i<N;i++){var c=document.createElementNS(ns,'circle');g.appendChild(c);C.push(c);}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(a){var ca=Math.cos(a),sa=Math.sin(a);for(var i=0;i<N;i++){var p=P[i],x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca,y=p[1];
+var d=(z+1)/2,c=C[i];c.setAttribute('cx',(560+x*100).toFixed(1));c.setAttribute('cy',(165+y*100).toFixed(1));c.setAttribute('r',(0.5+d*1.1).toFixed(2));
+c.setAttribute('fill',i%9==0?'#E9A94A':'#BFEFD3');c.setAttribute('fill-opacity',(0.1+d*0.8).toFixed(2));}}
+draw(0.6);if(!reduce){var a=0.6;(function f(){a+=0.004;draw(a);requestAnimationFrame(f);})();}})();
+</script></body>
+</html>
