@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -18,6 +20,7 @@ class PositionIn(BaseModel):
     quantity: float = Field(gt=0)
     avg_price: float = Field(gt=0)
     note: str | None = Field(default=None, max_length=300)
+    bought_at: datetime | None = None
 
 
 class DcaIn(BaseModel):
@@ -42,7 +45,14 @@ def add_position(body: PositionIn, user: User = Depends(current_user), db: Sessi
     sym = body.symbol.upper()
     if db.get(Instrument, sym) is None:
         raise HTTPException(404, "Nepoznat instrument")
-    p = Position(user_id=user.id, symbol=sym, quantity=body.quantity, avg_price=body.avg_price, note=body.note)
+    p = Position(
+        user_id=user.id,
+        symbol=sym,
+        quantity=body.quantity,
+        avg_price=body.avg_price,
+        note=body.note,
+        bought_at=body.bought_at,
+    )
     db.add(p)
     db.commit()
     return {"id": p.id}

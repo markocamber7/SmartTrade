@@ -144,6 +144,7 @@ class Position(Base):
     quantity: Mapped[float] = mapped_column(Float)
     avg_price: Mapped[float] = mapped_column(Float)
     note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    bought_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

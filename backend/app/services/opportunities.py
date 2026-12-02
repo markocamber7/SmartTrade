@@ -151,11 +151,52 @@ def scan(db: Session) -> dict:
     return out
 
 
+def record(db: Session, items: list[dict]) -> int:
+    """Log each real opportunity once a day (price + SPY) so its 1/5/20-day result vs the index can be measured."""
+    from app.models import NewsRecommendation
+
+    day0 = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    bench = get_series(db, "SPY", "1d", 5)
+    bench_p = bench.candles[-1].close if bench.candles and not bench.is_demo else None
+    n = 0
+    for it in items:
+        if it["is_demo"] or not it.get("price"):
+            continue
+        seen = db.scalar(
+            select(func.count())
+            .select_from(NewsRecommendation)
+            .where(
+                NewsRecommendation.symbol == it["symbol"],
+                NewsRecommendation.rec == "PRILIKA",
+                NewsRecommendation.created_at >= day0,
+            )
+        )
+        if seen:
+            continue
+        db.add(
+            NewsRecommendation(
+                symbol=it["symbol"],
+                rec="PRILIKA",
+                score=it["score"],
+                confidence="—",
+                components={"kind": it["kind"]},
+                price=it["price"],
+                bench_price=bench_p,
+                is_demo=False,
+                outcomes={},
+            )
+        )
+        n += 1
+    db.commit()
+    return n
+
+
 def run(db: Session) -> dict:
     """Worker job: scan, then push new real opportunities (max 3/day)."""
     from app.services.notifier import notify
 
     res = scan(db)
+    record(db, res["items"])
     users = list(db.scalars(select(User)))
     pushed = 0
     day0 = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)

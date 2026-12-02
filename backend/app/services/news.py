@@ -96,6 +96,11 @@ def tag_symbols(item: NewsDTO, instruments: list[Instrument]) -> list[str]:
     for alias, sym in NAME_ALIASES.items():
         if re.search(rf"\b{re.escape(alias)}\b", text):
             syms.add(sym)
+    from app.services.linking import matches, words_for
+
+    for inst in instruments:
+        if inst.asset_class != "stock" and matches(text, words_for(inst.symbol, inst.asset_class, inst.name)):
+            syms.add(inst.symbol)
     return sorted(syms)
 
 
@@ -239,8 +244,12 @@ def refresh_news_and_notify(db: Session) -> dict:
             got = p.fetch()
             fetched.extend(got)
             status[p.name] = f"ok ({len(got)})"
+            for src, st in (getattr(p, "feed_status", None) or {}).items():
+                status[f"rss:{src}"] = st
         except ProviderUnavailable as exc:
             status[p.name] = f"nedostupno: {exc}"[:200]
+            for src, st in (getattr(p, "feed_status", None) or {}).items():
+                status[f"rss:{src}"] = st
     new = ingest(db, fetched)
     pushed = 0
     for u in users:

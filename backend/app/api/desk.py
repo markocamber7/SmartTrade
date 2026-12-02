@@ -305,3 +305,35 @@ def delete_trade(tid: int, user: User = Depends(current_user), db: Session = Dep
     db.delete(t)
     db.commit()
     return {"ok": True}
+
+
+@router.get("/macro")
+def macro(_: User = Depends(current_user)) -> dict:
+    return D.macro_view()
+
+
+@router.get("/data-quality")
+def data_quality(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return D.data_quality(db)
+
+
+@router.get("/accuracy")
+def accuracy(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """How the app's own calls are doing: Puls tržišta, Prilike, strategy signals and the forward test."""
+    from app.services import forward as FW
+    from app.services import news_desk as N
+
+    sig = db.scalars(select(TradeSignal).where(TradeSignal.result_r.is_not(None), TradeSignal.is_demo.is_(False))).all()
+    rs = [float(x.result_r) for x in sig if x.result_r is not None]
+    fw = FW.view()
+    return {
+        "puls": N.evaluate(db),
+        "prilike": N.evaluate(db, ("PRILIKA",)),
+        "signals": {
+            "n": len(rs),
+            "win": (sum(1 for r in rs if r > 0) / len(rs)) if rs else None,
+            "avg_r": (sum(rs) / len(rs)) if rs else None,
+        },
+        "forward": {"meta": fw.get("meta", {}), "summary": fw.get("summary", {})},
+        "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
+    }

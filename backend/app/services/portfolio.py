@@ -42,6 +42,9 @@ def portfolio_view(db: Session, user: User) -> dict:
                 "is_demo": res.is_demo,
                 "status": res.status,
                 "note": p.note,
+                "cost": p.quantity * p.avg_price,
+                "pnl_abs": (price - p.avg_price) * p.quantity if price else None,
+                "bought_at": (p.bought_at or p.created_at).isoformat() if (p.bought_at or p.created_at) else None,
             }
         )
     total = sum(r["value"] or 0 for r in rows)
@@ -76,7 +79,76 @@ def portfolio_view(db: Session, user: User) -> dict:
             s, [c.volume for c in res.candles], r["asset_class"], rest, "ostatkom portfelja"
         ).to_dict()
     total_risk = _total_risk(port, rows, by_class, total)
-    return {"positions": rows, "total_value": total, "allocation": by_class, "risk": total_risk, "any_demo": any_demo}
+    invested = sum(r["cost"] for r in rows)
+    priced_cost = sum(r["cost"] for r in rows if r["value"] is not None)
+    pnl_abs = sum(r["pnl_abs"] for r in rows if r["pnl_abs"] is not None)
+    since = min((r["bought_at"] for r in rows if r["bought_at"]), default=None)
+    return {
+        "positions": rows,
+        "total_value": total,
+        "allocation": by_class,
+        "risk": total_risk,
+        "any_demo": any_demo,
+        "summary": {
+            "invested": invested,
+            "value": total,
+            "pnl_abs": pnl_abs,
+            "pnl_pct": (pnl_abs / priced_cost) if priced_cost else None,
+            "since": since,
+            "n": len(rows),
+        },
+        "history": history(db, positions),
+    }
+
+
+def history(db: Session, positions: list) -> dict:
+    """Daily value of the portfolio since the first purchase (each position counted from its own buy date) and the
+    S&P 500 (SPY) over the same period for comparison. Uses stored daily closes; positions without data are skipped."""
+    import pandas as pd
+
+    if not positions:
+        return {"points": [], "bench": []}
+    frames = {}
+    starts = {}
+    for p in positions:
+        res = get_series(db, p.symbol, "1d", 400)
+        if res.status != "ok" or not res.candles:
+            continue
+        s = pd.Series([c.close for c in res.candles], index=[pd.Timestamp(c.ts).normalize() for c in res.candles])
+        frames[p.id] = s[~s.index.duplicated(keep="last")]
+        b = p.bought_at or p.created_at
+        starts[p.id] = (
+            pd.Timestamp(b).tz_convert("UTC").normalize()
+            if pd.Timestamp(b).tzinfo
+            else pd.Timestamp(b, tz="UTC").normalize()
+        )
+    if not frames:
+        return {"points": [], "bench": []}
+    start = min(starts.values())
+    idx = sorted({d for s in frames.values() for d in s.index if d >= start})
+    if not idx:
+        return {"points": [], "bench": []}
+    value = pd.Series(0.0, index=idx)
+    cost = pd.Series(0.0, index=idx)
+    by_id = {p.id: p for p in positions}
+    for pid, s in frames.items():
+        p = by_id[pid]
+        px = s.reindex(idx).ffill()
+        held = pd.Series([d >= starts[pid] for d in idx], index=idx)
+        value += (px * p.quantity).where(held, 0.0).fillna(0.0)
+        cost += pd.Series(p.quantity * p.avg_price, index=idx).where(held, 0.0)
+    pts = [
+        {"t": int(d.timestamp()), "value": round(float(v), 2), "cost": round(float(c), 2)}
+        for d, v, c in zip(idx, value, cost, strict=True)
+    ]
+    bench: list[dict] = []
+    spy = get_series(db, "SPY", "1d", 400)
+    if spy.status == "ok" and spy.candles:
+        sb = pd.Series([c.close for c in spy.candles], index=[pd.Timestamp(c.ts).normalize() for c in spy.candles])
+        sb = sb[~sb.index.duplicated(keep="last")].reindex(idx).ffill().dropna()
+        if len(sb):
+            bench = [{"t": int(d.timestamp()), "pct": round(float(v / sb.iloc[0] - 1), 4)} for d, v in sb.items()]
+    return {"points": pts, "bench": bench, "bench_demo": spy.is_demo}
 
 
 def _total_risk(port, rows, by_class, total) -> dict:

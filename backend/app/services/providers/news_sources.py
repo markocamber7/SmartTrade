@@ -12,12 +12,25 @@ import numpy as np
 
 from app.services.providers.base import NewsDTO, NewsProvider, ProviderUnavailable
 
-# Official, freely redistributable press feeds (central banks).
+# Official press feeds (central banks, SEC): macro-relevant, medium impact.
 DEFAULT_RSS_FEEDS: dict[str, str] = {
     "Federal Reserve": "https://www.federalreserve.gov/feeds/press_all.xml",
     "ECB": "https://www.ecb.europa.eu/rss/press.html",
     "Bank of England": "https://www.bankofengland.co.uk/rss/news",
 }
+# Public market headline feeds offered for RSS readers (headline + link to the publisher; low impact).
+MARKET_RSS_FEEDS: dict[str, str] = {
+    "CNBC Markets": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+    "CNBC Top News": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "MarketWatch": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    "MarketWatch Markets": "https://feeds.content.dowjones.io/public/rss/mw_marketpulse",
+    "Yahoo Finance": "https://finance.yahoo.com/news/rssindex",
+    "FXStreet": "https://www.fxstreet.com/rss/news",
+    "CoinDesk": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "Cointelegraph": "https://cointelegraph.com/rss",
+    "SEC": "https://www.sec.gov/news/pressreleases.rss",
+}
+OFFICIAL = set(DEFAULT_RSS_FEEDS) | {"SEC"}
 
 
 def _parse_dt(value: str | None) -> datetime:
@@ -37,7 +50,8 @@ class RssNewsProvider(NewsProvider):
     name = "rss"
 
     def __init__(self, feeds: dict[str, str] | None = None, client: httpx.Client | None = None) -> None:
-        self.feeds = feeds or DEFAULT_RSS_FEEDS
+        self.feeds = feeds or {**DEFAULT_RSS_FEEDS, **MARKET_RSS_FEEDS}
+        self.feed_status: dict[str, str] = {}
         self.client = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/0.1 (RSS reader)"})
 
     def fetch(self) -> list[NewsDTO]:
@@ -49,8 +63,11 @@ class RssNewsProvider(NewsProvider):
                 r.raise_for_status()
             except httpx.HTTPError as exc:
                 errors.append(f"{source}: {exc}")
+                self.feed_status[source] = f"greška: {exc}"[:160]
                 continue
             feed = feedparser.parse(r.content)
+            self.feed_status[source] = f"ok ({len(feed.entries)})"
+            official = source in OFFICIAL
             for e in feed.entries[:30]:
                 out.append(
                     NewsDTO(
@@ -60,8 +77,8 @@ class RssNewsProvider(NewsProvider):
                         published_at=_parse_dt(e.get("published") or e.get("updated")),
                         summary=re.sub(r"<[^>]+>", "", e.get("summary", ""))[:500] or None,
                         kind="NEWS",
-                        impact="medium",
-                        symbols=["MACRO"],
+                        impact="medium" if official else "low",
+                        symbols=["MACRO"] if official and source != "SEC" else [],
                     )
                 )
         if errors and not out:
@@ -82,9 +99,11 @@ class FinnhubNewsProvider(NewsProvider):
     def fetch(self) -> list[NewsDTO]:
         out: list[NewsDTO] = []
         try:
-            r = self.client.get("https://finnhub.io/api/v1/news", params={"category": "general", "token": self.api_key})
-            r.raise_for_status()
-            rows = r.json()
+            rows = []
+            for cat in ("general", "forex", "crypto"):
+                r = self.client.get("https://finnhub.io/api/v1/news", params={"category": cat, "token": self.api_key})
+                r.raise_for_status()
+                rows += r.json()[:40]
             today = datetime.now(UTC).date()
             for sym in self.symbols[:10]:
                 rr = self.client.get(

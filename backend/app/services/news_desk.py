@@ -224,7 +224,35 @@ def should_push(prev: NewsRecommendation | None, rec: str, score: float | None) 
 _FRED_KEY = "fred_macro"
 
 
-FRED_SERIES = ("DGS2", "DFII10", "DTWEXBGS")
+FRED_SERIES = (
+    "DGS2",
+    "DFII10",
+    "DTWEXBGS",
+    "DFF",
+    "DGS10",
+    "T10Y2Y",
+    "VIXCLS",
+    "DCOILWTICO",
+    "BAMLH0A0HYM2",
+    "CPIAUCSL",
+    "UNRATE",
+    "ECBDFR",
+)
+MONTHLY = {"CPIAUCSL", "UNRATE"}
+FRED_LABELS = {
+    "DFF": ("Kamatna stopa Feda (efektivna)", "%"),
+    "DGS2": ("Prinos 2-g. obveznice SAD", "%"),
+    "DGS10": ("Prinos 10-g. obveznice SAD", "%"),
+    "T10Y2Y": ("Krivulja prinosa (10 g. − 2 g.)", "pp"),
+    "DFII10": ("Realni prinos 10 g. (TIPS)", "%"),
+    "DTWEXBGS": ("Indeks dolara (široki)", ""),
+    "VIXCLS": ("VIX (strah na burzi)", ""),
+    "DCOILWTICO": ("Nafta WTI", "$"),
+    "BAMLH0A0HYM2": ("Spread rizičnih obveznica (HY)", "%"),
+    "CPIAUCSL": ("Inflacija SAD (CPI, godišnje)", "%"),
+    "UNRATE": ("Nezaposlenost SAD", "%"),
+    "ECBDFR": ("Kamatna stopa ECB-a (depozitna)", "%"),
+}
 
 
 def _fred_rows(c: httpx.Client, sid: str, api_key: str) -> list[tuple[str, float]]:
@@ -265,8 +293,22 @@ def macro_inputs(client: httpx.Client | None = None, fetch: bool = True) -> dict
     try:
         c = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/1.0"})
         for sid in FRED_SERIES:
-            rows = _fred_rows(c, sid, key)
-            if len(rows) > 21:
+            try:
+                rows = _fred_rows(c, sid, key)
+            except (httpx.HTTPError, ValueError, KeyError) as exc:
+                out["error"] = (str(exc).replace(key, "***") if key else str(exc))[:160]
+                continue
+            if sid in MONTHLY and len(rows) > 13:
+                last = rows[-1][1]
+                val = (last / rows[-13][1] - 1) * 100 if sid == "CPIAUCSL" else last
+                prev = (rows[-2][1] / rows[-14][1] - 1) * 100 if sid == "CPIAUCSL" else rows[-2][1]
+                out["series"][sid] = {
+                    "last": round(val, 3),
+                    "chg20": round(val - prev, 3),
+                    "date": rows[-1][0],
+                    "monthly": True,
+                }
+            elif len(rows) > 21:
                 out["series"][sid] = {"last": rows[-1][1], "chg20": rows[-1][1] - rows[-21][1], "date": rows[-1][0]}
     except (httpx.HTTPError, ValueError, KeyError) as exc:
         out["error"] = str(exc).replace(key, "***")[:160] if key else str(exc)[:160]
@@ -327,22 +369,19 @@ def micro_score(db: Session, symbol: str) -> tuple[float | None, list[str], bool
 
 
 def linked_news(db: Session, inst: Instrument, days: int = 7) -> list[NewsItem]:
+    from app.services.linking import is_linked
+
     since = datetime.now(UTC) - timedelta(days=days)
     rows = db.scalars(
-        select(NewsItem).where(NewsItem.published_at >= since).order_by(NewsItem.published_at.desc()).limit(400)
+        select(NewsItem).where(NewsItem.published_at >= since).order_by(NewsItem.published_at.desc()).limit(600)
     ).all()
-    words: list[str] = []
-    if inst.asset_class in ("fx", "metal") and len(inst.symbol) == 6:
-        for ccy in (inst.symbol[:3], inst.symbol[3:]):
-            words += CCY_WORDS.get(ccy, [])
-        if inst.symbol.startswith("XAU"):
-            words += ["gold"]
-    out = []
-    for n in rows:
-        text = f" {n.title} {n.summary or ''} ".lower()
-        if inst.symbol in (n.symbols or []) or any(w in text for w in words):
-            out.append(n)
-    return out
+    return [
+        n
+        for n in rows
+        if is_linked(
+            n.symbols, n.kind, n.impact, f"{n.title} {n.summary or ''}", inst.symbol, inst.asset_class, inst.name
+        )
+    ]
 
 
 def weights_for(user: User) -> dict[str, float]:
@@ -582,11 +621,11 @@ def run(db: Session) -> dict:
     }
 
 
-def evaluate(db: Session) -> dict:
+def evaluate(db: Session, recs: tuple[str, ...] = ("KUPI", "PRODAJ")) -> dict:
     """Paper record: hit rate and mean excess return vs SPY per horizon; chronological train/val/test thirds."""
     rows = db.scalars(
         select(NewsRecommendation)
-        .where(NewsRecommendation.rec.in_(("KUPI", "PRODAJ")))
+        .where(NewsRecommendation.rec.in_(recs), NewsRecommendation.is_demo.is_(False))
         .order_by(NewsRecommendation.created_at)
     ).all()
     first = db.scalar(select(func.min(NewsItem.published_at)))
@@ -597,7 +636,7 @@ def evaluate(db: Session) -> dict:
             o = (r.outcomes or {}).get(str(h))
             if not o or o.get("bench") is None:
                 continue
-            d = 1 if r.rec == "KUPI" else -1
+            d = -1 if r.rec == "PRODAJ" else 1
             xs.append(d * (o["ret"] - o["bench"]))
         n = len(xs)
         res: dict = {"n": n}

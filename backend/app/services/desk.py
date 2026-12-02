@@ -792,3 +792,116 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
         "lines": lines,
         "histdata_available": inst.symbol in lab_summary().get("histdata_m1_rows", {}),
     }
+
+
+# ------------------------------------------------------------------ macro (FRED) and data reliability
+MACRO_READ = {
+    "DFF": "Viša stopa Feda = jači dolar, teže za dionice i zlato.",
+    "DGS2": "Rast kratkih prinosa = tržište očekuje strožu Fed politiku (dolar gore).",
+    "DGS10": "Rast dugih prinosa pritišće dionice rasta (Nasdaq) i nekretnine.",
+    "T10Y2Y": "Negativna krivulja (inverzija) često prethodi recesiji.",
+    "DFII10": "Rast realnih prinosa je najveći protivnik zlata.",
+    "DTWEXBGS": "Jači dolar = slabiji EUR/USD, GBP/USD i zlato.",
+    "VIXCLS": "VIX iznad 25 = strah; dionice volatilnije, rizik veći.",
+    "DCOILWTICO": "Skuplja nafta = viša inflacija; dobro za energetske dionice (XLE).",
+    "BAMLH0A0HYM2": "Širenje spreada = tržište se boji neplaćanja (risk-off).",
+    "CPIAUCSL": "Inflacija iznad 2 % drži kamate visokima.",
+    "UNRATE": "Rast nezaposlenosti = slabija ekonomija, Fed bliže spuštanju stopa.",
+    "ECBDFR": "Razlika stopa ECB−Fed utječe na EUR/USD.",
+}
+
+
+def macro_view() -> dict:
+    from app.services import news_desk as N
+
+    m = N.macro_inputs(fetch=False)
+    rows = []
+    for sid in N.FRED_SERIES:
+        lab, unit = N.FRED_LABELS.get(sid, (sid, ""))
+        v = (m.get("series") or {}).get(sid)
+        rows.append(
+            {
+                "id": sid,
+                "label": lab,
+                "unit": unit,
+                "value": v["last"] if v else None,
+                "change": v["chg20"] if v else None,
+                "change_label": "promjena u mjesec dana" if v and v.get("monthly") else "promjena u 20 dana",
+                "date": v["date"] if v else None,
+                "meaning": MACRO_READ.get(sid, ""),
+                "url": f"https://fred.stlouisfed.org/series/{sid}",
+            }
+        )
+    return {
+        "at": m.get("at"),
+        "via": m.get("via"),
+        "error": m.get("error"),
+        "series": rows,
+        "note": "Izvor: FRED (Federal Reserve Bank of St. Louis). Radnik osvježava svakih sat vremena.",
+    }
+
+
+def data_quality(db: Session) -> dict:
+    """Per instrument: where the price comes from, how fresh it is, gaps, jumps and linked news; plus source status."""
+    from app.services import analysis as AN
+    from app.services.market import stored_candles
+    from app.services.providers.registry import choose_provider
+
+    last = state.get("news_refresh") or {}
+    news_src = [{"name": k.removeprefix("rss:"), "status": v} for k, v in (last.get("sources") or {}).items()]
+    now = datetime.now(UTC)
+    rows = []
+    for inst in db.scalars(select(Instrument).order_by(Instrument.asset_class, Instrument.symbol)):
+        ch = choose_provider(inst.symbol, inst.asset_class)
+        prov = ch.provider.name if ch.provider else "nema"
+        demo = bool(ch.provider and ch.provider.is_demo)
+        cs = [] if demo else stored_candles(db, inst.symbol, "1d", 90)
+        age_h = None
+        gaps = jumps = 0
+        if cs:
+            ts = cs[-1].ts if cs[-1].ts.tzinfo else cs[-1].ts.replace(tzinfo=UTC)
+            age_h = round((now - ts).total_seconds() / 3600 - 24, 1)  # a daily candle is complete 24 h after it opens
+            for a, b in zip(cs[:-1], cs[1:], strict=True):
+                d = (b.ts - a.ts).days
+                if inst.asset_class == "crypto":
+                    gaps += max(0, d - 1)
+                elif d > 4:  # longer than a weekend / holiday
+                    gaps += 1
+                if a.close and abs(b.close / a.close - 1) > (0.25 if inst.asset_class == "crypto" else 0.12):
+                    jumps += 1
+        n_news = len(AN._news(db, inst, limit=50))
+        if demo:
+            grade = "DEMO"
+        elif not cs:
+            grade = "nema podataka"
+        elif (age_h or 0) > (30 if inst.asset_class == "crypto" else 96) or jumps:
+            grade = "provjeri"
+        else:
+            grade = "pouzdano"
+        rows.append(
+            {
+                "symbol": inst.symbol,
+                "name": inst.name,
+                "asset_class": inst.asset_class,
+                "provider": prov,
+                "demo": demo,
+                "candles": len(cs),
+                "age_h": age_h,
+                "gaps": gaps,
+                "jumps": jumps,
+                "news_7d": n_news,
+                "grade": grade,
+            }
+        )
+    counts: dict[str, int] = {}
+    for r in rows:
+        g = str(r["grade"])
+        counts[g] = counts.get(g, 0) + 1
+    return {
+        "at": now.isoformat(),
+        "instruments": rows,
+        "counts": counts,
+        "news_sources": news_src,
+        "sources": sources(db),
+        "macro": macro_view(),
+    }

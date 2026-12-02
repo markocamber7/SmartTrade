@@ -157,3 +157,10 @@ Ugrađeno kao vlastiti kod s testovima (bez kopiranja tuđih repozitorija i bez 
 - Rizik u Tržištima: kratkoročno kupnja vs prodaja, dugoročno (kupi i drži) s razlozima.
 - Detalj prilike (zašto uložiti, vijesti po važnosti, fundamenti, rizik, koliko uložiti).
 - Twelve Data: web zahtjevi ne čekaju limit (red čekanja `warm_queue` u radniku); ErrorBoundary umjesto crnog ekrana.
+
+## Pouzdanost, makro, vijesti za sve, praćenje točnosti, portfelj od početka (2026-12-02) ✅
+- `app/services/linking.py` (vijesti ↔ indeksi, ETF-ovi, zlato, kripto, valute), 9 javnih RSS izvora tržišnih vijesti,
+  Finnhub general/forex/crypto; status svakog RSS izvora.
+- FRED: 12 serija (+ službeni API s ključem), ekran Makro; ekran Pouzdanost podataka (`/api/desk/data-quality`).
+- Točnost: prilike se bilježe (rec PRILIKA) i mjere 1/5/20 dana naspram SPY uz Puls tržišta; `/api/desk/accuracy`.
+- Portfelj: `positions.bought_at` (migracija 0010), uloženo / vrijedi / P&L od početka, povijest i usporedba sa SPY.

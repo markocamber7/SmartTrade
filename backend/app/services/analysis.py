@@ -163,16 +163,13 @@ def _fundamentals(db: Session, inst: Instrument) -> dict:
 
 
 def _news(db: Session, inst: Instrument, limit: int = 8) -> list[dict]:
-    rows = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc()).limit(300)).all()
-    words: list[str] = []
-    if inst.asset_class in ("fx", "metal") and len(inst.symbol) == 6:
-        for ccy in (inst.symbol[:3], inst.symbol[3:]):
-            words += CURRENCY_WORDS.get(ccy, [])
+    from app.services.linking import is_linked
+
+    rows = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc()).limit(500)).all()
     out = []
     for n in rows:
-        text = f" {n.title} {n.summary or ''} ".lower()
-        hit = inst.symbol in (n.symbols or []) or any(w in text for w in words)
-        if not hit:
+        text = f"{n.title} {n.summary or ''}"
+        if not is_linked(n.symbols, n.kind, n.impact, text, inst.symbol, inst.asset_class, inst.name):
             continue
         base = inst.symbol[:3]
         stance = "neutralno"

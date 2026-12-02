@@ -10,6 +10,7 @@ import Investments from "./screens/Investments";
 import Lab from "./screens/Lab";
 import Curves from "./screens/Curves";
 import Backtest from "./screens/Backtest";
+import { AccuracyScreen, DataQualityScreen, MacroScreen } from "./screens/Data";
 import Notifications from "./screens/Notifications";
 import Trading from "./screens/Trading";
 import JournalScreen from "./screens/Journal";
@@ -45,6 +46,9 @@ export default function App() {
           <Route path="/laboratorij" element={<Lab />} />
           <Route path="/krivulje" element={<Curves />} />
           <Route path="/backtesting" element={<Backtest />} />
+          <Route path="/tocnost" element={<AccuracyScreen />} />
+          <Route path="/makro" element={<MacroScreen />} />
+          <Route path="/pouzdanost" element={<DataQualityScreen />} />
           <Route path="/strategije" element={<Legacy><Trading /></Legacy>} />
           <Route path="/trading" element={<Navigate to="/strategije" replace />} />
           <Route path="/portfelj" element={<JournalScreen />} />

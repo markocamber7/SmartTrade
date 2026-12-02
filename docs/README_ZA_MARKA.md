@@ -34,6 +34,11 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
    (NEPOTVRĐENO). Uz to: popis tvojih replay tradeova i ručni "Backtest pravila".
 10. **Portfelj i dnevnik**: tradeovi koje si stvarno uzeo (unos, zatvaranje na TP/SL/cijeni, R i % računa, limiti 2 %/5 %
    i pauza nakon 3 gubitka računaju se iz njih) + tvoja ulaganja (pozicije, alokacija, DCA).
+11. **Makro** (FRED: Fed i ECB stope, prinosi 2/10 g., krivulja, realni prinos, dolar, VIX, nafta, spread, CPI,
+   nezaposlenost, svaki s objašnjenjem), **Pouzdanost podataka** (izvor, svježina, rupe, skokovi i vijesti po
+   instrumentu; status svakog izvora vijesti) i **Točnost** (svaka prilika i preporuka Pulsa tržišta mjeri se nakon 1, 5 i
+   20 dana naspram S&P 500; signali; forward test). Portfelj: datum kupnje, uloženo, vrijedi, dobit/gubitak od početka i
+   graf naspram S&P 500.
 Ključevi i izvori: `docs/KLJUCEVI.md`. Detalji i usporedba s dizajnom: `docs/design/PROVJERA.md`.
 
 **Pokretanje (5 koraka):**
