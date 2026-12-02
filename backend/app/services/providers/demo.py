@@ -54,7 +54,7 @@ class DemoProvider(MarketDataProvider):
         step = TIMEFRAME_SECONDS[timeframe]
         now = self._now or datetime.now(UTC)
         end = datetime.fromtimestamp((int(now.timestamp()) // step) * step, UTC) - timedelta(seconds=step)
-        n = max(limit, 2)
+        n = max(limit, 1200)  # fixed length: the same candle never changes with the requested limit
         anchor = end.date().isoformat() if timeframe != "1d" else "fixed"
         rng = np.random.default_rng(_seed(symbol, timeframe, anchor))
         daily_vol = _VOL.get(self.asset_classes.get(symbol, "stock"), 0.015)
@@ -62,12 +62,17 @@ class DemoProvider(MarketDataProvider):
         drift = rng.normal(0.0002, 0.0003) * (step / 86400)
         rets = rng.normal(drift, vol, n)
         closes = _BASE.get(symbol, 100.0) * np.exp(np.cumsum(rets) - rets.sum() * 0.5)
+        if timeframe != "1d":
+            # intraday demo series end at the daily demo close so every timeframe shows the same price region
+            daily = self.get_candles(symbol, "1d", 1200)
+            closes = closes * (daily[-1].close / closes[-1])
         opens = np.concatenate([[closes[0] / np.exp(rets[0])], closes[:-1]])
         wig = np.abs(rng.normal(0, vol * 0.6, (2, n)))
         highs = np.maximum(opens, closes) * (1 + wig[0])
         lows = np.minimum(opens, closes) * (1 - wig[1])
         volume = rng.lognormal(15, 0.4, n)
         start = end - timedelta(seconds=step * (n - 1))
+        keep = range(n - max(limit, 2), n)
         return [
             CandleDTO(
                 start + timedelta(seconds=step * i),
@@ -77,5 +82,5 @@ class DemoProvider(MarketDataProvider):
                 float(closes[i]),
                 float(volume[i]),
             )
-            for i in range(n)
+            for i in keep
         ]

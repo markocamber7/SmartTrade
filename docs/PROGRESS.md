@@ -111,3 +111,13 @@ Bilješka nakon svake faze. Ako se sesija prekine, nastavlja se odavde.
 - Krug 14: zaključani kripto dnevni trend prolazi na 20 novih coinova (p = 0,001); krug 17: na zlatu/FX nije dokazan.
 - Aplikacija i forward test: kripto trend na 22 coina; dvije najbolje v3.2 varijante u forward testu.
 - Ispravljene greške: H1 likvidnost off-by-one, v3.1 bez SMT para (zlato).
+
+## Redizajn "kontrolna soba" + Vijesti desk ✅ (2026-12-02)
+- Desktop ljuska: gornja traka, ticker, lijeva navigacija; tokeni u `frontend/src/styles/tokens.css`; mobilni raspored ispod 768 px.
+- Ekrani: Pregled (kugla izvora), Tržišta (detalj instrumenta s rizikom, razlozima, biasom, fundamentima, vijestima), Chart
+  (Lightweight Charts, slojevi, alati za crtanje, replay, Provjeri setup), Signal Desk (hub 12 modula), Vijesti desk
+  (preporuke samo iz vijesti i fundamenata, papirno praćenje naspram SPY), Ulaganja, Laboratorij, Krivulje kapitala,
+  Portfelj i dnevnik, Postavke.
+- Backend: `app/services/{sizing,analysis,desk,news_desk}.py`, rute `/api/desk/*` i `/api/news-desk/*`, migracije 0003–0004,
+  radnik `news_desk` (svaki sat), `lab/summary.py` → `lab/output/lab_summary.json`.
+- Testovi: 88 backend (novi `test_sizing.py`, `test_news_desk.py`), 2 frontend. Provjera izgleda: `docs/design/PROVJERA.md`.

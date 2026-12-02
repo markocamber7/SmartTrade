@@ -1,28 +1,52 @@
-import { Route, Routes } from "react-router-dom";
-import { BottomNav } from "./components/Nav";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { MobileNav, SideNav, Ticker, TopBar } from "./components/Shell";
 import Overview from "./screens/Overview";
-import InstrumentDetail from "./screens/InstrumentDetail";
-import Notifications from "./screens/Notifications";
+import Markets from "./screens/Markets";
+import ChartScreen from "./screens/ChartScreen";
+import Signals from "./screens/Signals";
+import NewsDesk from "./screens/NewsDesk";
 import Investments from "./screens/Investments";
+import Lab from "./screens/Lab";
+import Curves from "./screens/Curves";
+import Notifications from "./screens/Notifications";
 import Trading from "./screens/Trading";
-import Portfolio from "./screens/Portfolio";
+import JournalScreen from "./screens/Journal";
 import Settings from "./screens/Settings";
+
+function OldInstrument() {
+  const { symbol } = useParams();
+  return <Navigate to={`/trzista/${symbol ?? ""}`} replace />;
+}
+
+const Legacy = ({ children }: { children: React.ReactNode }) => <div className="legacy">{children}</div>;
 
 export default function App() {
   return (
-    <>
-      <main className="app">
+    <div className="shell">
+      <TopBar />
+      <Ticker />
+      <SideNav />
+      <main className="main">
         <Routes>
           <Route path="/" element={<Overview />} />
-          <Route path="/instrument/:symbol" element={<InstrumentDetail />} />
-          <Route path="/obavijesti" element={<Notifications />} />
+          <Route path="/trzista" element={<Markets />} />
+          <Route path="/trzista/:symbol" element={<Markets />} />
+          <Route path="/instrument/:symbol" element={<OldInstrument />} />
+          <Route path="/chart" element={<ChartScreen />} />
+          <Route path="/signali" element={<Signals />} />
+          <Route path="/vijesti-desk" element={<NewsDesk />} />
           <Route path="/ulaganja" element={<Investments />} />
-          <Route path="/trading" element={<Trading />} />
-          <Route path="/portfelj" element={<Portfolio />} />
-          <Route path="/postavke" element={<Settings />} />
+          <Route path="/obavijesti" element={<Legacy><Notifications /></Legacy>} />
+          <Route path="/laboratorij" element={<Lab />} />
+          <Route path="/krivulje" element={<Curves />} />
+          <Route path="/strategije" element={<Legacy><Trading /></Legacy>} />
+          <Route path="/trading" element={<Navigate to="/strategije" replace />} />
+          <Route path="/portfelj" element={<JournalScreen />} />
+          <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <BottomNav />
-    </>
+      <MobileNav />
+    </div>
   );
 }

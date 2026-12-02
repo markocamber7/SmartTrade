@@ -35,7 +35,7 @@ export function RiskBadge({ level }: { level: string | null | undefined }) {
 
 export function TopBar({ title, sub, right }: { title: string; sub?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="topbar">
+    <div className="topbar-old">
       <div>
         <h1>{title}</h1>
         {sub ? <div className="sub">{sub}</div> : null}

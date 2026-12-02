@@ -16,7 +16,7 @@ interface Resp {
   dca: { id: number; symbol: string; amount: number; day_of_month: number }[];
 }
 
-const COLORS = ["#5B8DEF", "#34D399", "#FBBF24", "#FB7185", "#A78BFA", "#22D3EE"];
+const COLORS = ["#E9A94A", "#6EE7A0", "#4F8FD6", "#FB7185", "#B4BCC8", "#8A93A1"];
 
 function Donut({ parts }: { parts: [string, number][] }) {
   const total = parts.reduce((s, [, v]) => s + v, 0);

@@ -43,17 +43,17 @@ export function CandleChart({
     if (!ref.current) return;
     const chart: IChartApi = createChart(ref.current, {
       height,
-      layout: { background: { color: "#171B22" }, textColor: "#9AA3B2", fontFamily: "Inter, sans-serif" },
-      grid: { vertLines: { color: "#1f252e" }, horzLines: { color: "#1f252e" } },
-      timeScale: { timeVisible: true, borderColor: "#262c36" },
-      rightPriceScale: { borderColor: "#262c36" },
+      layout: { background: { color: "#0D1014" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10 },
+      grid: { vertLines: { color: "#141920" }, horzLines: { color: "#141920" } },
+      timeScale: { timeVisible: true, borderColor: "#1A1F26" },
+      rightPriceScale: { borderColor: "#1A1F26" },
       autoSize: true,
     });
     const series = chart.addCandlestickSeries({
-      upColor: "#34D399",
+      upColor: "#6EE7A0",
       downColor: "#FB7185",
       borderVisible: false,
-      wickUpColor: "#34D399",
+      wickUpColor: "#6EE7A0",
       wickDownColor: "#FB7185",
     });
     series.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));

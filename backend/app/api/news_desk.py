@@ -1,0 +1,141 @@
+"""Vijesti desk API: recommendations from news and fundamentals only (no technical analysis, no orders)."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.db import get_db
+from app.core.security import current_user
+from app.models import Instrument, User
+from app.services import analysis as A
+from app.services import news_desk as N
+
+router = APIRouter(prefix="/api/news-desk")
+NOTE = "Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži."
+LABEL = {"KUPI": "KUPI / ULOŽI", "DRZI": "DRŽI", "PRODAJ": "PRODAJ / IZBJEGAVAJ", "NEMA": "NEMA DOVOLJNO PODATAKA"}
+
+
+def _fmt(v: float | None) -> str:
+    return "nema podataka" if v is None else f"{v:+.1f}".replace(".", ",")
+
+
+@router.get("")
+def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    macro = N.macro_inputs(fetch=False)
+    insts = list(
+        db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True)).order_by(Instrument.asset_class))
+    )
+    cards = [N.assess(db, user, i, macro) for i in insts]
+    sel = next((c for c in cards if c["symbol"] == symbol.upper()), None)
+    if sel is None:
+        inst = db.get(Instrument, symbol.upper())
+        if inst is None:
+            raise HTTPException(404, "Nepoznat instrument")
+        sel = N.assess(db, user, inst, macro)
+    ev = A._upcoming_high_impact(db, 48)
+    sec_n = sum(1 for n in sel["news"] if "sec" in n["source"].lower() or "edgar" in n["source"].lower())
+    s = get_settings()
+    c = sel["components"]
+    modules = [
+        {
+            "key": "macro",
+            "label": "MAKRO",
+            "value": f"{_fmt(c['macro'])} · {sel['macro_status']}"[:40],
+            "state": "ok" if c["macro"] is not None else "nema",
+        },
+        {
+            "key": "micro",
+            "label": "MIKRO",
+            "value": _fmt(c["micro"]) + (" · izvještaji/marža/dug" if c["micro"] is not None else ""),
+            "state": "ok" if c["micro"] is not None else "nema",
+        },
+        {
+            "key": "news",
+            "label": "VIJESTI",
+            "value": f"{sel['n_news']} povezanih · {sel['n_scored']} s tonom",
+            "state": "ok" if sel["n_news"] else "nema",
+        },
+        {"key": "cot", "label": "COT", "value": "izvor nije spojen", "state": "nema"},
+        {
+            "key": "cal",
+            "label": "KALENDAR",
+            "value": ev.title[:34] if ev else "nema događaja (48 h)",
+            "state": "upozorenje" if ev else "ok",
+        },
+        {
+            "key": "reports",
+            "label": "IZVJEŠTAJI",
+            "value": f"SEC/EDGAR: {sec_n}" if s.sec_user_agent else "SEC_USER_AGENT nije postavljen",
+            "state": "ok" if sec_n else "nema",
+        },
+        {
+            "key": "sent",
+            "label": "SENTIMENT",
+            "value": _fmt(c["news"]),
+            "state": "aktivno" if c["news"] is not None else "nema",
+        },
+        {
+            "key": "guard",
+            "label": "ČUVAR RIZIKA",
+            "value": f"max {sel['allocation']['max_fraction'] * 100:.0f} % po poziciji",
+            "state": "ok",
+        },
+    ]
+    log = []
+    for cd in cards:
+        for n in cd["news"][:3]:
+            log.append(
+                {
+                    "time": n["time"],
+                    "symbol": cd["symbol"],
+                    "title": n["title"],
+                    "source": n["source"],
+                    "url": n["url"],
+                    "sentiment": n["sentiment"],
+                }
+            )
+    log.sort(key=lambda x: x["time"], reverse=True)
+    return {
+        "symbol": sel["symbol"],
+        "selected": sel,
+        "label": LABEL,
+        "cards": [{k: v for k, v in cd.items() if k not in ("news",)} for cd in cards],
+        "modules": modules,
+        "radar": [{"axis": k.upper(), "v": c[k]} for k in ("macro", "micro", "news")],
+        "log": log[:40],
+        "stats": N.evaluate(db),
+        "note": NOTE,
+    }
+
+
+@router.get("/{symbol}")
+def detail(symbol: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat instrument")
+    a = N.assess(db, user, inst)
+    return {**a, "history": N.history(db, inst.symbol), "label": LABEL, "note": NOTE}
+
+
+class WeightsIn(BaseModel):
+    macro: float = Field(ge=0, le=1)
+    micro: float = Field(ge=0, le=1)
+    news: float = Field(ge=0, le=1)
+
+
+@router.put("/weights")
+def weights(body: WeightsIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    if body.macro + body.micro + body.news <= 0:
+        raise HTTPException(400, "Barem jedna težina mora biti > 0")
+    user.news_weights = body.model_dump()
+    db.commit()
+    return N.weights_for(user)
+
+
+@router.post("/run")
+def run_now(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return N.run(db)

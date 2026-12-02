@@ -33,6 +33,9 @@ class User(Base):
     quiet_start: Mapped[int] = mapped_column(Integer, default=22)
     quiet_end: Mapped[int] = mapped_column(Integer, default=7)
     push_max_per_hour: Mapped[int] = mapped_column(Integer, default=4)
+    account_size: Mapped[float] = mapped_column(Float, default=10_000.0, server_default="10000")
+    account_currency: Mapped[str] = mapped_column(String(3), default="EUR", server_default="EUR")
+    news_weights: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -174,4 +177,48 @@ class ScanResult(Base):
     agreement: Mapped[str] = mapped_column(String(64))
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class ChartDrawing(Base):
+    """User drawings on the analysis chart, one JSON document per instrument."""
+
+    __tablename__ = "chart_drawings"
+    __table_args__ = (UniqueConstraint("user_id", "symbol"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    data: Mapped[list] = mapped_column(JSON, default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SetupReview(Base):
+    """ "Provjeri setup": the user's verdict (klopi / ne klopi + note) on a marked chart element."""
+
+    __tablename__ = "setup_reviews"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    symbol: Mapped[str] = mapped_column(String(32), index=True)
+    timeframe: Mapped[str] = mapped_column(String(8))
+    element: Mapped[str] = mapped_column(String(32))  # sweep | cisd | fvg | c1 | liquidity | signal
+    element_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    verdict: Mapped[str] = mapped_column(String(8))  # klopi | ne_klopi
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class NewsRecommendation(Base):
+    """News/fundamentals desk: every recommendation (snapshot on change, at most daily) and its measured outcome."""
+
+    __tablename__ = "news_recs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    symbol: Mapped[str] = mapped_column(String(32), index=True)
+    rec: Mapped[str] = mapped_column(String(16))  # KUPI | DRZI | PRODAJ | NEMA
+    score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    confidence: Mapped[str] = mapped_column(String(8))
+    components: Mapped[dict] = mapped_column(JSON, default=dict)
+    price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    bench_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    outcomes: Mapped[dict] = mapped_column(JSON, default=dict)  # {"1": {"ret":..,"bench":..}, "5": ..., "20": ...}
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

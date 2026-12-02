@@ -1,14 +1,17 @@
 from app.models.entities import (  # noqa: F401
     AiCache,
     Candle,
+    ChartDrawing,
     DcaReminder,
     Favorite,
     Instrument,
     NewsItem,
+    NewsRecommendation,
     NotificationLog,
     Position,
     PushSubscription,
     ScanResult,
+    SetupReview,
     TradeSignal,
     User,
 )

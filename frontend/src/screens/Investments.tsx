@@ -1,92 +1,106 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Card, DemoBadge, Disclaimer, Loading, NoData, TopBar } from "../components/ui";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { DemoTag, Disclaimer, Panel, Spark } from "../components/Shell";
 import { api, post } from "../lib/api";
-import { fmtNum, fmtTime } from "../lib/format";
+import { useWatchlist } from "../lib/desk";
 
-interface Row { score: number | null; why: string[] }
 interface Item {
-  symbol: string; name: string; asset_class: string; verdict: "BUY" | "HOLD" | "SELL";
-  fundamental: Row; technical: Row; agreement: string; summary: string; summary_source: string;
-  sources: { title: string; url: string }[]; is_demo: boolean; scanned_at?: string;
+  symbol: string; name: string; asset_class: string; verdict: string;
+  fundamental: { score: number | null; why: string[] }; technical: { score: number | null; why: string[] };
+  agreement: string; summary: string; summary_source: string; sources: { title?: string; url?: string }[] | string[];
+  is_demo: boolean; scanned_at: string;
 }
-interface Resp {
-  big_news: { title: string; source: string; url: string | null; published_at: string; is_demo: boolean } | null;
-  items: Item[]; any_demo: boolean;
+interface Resp { items: Item[]; any_demo: boolean; big_news: null | { title: string; url?: string } }
+
+const TABS = [{ k: "sve", l: "Sve" }, { k: "stock", l: "Dionice" }, { k: "etf", l: "ETF" }, { k: "metal", l: "Sirovine" }];
+
+function word(s: number | null, kind: "f" | "t") {
+  if (s === null) return <span className="dim">nema podataka</span>;
+  if (kind === "f") return s >= 60 ? <span className="up">Jaki</span> : s >= 40 ? <span className="warn">Mješoviti</span> : <span className="down">Slabi</span>;
+  return s >= 60 ? <span className="up">▲ Rast</span> : s >= 40 ? <span className="warn">► Bočno</span> : <span className="down">▼ Pad</span>;
 }
-
-const V = { BUY: ["KUPNJA", "buy"], HOLD: ["DRŽI", ""], SELL: ["PRODAJA", "sell"] } as const;
-
-function ScoreRow({ label, row }: { label: string; row: Row }) {
-  return (
-    <div>
-      <div className="row between">
-        <b className="small">{label}</b>
-        <span className="mono small">{row.score === null ? "nema podataka" : `${fmtNum(row.score, 0)} / 100`}</span>
-      </div>
-      <div className="small muted">{row.why.join(" · ")}</div>
-    </div>
-  );
+function score(i: Item): number | null {
+  const v = [i.fundamental.score, i.technical.score].filter((x): x is number => x !== null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length / 10 : null;
 }
 
 export default function Investments() {
   const qc = useQueryClient();
-  const [filter, setFilter] = useState<"" | "BUY" | "HOLD" | "SELL">("");
-  const q = useQuery({ queryKey: ["investments"], queryFn: () => api<Resp>("/api/investments") });
+  const nav = useNavigate();
+  const { data, isLoading } = useQuery({ queryKey: ["investments"], queryFn: () => api<Resp>("/api/investments") });
+  const { data: wl } = useWatchlist();
+  const [tab, setTab] = useState("sve");
+  const [sel, setSel] = useState<string | null>(null);
   const scan = useMutation({ mutationFn: () => post("/api/investments/scan"), onSuccess: () => qc.invalidateQueries({ queryKey: ["investments"] }) });
-  const items = (q.data?.items ?? []).filter((i) => !filter || i.verdict === filter);
+  const fav = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }) });
+  const rows = useMemo(() => [...(data?.items ?? [])].filter((i) => tab === "sve" || i.asset_class === tab || (tab === "etf" && i.asset_class === "index"))
+    .sort((a, b) => (score(b) ?? -1) - (score(a) ?? -1)), [data, tab]);
+  const cur = rows.find((r) => r.symbol === sel) ?? rows[0];
+  const spark = wl?.items.find((w) => w.symbol === cur?.symbol)?.sparkline ?? [];
+  const isFav = wl?.items.find((w) => w.symbol === cur?.symbol)?.is_favorite;
   return (
     <>
-      <TopBar title="Ulaganja" sub="Skener tržišta · fundamentalno + tehnički"
-        right={<button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Skeniraj"}</button>} />
-      {q.data?.big_news ? (
-        <Card>
-          <div className="row between">
-            <span className="badge high">VELIKA VIJEST</span>
-            {q.data.big_news.is_demo ? <DemoBadge /> : null}
-          </div>
-          <div style={{ fontWeight: 600, margin: "6px 0" }}>{q.data.big_news.title}</div>
-          <div className="small muted row between">
-            <span>{q.data.big_news.source} · {fmtTime(q.data.big_news.published_at)}</span>
-            {q.data.big_news.url ? <a href={q.data.big_news.url} target="_blank" rel="noreferrer">Izvor</a> : <Link to="/obavijesti">Obavijesti</Link>}
-          </div>
-        </Card>
-      ) : null}
-      {q.data?.any_demo ? <div className="banner">Dio rezultata koristi <b>DEMO PODATKE</b> — preporuke nisu stvarne.</div> : null}
-      <div className="tabs">
-        {(["", "BUY", "HOLD", "SELL"] as const).map((f) => (
-          <button key={f} className={`tab ${filter === f ? "active" : ""}`} onClick={() => setFilter(f)}>{f ? V[f][0] : "Sve"}</button>
-        ))}
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">ULAGANJA · DUGOROČNO · SKENER FUNDAMENATA I TRENDA</div>
+          <h1>Ulaganja</h1>
+          <div className="muted small">Kandidati za dugoročno ulaganje. Nije financijski savjet.</div>
+        </div>
+        <div className="row">
+          <div className="seg">{TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} onClick={() => setTab(t.k)}>{t.l}</button>)}</div>
+          <button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Pokreni skener"}</button>
+        </div>
       </div>
-      {q.isLoading ? <Loading /> : null}
-      {q.isError ? <NoData /> : null}
-      {items.map((it) => (
-        <Card key={it.symbol}>
-          <div className="row between">
-            <div>
-              <b>{it.symbol}</b> <span className="small muted">{it.name}</span>
+      {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", alignItems: "start" }}>
+        <Panel title="Kandidati" sub={`${rows.length} instrumenata`} right={<DemoTag show={!!data?.any_demo} />}>
+          <table className="t">
+            <thead><tr><th>Instrument</th><th>Fundamenti</th><th>Trend</th><th>Poklapanje</th><th>Preporuka modela</th><th className="n">Ocjena</th></tr></thead>
+            <tbody>
+              {rows.map((r) => {
+                const s = score(r);
+                return (
+                  <tr key={r.symbol} className={`click ${cur?.symbol === r.symbol ? "sel" : ""}`} onClick={() => setSel(r.symbol)}
+                    style={cur?.symbol === r.symbol ? { boxShadow: "inset 2px 0 0 var(--amber)" } : undefined}>
+                    <td><b>{r.symbol}</b> <span className="dim small">{r.name}</span></td>
+                    <td>{word(r.fundamental.score, "f")}</td>
+                    <td>{word(r.technical.score, "t")}</td>
+                    <td className="small muted">{r.agreement}</td>
+                    <td><span className={`tag ${r.verdict === "BUY" ? "green" : r.verdict === "SELL" ? "red" : ""}`}>{r.verdict === "BUY" ? "kupnja" : r.verdict === "SELL" ? "prodaja" : "drži"}</span></td>
+                    <td className="n" style={{ fontSize: 15 }}>{s === null ? "—" : s.toLocaleString("hr-HR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">nema podataka — pokreni skener</div> : null}
+        </Panel>
+        {cur ? (
+          <Panel title={cur.name} sub={`${cur.symbol} · ${cur.asset_class}`} right={<span className="mono up" style={{ fontSize: 22 }}>{score(cur)?.toLocaleString("hr-HR", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) ?? "—"}</span>}>
+            <Spark values={spark} w={420} h={90} color="var(--green)" />
+            <div style={{ marginTop: 12 }}>
+              <div className="eyebrow" style={{ color: "var(--green)" }}>Zašto je visoko</div>
+              {[...cur.fundamental.why.filter((w) => !w.includes("nije primjenjivo")), ...cur.technical.why.filter((w) => !w.startsWith("-"))].slice(0, 6).map((w, i) => <div key={i} className="reason good">{w}</div>)}
+              <div className="eyebrow" style={{ color: "var(--amber)", marginTop: 10 }}>Na što paziti</div>
+              {cur.technical.why.filter((w) => w.startsWith("-") || w.includes("ispod")).map((w, i) => <div key={i} className="reason warn">{w}</div>)}
+              <div className="reason warn">Poklapanje fundamenata i trenda: {cur.agreement}.</div>
+              <div className="eyebrow" style={{ marginTop: 10 }}>Makro kontekst i sažetak</div>
+              <div className="muted small" style={{ whiteSpace: "pre-line" }}>{cur.summary}</div>
+              <div className="row wrap" style={{ marginTop: 8, gap: 6 }}>
+                <span className="tag">{cur.summary_source === "fallback" ? "sažetak bez AI-a" : "Claude sažetak"}</span>
+                <DemoTag show={cur.is_demo} />
+                <span className="dim small mono">skenirano {new Date(cur.scanned_at).toLocaleString("hr-HR")}</span>
+              </div>
             </div>
-            <div className="row" style={{ gap: 6 }}>
-              {it.is_demo ? <DemoBadge /> : null}
-              <span className={`badge ${V[it.verdict][1]}`}>{V[it.verdict][0]}</span>
+            <div className="row" style={{ marginTop: 16 }}>
+              <button className="btn go" style={{ flex: 1, minHeight: 38 }} disabled={!!isFav || fav.isPending} onClick={() => fav.mutate(cur.symbol)}>{isFav ? "Na popisu praćenja ✓" : "Dodaj na popis praćenja"}</button>
+              <button className="btn" style={{ minHeight: 38 }} onClick={() => nav(`/chart?s=${cur.symbol}&tf=D`)}>Chart</button>
+              <button className="btn" style={{ minHeight: 38 }} onClick={() => nav(`/trzista/${cur.symbol}`)}>Detalj</button>
             </div>
-          </div>
-          <div className="reasons" style={{ marginTop: 8 }}>
-            <div><ScoreRow label="Fundamentalno" row={it.fundamental} /></div>
-            <div><ScoreRow label="Tehnički" row={it.technical} /></div>
-            <div className="row between"><b className="small">Poklapanje</b><span className="small">{it.agreement}</span></div>
-          </div>
-          <div className="small" style={{ whiteSpace: "pre-line", marginTop: 8 }}>
-            <span className="muted">Zašto ({it.summary_source === "fallback" ? "bez AI-a" : "Claude"}): </span>{it.summary}
-          </div>
-          <div className="sources" style={{ marginTop: 6 }}>
-            <span className="small muted">Izvori: </span>
-            {it.sources.length ? it.sources.map((s, i) => <a key={i} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>) : <span className="small muted">{it.is_demo ? "demo generator" : "cijene i vijesti iz aplikacije"}</span>}
-          </div>
-          <div className="disclaimer">Informativno, nije financijski savjet.</div>
-        </Card>
-      ))}
+          </Panel>
+        ) : null}
+      </div>
       <Disclaimer />
     </>
   );

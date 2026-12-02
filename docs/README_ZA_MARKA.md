@@ -4,19 +4,21 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
 
 ## 1. Što radi i kako pokrenuti
 
-**Ekrani** (donja navigacija, tamna tema, PWA):
-1. **Pregled** — watchlist (dionice, ETF, kripto, zlato, valute), zvjezdica za favorite (sprema se na serveru), oznaka
-   rizika Nizak/Srednji/Visok, sparkline. Klik → detalji s grafom i objašnjenjem rizika po faktoru (volatilnost 30 d,
-   najveći pad 12 mj., korelacija, likvidnost — svaki sa "zašto" i "što bi ga promijenilo").
-2. **Obavijesti** — VELIKA VIJEST / KALENDAR / VIJEST / TRŽIŠTE, dnevnik push obavijesti (poslano / potisnuto i zašto).
-   Push samo za favorite i makro događaje visokog utjecaja; deduplikacija, limit po satu, tihi sati (⚙︎ Postavke).
-3. **Ulaganja** — skener (lista u `SCANNER_SYMBOLS`): kartice KUPNJA / DRŽI / PRODAJA s redovima fundamentalno,
-   tehnički, poklapanje; velika vijest na vrhu; "zašto" od Claudea samo iz stvarnih ulaznih podataka, s izvorima.
-4. **Trading** — Markova ICT strategija s oznakom **NEPOTVRĐENO**, fazni prikaz (zona dodirnuta → sweep → nalog spreman
-   → u tradeu), graf svijeća sa zonom i razinama ulaz/SL/TP, povijest live signala, 429 stvarnih backtest tradeova
-   (HistData 2022–2025) s grafom svakog, statistika (train/val/test) uz svaki signal.
-5. **Portfelj** — ručne pozicije, donut alokacije, ukupni rizik s objašnjenjem, rizik po stavci (korelacija s ostatkom
-   portfelja), DCA podsjetnici.
+**Ekrani** (desktop "kontrolna soba": gornja traka, ticker, lijeva navigacija; ispod 768 px donja navigacija; PWA):
+1. **Pregled** — KPI traka (signali, dnevni rizik od 2 %, papirnato d/30, status NEPOTVRĐENO), aktivni signal s mini
+   chartom, kugla izvora (vijesti, kalendar, FRED, COT → signali, obavijesti, fundamenti), kontekst tržišta W/D/H4/H1.
+2. **Tržišta** — svi instrumenti (valute, ETF, dionice, sirovine, kripto). Klik → detalj: rizik ulaganja (rizik po
+   poziciji u % i €, stop u pipsima, veličina pozicije, R:R, dnevni limit), zašto je rizik takav, bias i tehnika,
+   fundamenti (upozorenje PROTIV FUNDAMENTALA), najnovije vijesti, preporuka Vijesti deska s poviješću i ishodima.
+3. **Chart** — Lightweight Charts, M5–W, slojevi FVG / likvidnost / sweep i CISD / sesije / signali, alati za crtanje
+   (spremaju se po instrumentu), replay, HistData izvor za EURUSD/GBPUSD, "Provjeri setup" (Klopi / Ne klopi).
+4. **Signali** — Signal Desk: 12 modula → odluka LONG/SHORT/NEMA, kartice instrumenata, ljestvica likvidnosti, radar,
+   živi log.
+5. **Vijesti desk** — preporuke KUPI/ULOŽI · DRŽI · PRODAJ/IZBJEGAVAJ samo iz vijesti i fundamenata (makro, mikro,
+   sentiment), težine mijenjaš ti, papirno praćenje naspram SPY (1/5/20 dana), push samo na prijelaz praga.
+6. **Ulaganja**, **Vijesti i obavijesti**, **Laboratorij**, **Krivulje kapitala**, **Strategije**, **Portfelj i dnevnik**
+   (limiti 1 % / 2 % dnevno / 5 % tjedno, pauza nakon 3 gubitka), **Postavke** (veličina računa, izvori, push).
+Detalji i usporedba s dizajnom: `docs/design/PROVJERA.md`.
 
 **Pokretanje (5 koraka):**
 1. Instaliraj Docker Desktop (ili Docker + Compose).
@@ -25,7 +27,7 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
 4. Otvori <http://localhost:8080> → ⚙︎ (gore desno na Pregledu) → upiši token → Spremi.
 5. (opcionalno) `bash scripts/demo.sh` — primjer portfelja, favoriti i jednokratno pokretanje svih poslova.
 
-Testovi: `make test` (backend 58 testova, od toga 3 spora testa ponovljivosti na stvarnim podacima; frontend lint/tsc/vitest).
+Testovi: `make test` (backend 88 testova, od toga 3 spora testa ponovljivosti na stvarnim podacima; frontend lint/tsc/vitest).
 
 ## 2. Što ne radi ili je u demo načinu
 - **Bez ključeva sve osim kripta i HistData povijesti je DEMO PODACI** (jasno označeno na svakoj kartici).

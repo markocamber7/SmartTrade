@@ -246,4 +246,10 @@ def refresh_news_and_notify(db: Session) -> dict:
     for u in users:
         favs = favorites_for(db, u.id)
         pushed += push_news(db, u, new, favs) + push_upcoming_calendar(db, u, favs)
-    return {"sources": status, "new": len(new), "pushed": pushed}
+    from datetime import UTC, datetime
+
+    from app.core import state
+
+    out = {"sources": status, "new": len(new), "pushed": pushed}
+    state.put("news_refresh", {**out, "at": datetime.now(UTC).isoformat()})
+    return out
