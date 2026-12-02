@@ -139,6 +139,13 @@ U aplikaciji: Trading → **Kripto trend (D)** sada prati **22 coina** (~2,7 tra
 2. Smije li sweep ići **izvan zone** (iznad/ispod FVG-a) dok se zona ne poništi zatvaranjem?
 3. Je li "značajna likvidnost" = H1 swing, ili nešto drugo (high/low dana, Asia, London)?
 
+### Strategija koja radi (2. 12. 2026.)
+**Kripto dnevni trend** je prošao pošten test **dvaput**, na dva neovisna skupa od 20 coinova koje nikad nisam gledao
+(+0,122 R i +0,118 R po tradeu, p = 0,001 i 0,004). Na 42 coina: **~5,8 tradeova tjedno**, win 43 %.
+Uz **0,25 % rizika po tradeu** ≈ 12 % godišnje, najveći pad ≈ 24 % (2024. ≈ −21 %). Win rate nije 60 %, ali je to jedina
+strategija s ponovljenim dokazom. U aplikaciji: Trading → **Kripto trend (D)** (42 coina) + forward test.
+Nemoj koristiti 1 % po tradeu: pozicije se otvaraju istovremeno i kreću zajedno (pad do −68 %).
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

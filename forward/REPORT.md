@@ -1,6 +1,6 @@
 # Forward test
 
-Početak: **2026-12-01** · zadnje ažuriranje: 2026-12-01T23:40 UTC
+Početak: **2026-12-01** · zadnje ažuriranje: 2026-12-02T08:14 UTC
 
 Pravila su zaključana prije početka; isti kod kao backtest; ništa se ne trguje.
 

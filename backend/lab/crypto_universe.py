@@ -19,13 +19,13 @@ RAW = Path(__file__).resolve().parents[2] / "data" / "raw" / "crypto_d"
 CFG = StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D"))
 
 
-def run() -> dict:
+def run(raw: Path = RAW, out_name: str = "round14_crypto_universe.json") -> dict:
     per_coin: dict = {}
     allr: list[float] = []
     years: dict[int, list[float]] = {}
     first: pd.Timestamp | None = None
     last: pd.Timestamp | None = None
-    for f in sorted(RAW.glob("*_D.csv")):
+    for f in sorted(raw.glob("*_D.csv")):
         sym = f.name.split("_")[0]
         df = pd.read_csv(f)
         df.index = pd.to_datetime(df["open_time"], unit="ms", utc=True)
@@ -56,12 +56,14 @@ def run() -> dict:
         "per_year": {int(y): summarize(np.array(v), with_ci=False) for y, v in sorted(years.items())},
         "passes": bool(len(a) >= 200 and a.mean() > 0 and p_value_positive_mean(a) < 0.05),
     }
-    (Path(__file__).resolve().parent / "output" / "round14_crypto_universe.json").write_text(json.dumps(out, indent=1))
+    (Path(__file__).resolve().parent / "output" / out_name).write_text(json.dumps(out, indent=1))
     return out
 
 
 if __name__ == "__main__":
-    o = run()
+    import sys
+
+    o = run(Path(sys.argv[1]), sys.argv[2]) if len(sys.argv) > 2 else run()
     ps = o["pooled"]
     print(
         f"n={ps['n']} win={ps['win'] * 100:.1f}% Ø={ps['mean_r']:+.3f}R CI={ps['ci']} p={o['p']:.4f} "

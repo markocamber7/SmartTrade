@@ -440,3 +440,11 @@ jednom prijašnjem krugu: ALGO, VET, EGLD, THETA, XTZ, EOS, NEO, IOTA, ZEC, DASH
 AXS, CRV, COMP, SNX, INJ, OP, ARB, APT (oni koje Binance više ne nudi se preskaču; prvih 20 dostupnih se koristi).
 **Kriterij (isti kao krug 14):** n ≥ 200, Ø R > 0, jednostrani p < 0,05. Uz to: portfelj svih coinova (BTC, ETH + 20 iz
 kruga 14 + 20 novih) uz 1 % rizika po tradeu — tradeova tjedno, win %, Ø R, krivulja kapitala, najveći pad.
+
+## Krug 19 — ishod: **PROLAZ (replikacija)**
+Drugi neovisni skup od 20 coinova (EOS preskočen jer se više ne trguje): n = 981, win 43,2 %, **Ø +0,118 R**,
+95 % CI [+0,03; +0,21], **p = 0,004**, 15/20 coinova pozitivno — gotovo identično krugu 14 (+0,122 R).
+Portfelj 42 coina (2020–2026): 2076 tradeova, **~5,8 tradeova tjedno**, win 43 %, Ø dobitak +1,35 R / gubitak −0,78 R,
+Ø +0,15 R. Rizik: do 41 istovremeno otvorenih, jako koreliranih pozicija. Po riziku po tradeu (2020–2026):
+1 % → ~52 %/god., pad −68 %; 0,5 % → 24 %, −43 %; **0,25 % → ~12 %/god., najveći pad −24 %, 2024. ≈ −21 %**;
+0,1 % → 5 %, −11 %. Godine (Σ R): 2020 +68, 2021 +34, 2022 −5, 2023 +107, **2024 −84**, 2025 +23, 2026 +166.

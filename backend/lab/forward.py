@@ -51,7 +51,7 @@ STRATEGIES: dict[str, dict] = {
     }
     for key, ref in _REFS.items()
 }
-STRATEGIES["crypto_trend_22"] = {
+STRATEGIES["crypto_trend_42"] = {
     "name": "Kripto dnevni trend (22 coina)",
     "market": "crypto_d",
     "cfg": StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D")),
@@ -81,6 +81,28 @@ CRYPTO_D = [
     "ICP",
     "HBAR",
 ]
+CRYPTO_D += [
+    "ALGO",
+    "VET",
+    "EGLD",
+    "THETA",
+    "XTZ",
+    "NEO",
+    "IOTA",
+    "ZEC",
+    "DASH",
+    "KAVA",
+    "RUNE",
+    "LDO",
+    "IMX",
+    "GRT",
+    "SAND",
+    "MANA",
+    "AXS",
+    "CRV",
+    "COMP",
+    "SNX",
+]  # round 19 set
 STRATEGIES["crypto_trend_d"] = {
     "name": "Kripto dnevni trend (BTC, ETH)",
     "market": "crypto",

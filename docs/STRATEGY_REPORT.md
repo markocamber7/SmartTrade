@@ -254,3 +254,21 @@ BTC test +1,19 R (12), ETH test +1,39 R (10).
 (b) ima malo tradeova (~12 godišnje po coinu), (c) 2024. je na BTC-u bila negativna. Po pravilima zadanim unaprijed
 **nije dokazan**. Slaže se s literaturom o trend-followingu (vremenski momentum). Aplikacija ga prikazuje kao
 **NEPOTVRĐENO** (Trading → Kripto trend (D)) sa svim brojkama; pravi dokaz bit će forward test na novim podacima.
+
+---
+
+# Strategija koja je prošla test: kripto dnevni trend (krugovi 14 i 19)
+
+Pravilo (zaključano od kruga 7, nikad mijenjano): svaki dan, ako je zatvaranje više nego prije 60 dana → long, niže →
+short; SL 2×ATR(20), zatim trailing stop 3×ATR; jedan trade po coinu; troškovi 0,18 % po tradeu.
+
+| Test | Coinova | n | Win | Ø R | 95 % CI | p |
+|---|---|---|---|---|---|---|
+| Krug 14 — novi coinovi, skup 1 | 20 | 1158 | 43 % | +0,122 | [+0,04; +0,20] | 0,001 |
+| Krug 19 — novi coinovi, skup 2 | 20 | 981 | 43 % | +0,118 | [+0,03; +0,21] | 0,004 |
+
+Portfelj 42 coina 2020–2026: ~5,8 tradeova tjedno; uz **0,25 % rizika po tradeu ≈ 12 % godišnje, najveći pad ≈ 24 %**,
+loša 2022. i 2024. (−21 %). **Rizici:** coinovi su današnji preživjeli (propali nisu u uzorku → rezultat precijenjen),
+pozicije su jako korelirane, rub je mali (+0,12 R) i ovisi o trending godinama, na zlatu i forexu nije dokazan.
+**Ne zadovoljava** Markove ciljeve win ≥ 60 % i RR ≥ 1:2 (win 43 %, Ø dobitak/gubitak ≈ 1,7) — ali je jedina
+strategija u ovom radu s ponovljenim, statistički značajnim rezultatom izvan uzorka.

@@ -46,10 +46,18 @@ def backtest_stats() -> dict:
             cells[f"{s}/test"] = summarize(np.array(r))
             allr += r
     uni = OUT / "round14_crypto_universe.json"
+    uni2 = OUT / "round19_crypto_universe2.json"
     if uni.exists():
         u = json.loads(uni.read_text())
-        cells["20 novih coina/2018–26 (test)"] = u["pooled"]
-        return {"cells": cells, "pooled_all": u["pooled"]}
+        cells["20 novih coina/test 1 (2018–26)"] = u["pooled"]
+        if uni2.exists():
+            cells["20 drugih coina/test 2 (2018–26)"] = json.loads(uni2.read_text())["pooled"]
+        port = OUT / "crypto_portfolio.json"
+        pooled = u["pooled"]
+        if port.exists():
+            pa = json.loads(port.read_text())["all_2020"]
+            pooled = {"n": pa["n"], "win": pa["win"], "mean_r": pa["mean_r"], "ci": [None, None], "max_dd_r": 0.0}
+        return {"cells": cells, "pooled_all": pooled}
     return {"cells": cells, "pooled_all": summarize(np.array(allr))}
 
 
@@ -104,13 +112,16 @@ def view(db: Session) -> dict:
             }
         )
     return {
-        "name": "Kripto dnevni trend (22 coina)",
+        "name": "Kripto dnevni trend (42 coina)",
         "validated": False,
         "rule": "Svaki dan: ako je cijena viša nego prije 60 dana → long (niža → short); SL 2×ATR, zatim "
         "trailing stop 3×ATR. Jedan trade po coinu.",
-        "note": "Zaključano pravilo prošlo je predregistrirani test na 20 nikad gledanih coinova (2018–2026: n = 1158, "
-        "win 43 %, Ø +0,12 R, p = 0,001), ali je rub mali, 2024. je bila negativna, a uzorak su današnji preživjeli "
-        "coinovi. Oznaka ostaje NEPOTVRĐENO dok ga forward test ne potvrdi.",
+        "note": "Zaključano pravilo prošlo je predregistrirani test DVAPUT, na dva neovisna skupa od 20 nikad gledanih "
+        "coinova (n = 1158, Ø +0,122 R, p = 0,001; n = 981, Ø +0,118 R, p = 0,004). Portfelj 42 coina 2020–2026: "
+        "~5,8 tradeova tjedno, win 43 %. Preporučeni rizik 0,25 % po tradeu (pozicije su jako korelirane: do 41 "
+        "otvorenih istovremeno) → "
+        "~12 % godišnje, najveći pad ~24 %, 2024. ≈ −21 %. Rizik: preživjeli coinovi u uzorku. NEPOTVRĐENO dok forward "
+        "test ne potvrdi.",
         "stats": backtest_stats(),
         "coins": coins,
         "disclaimer": "Informativno, nije financijski savjet.",
