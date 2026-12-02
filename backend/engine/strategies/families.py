@@ -939,6 +939,86 @@ def detect_ict_marko_v3(ctx: Context, p: dict) -> list[Setup]:
     return out
 
 
+# ---------------------------------------------------------------- R20: Quarterly Theory (Daye) — AMD on the NY clock
+QT_MODELS = {"ny_am": (6.0, 1.5), "london": (0.0, 1.5), "daily": (18.0, 6.0)}  # (cycle start NY hour, quarter hours)
+
+
+def detect_quarterly(ctx: Context, p: dict) -> list[Setup]:
+    """Quarterly Theory: Q1 accumulation range; Q2 manipulation sweeps one side of Q1 (true open = start of Q2);
+    entry in Q2/Q3 when price reclaims the true open (or Marko's wick-CISD); SL at the manipulation extreme;
+    TP = opposite side of Q1 ("range") or a fixed RR; exit at the end of the cycle (Q4)."""
+    tf = p["tf"]
+    b = ctx.bars[tf]
+    start, ql = QT_MODELS[p["model"]]
+    bar_h = (b.ct - b.t) / 3600.0
+    rel = ((b.ny_hour - bar_h) - start) % 24.0  # hours since the cycle start (bar open)
+    of = p.get("of", "none")
+    delta = _delta(b)
+    if of != "none" and delta is None:
+        return []
+    out: list[Setup] = []
+    n = len(b)
+    i = 0
+    while i < n:
+        # find the first bar of a cycle
+        if not (rel[i] < ql and (i == 0 or rel[i - 1] >= rel[i] or b.day[i] != b.day[i - 1] or rel[i - 1] >= 4 * ql)):
+            i += 1
+            continue
+        k = i
+        q1h, q1l = -np.inf, np.inf
+        while k < n and rel[k] < ql and (k == i or rel[k] > rel[k - 1]):
+            q1h, q1l = max(q1h, b.h[k]), min(q1l, b.l[k])
+            k += 1
+        if k >= n or not (ql <= rel[k] < 2 * ql) or not np.isfinite(q1h):
+            i = k + 1 if k == i else k
+            continue
+        true_open = float(b.o[k])
+        swept_low = swept_high = None
+        done = False
+        j = k
+        while j < n and rel[j] < 3 * ql and (rel[j] > rel[j - 1]) and not done:
+            if rel[j] < 2 * ql:  # manipulation happens in Q2
+                if b.l[j] < q1l and swept_low is None:
+                    swept_low = j
+                if b.h[j] > q1h and swept_high is None:
+                    swept_high = j
+            for d, sw in ((1, swept_low), (-1, swept_high)):
+                if sw is None or done:
+                    continue
+                if p.get("entry", "true_open") == "true_open":
+                    ok = (b.c[j] > true_open) if d > 0 else (b.c[j] < true_open)
+                    lvl = float(b.c[j])
+                    if j == sw or not ok:
+                        continue
+                else:
+                    res = wick_cisd(b, sw, d, window=36, last=j)
+                    if res is None or res[0] != j:
+                        continue
+                    lvl = res[1]
+                if of == "delta" and delta is not None and delta[j] * d <= 0:
+                    continue
+                ext = float(b.l[sw : j + 1].min()) if d > 0 else float(b.h[sw : j + 1].max())
+                end = j
+                while end + 1 < n and rel[end + 1] > rel[end] and rel[end + 1] < 4 * ql:
+                    end += 1
+                tgt = q1h if d > 0 else q1l
+                st = Setup(
+                    j,
+                    d,
+                    "market" if p.get("entry", "true_open") == "true_open" else "limit",
+                    lvl,
+                    ext,
+                    target_hint=float(tgt),
+                    phases={"trigger": sw, "order_ready": j},
+                    meta={"max_hold": max(end - j - 1, 0), "true_open": true_open},
+                )
+                out.append(st)
+                done = True
+            j += 1
+        i = max(j, k + 1)
+    return out
+
+
 # ---------------------------------------------------------------- R6: pure order-flow ideas (crypto, needs volume)
 def detect_cvd_div(ctx: Context, p: dict) -> list[Setup]:
     """New 20-bar price extreme that cumulative delta does NOT confirm, with a rejection close -> fade it."""

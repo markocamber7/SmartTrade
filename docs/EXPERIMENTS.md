@@ -448,3 +448,35 @@ Portfelj 42 coina (2020–2026): 2076 tradeova, **~5,8 tradeova tjedno**, win 43
 Ø +0,15 R. Rizik: do 41 istovremeno otvorenih, jako koreliranih pozicija. Po riziku po tradeu (2020–2026):
 1 % → ~52 %/god., pad −68 %; 0,5 % → 24 %, −43 %; **0,25 % → ~12 %/god., najveći pad −24 %, 2024. ≈ −21 %**;
 0,1 % → 5 %, −11 %. Godine (Σ R): 2020 +68, 2021 +34, 2022 −5, 2023 +107, **2024 −84**, 2025 +23, 2026 +166.
+
+## Krug 20/21 — Quarterly Theory (predregistracija, 2026-12-02)
+Marko traži forex, indekse i zlato te "Orderflow, ICT ili Quarterly Theory". Quarterly Theory (Daye; izvori:
+luxalgo.com/library/concept/quarterly-theory, arongroups.co, quantum-algo.com, TradingView skripte "Quarterly Theory
+Q1–Q4") dijeli vrijeme po NY satu na četvrtine; **nijedan izvor ne donosi empirijski test**, a konvencije se razlikuju,
+pa je pravilo zaključano ovako (`detect_quarterly`):
+- **Ciklus** (NY sat): `ny_am` 06:00–12:00 u 4 × 90 min; `london` 00:00–06:00 u 4 × 90 min; `daily` 18:00–18:00 u 4 × 6 h.
+- **Q1** = akumulacija → raspon (high/low). **True open** = otvaranje Q2.
+- **Q2** = manipulacija: cijena probije Q1 low (za long) ili Q1 high (za short).
+- **Ulaz** u Q2 ili Q3: `true_open` — prva svijeća koja zatvori natrag preko true opena (tržišni ulaz na zatvaranju);
+  `cisd` — Markov wick-CISD nakon sweepa (limit na razini CISD-a).
+- **SL** na ekstremu manipulacije. **TP**: `range` = suprotna strana Q1 (samo ako je ≥ 1 R), `rr2`, `rr3`.
+  Izlaz najkasnije na kraju ciklusa (Q4). Bez break-evena.
+- Krug 20: tf {M5, M15} × ciklus 3 × ulaz 2 × TP 3 = **36** na FX (EURUSD/GBPUSD, train 2022–23, val 2024),
+  zlatu (PAXGUSDT, train 2020–23, val 2024) i BTC/ETH (isti split).
+- Krug 21 (orderflow): isti M5 grid uz uvjet da je delta (2·taker-buy − volumen) svijeće ulaza u smjeru tradea = **18**,
+  samo zlato i kripto (FX nema volumen).
+**Kriteriji (nepromijenjeni):** prolaz = svaki simbol na train i val n ≥ 30 i Ø R > 0, te BH-FDR p < 0,05 preko svih
+konfiguracija ikad testiranih. Test razdoblje (2025+) otvara se samo za prolaznike. Indeksi: nema intraday podataka u
+repou — potrebni HistData ZIP-ovi (SPXUSD, NSXUSD) u `data/histdata/`.
+
+## Krug 20/21 — ishod: **0 prolaza od 144**
+| Tržište | Konfiguracija | Osnovni prolaz | Ukupno pozitivnih (train+val) | Najbolja (Ø R train+val) |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 36 | 0 | 0 | London, true open, TP = Q1 raspon, M15: −0,004 R (n = 169) |
+| Zlato PAXG | 36 | 0 | 0 | London, CISD, TP raspon, M5: −0,09 R (n = 23) |
+| Zlato PAXG + delta | 18 | 0 | 1 | +0,01 R, ali n = 21 (train +0,27 → val −0,82) |
+| BTC/ETH | 36 | 0 | 0 | daily ciklus, true open, RR 2: −0,11 R (n = 1615) |
+| BTC/ETH + delta | 18 | 0 | 0 | −0,12 R |
+Win rate uz RR 1:2 je 26–41 %, uz TP na Q1 rasponu 27–49 %. Delta potvrda (orderflow) ne mijenja ništa bitno.
+Zaključak: Quarterly Theory u ovoj (izvorima vjernoj) mehaničkoj formi nema mjerljivu prednost ni na jednom tržištu.
+Test razdoblje se ne otvara (nema kandidata). Kumulativno ~1450 konfiguracija.

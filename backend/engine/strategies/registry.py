@@ -212,6 +212,14 @@ FAMILIES: dict[str, FamilySpec] = {
         description="Markova v3.1: v3 + njegov CISD (sweep prethodne svijeće fitiljem, zatvaranje tijelom iza nje), "
         "TP prvi liquidity",
     ),
+    "quarterly": FamilySpec(
+        "quarterly",
+        F.detect_quarterly,
+        lambda p: p["tf"],
+        lambda p: p["model"] != "daily",
+        hold_days=1.0,
+        description="Quarterly Theory (Daye): Q1 raspon, Q2 sweep, povratak preko true opena, izlaz do kraja ciklusa",
+    ),
     "tsmom": FamilySpec(
         "tsmom",
         F.detect_tsmom,
@@ -279,7 +287,7 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
             target = liquidity_target(ctx.swings(tf), b, s.i, s.direction, s.entry, risk, p.get("min_rr", 2.0))
             if target is None:
                 continue
-        elif exit_mode in ("crt", "mid", "htf_liq"):
+        elif exit_mode in ("crt", "mid", "htf_liq", "range"):
             target = s.target_hint
             if target is None and exit_mode == "htf_liq":  # families that do not set it themselves
                 target = F.htf_liquidity_target(ctx, tf, s.i, s.direction, s.entry, risk)

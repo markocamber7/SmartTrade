@@ -286,6 +286,21 @@ ROUND15: list[StrategyConfig] = [
 ]  # 32 (run on FX, BTC/ETH and gold/PAXG without SMT)
 ROUND15_GOLD: list[StrategyConfig] = [StrategyConfig(c.family, {**c.params, "smt": False}) for c in ROUND15]
 
+# ---- Round 20 (Quarterly Theory, Daye: Q1 accumulation, Q2 manipulation sweep, reclaim of the true open)
+ROUND20: list[StrategyConfig] = [
+    StrategyConfig("quarterly", dict(tf=tf, model=m, entry=e, exit=x, be=False))
+    for tf in ("M5", "M15")
+    for m in ("ny_am", "london", "daily")
+    for e in ("true_open", "cisd")
+    for x in ("range", "rr2", "rr3")
+]  # 36 (FX, gold, BTC/ETH)
+ROUND20_OF: list[StrategyConfig] = [
+    StrategyConfig("quarterly", dict(tf="M5", model=m, entry=e, exit=x, be=False, of="delta"))
+    for m in ("ny_am", "london", "daily")
+    for e in ("true_open", "cisd")
+    for x in ("range", "rr2", "rr3")
+]  # 18 orderflow-confirmed (needs volume: gold PAXG, BTC/ETH only)
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -303,6 +318,8 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     14: [],
     15: ROUND15,
     16: ROUND15_GOLD,
+    20: ROUND20,
+    21: ROUND20_OF,
 }
 
 
