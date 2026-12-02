@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api import (
+    backtest,
     desk,
     health,
     investments,
@@ -26,3 +27,4 @@ router.include_router(desk.router)
 router.include_router(news_desk.router)
 router.include_router(tools.router)
 router.include_router(opportunities.router)
+router.include_router(backtest.router)

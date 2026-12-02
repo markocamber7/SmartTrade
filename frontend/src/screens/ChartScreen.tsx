@@ -16,7 +16,7 @@ const LAYERS: { key: Layer; label: string }[] = [
   { key: "fvg", label: "FVG zone" }, { key: "liq", label: "Likvidnost" }, { key: "sweep", label: "Sweep i CISD" },
   { key: "sessions", label: "Sesije" }, { key: "signals", label: "Signali" },
 ];
-type Tool = "pointer" | "line" | "hline" | "rect" | "measure" | "note";
+type Tool = "pointer" | "line" | "hline" | "rect" | "measure" | "note" | "trade";
 const TOOLS: { key: Tool; label: string; icon: string }[] = [
   { key: "pointer", label: "Pokazivač", icon: "M5 3l14 8-6 2-2 6z" },
   { key: "line", label: "Linija", icon: "M4 20L20 4" },
@@ -24,9 +24,10 @@ const TOOLS: { key: Tool; label: string; icon: string }[] = [
   { key: "rect", label: "Zona (pravokutnik)", icon: "M4 7h16v10H4z" },
   { key: "measure", label: "Mjerenje", icon: "M4 20L20 4M8 20H4v-4M16 4h4v4" },
   { key: "note", label: "Bilješka", icon: "M5 5h14M12 5v14" },
+  { key: "trade", label: "Označi trade (ulaz → stop → cilj) za ručni backtest", icon: "M4 12h16M4 6h16M4 18h16M12 3v18" },
 ];
 interface Pt { time: number; price: number }
-interface Drawing { type: Exclude<Tool, "pointer" | "measure">; p1: Pt; p2?: Pt; text?: string }
+interface Drawing { type: Exclude<Tool, "pointer" | "measure" | "trade">; p1: Pt; p2?: Pt; text?: string }
 
 const EXPLAIN: Record<string, (m: { price: number; dir?: number }) => string> = {
   S: (m) => `Sweep: svijeća je fitiljem probila ${m.dir && m.dir > 0 ? "low" : "high"} prethodne svijeće (${fmtPrice(m.price)}), a tijelo je ostalo unutra — uzeta likvidnost.`,
@@ -42,8 +43,8 @@ export default function ChartScreen() {
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n, { replace: true }); };
   const { data: wl } = useWatchlist();
   const { data, isLoading } = useQuery({
-    queryKey: ["desk", "chart", symbol, tf, source],
-    queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=${source}`),
+    queryKey: ["desk", "chart", symbol, tf, source, source === "histdata" ? sp.get("t") : null],
+    queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=${source}${source === "histdata" && sp.get("t") ? `&around=${sp.get("t")}` : ""}`),
   });
   const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`) });
   const qc = useQueryClient();
@@ -53,7 +54,17 @@ export default function ChartScreen() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["desk", "drawings", symbol] }),
   });
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ fvg: true, liq: true, sweep: true, sessions: false, signals: true });
-  const [tool, setTool] = useState<Tool>("pointer");
+  const [tool, setTool] = useState<Tool>(sp.get("tool") === "trade" ? "trade" : "pointer");
+  const [tradePts, setTradePts] = useState<Pt[]>([]);
+  const { data: manual } = useQuery({
+    queryKey: ["bt-manual"],
+    queryFn: () => api<{ items: { id: number; symbol: string; direction: string; time: number; entry: number; stop: number; target: number | null; outcome: { status?: string; r?: number | null; exit_time?: number | null } }[] }>("/api/backtest/manual"),
+  });
+  const saveTrade = useMutation({
+    mutationFn: (b: { direction: string; time: number; entry: number; stop: number; target: number; note: string | null }) =>
+      post("/api/backtest/manual", { symbol, timeframe: tf, ...b }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["bt-manual"] }),
+  });
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const [pending, setPending] = useState<Pt | null>(null);
   const [measure, setMeasure] = useState<{ a: Pt; b: Pt } | null>(null);
@@ -133,9 +144,14 @@ export default function ChartScreen() {
     s.setMarkers(marks);
   }, [candles, data, layers, lastT]);
 
+  const focusT = Number(sp.get("t") || 0);
   useEffect(() => {
-    if (data?.candles.length) chartRef.current?.timeScale().fitContent();
-  }, [data]);
+    const c = data?.candles ?? [];
+    if (!c.length) return;
+    const idx = focusT ? c.findIndex((x) => x.time >= focusT) : -1;
+    if (idx >= 0) chartRef.current?.timeScale().setVisibleLogicalRange({ from: idx - 80, to: idx + 40 });
+    else chartRef.current?.timeScale().fitContent();
+  }, [data, focusT]);
 
   // coordinate helpers
   const xOf = useCallback((t: number): number | null => {
@@ -206,6 +222,26 @@ export default function ChartScreen() {
             else { ctx.fillStyle = "rgba(233,169,74,.08)"; ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); }
           }
         }
+        for (const m of manual?.items ?? []) {
+          if (m.symbol !== symbol || m.time > lastT) continue;
+          const x0 = xOf(m.time), ye = yOf(m.entry), ys = yOf(m.stop), yt = m.target != null ? yOf(m.target) : null;
+          if (x0 === null || ye === null || ys === null) continue;
+          const x1 = m.outcome.exit_time ? xOf(Math.min(m.outcome.exit_time, lastT)) ?? x0 + 60 : x0 + 60;
+          const wdt = Math.max(30, x1 - x0);
+          ctx.fillStyle = "rgba(251,113,133,.30)"; ctx.fillRect(x0, Math.min(ye, ys), wdt, Math.abs(ys - ye));
+          ctx.strokeStyle = "#FB7185"; ctx.strokeRect(x0, Math.min(ye, ys), wdt, Math.abs(ys - ye));
+          if (yt !== null) {
+            ctx.fillStyle = "rgba(110,231,160,.26)"; ctx.fillRect(x0, Math.min(ye, yt), wdt, Math.abs(yt - ye));
+            ctx.strokeStyle = "#6EE7A0"; ctx.strokeRect(x0, Math.min(ye, yt), wdt, Math.abs(yt - ye));
+          }
+          ctx.strokeStyle = "#E9ECEF"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, ye); ctx.lineTo(x0 + wdt, ye); ctx.stroke(); ctx.lineWidth = 1.2;
+          ctx.fillStyle = "#E9ECEF"; ctx.font = "11px JetBrains Mono";
+          ctx.fillText(`${m.direction === "long" ? "▲" : "▼"} moj trade ${m.outcome.r != null ? `${m.outcome.r > 0 ? "+" : ""}${m.outcome.r}R` : ""}`, x0 + 2, ye - 4);
+        }
+        for (const tp of tradePts) {
+          const x = xOf(tp.time), y = yOf(tp.price);
+          if (x !== null && y !== null) { ctx.fillStyle = "#E9ECEF"; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
+        }
         if (pending) {
           const x = xOf(pending.time), y = yOf(pending.price);
           if (x !== null && y !== null) { ctx.fillStyle = "#E9A94A"; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
@@ -228,13 +264,29 @@ export default function ChartScreen() {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [data, layers, drawings, pending, measure, xOf, yOf, lastT, candles, tf]);
+  }, [data, layers, drawings, pending, measure, xOf, yOf, lastT, candles, tf, manual, symbol, tradePts]);
 
   const onClick = (e: React.MouseEvent) => {
     if (tool === "pointer") return;
     const r = box.current!.getBoundingClientRect();
     const p = ptAt(e.clientX - r.left, e.clientY - r.top);
     if (!p) return;
+    if (tool === "trade") {
+      const pts = [...tradePts, p];
+      if (pts.length < 3) { setTradePts(pts); return; }
+      const [en, st, tg] = pts;
+      const dir = tg.price > en.price ? "long" : "short";
+      if ((dir === "long" && st.price >= en.price) || (dir === "short" && st.price <= en.price)) {
+        window.alert("Stop mora biti s druge strane ulaza od cilja. Pokušaj ponovno: ulaz → stop → cilj.");
+        setTradePts([]);
+        return;
+      }
+      const note = window.prompt(`Spremi ${dir.toUpperCase()} trade? Bilješka (npr. D FVG, sweep PDL, CISD M5):`, "");
+      setTradePts([]);
+      if (note === null) return;
+      saveTrade.mutate({ direction: dir, time: en.time, entry: en.price, stop: st.price, target: tg.price, note: note || null });
+      return;
+    }
     const commit = (d: Drawing) => { const next = [...drawings, d]; setDrawings(next); saveDr.mutate(next); };
     if (tool === "hline") { commit({ type: "hline", p1: p }); return; }
     if (tool === "note") { const text = window.prompt("Bilješka:"); if (text) commit({ type: "note", p1: p, text: text.slice(0, 200) }); return; }
@@ -246,7 +298,9 @@ export default function ChartScreen() {
 
   // "Provjeri setup"
   const elements = useMemo(() => (data?.marks ?? []).filter((m) => m.time <= lastT), [data, lastT]);
-  const [ei, setEi] = useState(0);
+  const [ei, setEiRaw] = useState(0);
+  const [navEl, setNavEl] = useState(false);
+  const setEi = (v: number | ((i: number) => number)) => { setNavEl(true); setEiRaw(v); };
   const el = elements[Math.min(ei, elements.length - 1)];
   const [note, setNote] = useState("");
   const review = useMutation({
@@ -255,10 +309,10 @@ export default function ChartScreen() {
   });
   const { data: revs } = useQuery({ queryKey: ["desk", "reviews", symbol], queryFn: () => api<{ items: unknown[]; agreement: number | null }>(`/api/desk/reviews?symbol=${symbol}`) });
   useEffect(() => {
-    if (!el || !chartRef.current) return;
+    if (!navEl || !el || !chartRef.current) return;
     const idx = candles.findIndex((c) => c.time === el.time);
     if (idx >= 0) chartRef.current.timeScale().setVisibleLogicalRange({ from: idx - 60, to: idx + 30 });
-  }, [el, candles]);
+  }, [el, candles, navEl]);
 
   const tvSym = symbol.endsWith("USDT") ? `BINANCE:${symbol}` : ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD"].includes(symbol) ? `OANDA:${symbol}` : symbol;
   const last = candles[candles.length - 1];
@@ -284,13 +338,18 @@ export default function ChartScreen() {
               <button className={source === "histdata" ? "on" : ""} onClick={() => set("src", "histdata")}>HISTDATA</button>
             </div>
           ) : null}
+          {source === "histdata" ? (
+            <input type="date" min="2022-01-03" max="2025-12-31" aria-label="Idi na datum" title="Idi na datum (HistData 2022–2025)" style={{ width: 150, minHeight: 32 }}
+              value={sp.get("t") ? new Date(Number(sp.get("t")) * 1000).toISOString().slice(0, 10) : ""}
+              onChange={(e) => { if (e.target.value) set("t", String(Math.floor(new Date(`${e.target.value}T12:00:00Z`).getTime() / 1000))); }} />
+          ) : null}
           <button className={`btn ${replay !== null ? "on" : ""}`} onClick={() => setReplay(replay === null ? Math.max(0, all.length - 80) : null)}>Replay</button>
           <a className="btn" style={{ display: "inline-flex", alignItems: "center" }} href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`} target="_blank" rel="noreferrer noopener">Otvori u TradingViewu ↗</a>
         </div>
         <div className="panel" style={{ flex: 1, display: "flex", minHeight: 0 }}>
           <div style={{ width: 44, borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0" }}>
             {TOOLS.map((t) => (
-              <button key={t.key} title={t.label} aria-label={t.label} onClick={() => { setTool(t.key); setPending(null); }}
+              <button key={t.key} title={t.label} aria-label={t.label} onClick={() => { setTool(t.key); setPending(null); setTradePts([]); }}
                 className="iconbtn" style={{ borderColor: tool === t.key ? "var(--amber)" : "transparent", color: tool === t.key ? "var(--amber)" : "var(--muted)" }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d={t.icon} /></svg>
               </button>
@@ -308,7 +367,7 @@ export default function ChartScreen() {
             </div>
             <div style={{ position: "relative", flex: 1, minHeight: 0, cursor: tool === "pointer" ? "default" : "crosshair" }}>
               <div ref={box} style={{ position: "absolute", inset: 0 }} />
-              <canvas ref={overlay} onClick={onClick} style={{ position: "absolute", inset: 0, pointerEvents: tool === "pointer" ? "none" : "auto" }} />
+              <canvas ref={overlay} onClick={onClick} style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: tool === "pointer" ? "none" : "auto" }} />
               {isLoading ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>Učitavanje…</div> : null}
               {data && data.status !== "ok" ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka</div> : null}
             </div>
@@ -322,7 +381,7 @@ export default function ChartScreen() {
                   <button className="btn" onClick={() => setReplay(Math.min(all.length - 1, replay + 1))}>▶</button>
                   <span>{replay + 1}/{all.length}</span>
                 </>
-              ) : <span>{tool !== "pointer" ? `alat: ${TOOLS.find((t) => t.key === tool)?.label}${pending ? " — klikni drugu točku" : ""}` : "crteži se spremaju po instrumentu"}</span>}
+              ) : <span>{tool === "trade" ? `ručni trade: klikni ${["ULAZ", "STOP", "CILJ"][tradePts.length]}${source !== "histdata" ? " (preporuka: izvor HISTDATA za ishod)" : ""}` : tool !== "pointer" ? `alat: ${TOOLS.find((t) => t.key === tool)?.label}${pending ? " — klikni drugu točku" : ""}` : "crteži se spremaju po instrumentu"}</span>}
               <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noreferrer noopener" className="dim">Charts: TradingView Lightweight Charts™</a>
             </div>
           </div>

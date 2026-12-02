@@ -115,6 +115,12 @@ export default function Curves() {
           <button className="btn mono on" title="Svi spremljeni rezultati uključuju spread i slippage">S troškovima</button>
           <button className="btn mono" disabled title="Rezultati bez troškova nisu spremljeni (nema podataka)">Bez troškova</button>
       </div>
+      <div className="summary info" style={{ marginBottom: 12, display: "block" }}>
+        <b>Kako čitati:</b> svaka linija je jedna testirana strategija, u R (1 R = iznos rizika po tradeu). Lijevo je razdoblje na
+        kojem je strategija razvijana (IS), desno neviđeno razdoblje (OOS). Sve linije se sastaju u nuli na granici. Linija koja
+        lijevo raste, a desno pada, bila je samo prilagođena prošlosti. Dobra strategija raste i desno. Ovdje gotovo sve padaju već
+        lijevo, i to je pošten rezultat.
+      </div>
       <section className="panel">
         <div className="ph">
           <span><span className="sq">▪</span>Krivulje kapitala <span className="sub">· {int(curves.length)} konfiguracija s ≥ 30 tradeova</span></span>

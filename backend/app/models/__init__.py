@@ -5,6 +5,7 @@ from app.models.entities import (  # noqa: F401
     DcaReminder,
     Favorite,
     Instrument,
+    ManualTrade,
     NewsItem,
     NewsRecommendation,
     NotificationLog,

@@ -61,12 +61,17 @@ def analysis(symbol: str, user: User = Depends(current_user), db: Session = Depe
 
 @router.get("/chart/{symbol}")
 def chart(
-    symbol: str, tf: str = "M15", source: str = "live", _: User = Depends(current_user), db: Session = Depends(get_db)
+    symbol: str,
+    tf: str = "M15",
+    source: str = "live",
+    around: int | None = None,
+    _: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ) -> dict:
     if source not in ("live", "histdata"):
         raise HTTPException(400, "source: live | histdata")
     try:
-        return D.chart(db, symbol.upper(), tf.upper(), source)
+        return D.chart(db, symbol.upper(), tf.upper(), source, around)
     except KeyError as exc:
         raise HTTPException(404, "Nepoznat instrument") from exc
     except ValueError as exc:

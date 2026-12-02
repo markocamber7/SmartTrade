@@ -18,6 +18,13 @@ export default function Lab() {
         title="Motor radi."
         lead="Svaka ideja prolazi isti put: zapis unaprijed, test na train i validaciji, kontrola na nasumičnim podacima i tek onda neviđeno razdoblje."
       />
+      <div className="summary info" style={{ marginBottom: 16, display: "block" }}>
+        <b>Što je Laboratorij?</b> Mjesto gdje se svaka ideja za strategiju pošteno testira na povijesnim podacima prije nego
+        dobije pravo slati signale. Ideja se prvo zapiše unaprijed (da se ne prilagođava naknadno), testira na 2022–2023
+        (trening) i 2024 (validacija) s troškovima, usporedi s nasumičnim podacima (da se vidi je li rezultat samo sreća) i tek
+        onda jednom na neviđenom razdoblju. Stanice dolje su koraci tog puta. Sve brojke su stvarni rezultati.
+        Svoje ideje testiraš u <a href="/backtesting">Backtestingu</a>.
+      </div>
       <section className="panel">
         <div className="kpis">
           <div className="kpi"><div className="l">Testirano ukupno</div><div className="v">{int(data.kpi.tested)}</div><div className="s">FX, kripto, zlato</div></div>

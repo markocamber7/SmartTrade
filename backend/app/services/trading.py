@@ -54,7 +54,17 @@ def shipped() -> dict:
     return _shipped_cached(mtime)
 
 
+def active_override() -> dict | None:
+    """Strategy chosen by the user in the Backtesting section (replaces the shipped one in the live engine)."""
+    from app.core import state
+
+    return state.get("active_strategy") or None
+
+
 def shipped_config() -> StrategyConfig:
+    ov = active_override()
+    if ov:
+        return StrategyConfig(ov["family"], dict(ov["params"]))
     c = shipped()["config"]
     return StrategyConfig(c["family"], dict(c["params"]))
 
@@ -351,6 +361,21 @@ def strategy_overview() -> dict:
     sh = shipped()
     cfg = shipped_config()
     spec = FAMILIES[cfg.family]
+    ov = active_override()
+    if ov:
+        return {
+            "name": ov["name"],
+            "id": cfg.id,
+            "family": cfg.family,
+            "params": cfg.params,
+            "description": spec.description,
+            "validated": False,
+            "stats": {"cells": (ov.get("stats") or {}).get("cells", {})},
+            "note": "Postavljena iz odjeljka Backtesting (in-sample). NEPOTVRĐENO.",
+            "test_is_clean": False,
+            "history_count": 0,
+            "custom": True,
+        }
     return {
         "name": sh.get("name"),
         "id": cfg.id,

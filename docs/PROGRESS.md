@@ -141,3 +141,11 @@ Ugrađeno kao vlastiti kod s testovima (bez kopiranja tuđih repozitorija i bez 
   instrumente; fiksna pravila (trend, fundamenti, vijesti; kripto dnevni trend), push za nove stvarne prilike
   (max 3/dan, 14 dana razmak), korisnik ga može isključiti (`users.notify_opportunities`, migracija 0006).
 - Ekran Ulaganja: panel Prilike (filtri, razlozi, rizici, limit pozicije, gumb Prati).
+
+## Indeksi, COT, kripto fundamenti, Puls tržišta, Backtesting (2026-12-02) ✅
+- Indeksi (US500, US100, US30, DE40, UK100) i srebro preko OANDA-e; sizing za CFD indekse i srebro (testovi).
+- Fundamenti: CFTC COT (bez ključa), CoinGecko (kripto), FRED dolar + realni prinosi za zlato; COT kao 4. komponenta.
+- "Vijesti desk" → **Puls tržišta**; naziv SmartTrade; "Trenutne prilike za ulaganje" na vrhu Ulaganja; `docs/KLJUCEVI.md`.
+- **Backtesting**: `app/services/backtest_lab.py` + `/api/backtest/*` (backtest po parametrima, ručni tradeovi s ishodom
+  na M1, analiza značajki i pretraga postavki koje ponavljaju ručne tradeove, aktivacija strategije, izvoz).
+  Chart: alat "Označi trade", birač datuma za HistData, ispravljen z-index sloja (FVG zone, crteži sada vidljivi).

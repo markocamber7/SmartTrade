@@ -640,15 +640,28 @@ TF_MAP = {"M5": "5m", "M15": "15m", "H1": "1h", "H4": "4h", "D": "1d", "W": "1d"
 SESSIONS_UTC = [("Azija", 0, 6), ("London", 7, 10), ("New York", 13, 16)]
 
 
-def _histdata(symbol: str, tf: str) -> list[CandleDTO]:
+def _histdata(symbol: str, tf: str, around: int | None = None) -> list[CandleDTO]:
+    """HistData candles: the last ~600 bars, or a window around a chosen time (for replaying past trades)."""
+    import pandas as pd
+
     from engine.data import available_years, load_m1, resample
 
     years = available_years(symbol)
     if not years:
         return []
-    m1 = load_m1(symbol, [years[-1]])
+    year = years[-1]
+    if around:
+        y = pd.Timestamp(around, unit="s", tz="UTC").year
+        year = y if y in years else year
+    m1 = load_m1(symbol, [year])
     rule = {"M5": "M5", "M15": "M15", "H1": "H1", "H4": "H4", "D": "D", "W": "D"}[tf]
-    df = resample(m1, rule).tail(600 if tf != "W" else 2000)
+    full = resample(m1, rule)
+    n = 600 if tf != "W" else 2000
+    if around and year in years:
+        k = int(full.index.searchsorted(pd.Timestamp(around, unit="s", tz="UTC")))
+        df = full.iloc[max(0, k - n // 2) : k + n // 2]
+    else:
+        df = full.tail(n)
     return [
         CandleDTO(ts.to_pydatetime(), float(r.open), float(r.high), float(r.low), float(r.close), 0.0)
         for ts, r in df.iterrows()
@@ -697,7 +710,7 @@ def sweeps_and_cisd(c: list[CandleDTO], lookback: int = 300) -> list[dict]:
     return out[-12:]
 
 
-def chart(db: Session, symbol: str, tf: str, source: str = "live") -> dict:
+def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int | None = None) -> dict:
     inst = db.get(Instrument, symbol)
     if inst is None:
         raise KeyError(symbol)
@@ -706,7 +719,7 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live") -> dict:
     is_demo, src = False, source
     if source == "histdata":
         try:
-            candles = _histdata(symbol, tf)
+            candles = _histdata(symbol, tf, around)
         except FileNotFoundError:
             candles = []
         src = "HistData M1 (povijest, isti izvor kao backtest)"
@@ -718,6 +731,8 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live") -> dict:
     if not candles:
         return {"symbol": symbol, "tf": tf, "status": "no_data", "candles": [], "is_demo": is_demo, "source": src}
     dser = daily_from(candles) if tf not in ("D", "W") else candles
+    if source == "histdata" and around:
+        dser = [c for c in dser if c.ts.timestamp() <= around] or dser
     levels = A.liquidity_levels(dser)
     fvgs = []
     for k in range(2, len(candles)):
