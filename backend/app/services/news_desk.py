@@ -224,28 +224,52 @@ def should_push(prev: NewsRecommendation | None, rec: str, score: float | None) 
 _FRED_KEY = "fred_macro"
 
 
+FRED_SERIES = ("DGS2", "DFII10", "DTWEXBGS")
+
+
+def _fred_rows(c: httpx.Client, sid: str, api_key: str) -> list[tuple[str, float]]:
+    """Observations of one FRED series: official API when a key is set, the public CSV otherwise."""
+    if api_key:
+        r = c.get(
+            "https://api.stlouisfed.org/fred/series/observations",
+            params={
+                "series_id": sid,
+                "api_key": api_key,
+                "file_type": "json",
+                "sort_order": "asc",
+                "observation_start": (datetime.now(UTC) - timedelta(days=400)).date().isoformat(),
+            },
+        )
+        r.raise_for_status()
+        return [
+            (o["date"], float(o["value"]))
+            for o in r.json().get("observations", [])
+            if o.get("value") not in (".", "", None)
+        ]
+    r = c.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
+    r.raise_for_status()
+    return [(d, float(v)) for d, v in csv.reader(io.StringIO(r.text)) if d != "observation_date" and v not in (".", "")]
+
+
 def macro_inputs(client: httpx.Client | None = None, fetch: bool = True) -> dict:
-    """20-observation change of the 2y Treasury yield (DGS2) and 10y real yield (DFII10) from FRED's public CSV."""
+    """20-observation change of the 2y Treasury yield (DGS2), 10y real yield (DFII10) and broad dollar (DTWEXBGS)."""
+    from app.core.config import get_settings
+
     cached = state.get(_FRED_KEY)
     if cached and cached.get("at") and datetime.fromisoformat(cached["at"]) > datetime.now(UTC) - timedelta(hours=12):
         return cached
     if not fetch:  # API requests never wait on the network; the worker refreshes FRED
         return cached or {"series": {}, "error": "FRED još nije pročitan (radnik osvježava svakih sat)"}
-    out: dict = {"at": datetime.now(UTC).isoformat(), "series": {}, "error": None}
+    key = get_settings().fred_api_key
+    out: dict = {"at": datetime.now(UTC).isoformat(), "series": {}, "error": None, "via": "api" if key else "csv"}
     try:
-        c = client or httpx.Client(timeout=8, headers={"User-Agent": "SmartTrade/1.0"})
-        for sid in ("DGS2", "DFII10", "DTWEXBGS"):
-            r = c.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
-            r.raise_for_status()
-            rows = [
-                (d, float(v))
-                for d, v in csv.reader(io.StringIO(r.text))
-                if d != "observation_date" and v not in (".", "")
-            ]
+        c = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/1.0"})
+        for sid in FRED_SERIES:
+            rows = _fred_rows(c, sid, key)
             if len(rows) > 21:
                 out["series"][sid] = {"last": rows[-1][1], "chg20": rows[-1][1] - rows[-21][1], "date": rows[-1][0]}
-    except (httpx.HTTPError, ValueError) as exc:
-        out["error"] = str(exc)[:160]
+    except (httpx.HTTPError, ValueError, KeyError) as exc:
+        out["error"] = str(exc).replace(key, "***")[:160] if key else str(exc)[:160]
     state.put(_FRED_KEY, out)
     return out
 

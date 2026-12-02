@@ -29,12 +29,13 @@ Provjera: u aplikaciji **Postavke → Izvori podataka · status** (radi / grešk
 | `TWELVEDATA_API_KEY` | twelvedata.com → Sign up → API key | **stvarne cijene dionica i ETF-ova** (i rezerva za FX/zlato) — potrebno da Prilike za dionice/ETF šalju push | besplatno: 800 poziva/dan, 8/min |
 | `FINNHUB_API_KEY` | finnhub.io → Get free API key | **fundamenti dionica** (P/E, rast prihoda, marža, ROE, dug) i **vijesti o tvrtkama** | besplatno: 60 poziva/min |
 | `SEC_USER_AGENT` | ne treba registracija: upiši `Ime Prezime tvoj@email.com` | **SEC izvještaji** (zadnji kvartal: prihod g/g, marža, EPS, dug/kapital) za američke dionice | besplatno (SEC traži da se predstaviš) |
+| `FRED_API_KEY` *(opcionalno)* | fredaccount.stlouisfed.org → My Account → API Keys | pouzdanije čitanje makro serija (službeni API); bez njega se koristi javni CSV | besplatno |
 | `COINGECKO_API_KEY` *(opcionalno)* | coingecko.com → Developers → Demo API | veći limit za kripto fundamente | besplatno |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | generiraš sam: `docker compose exec api python -m app.gen_vapid` | **push obavijesti** | besplatno |
 | `ANTHROPIC_API_KEY` *(opcionalno)* | console.anthropic.com | Claude sažeci (Ulaganja, Bik/medvjed) — bez ključa ide deterministički tekst | **plaća se po potrošnji**; dnevni limit `AI_DAILY_TOKEN_BUDGET` |
 | `ENABLE_OPENBB=true` + `OPENBB_PROVIDER` *(napredno)* | treba `pip install openbb` u backend slici | dodatni izvor cijena dionica/ETF-ova | ovisi o provideru |
 
-`FMP_API_KEY`, `FRED_API_KEY` i `NEWSAPI_API_KEY` trenutačno se **ne koriste** (FRED se čita bez ključa).
+`FMP_API_KEY` i `NEWSAPI_API_KEY` trenutačno se **ne koriste**.
 
 ## Pokrivenost po vrsti imovine (kad su upisani OANDA, Twelve Data, Finnhub i SEC)
 

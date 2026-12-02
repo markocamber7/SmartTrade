@@ -121,7 +121,11 @@ def _fred_source() -> dict:
         "status": st,
         "today": n or None,
         "spark": [],
-        "detail": f"FRED (javni CSV, bez ključa): {n} serija" if n else str(d.get("error") or ""),
+        "detail": (
+            f"FRED ({'službeni API s ključem' if d.get('via') == 'api' else 'javni CSV, bez ključa'}): {n} serija"
+            if n
+            else str(d.get("error") or "")
+        ),
     }
 
 

@@ -83,3 +83,35 @@ def test_gold_macro_uses_real_yields_and_dollar():
 def test_default_weights_include_cot():
     assert set(N.DEFAULT_WEIGHTS) == {"macro", "micro", "news", "cot"}
     assert N.combine({"macro": None, "micro": None, "news": None, "cot": 2.0}, N.DEFAULT_WEIGHTS) == 2.0
+
+
+def test_fred_uses_official_api_with_key(monkeypatch):
+    from app.core import state
+
+    monkeypatch.setattr(state, "get", lambda k, d=None: None)
+    monkeypatch.setattr(state, "put", lambda k, v: None)
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "fred_api_key", "SECRETKEY")
+    seen = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(str(req.url))
+        obs = [{"date": f"2026-01-{i + 1:02d}", "value": str(4.0 + i * 0.01)} for i in range(25)]
+        return httpx.Response(200, json={"observations": obs})
+
+    out = N.macro_inputs(httpx.Client(transport=httpx.MockTransport(handler)))
+    assert out["via"] == "api" and all("api.stlouisfed.org" in u for u in seen)
+    assert out["series"]["DGS2"]["chg20"] == pytest.approx(0.20)
+
+
+def test_fred_error_never_leaks_key(monkeypatch):
+    from app.core import state
+
+    monkeypatch.setattr(state, "get", lambda k, d=None: None)
+    monkeypatch.setattr(state, "put", lambda k, v: None)
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "fred_api_key", "SECRETKEY")
+    out = N.macro_inputs(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(400, text="bad"))))
+    assert out["error"] and "SECRETKEY" not in out["error"]
