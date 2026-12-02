@@ -19,6 +19,13 @@ def to_oanda_instrument(symbol: str) -> str:
     return f"{s[:3]}_{s[3:]}"
 
 
+def oanda_name(symbol: str, provider_symbol: str | None) -> str:
+    """Index CFDs carry their OANDA name (e.g. SPX500_USD) as provider_symbol; FX/metals are derived from the symbol."""
+    if provider_symbol and "_" in provider_symbol:
+        return provider_symbol
+    return to_oanda_instrument(symbol)
+
+
 def parse_rfc3339(value: str) -> datetime:
     """Parse OANDA timestamps like 2024-01-02T10:05:00.000000000Z (nanoseconds) into aware UTC."""
     value = value.rstrip("Z")
@@ -37,7 +44,7 @@ class OandaProvider(MarketDataProvider):
         self.client = client or httpx.Client(timeout=10, headers={"Authorization": f"Bearer {api_key}"})
 
     def supports(self, symbol: str, asset_class: str) -> bool:
-        return asset_class in {"fx", "metal"}
+        return asset_class in {"fx", "metal", "index"}
 
     def get_candles(
         self, symbol: str, timeframe: str, limit: int, provider_symbol: str | None = None
@@ -45,7 +52,7 @@ class OandaProvider(MarketDataProvider):
         self.throttle.wait()
         try:
             r = self.client.get(
-                f"{self.base_url}/v3/instruments/{to_oanda_instrument(symbol)}/candles",
+                f"{self.base_url}/v3/instruments/{oanda_name(symbol, provider_symbol)}/candles",
                 # "B" = bid prices, same convention as the HistData backtest data
                 params={"granularity": _GRAN[timeframe], "count": min(limit, 5000), "price": "B"},
             )

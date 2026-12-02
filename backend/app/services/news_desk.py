@@ -29,7 +29,7 @@ from app.models import Instrument, NewsItem, NewsRecommendation, NotificationLog
 from app.services import sizing as SZ
 from app.services.market import get_series, instrument_view
 
-DEFAULT_WEIGHTS = {"macro": 0.3, "micro": 0.4, "news": 0.3}
+DEFAULT_WEIGHTS = {"macro": 0.25, "micro": 0.3, "news": 0.25, "cot": 0.2}
 BUY_T, SELL_T = 0.75, -0.75
 HORIZONS = (1, 5, 20)
 BENCH = "SPY"
@@ -234,7 +234,7 @@ def macro_inputs(client: httpx.Client | None = None, fetch: bool = True) -> dict
     out: dict = {"at": datetime.now(UTC).isoformat(), "series": {}, "error": None}
     try:
         c = client or httpx.Client(timeout=8, headers={"User-Agent": "SmartTrade/1.0"})
-        for sid in ("DGS2", "DFII10"):
+        for sid in ("DGS2", "DFII10", "DTWEXBGS"):
             r = c.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
             r.raise_for_status()
             rows = [
@@ -268,7 +268,13 @@ def macro_score(asset_class: str, symbol: str, m: dict) -> tuple[float | None, l
             return usd, why
         return None, why
     if asset_class == "metal":
-        return (float(np.clip(-(real if real is not None else d2) / 0.25, -2, 2))), why
+        parts = [-(real if real is not None else d2) / 0.25]
+        if "DTWEXBGS" in s:  # broad dollar index: a stronger dollar is a headwind for gold and silver
+            dx = s["DTWEXBGS"]
+            pct = dx["chg20"] / (dx["last"] - dx["chg20"]) if dx["last"] != dx["chg20"] else 0.0
+            parts.append(-pct / 0.02)
+            why.append(f"FRED DTWEXBGS (dolar): promjena 20 dana {pct * 100:+.1f} %")
+        return float(np.clip(sum(parts) / len(parts), -2, 2)), why
     if asset_class in ("stock", "etf", "index"):
         return float(np.clip(-d2 / 0.5, -1, 1)), why  # rising short rates are a headwind, capped at ±1
     if asset_class == "crypto":
@@ -277,9 +283,12 @@ def macro_score(asset_class: str, symbol: str, m: dict) -> tuple[float | None, l
 
 
 def micro_score(db: Session, symbol: str) -> tuple[float | None, list[str], bool]:
-    """SEC XBRL facts (latest quarter) when available, otherwise the stored fundamentals scan."""
-    from app.services import sec_facts
+    """Crypto: CoinGecko size/liquidity/dilution. Stocks: SEC XBRL facts, otherwise the stored fundamentals scan."""
+    from app.services import crypto_fund, sec_facts
 
+    if symbol.upper().endswith("USDT"):
+        sc_c, why_c = crypto_fund.for_symbol(symbol)
+        return sc_c, why_c, False
     sec = sec_facts.facts_for(symbol, fetch=False)
     sc_sec, why_sec = sec_facts.score(sec)
     if sc_sec is not None:
@@ -330,7 +339,10 @@ def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None)
     ns = news_score([(x["s"], x["age"], x["rel"]) for x in scored])
     ms, mwhy = macro_score(inst.asset_class, inst.symbol, macro)
     mi, miwhy, mi_demo = micro_score(db, inst.symbol)
-    comps = {"macro": ms, "micro": mi, "news": ns}
+    from app.services import cot as COT
+
+    cs, cwhy = COT.for_symbol(inst.symbol)
+    comps = {"macro": ms, "micro": mi, "news": ns, "cot": cs}
     w = weights_for(user)
     total = combine(comps, w)
     rec = recommend(total)
@@ -355,6 +367,16 @@ def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None)
                 "source": "FRED",
                 "url": "https://fred.stlouisfed.org/",
                 "time": macro.get("at"),
+            }
+        )
+    for t in cwhy[:1]:
+        reasons.append(
+            {
+                "tone": "good" if (cs or 0) > 0 else "bad" if (cs or 0) < 0 else "info",
+                "text": t,
+                "source": "CFTC COT",
+                "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+                "time": None,
             }
         )
     for t in miwhy[:2]:
@@ -463,6 +485,13 @@ def run(db: Session) -> dict:
     if get_settings().sec_user_agent:
         for inst in db.scalars(select(Instrument).where(Instrument.asset_class == "stock")):
             sec_facts.facts_for(inst.symbol)
+    from app.services import cot as COT
+    from app.services import crypto_fund
+
+    COT.latest(fetch_if_stale=True)
+    cf = state.get("crypto_fund")
+    if not cf or datetime.fromisoformat(cf["at"]) < datetime.now(UTC) - timedelta(hours=24):
+        crypto_fund.refresh()
     bench_v = get_series(db, BENCH, "1d", 5)
     bench_p = bench_v.candles[-1].close if bench_v.candles else None
     day0 = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)

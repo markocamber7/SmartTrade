@@ -30,7 +30,7 @@ export default function Overview() {
   return (
     <>
       <PageHead
-        eyebrow="SMARTTRADE · FOREX · ZLATO · KRIPTO · MJERENO NA TVOJIM PODACIMA"
+        eyebrow="FOREX · ZLATO · INDEKSI · KRIPTO · DIONICE · MJERENO NA TVOJIM PODACIMA"
         title="Pregled"
         lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
         now={`strategija u primjeni: Markova v2 · M5 · ${ov?.strategy_status ?? "NEPOTVRĐENO"}`}

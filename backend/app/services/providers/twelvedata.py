@@ -21,7 +21,7 @@ class TwelveDataProvider(MarketDataProvider):
         self.client = client or httpx.Client(timeout=15)
 
     def supports(self, symbol: str, asset_class: str) -> bool:
-        return asset_class in {"stock", "etf", "metal", "fx", "index"}
+        return asset_class in {"stock", "etf", "metal", "fx"}  # index CFDs come from OANDA
 
     def get_candles(
         self, symbol: str, timeframe: str, limit: int, provider_symbol: str | None = None

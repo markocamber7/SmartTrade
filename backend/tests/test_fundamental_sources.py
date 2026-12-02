@@ -1,0 +1,85 @@
+import httpx
+import pytest
+
+from app.services import cot as COT
+from app.services import crypto_fund as CF
+from app.services import news_desk as N
+
+
+def _row(long, short, oi, d):
+    return {
+        "noncomm_positions_long_all": str(long),
+        "noncomm_positions_short_all": str(short),
+        "open_interest_all": str(oi),
+        "report_date_as_yyyy_mm_dd": f"2026-{d}T00:00:00.000",
+    }
+
+
+def test_cot_score_relative_to_own_history():
+    rows = [_row(80, 20, 100, "11-24")] + [_row(50 + (i % 3), 50, 100, f"{(i % 11) + 1:02d}-01") for i in range(51)]
+    s = COT.score_series(rows)
+    assert s["net_pct"] == pytest.approx(0.6)
+    assert s["z"] == 2.0  # far above its usual positioning (clipped)
+    assert COT.score_series(rows[:5]) is None
+
+
+def test_cot_symbol_mapping_and_sign():
+    data = {
+        "contracts": {
+            "097741": {"date": "2026-11-24", "net_pct": 0.3, "change_4w": 0.1, "z": 1.5},
+            "088691": {"date": "2026-11-24", "net_pct": 0.4, "change_4w": 0.0, "z": -0.5},
+        }
+    }
+    assert COT.for_symbol("USDJPY", data)[0] == -1.5  # yen longs are bearish for USD/JPY
+    assert COT.for_symbol("XAUUSD", data)[0] == -0.5
+    assert COT.for_symbol("AAPL", data) == (None, [])
+
+
+def test_cot_fetch_uses_public_api():
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen["url"] = str(req.url)
+        return httpx.Response(200, json=[_row(1, 1, 10, "11-24")])
+
+    rows = COT.fetch("088691", httpx.Client(transport=httpx.MockTransport(handler)))
+    assert rows and "publicreporting.cftc.gov" in seen["url"] and "088691" in seen["url"]
+
+
+def test_crypto_fundamentals_score():
+    big = {
+        "market_cap": 1e12,
+        "total_volume": 3e10,
+        "market_cap_rank": 1,
+        "circulating_supply": 19.8e6,
+        "total_supply": 21e6,
+    }
+    sc, why = CF.score_coin(big)
+    assert sc == 1.0 and any("rang" in w for w in why)
+    small = {
+        "market_cap": 1e8,
+        "total_volume": 1e6,
+        "market_cap_rank": 120,
+        "circulating_supply": 3e8,
+        "total_supply": 1e9,
+    }
+    assert CF.score_coin(small)[0] == -2.0  # small, illiquid, heavy dilution
+    assert CF.score_coin({"market_cap": None}) == (None, [])
+
+
+def test_gold_macro_uses_real_yields_and_dollar():
+    m = {
+        "series": {
+            "DGS2": {"last": 4.0, "chg20": 0.0, "date": "x"},
+            "DFII10": {"last": 2.0, "chg20": 0.25, "date": "x"},
+            "DTWEXBGS": {"last": 102.0, "chg20": 2.0, "date": "x"},
+        }
+    }
+    sc, why = N.macro_score("metal", "XAUUSD", m)
+    assert sc == pytest.approx(-1.0)  # real yields +25 bp → -1, dollar +2 % → -1
+    assert any("dolar" in w for w in why)
+
+
+def test_default_weights_include_cot():
+    assert set(N.DEFAULT_WEIGHTS) == {"macro", "micro", "news", "cot"}
+    assert N.combine({"macro": None, "micro": None, "news": None, "cot": 2.0}, N.DEFAULT_WEIGHTS) == 2.0

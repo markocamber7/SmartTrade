@@ -94,22 +94,9 @@ def sources(db: Session) -> list[dict]:
             "spark": _hourly(cal_t),
             "detail": st.get("calendar", ""),
         },
-        {
-            "key": "fred",
-            "label": "FRED · MAKRO",
-            "status": "radi" if s.fred_api_key else "nema ključa",
-            "today": None,
-            "spark": [],
-            "detail": "" if s.fred_api_key else "FRED_API_KEY nije postavljen",
-        },
-        {
-            "key": "cot",
-            "label": "COT",
-            "status": "nije spojen",
-            "today": None,
-            "spark": [],
-            "detail": "CFTC COT izvor još nije spojen",
-        },
+        _fred_source(),
+        _cot_source(),
+        _cg_source(),
         {
             "key": "market",
             "label": "CIJENE",
@@ -120,6 +107,72 @@ def sources(db: Session) -> list[dict]:
         },
     ]
     return out
+
+
+def _fred_source() -> dict:
+    d = state.get("fred_macro") or {}
+    n = len(d.get("series") or {})
+    st = (
+        "radi" if n else ("greška" if d.get("error") and "još nije" not in str(d.get("error")) else "čeka prvo čitanje")
+    )
+    return {
+        "key": "fred",
+        "label": "FRED · MAKRO",
+        "status": st,
+        "today": n or None,
+        "spark": [],
+        "detail": f"FRED (javni CSV, bez ključa): {n} serija" if n else str(d.get("error") or ""),
+    }
+
+
+def _cot_source() -> dict:
+    from app.services import cot as COT
+
+    d = COT.latest()
+    n = len(d.get("contracts") or {})
+    st = "radi" if n else ("greška" if d.get("error") and "još nije" not in d["error"] else "čeka prvo čitanje")
+    return {
+        "key": "cot",
+        "label": "COT",
+        "status": st,
+        "today": n or None,
+        "spark": [],
+        "detail": f"CFTC: {n} ugovora" if n else (d.get("error") or ""),
+    }
+
+
+def _cg_source() -> dict:
+    d = state.get("crypto_fund") or {}
+    n = len(d.get("coins") or {})
+    st = "radi" if n else ("greška" if d.get("error") else "čeka prvo čitanje")
+    return {
+        "key": "coingecko",
+        "label": "KRIPTO FUNDAMENTI",
+        "status": st,
+        "today": n or None,
+        "spark": [],
+        "detail": f"CoinGecko: {n} coinova" if n else (d.get("error") or ""),
+    }
+
+
+def _cot_module(symbol: str) -> dict:
+    from app.services import cot as COT
+
+    sc, why = COT.for_symbol(symbol)
+    if sc is None:
+        return {"key": "cot", "label": "COT", "value": "nema ugovora ili nije pročitan", "state": "nema"}
+    return {"key": "cot", "label": "COT", "value": f"{sc:+.1f} σ · CFTC".replace(".", ","), "state": "ok"}
+
+
+def _macro_module(an: dict) -> dict:
+    srcs = an["fundamentals"].get("sources") or []
+    ok = "FRED" in srcs
+    return {
+        "key": "macro",
+        "label": "MAKRO",
+        "value": "FRED: prinosi, dolar" if ok else "FRED još nije pročitan",
+        "state": "ok" if ok else "nema",
+    }
 
 
 def outputs(db: Session) -> list[dict]:
@@ -507,13 +560,8 @@ def desk(db: Session, user: User, symbol: str) -> dict:
             "value": (f"{fund['score']:+d}" if fund["score"] is not None else "nema podataka"),
             "state": "upozorenje" if an["against_fundamentals"] else ("ok" if fund["score"] is not None else "nema"),
         },
-        {
-            "key": "macro",
-            "label": "MAKRO",
-            "value": "FRED nije spojen" if not get_settings().fred_api_key else "FRED spojen",
-            "state": "ok" if get_settings().fred_api_key else "nema",
-        },
-        {"key": "cot", "label": "COT", "value": "izvor nije spojen", "state": "nema"},
+        _macro_module(an),
+        _cot_module(symbol),
         {
             "key": "news",
             "label": "VIJESTI",

@@ -86,7 +86,8 @@ export const useWatchlist = () =>
 
 export const ASSET_TABS: { key: string; label: string; classes: string[] }[] = [
   { key: "fx", label: "Valute", classes: ["fx"] },
-  { key: "etf", label: "ETF", classes: ["etf", "index"] },
+  { key: "index", label: "Indeksi", classes: ["index"] },
+  { key: "etf", label: "ETF", classes: ["etf"] },
   { key: "stock", label: "Dionice", classes: ["stock"] },
   { key: "commodity", label: "Sirovine", classes: ["metal"] },
   { key: "crypto", label: "Kripto", classes: ["crypto"] },

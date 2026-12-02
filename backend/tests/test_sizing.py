@@ -82,3 +82,13 @@ def test_pause_after_three_losses():
     assert S.consecutive_losses([]) == 0
     g = S.daily_guard(0.0, 0.0, 3)
     assert not g.allowed and "pauza" in g.reason
+
+
+def test_index_cfd_and_silver():
+    p = S.position_size(10_000, 0.01, 6000.0, 5980.0, "US500", "index", target=6060.0, account_ccy="USD")
+    assert p.stop_pips == 20.0 and p.size == 5.0 and p.size_unit.startswith("ugovora")
+    assert p.rr == 3.0
+    eu = S.position_size(10_000, 0.01, 20000.0, 19950.0, "DE40", "index", account_ccy="EUR")
+    assert eu.size == 2.0  # EUR-quoted index in an EUR account: no conversion
+    ag = S.position_size(10_000, 0.01, 30.0, 29.5, "XAGUSD", "metal", account_ccy="USD")
+    assert ag.stop_pips == 50.0 and ag.size == 0.04  # 0.5 $/oz × 5000 oz = 2500 $/lot → 100/2500

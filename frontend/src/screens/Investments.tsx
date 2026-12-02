@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { DemoTag, Disclaimer, Panel, Spark } from "../components/Shell";
 import { api, post } from "../lib/api";
 import { useWatchlist } from "../lib/desk";
-import { OpportunitiesPanel } from "../components/Opportunities";
+import { OpportunitiesPanel, TopOpportunities } from "../components/Opportunities";
 
 interface Item {
   symbol: string; name: string; asset_class: string; verdict: string;
@@ -14,7 +14,7 @@ interface Item {
 }
 interface Resp { items: Item[]; any_demo: boolean; big_news: null | { title: string; url?: string } }
 
-const TABS = [{ k: "sve", l: "Sve" }, { k: "stock", l: "Dionice" }, { k: "etf", l: "ETF" }, { k: "metal", l: "Sirovine" }];
+const TABS = [{ k: "sve", l: "Sve" }, { k: "stock", l: "Dionice" }, { k: "etf", l: "ETF" }, { k: "index", l: "Indeksi" }, { k: "metal", l: "Sirovine" }, { k: "crypto", l: "Kripto" }];
 
 function word(s: number | null, kind: "f" | "t") {
   if (s === null) return <span className="dim">nema podataka</span>;
@@ -35,7 +35,7 @@ export default function Investments() {
   const [sel, setSel] = useState<string | null>(null);
   const scan = useMutation({ mutationFn: () => post("/api/investments/scan"), onSuccess: () => qc.invalidateQueries({ queryKey: ["investments"] }) });
   const fav = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }) });
-  const rows = useMemo(() => [...(data?.items ?? [])].filter((i) => tab === "sve" || i.asset_class === tab || (tab === "etf" && i.asset_class === "index"))
+  const rows = useMemo(() => [...(data?.items ?? [])].filter((i) => tab === "sve" || i.asset_class === tab)
     .sort((a, b) => (score(b) ?? -1) - (score(a) ?? -1)), [data, tab]);
   const cur = rows.find((r) => r.symbol === sel) ?? rows[0];
   const spark = wl?.items.find((w) => w.symbol === cur?.symbol)?.sparkline ?? [];
@@ -53,6 +53,7 @@ export default function Investments() {
           <button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Pokreni skener"}</button>
         </div>
       </div>
+      <TopOpportunities />
       <OpportunitiesPanel />
       {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", alignItems: "start" }}>

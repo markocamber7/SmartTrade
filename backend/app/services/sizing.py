@@ -20,6 +20,7 @@ MAX_CONSECUTIVE_LOSSES = 3
 
 FX_LOT_UNITS = 100_000
 GOLD_LOT_UNITS = 100  # troy ounces per standard lot
+SILVER_LOT_UNITS = 5000
 
 
 def risk_fraction(against_htf: bool, against_fundamentals: bool) -> float:
@@ -32,6 +33,10 @@ def pip_size(symbol: str, asset_class: str) -> float | None:
         return 0.01 if s.endswith("JPY") else 0.0001
     if asset_class == "metal" and s.startswith("XAU"):
         return 0.1
+    if asset_class == "metal" and s.startswith("XAG"):
+        return 0.01
+    if asset_class == "index":
+        return 1.0  # one index point
     return None
 
 
@@ -45,9 +50,11 @@ def quote_to_account(
     elif asset_class == "crypto" and s.endswith("USDT"):
         quote = "USD"
     else:
-        quote = "USD"  # stocks/ETFs in the watchlist are USD-quoted except VWCE (EUR)
-        if s == "VWCE":
+        quote = "USD"  # stocks/ETFs/indices are USD-quoted except VWCE and DE40 (EUR) and UK100 (GBP)
+        if s in ("VWCE", "DE40"):
             quote = "EUR"
+        if s == "UK100":
+            quote = "GBP"
     if quote == account_ccy:
         return 1.0
     if quote == "USD" and account_ccy == "EUR":
@@ -107,8 +114,12 @@ def position_size(
         lots = math.floor(risk_amount / (loss_per_unit * FX_LOT_UNITS) * 100 + 1e-9) / 100
         size, unit, units = lots, "lot", lots * FX_LOT_UNITS
     elif asset_class == "metal":
-        lots = math.floor(risk_amount / (loss_per_unit * GOLD_LOT_UNITS) * 100 + 1e-9) / 100
-        size, unit, units = lots, "lot", lots * GOLD_LOT_UNITS
+        lot_units = SILVER_LOT_UNITS if symbol.upper().startswith("XAG") else GOLD_LOT_UNITS
+        lots = math.floor(risk_amount / (loss_per_unit * lot_units) * 100 + 1e-9) / 100
+        size, unit, units = lots, "lot", lots * lot_units
+    elif asset_class == "index":  # CFD: 1 contract = 1 currency unit per index point, 0.1 steps
+        size = math.floor(risk_amount / loss_per_unit * 10 + 1e-9) / 10
+        unit, units = "ugovora (1/bod)", size
     elif asset_class == "crypto":
         size = math.floor(risk_amount / loss_per_unit * 10_000 + 1e-9) / 10_000
         unit, units = "kom", size

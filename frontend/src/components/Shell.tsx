@@ -10,7 +10,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
       { to: "/trzista", label: "Tržišta" },
       { to: "/chart", label: "Chart" },
       { to: "/signali", label: "Signali", badge: "decisions" },
-      { to: "/vijesti-desk", label: "Vijesti desk" },
+      { to: "/puls", label: "Puls tržišta" },
       { to: "/ulaganja", label: "Ulaganja" },
       { to: "/obavijesti", label: "Vijesti i obavijesti" },
     ],
@@ -28,7 +28,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 ];
 
 const SECTION: Record<string, string> = {
-  "": "PREGLED", trzista: "MARKET", chart: "CHART", signali: "SIGNALI", "vijesti-desk": "VIJESTI DESK", ulaganja: "ULAGANJA", obavijesti: "VIJESTI",
+  "": "PREGLED", trzista: "MARKET", chart: "CHART", signali: "SIGNALI", puls: "PULS TRŽIŠTA", ulaganja: "ULAGANJA", obavijesti: "VIJESTI",
   laboratorij: "LABORATORIJ", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
 };
 
@@ -55,7 +55,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <span className="logo">
-        SMARTTRADE <span className="sl">//</span> <span className="sec">{sec}</span>
+        <span className="brand">Smart<b>Trade</b></span> <span className="sl">//</span> <span className="sec">{sec}</span>
       </span>
       <span className="chip" title="Izvori podataka koji trenutačno rade">
         <span className={`dot ${srcTone} blink`}>●</span>IZVORI <b>{st ? `${st.sources_running}/${st.sources_total}` : "…"}</b>

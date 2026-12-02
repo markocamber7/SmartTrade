@@ -120,12 +120,44 @@ def _fundamentals(db: Session, inst: Instrument) -> dict:
             "is_demo": bool(row.is_demo),
             "status": "ok",
         }
+    from app.services import cot as COT
+    from app.services import crypto_fund
+    from app.services import news_desk as N
+
+    items: list[dict] = []
+    vals: list[float] = []
+    srcs: list[str] = []
+    ms, mwhy = N.macro_score(inst.asset_class, inst.symbol, N.macro_inputs(fetch=False))
+    if ms is not None:
+        vals.append(ms)
+        items += [{"label": w, "value": ""} for w in mwhy]
+        srcs.append("FRED")
+    cs, cwhy = COT.for_symbol(inst.symbol)
+    if cs is not None:
+        vals.append(cs)
+        items += [{"label": w, "value": ""} for w in cwhy]
+        srcs.append("CFTC COT")
+    if inst.asset_class == "crypto":
+        ks, kwhy = crypto_fund.for_symbol(inst.symbol)
+        if ks is not None:
+            vals.append(ks)
+            items += [{"label": w, "value": ""} for w in kwhy]
+            srcs.append("CoinGecko")
+    if vals:
+        return {
+            "score": int(np.clip(round(sum(vals) / len(vals)), -2, 2)),
+            "items": items,
+            "sources": srcs,
+            "is_demo": False,
+            "status": "ok",
+        }
     need = {
-        "fx": "kamatne stope (FRED), COT i kalendar: potreban FRED_API_KEY; COT izvor nije spojen",
-        "metal": "realne kamate i dolar (FRED): potreban FRED_API_KEY",
-        "crypto": "kripto nema klasične fundamente; prate se samo vijesti",
-        "etf": "TER i vrednovanje: izvor nije spojen",
-        "index": "izvor nije spojen",
+        "fx": "FRED makro i COT još nisu pročitani (radnik ih osvježava)",
+        "metal": "FRED (realni prinosi, dolar) i COT još nisu pročitani",
+        "crypto": "CoinGecko i COT još nisu pročitani",
+        "etf": "TER i vrednovanje: izvor nije spojen; makro još nije pročitan",
+        "index": "FRED makro i COT još nisu pročitani",
+        "stock": "fundamenti: dodaj FINNHUB_API_KEY ili SEC_USER_AGENT",
     }.get(inst.asset_class, "nema rezultata skenera")
     return {"score": None, "items": [], "sources": [], "is_demo": False, "status": "no_data", "message": need}
 

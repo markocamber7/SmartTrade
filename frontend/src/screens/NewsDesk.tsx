@@ -9,7 +9,7 @@ import { fmtPct, fmtPrice } from "../lib/format";
 
 export interface Assess {
   symbol: string; name: string; asset_class: string; price: number | null; change_1d: number | null; is_demo: boolean;
-  components: { macro: number | null; micro: number | null; news: number | null }; weights: Record<string, number>;
+  components: { macro: number | null; micro: number | null; news: number | null; cot?: number | null }; weights: Record<string, number>;
   total: number | null; rec: "KUPI" | "DRZI" | "PRODAJ" | "NEMA"; confidence: string;
   reasons: { tone: string; text: string; source: string; url: string | null; time: string | null }[]; risks: string[];
   n_news: number; n_scored: number; macro_status: string;
@@ -78,7 +78,7 @@ function Hub({ d }: { d: Desk }) {
 }
 
 function Bars3({ a }: { a: Assess }) {
-  const rows: [string, number | null, number][] = [["Makro", a.components.macro, a.weights.macro], ["Mikro", a.components.micro, a.weights.micro], ["Vijesti", a.components.news, a.weights.news]];
+  const rows: [string, number | null, number][] = [["Makro", a.components.macro, a.weights.macro], ["Mikro", a.components.micro, a.weights.micro], ["Vijesti", a.components.news, a.weights.news], ["COT", a.components.cot ?? null, a.weights.cot ?? 0]];
   return (
     <div>
       {rows.map(([k, v, w]) => (
@@ -160,7 +160,7 @@ export default function NewsDesk() {
     <>
       <div className="page-head">
         <div>
-          <div className="eyebrow">VIJESTI DESK · MAKRO · MIKRO · SENTIMENT · BEZ TEHNIKE</div>
+          <div className="eyebrow">PULS TRŽIŠTA · MAKRO · MIKRO · COT · SENTIMENT · BEZ TEHNIKE</div>
           <h1>Što kupiti, što izbjegavati</h1>
         </div>
         <div className="lead">
@@ -168,7 +168,7 @@ export default function NewsDesk() {
           <div className="row" style={{ justifyContent: "flex-end", marginTop: 6 }}><button className="btn" onClick={() => runNow.mutate()} disabled={runNow.isPending}>{runNow.isPending ? "Računam…" : "Osvježi ocjene"}</button></div>
         </div>
       </div>
-      <Panel title="8 modula → jedna preporuka" sub={d ? d.symbol : ""} right={<span style={{ color: "var(--green)" }}>● {d ? d.modules.filter((m) => m.state !== "nema").length : 0}/8 RADI</span>} bodyClass="">
+      <Panel title="Puls tržišta · 8 modula → jedna preporuka" sub={d ? d.symbol : ""} right={<span style={{ color: "var(--green)" }}>● {d ? d.modules.filter((m) => m.state !== "nema").length : 0}/8 RADI</span>} bodyClass="">
         <div style={{ padding: "4px 12px 8px" }}>{d ? <Hub d={d} /> : <div className="nodata" style={{ height: 262 }}>{isLoading ? "Učitavanje…" : "nema podataka"}</div>}</div>
       </Panel>
       <Panel title="Instrumenti" sub="ocjena vijesti i fundamenata (-2 do +2)" style={{ marginTop: 16 }}
@@ -195,11 +195,11 @@ export default function NewsDesk() {
           {w ? (
             <div style={{ marginTop: 12 }}>
               <div className="eyebrow">Težine (mijenjaš ti)</div>
-              {(["macro", "micro", "news"] as const).map((k) => (
+              {(["macro", "micro", "news", "cot"] as const).map((k) => (
                 <div key={k} className="row" style={{ height: 28 }}>
-                  <span style={{ width: 70 }} className="small">{k === "macro" ? "Makro" : k === "micro" ? "Mikro" : "Vijesti"}</span>
-                  <input type="range" min={0} max={1} step={0.05} value={w[k]} onChange={(e) => setW({ ...w, [k]: Number(e.target.value) })} style={{ minHeight: 0, padding: 0 }} aria-label={`Težina ${k}`} />
-                  <span className="mono small" style={{ width: 40, textAlign: "right" }}>{w[k].toFixed(2)}</span>
+                  <span style={{ width: 70 }} className="small">{k === "macro" ? "Makro" : k === "micro" ? "Mikro" : k === "news" ? "Vijesti" : "COT"}</span>
+                  <input type="range" min={0} max={1} step={0.05} value={w[k] ?? 0} onChange={(e) => setW({ ...w, [k]: Number(e.target.value) })} style={{ minHeight: 0, padding: 0 }} aria-label={`Težina ${k}`} />
+                  <span className="mono small" style={{ width: 40, textAlign: "right" }}>{(w[k] ?? 0).toFixed(2)}</span>
                 </div>
               ))}
               <button className="btn" onClick={() => saveW.mutate()} disabled={saveW.isPending}>Spremi težine</button>

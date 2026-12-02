@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     enable_openbb: bool = False  # needs `pip install openbb`
     openbb_provider: str = "fmp"
     enable_congress: bool = True
+    coingecko_api_key: str = ""  # optional free demo key
 
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-opus-5-5"
@@ -56,7 +57,7 @@ class Settings(BaseSettings):
     timezone: str = "Europe/Zagreb"
 
     scanner_symbols: str = Field(
-        default="AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,JPM,XOM,KO,SPY,QQQ,GLD,VWCE,BTCUSDT,ETHUSDT"
+        default="AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,JPM,XOM,KO,SPY,QQQ,GLD,VWCE,US500,US100,DE40,XAUUSD,BTCUSDT,ETHUSDT"
     )
     trading_symbols: str = "EURUSD,GBPUSD"
     trend_push: bool = False  # Trend tab stays visible; push only for the main (Marko) strategy unless enabled

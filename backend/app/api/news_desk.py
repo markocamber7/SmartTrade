@@ -59,7 +59,12 @@ def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session
             "value": f"{sel['n_news']} povezanih · {sel['n_scored']} s tonom",
             "state": "ok" if sel["n_news"] else "nema",
         },
-        {"key": "cot", "label": "COT", "value": "izvor nije spojen", "state": "nema"},
+        {
+            "key": "cot",
+            "label": "COT",
+            "value": _fmt(c.get("cot")) + " · CFTC" if c.get("cot") is not None else "nema ugovora / nije pročitan",
+            "state": "ok" if c.get("cot") is not None else "nema",
+        },
         {
             "key": "cal",
             "label": "KALENDAR",
@@ -105,7 +110,7 @@ def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session
         "label": LABEL,
         "cards": [{k: v for k, v in cd.items() if k not in ("news",)} for cd in cards],
         "modules": modules,
-        "radar": [{"axis": k.upper(), "v": c[k]} for k in ("macro", "micro", "news")],
+        "radar": [{"axis": k.upper(), "v": c.get(k)} for k in ("macro", "micro", "news", "cot")],
         "log": log[:40],
         "stats": N.evaluate(db),
         "note": NOTE,
@@ -125,11 +130,12 @@ class WeightsIn(BaseModel):
     macro: float = Field(ge=0, le=1)
     micro: float = Field(ge=0, le=1)
     news: float = Field(ge=0, le=1)
+    cot: float = Field(default=0.2, ge=0, le=1)
 
 
 @router.put("/weights")
 def weights(body: WeightsIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    if body.macro + body.micro + body.news <= 0:
+    if body.macro + body.micro + body.news + body.cot <= 0:
         raise HTTPException(400, "Barem jedna težina mora biti > 0")
     user.news_weights = body.model_dump()
     db.commit()

@@ -133,7 +133,7 @@ def debate(db: Session, user: User, symbol: str) -> dict:
     an = A.analyse(db, user, symbol)
     bull: list[dict] = []
     bear: list[dict] = []
-    names = {"macro": "Makro", "micro": "Mikro fundamenti", "news": "Ton vijesti"}
+    names = {"macro": "Makro", "micro": "Mikro fundamenti", "news": "Ton vijesti", "cot": "COT pozicioniranje"}
     for k, v in a["components"].items():
         if v is None:
             continue

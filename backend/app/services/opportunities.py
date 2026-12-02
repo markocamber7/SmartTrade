@@ -31,7 +31,7 @@ CRYPTO_NEW_DAYS = 3
 
 
 def is_opportunity(asset_class: str, tech: float | None, fund: float | None, news_total: float | None) -> bool:
-    if asset_class not in ("stock", "etf", "index"):
+    if asset_class not in ("stock", "etf", "index", "metal"):
         return False
     if tech is None or tech < TECH_MIN:
         return False
@@ -71,7 +71,9 @@ def _stock_etf(db: Session, user: User, inst: Instrument, fp, macro: dict) -> di
         "symbol": inst.symbol,
         "name": inst.name,
         "asset_class": inst.asset_class,
-        "kind": "trend + fundamenti" if inst.asset_class == "stock" else "trend",
+        "kind": {"stock": "trend + fundamenti", "metal": "trend + makro/COT", "index": "trend + makro/COT"}.get(
+            inst.asset_class, "trend"
+        ),
         "price": closes[-1],
         "score": score(tech, fund, a["total"]),
         "tech": tech,
@@ -131,7 +133,7 @@ def scan(db: Session) -> dict:
     macro = N.macro_inputs(fetch=False)
     fp = fundamentals_provider()
     items: list[dict] = []
-    for inst in db.scalars(select(Instrument).where(Instrument.asset_class.in_(("stock", "etf", "index")))):
+    for inst in db.scalars(select(Instrument).where(Instrument.asset_class.in_(("stock", "etf", "index", "metal")))):
         r = _stock_etf(db, user, inst, fp, macro)
         if r:
             items.append(r)

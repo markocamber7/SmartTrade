@@ -34,7 +34,8 @@ export default function App() {
           <Route path="/instrument/:symbol" element={<OldInstrument />} />
           <Route path="/chart" element={<ChartScreen />} />
           <Route path="/signali" element={<Signals />} />
-          <Route path="/vijesti-desk" element={<NewsDesk />} />
+          <Route path="/puls" element={<NewsDesk />} />
+          <Route path="/vijesti-desk" element={<Navigate to="/puls" replace />} />
           <Route path="/ulaganja" element={<Investments />} />
           <Route path="/obavijesti" element={<Legacy><Notifications /></Legacy>} />
           <Route path="/laboratorij" element={<Lab />} />

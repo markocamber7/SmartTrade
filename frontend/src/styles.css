@@ -31,6 +31,8 @@ button { font: inherit; color: inherit; }
 .topbar { grid-column: 1 / -1; overflow: hidden; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border); min-width: 0; }
 .logo { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; font-weight: 600; white-space: nowrap; margin-right: 8px; }
 .logo .sl { color: var(--dim); }
+.logo .brand { font-family: var(--font); font-size: 14px; letter-spacing: 0; font-weight: 600; color: var(--text); margin-right: 4px; }
+.logo .brand b { color: var(--amber); font-weight: 600; }
 .logo .sec { color: var(--muted); }
 .chip { font-family: var(--mono); font-size: 10px; color: var(--muted); border: 1px solid var(--border-2); border-radius: var(--radius);
   padding: 3px 8px; white-space: nowrap; letter-spacing: .04em; }

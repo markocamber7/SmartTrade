@@ -13,7 +13,8 @@ from app.services import opportunities as O
 
 router = APIRouter(prefix="/api/opportunities")
 RULES = (
-    "Dionice i ETF-ovi: tehnički rezultat ≥ 70 (trend iznad SMA200/SMA50, zamah 3 mj.), za dionice fundamenti ≥ 60 "
+    "Dionice, ETF-ovi, indeksi i zlato/srebro: tehnički rezultat ≥ 70 (trend iznad SMA200/SMA50, zamah 3 mj.), "
+    "za dionice fundamenti ≥ 60 "
     "kad postoji izvor, ocjena vijesti i fundamenata nije negativna. Kripto: zaključano pravilo dnevnog trenda "
     "otvorilo je novi long u zadnja 3 dana. Push samo za stvarne (ne DEMO) cijene, najviše 3 dnevno, isti simbol "
     "najviše jednom u 14 dana."
