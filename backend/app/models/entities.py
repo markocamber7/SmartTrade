@@ -36,6 +36,7 @@ class User(Base):
     account_size: Mapped[float] = mapped_column(Float, default=10_000.0, server_default="10000")
     account_currency: Mapped[str] = mapped_column(String(3), default="EUR", server_default="EUR")
     news_weights: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    notify_opportunities: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

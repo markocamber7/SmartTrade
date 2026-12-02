@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { DemoTag, Disclaimer, Panel, Spark } from "../components/Shell";
 import { api, post } from "../lib/api";
 import { useWatchlist } from "../lib/desk";
+import { OpportunitiesPanel } from "../components/Opportunities";
 
 interface Item {
   symbol: string; name: string; asset_class: string; verdict: string;
@@ -52,6 +53,7 @@ export default function Investments() {
           <button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Pokreni skener"}</button>
         </div>
       </div>
+      <OpportunitiesPanel />
       {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", alignItems: "start" }}>
         <Panel title="Kandidati" sub={`${rows.length} instrumenata`} right={<DemoTag show={!!data?.any_demo} />}>

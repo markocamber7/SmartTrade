@@ -1,6 +1,18 @@
 from fastapi import APIRouter
 
-from app.api import desk, health, investments, market, me, news_desk, notifications, portfolio, tools, trading
+from app.api import (
+    desk,
+    health,
+    investments,
+    market,
+    me,
+    news_desk,
+    notifications,
+    opportunities,
+    portfolio,
+    tools,
+    trading,
+)
 
 router = APIRouter()
 router.include_router(health.router)
@@ -13,3 +25,4 @@ router.include_router(portfolio.router)
 router.include_router(desk.router)
 router.include_router(news_desk.router)
 router.include_router(tools.router)
+router.include_router(opportunities.router)

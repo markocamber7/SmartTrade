@@ -22,6 +22,10 @@ Sve faze M0–M8 su napravljene, pushane na granu `claude/exciting-lovelace-ecv4
    često prvo dođe cilj, a koliko stop), **Bik vs medvjed + tim za rizik**, **Tutor** (5 pitanja prije tradea + automatske
    provjere), **cjenovni alarmi** (push), **SEC izvještaji** za dionice. Na Vijesti desku: **Kongres** (javne objave
    trgovanja članova Zastupničkog doma, npr. Pelosi).
+8. **Prilike** (na vrhu Ulaganja): svaki dan (00:37 i 14:37 UTC) pregleda ~55 dionica i ETF-ova i 42 coina, **i one koje
+   ne pratiš**. Pravila: trend ≥ 70, fundamenti ≥ 60 (dionice), vijesti nisu negativne; kripto: novi long po dnevnom
+   trendu. Push za nove prilike (samo stvarne cijene, najviše 3 dnevno, isti simbol jednom u 14 dana), isključiv
+   kvačicom "push za prilike". Za stvarne cijene dionica/ETF-ova treba `TWELVEDATA_API_KEY` (besplatno).
 Detalji i usporedba s dizajnom: `docs/design/PROVJERA.md`.
 
 **Pokretanje (5 koraka):**
