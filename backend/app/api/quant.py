@@ -121,6 +121,7 @@ def fa_symbol(
                 "kind": n.kind,
                 "impact": n.impact,
                 "sentiment": N.sentiment(n.title, n.summary or "", inst.asset_class, inst.symbol),
+                "meaning": N.explain(n.title, n.summary or "", inst.asset_class, inst.symbol),
                 "is_demo": n.is_demo,
             }
         )

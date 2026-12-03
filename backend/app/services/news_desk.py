@@ -165,6 +165,43 @@ def sentiment(title: str, summary: str, asset_class: str, symbol: str) -> float:
     return float(np.clip((p - n) / max(p + n, 1), -1, 1))
 
 
+CCY_NAME = {"USD": "dolar", "EUR": "euro", "GBP": "funta", "JPY": "jen"}
+
+
+def explain(title: str, summary: str, asset_class: str, symbol: str) -> str:
+    """One plain-language sentence: what this headline usually means for the instrument and why.
+    Built from the same keyword rules as `sentiment`, so it never claims more than the score does."""
+    t = f" {title} {summary} ".lower()
+    if asset_class in ("fx", "metal") and len(symbol) == 6:
+        base, quote = symbol[:3], symbol[3:]
+        hawk, dove = _has(t, HAWK), _has(t, DOVE)
+        if hawk == dove:
+            return f"Ne vidim jasan znak o kamatama, pa ova vijest sama po sebi ne pomiče {symbol} ni gore ni dolje."
+        tight = hawk > dove
+        policy = "strože (više kamate ili dulje visoke)" if tight else "blaže (niže kamate)"
+        for ccy, sign in ((base, 1), (quote, -1)):
+            if any(w in t for w in CCY_WORDS.get(ccy, [])):
+                name = CCY_NAME.get(ccy, ccy)
+                ccy_dir = "jači" if tight else "slabiji"
+                up = (1 if tight else -1) * sign > 0
+                what = "zlato" if asset_class == "metal" else symbol
+                return (
+                    f"Vijest zvuči {policy} za {ccy} → obično {ccy_dir} {name} → {what} češće ide "
+                    f"{'GORE' if up else 'DOLJE'}."
+                )
+        return f"Vijest spominje kamate, ali ne valutu iz para {symbol}, pa je utjecaj nejasan."
+    p, n = _has(t, POS), _has(t, NEG)
+    if p == n:
+        return f"Vijest je neutralnog tona za {symbol} — sama po sebi ne govori kamo će cijena."
+    up = p > n
+    why = (
+        "dobre vijesti (rast, odobrenje, priljev, bolji rezultat)"
+        if up
+        else "loše vijesti (pad, gubitak, istraga, odljev)"
+    )
+    return f"Zvuči kao {why} → to obično gura {symbol} {'GORE' if up else 'DOLJE'}."
+
+
 def freshness(age_hours: float) -> float:
     return math.exp(-max(age_hours, 0.0) * math.log(2) / HALF_LIFE_H)
 
@@ -274,8 +311,17 @@ def _fred_rows(c: httpx.Client, sid: str, api_key: str) -> list[tuple[str, float
             for o in r.json().get("observations", [])
             if o.get("value") not in (".", "", None)
         ]
-    r = c.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid})
-    r.raise_for_status()
+    start = (datetime.now(UTC) - timedelta(days=500)).date().isoformat()  # a short file answers much faster
+    last_exc: Exception | None = None
+    for _attempt in range(2):
+        try:
+            r = c.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid, "cosd": start})
+            r.raise_for_status()
+            break
+        except httpx.TimeoutException as exc:  # the public CSV is sometimes slow: one more try
+            last_exc = exc
+    else:
+        raise last_exc or httpx.TimeoutException("FRED")
     return [(d, float(v)) for d, v in csv.reader(io.StringIO(r.text)) if d != "observation_date" and v not in (".", "")]
 
 
@@ -291,12 +337,18 @@ def macro_inputs(client: httpx.Client | None = None, fetch: bool = True) -> dict
     key = get_settings().fred_api_key
     out: dict = {"at": datetime.now(UTC).isoformat(), "series": {}, "error": None, "via": "api" if key else "csv"}
     try:
-        c = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/1.0"})
+        c = client or httpx.Client(timeout=httpx.Timeout(30, connect=10), headers={"User-Agent": "SmartTrade/1.0"})
+        old = (cached or {}).get("series") or {}
         for sid in FRED_SERIES:
             try:
                 rows = _fred_rows(c, sid, key)
             except (httpx.HTTPError, ValueError, KeyError) as exc:
-                out["error"] = (str(exc).replace(key, "***") if key else str(exc))[:160]
+                msg = (str(exc).replace(key, "***") if key else str(exc))[:160]
+                if sid in old:  # keep the last good value instead of losing the series
+                    out["series"][sid] = old[sid]
+                    out.setdefault("stale", []).append(sid)
+                else:
+                    out["error"] = f"FRED {sid}: {msg or type(exc).__name__}"
                 continue
             if sid in MONTHLY and len(rows) > 13:
                 last = rows[-1][1]
@@ -484,6 +536,7 @@ def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None)
                 "impact": x["item"].impact,
                 "sentiment": x["s"],
                 "kind": x["item"].kind,
+                "meaning": explain(x["item"].title, x["item"].summary or "", inst.asset_class, inst.symbol),
             }
             for x in scored[:12]
         ],
@@ -698,6 +751,53 @@ def evaluate(db: Session, recs: tuple[str, ...] = ("KUPI", "PRODAJ")) -> dict:
         "pokreće se nad prikupljenom arhivom (kronološki train/val/test) kad ima dovoljno podataka."
     )
     return out
+
+
+def evaluate_lean(db: Session) -> dict:
+    """Direction of the score itself (above or below 0), also when it was too weak for KUPI / PRODAJ. Measured on
+    real prices only. Gives a first, weaker reading long before there are 30 KUPI / PRODAJ calls."""
+    rows = db.scalars(
+        select(NewsRecommendation).where(NewsRecommendation.is_demo.is_(False), NewsRecommendation.score.is_not(None))
+    ).all()
+    out: dict = {"n": sum(1 for r in rows if r.score), "horizons": {}}
+    for h in HORIZONS:
+        xs = [
+            (1 if (r.score or 0) > 0 else -1) * (r.outcomes or {})[str(h)]["ret"]
+            for r in rows
+            if r.score and str(h) in (r.outcomes or {})
+        ]
+        res: dict = {"n": len(xs)}
+        if xs:
+            arr = np.array(xs)
+            res.update({"hit": float((arr > 0).mean()), "mean": float(arr.mean())})
+        out["horizons"][str(h)] = res
+    return out
+
+
+def collection(db: Session) -> dict:
+    """What has been recorded so far and when the first outcomes can be measured, so an empty screen is explained."""
+    rows = db.scalars(select(NewsRecommendation)).all()
+    real = [r for r in rows if not r.is_demo]
+    by: dict[str, int] = {}
+    for r in real:
+        by[r.rec] = by.get(r.rec, 0) + 1
+    first = min((r.created_at for r in real), default=None)
+    if first is not None and first.tzinfo is None:
+        first = first.replace(tzinfo=UTC)
+    pending = sum(1 for r in real if r.price is not None and len(r.outcomes or {}) < len(HORIZONS))
+    measured = sum(1 for r in real if (r.outcomes or {}).get("1"))
+    return {
+        "total": len(rows),
+        "real": len(real),
+        "demo": len(rows) - len(real),
+        "by_rec": by,
+        "symbols": sorted({r.symbol for r in real}),
+        "first": first.isoformat() if first else None,
+        "first_1d": (first + timedelta(days=1, hours=6)).isoformat() if first else None,
+        "first_20d": (first + timedelta(days=20, hours=6)).isoformat() if first else None,
+        "measured_1d": measured,
+        "pending": pending,
+    }
 
 
 def history(db: Session, symbol: str, limit: int = 30) -> list[dict]:

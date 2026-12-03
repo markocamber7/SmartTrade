@@ -647,7 +647,53 @@ def desk(db: Session, user: User, symbol: str) -> dict:
 
 
 # ------------------------------------------------------------------ chart
-TF_MAP = {"M5": "5m", "M15": "15m", "H1": "1h", "H4": "4h", "D": "1d", "W": "1d"}
+TF_MAP = {
+    "M1": "1m",
+    "M5": "5m",
+    "M15": "15m",
+    "M30": "15m",
+    "H1": "1h",
+    "H2": "1h",
+    "H4": "4h",
+    "D": "1d",
+    "W": "1d",
+    "MN": "1d",
+}
+_AGG_S = {"M30": 1800, "H2": 7200}  # built from the smaller timeframe the sources deliver
+
+
+def _bucket(candles: list[CandleDTO], key) -> list[CandleDTO]:
+    out: list[CandleDTO] = []
+    last = None
+    for c in candles:
+        k = key(c)
+        if out and k == last:
+            b = out[-1]
+            out[-1] = CandleDTO(
+                b.ts, b.open, max(b.high, c.high), min(b.low, c.low), c.close, (b.volume or 0) + (c.volume or 0)
+            )
+        else:
+            out.append(CandleDTO(c.ts, c.open, c.high, c.low, c.close, c.volume or 0))
+            last = k
+    return out
+
+
+def aggregate(candles: list[CandleDTO], tf: str) -> list[CandleDTO]:
+    """Sorted, without duplicate times, and grouped into M30 / H2 / W / MN when asked."""
+    seen: dict[int, CandleDTO] = {}
+    for c in candles:
+        seen[int(c.ts.timestamp())] = c
+    clean = [seen[t] for t in sorted(seen)]
+    if tf in _AGG_S:
+        step = _AGG_S[tf]
+        return _bucket(clean, lambda c: int(c.ts.timestamp()) // step)
+    if tf == "W":
+        return _bucket(clean, lambda c: tuple(c.ts.isocalendar()[:2]))
+    if tf == "MN":
+        return _bucket(clean, lambda c: (c.ts.year, c.ts.month))
+    return clean
+
+
 SESSIONS_UTC = [("Azija", 0, 6), ("London", 7, 10), ("New York", 13, 16)]
 
 
@@ -665,9 +711,9 @@ def _histdata(symbol: str, tf: str, around: int | None = None) -> list[CandleDTO
         y = pd.Timestamp(around, unit="s", tz="UTC").year
         year = y if y in years else year
     m1 = load_m1(symbol, [year])
-    rule = {"M5": "M5", "M15": "M15", "H1": "H1", "H4": "H4", "D": "D", "W": "D"}[tf]
-    full = resample(m1, rule)
-    n = 600 if tf != "W" else 2000
+    rule = {"M1": None, "M30": "M15", "H2": "H1", "W": "D", "MN": "D"}.get(tf, tf)
+    full = m1 if rule is None else resample(m1, rule)
+    n = {"W": 2000, "MN": 4000, "M30": 1200, "H2": 1200}.get(tf, 600)
     if around and year in years:
         k = int(full.index.searchsorted(pd.Timestamp(around, unit="s", tz="UTC")))
         df = full.iloc[max(0, k - n // 2) : k + n // 2]
@@ -735,13 +781,25 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
             candles = []
         src = "HistData M1 (povijest, isti izvor kao backtest)"
     else:
-        res = get_series(db, symbol, TF_MAP[tf], 500)
+        res = get_series(db, symbol, TF_MAP[tf], 1000 if tf in ("M30", "H2", "MN") else 500)
         candles, is_demo, src = res.candles, res.is_demo, res.source
-    if tf == "W":
-        candles = A.weekly(candles)
+    candles = aggregate(candles, tf)
     if not candles:
-        return {"symbol": symbol, "tf": tf, "status": "no_data", "candles": [], "is_demo": is_demo, "source": src}
-    dser = daily_from(candles) if tf not in ("D", "W") else candles
+        return {
+            "symbol": symbol,
+            "tf": tf,
+            "status": "no_data",
+            "candles": [],
+            "is_demo": is_demo,
+            "source": src,
+            "levels": {},
+            "fvgs": [],
+            "sessions": [],
+            "marks": [],
+            "lines": [],
+            "histdata_available": False,
+        }
+    dser = daily_from(candles) if tf not in ("D", "W", "MN") else candles
     if source == "histdata" and around:
         dser = [c for c in dser if c.ts.timestamp() <= around] or dser
     levels = A.liquidity_levels(dser)
@@ -760,7 +818,7 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
             fvgs.append({"from": int(candles[k - 1].ts.timestamp()), "bottom": z[0], "top": z[1], "dir": z[2]})
     fvgs = fvgs[-6:]
     sessions = []
-    if tf in ("M5", "M15", "H1"):
+    if tf in ("M1", "M5", "M15", "M30", "H1", "H2"):
         days = sorted({c.ts.date() for c in candles})[-5:]
         for day in days:
             for name, h0, h1 in SESSIONS_UTC:

@@ -325,3 +325,38 @@ Pregled sad ima **Trenutnu strategiju** (aktivna ili zadnja: backtest, forward t
 - **Prvi koraci** na Pregledu: tri koraka za novog korisnika, iz stvarnog napretka. Nestaju kad su gotovi ili kad klikneš Sakrij.
 - **Za rad**: `docs/USABILITY.md` je protokol provjere upotrebljivosti (zadaci, mjere, SUS upitnik, prazna tablica rezultata).
 - Nova tablica `signal_decisions` (migracija 0014) se primjenjuje sama pri `docker compose up -d --build`.
+
+## Deveta runda: izvori bez grešaka, Točnost, Jezgra na vrhu, chart, alati u Backtestingu, „Što znači“
+
+- **KALENDAR (429 Too Many Requests):** Forex Factory blokira ako se čita prečesto. Aplikacija ga sada čita
+  najviše svakih 3 h (datoteka se mijenja otprilike jednom tjedno). Ako izvor ipak odgovori 429, čeka 2 h, a
+  kalendar koji je već u bazi ostaje vidljiv. Status piše „ok · zadnje čitanje …“, a ne grešku.
+- **FRED · MAKRO (read operation timed out):** javni CSV je ponekad spor. Sada se čita kraća datoteka (zadnjih
+  500 dana), s duljim čekanjem (30 s) i jednim ponovnim pokušajem. Ako jedna serija i dalje ne stigne, ostaje
+  zadnja dobra vrijednost (označena kao stara), pa makro ocjena ne nestaje.
+- **Točnost:** ekran je bio prazan jer se mjere samo preporuke KUPI/PRODAJ. Uz malo izvora sve su preporuke bile
+  DRŽI/NEMA. Sada ekran pokazuje:
+  - **Prikupljeno do sada:** koliko je preporuka zabilježeno i kada stižu prvi rezultati (1, 5 i 20 dana);
+  - **Smjer ocjene:** je li cijena krenula u smjeru ocjene i kad je ocjena bila preslaba za KUPI/PRODAJ
+    (slabije mjerilo, ali dolazi puno ranije);
+  - objašnjenje zašto je prazno i gumb „Pokušaj ponovno“ ako se ekran ne učita.
+- **Pregled:** Jezgra (animacija izvora i signala) je prva, preko cijele širine, a sve ostalo je ispod nje.
+- **Chart se više ne gasi:**
+  - pravi uzrok bio je odgovor „nema podataka“ bez nekih polja, što je rušilo ekran; to je popravljeno;
+  - crtanje se ne može srušiti jednom lošom svijećom;
+  - ako ekran ipak padne, sam se ponovno pokrene (do 3 puta).
+- **Timeframeovi na chartu:** M1, M5, M15, M30, H1, H2, H4, D, W i MN. M30 se slaže iz M15, H2 iz H1, a W i MN iz
+  dnevnih svijeća.
+- **Backtesting (replay) ima iste alate za crtanje kao Chart:**
+  - alati: linija, zraka, horizontala, pravokutnik, Fibonacci, long i short pozicija, mjerenje, bilješka i
+    brisanje, uz magnet, poništi (Ctrl+Z) i iste prečace na tipkovnici;
+  - crteži se spremaju posebno za svaki replay (ne miješaju se s live chartom);
+  - ishod long/short pozicije računa se samo iz svijeća koje su već prikazane, pa budućnost ostaje skrivena;
+  - kad postavljaš STOP/CILJ za trade, alati se miču s puta.
+- **„Što znači“ uz svaku vijest:** ispod svake vijesti (Fundamentalna analiza, Vijesti i makro, Ulaganja, Tržišta)
+  piše jednostavnom rečenicom što ta vijest obično znači za taj element. Primjeri:
+  - „Vijest zvuči strože za USD → obično jači dolar → EURUSD češće ide DOLJE.“
+  - „Zvuči kao dobre vijesti (odobrenje, priljev) → to obično gura BTCUSDT GORE.“
+
+  Rečenica se gradi iz istih pravila kao i ton vijesti. Ne obećava ništa; ovo je informativno, nije financijski
+  savjet.

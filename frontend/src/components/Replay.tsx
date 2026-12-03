@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createChart, LineStyle, type IChartApi, type IPriceLine, type ISeriesApi, type SeriesMarker, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DrawLayer } from "./DrawLayer";
 import { api, post } from "../lib/api";
 import type { ChartData } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
@@ -230,7 +231,10 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
           <span className="mono small dim">{last ? (blind ? `${hhmm(last.time)} (Zagreb)` : new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
         </div>
         {data && data.status !== "ok" ? <div className="nodata">nema podataka · {data.source}</div> : null}
-        <div ref={box} style={{ flex: 1, minHeight: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />
+        <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
+          <div ref={box} style={{ position: "absolute", inset: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />
+          <DrawLayer chartRef={chartRef} seriesRef={seriesRef} candles={visible} storeKey={`BT-${challenge?.id ?? symbol}`} passThrough={!!active && (active.sl === null || active.tp === null)} />
+        </div>
         <div className="small dim" style={{ padding: "4px 10px" }}>Izvor: {data?.source ?? "…"} · stvarne povijesne svijeće, budućnost skrivena</div>
         <div className="row wrap" style={{ gap: 8, padding: 10, borderTop: "1px solid var(--border)" }}>
           <button className="btn" onClick={() => step(1)}>▶ 1 svijeća</button>

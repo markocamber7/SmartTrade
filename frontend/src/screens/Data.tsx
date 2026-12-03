@@ -104,7 +104,10 @@ interface Ev {
   horizons: Record<string, { n: number; hit_rate?: number; mean_excess?: number; n_direction?: number; hit_direction?: number; mean_direction?: number }>;
 }
 interface Mine { id: number; name: string; status: string; closed: number; mean_r: number | null; win: number | null; p: number; criteria_met: boolean; expected_mean_r: number | null }
+interface Lean { n: number; horizons: Record<string, { n: number; hit?: number; mean?: number }> }
+interface Col { total: number; real: number; demo: number; by_rec: Record<string, number>; symbols: string[]; first: string | null; first_1d: string | null; first_20d: string | null; measured_1d: number; pending: number }
 interface Acc {
+  lean?: Lean; collection?: Col;
   puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; mine: Mine[]; why_empty: string[]; bench_real: boolean;
   forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
 }
@@ -140,13 +143,30 @@ function EvTable({ e, bench }: { e: Ev; bench: boolean }) {
 }
 
 export function AccuracyScreen() {
-  const { data: a, isLoading } = useQuery({ queryKey: ["desk", "accuracy"], queryFn: () => api<Acc>("/api/desk/accuracy"), refetchInterval: 600_000 });
+  const { data: a, isLoading, error, refetch } = useQuery({ queryKey: ["desk", "accuracy"], queryFn: () => api<Acc>("/api/desk/accuracy"), refetchInterval: 600_000, retry: 2 });
+  const col = a?.collection;
+  const day = (v: string | null | undefined) => (v ? new Date(v).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
   const fw = Object.entries(a?.forward.summary ?? {});
   return (
     <>
       <PageHead eyebrow="STRATEGIJE · TOČNOST · BEZ ULJEPŠAVANJA" title="Točnost"
         lead="Je li aplikacija bila u pravu? Svaka preporuka i svaki signal bilježe se s cijenom tog trenutka i mjere kasnije na stvarnim cijenama." />
       {isLoading ? <div className="nodata">Učitavam…</div> : null}
+      {error ? (
+        <div className="summary down" style={{ display: "block", marginBottom: 16 }} data-testid="acc-error">
+          <b>Točnost se nije učitala:</b> {error instanceof Error ? error.message : "greška"}. Provjeri radi li API (Zdravlje sustava). <button className="btn" onClick={() => refetch()}>Pokušaj ponovno</button>
+        </div>
+      ) : null}
+      {col ? (
+        <Panel title="Prikupljeno do sada" sub="svaka preporuka se sprema s cijenom; ishod se mjeri kasnije" style={{ marginBottom: 16 }}>
+          <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }} data-testid="collection">
+            <div className="kpi"><div className="l">Zabilježeno</div><div className="v">{col.real}</div><div className="s">stvarne cijene · {col.demo} DEMO se ne broji</div></div>
+            <div className="kpi"><div className="l">Po preporuci</div><div className="v small" style={{ fontSize: 14 }}>{Object.entries(col.by_rec).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}</div><div className="s">{col.symbols.length} elemenata</div></div>
+            <div className="kpi"><div className="l">Izmjereno (1 dan)</div><div className="v">{col.measured_1d}</div><div className="s">čeka ishod: {col.pending}</div></div>
+            <div className="kpi"><div className="l">Prvi rezultati</div><div className="v small" style={{ fontSize: 14 }}>{col.first ? `1 d: ${day(col.first_1d)}` : "čeka prvu preporuku"}</div><div className="s">{col.first ? `20 d: ${day(col.first_20d)}` : "radnik bilježi svaki sat"}</div></div>
+          </div>
+        </Panel>
+      ) : null}
       {a?.why_empty.length ? (
         <div className="summary info" style={{ display: "block", marginBottom: 16 }} data-testid="why-empty">
           <b>Zašto je nešto prazno:</b>
@@ -170,6 +190,17 @@ export function AccuracyScreen() {
       </Panel>
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>
+          {a?.lean && Object.values(a.lean.horizons).some((h) => h.n) ? (
+            <table className="t" data-testid="lean">
+              <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Smjer točan</th><th className="n">Ø prinos u smjeru</th></tr></thead>
+              <tbody>{["1", "5", "20"].map((h) => { const x = a.lean!.horizons[h] ?? { n: 0 }; return (
+                <tr key={h}><td>{h} {h === "1" ? "dan" : "dana"}</td><td className="n">{x.n}</td><td className="n">{pc(x.hit)}</td><td className={`n ${(x.mean ?? 0) >= 0 ? "up" : "down"}`}>{x.mean == null ? "—" : `${sg(x.mean * 100, 2)} %`}</td></tr>
+              ); })}</tbody>
+            </table>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Još nema izmjerenog ishoda{a?.lean?.n ? ` (${a.lean.n} ocjena čeka 1 dan)` : ""}. Slabiji pokazatelj od KUPI / PRODAJ, ali stiže brže.</div>}
+          <div className="dim small" style={{ marginTop: 6 }}>Ispod ~30 izmjerenih ishoda rezultat je slučajnost, ne dokaz.</div>
+        </Panel>
         <Panel title="Prilike za ulaganje" sub="kupnja" right={<Unverified />}>{a ? <EvTable e={a.prilike} bench={a.bench_real} /> : null}</Panel>
         <Panel title="Zajednička strategija" sub="zatvoreni signali, stvarne cijene">
           {a?.signals.n ? (

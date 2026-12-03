@@ -6,6 +6,7 @@ import type { Analysis } from "../lib/desk";
 import { hhmm } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
 import { DemoTag, Panel, Unverified } from "./Shell";
+import { Meaning } from "./Meaning";
 
 interface Opp {
   symbol: string; name: string; asset_class: string; kind: string; price: number; score: number; tech: number | null; fund: number | null;
@@ -18,7 +19,7 @@ const CLS: Record<string, string> = { stock: "dionica", etf: "ETF", index: "inde
 interface Puls {
   components: Record<string, number | null>; total: number | null; rec: string; confidence: string;
   reasons: { tone: string; text: string; source: string; url: string | null; time: string | null }[]; risks: string[];
-  news?: { time: string; title: string; source: string; url: string | null; impact: string; sentiment: number; kind: string }[];
+  news?: { time: string; title: string; source: string; url: string | null; impact: string; sentiment: number; kind: string; meaning?: string | null }[];
 }
 const IMPACT: Record<string, number> = { high: 0, medium: 1, low: 2 };
 const COMP: Record<string, string> = { macro: "Makro", micro: "Fundamenti tvrtke / coina", news: "Ton vijesti", cot: "COT pozicioniranje" };
@@ -56,7 +57,7 @@ export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void 
           {news.length ? news.map((n, i) => (
             <div key={i} className="row" style={{ gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border)", alignItems: "flex-start" }}>
               <span className="mono dim small" style={{ width: 92, flexShrink: 0 }}>{new Date(n.time).toLocaleDateString("hr-HR")} {hhmm(n.time)}</span>
-              <span className="grow">{n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title} <span className="dim small">· {n.source}</span></span>
+              <span className="grow">{n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title} <span className="dim small">· {n.source}</span><Meaning text={n.meaning} /></span>
               <span className={`tag ${n.impact === "high" ? "red" : n.impact === "medium" ? "amber" : ""}`}>{n.impact === "high" ? "važno" : n.impact === "medium" ? "srednje" : "nisko"}</span>
               <span className={`tag ${n.sentiment > 0 ? "green" : n.sentiment < 0 ? "red" : ""}`}>{n.sentiment > 0 ? "za rast" : n.sentiment < 0 ? "za pad" : "neutralno"}</span>
             </div>

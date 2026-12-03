@@ -5,6 +5,7 @@ import { SymbolSearch } from "../components/SymbolSearch";
 import { REC_LABEL, REC_TAG } from "./NewsDesk";
 import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER, post, upload } from "../lib/api";
+import { Meaning } from "../components/Meaning";
 
 interface Ev {
   t0: string; kind: string; all: string[]; car: Record<string, number | null>; rv_pre: number | null; rv_post: number | null; vr: number | null;
@@ -222,7 +223,7 @@ function ExplainPanel() {
   );
 }
 
-interface FaNews { id: number; time: string; title: string; summary: string | null; source: string; url: string | null; kind: string; impact: string; sentiment: number; is_demo: boolean }
+interface FaNews { id: number; time: string; title: string; summary: string | null; source: string; url: string | null; kind: string; impact: string; sentiment: number; is_demo: boolean; meaning?: string | null }
 interface FaSym {
   symbol: string; name: string; asset_class: string; price: number | null; change_1d: number | null; is_demo: boolean;
   components: { macro: number | null; micro: number | null; news: number | null; cot?: number | null }; weights: Record<string, number>;
@@ -295,6 +296,7 @@ function SymbolFA({ symbol }: { symbol: string }) {
                   <span className="dim small mono" style={{ whiteSpace: "nowrap" }}>{new Date(n.time).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
                 <div className="dim small">{n.source}{n.impact === "high" ? " · visok utjecaj" : ""}{n.is_demo ? " · DEMO" : ""} · ton {n.sentiment > 0 ? "pozitivan" : n.sentiment < 0 ? "negativan" : "neutralan"}</div>
+                <Meaning text={n.meaning} />
                 {open === n.id ? (
                   <div style={{ marginTop: 8 }}>
                     <div className="small" style={{ whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{n.summary || "Izvor nije dao sažetak."}</div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { positionOutcome } from "./ChartScreen";
+import { positionOutcome } from "../lib/drawing";
 
 const c = (time: number, low: number, high: number) => ({ time, open: (low + high) / 2, high, low, close: (low + high) / 2 });
 

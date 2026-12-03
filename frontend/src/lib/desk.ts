@@ -25,7 +25,7 @@ export interface Position {
   risk_fraction: number; risk_amount: number; stop_distance: number; stop_pips: number | null; size: number | null; size_unit: string;
   rr: number | null; actual_risk_amount: number | null; message: string;
 }
-export interface NewsRow { time: string; title: string; source: string; url: string | null; kind: string; impact: string; stance: string }
+export interface NewsRow { time: string; title: string; source: string; url: string | null; kind: string; impact: string; stance: string; meaning?: string | null }
 export interface Analysis {
   symbol: string; name: string; asset_class: string; currency: string; price: number | null; change_1d: number | null; as_of: string | null;
   is_demo: boolean; source: string; status: string; summary: { tone: string; text: string };

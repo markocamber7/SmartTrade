@@ -170,6 +170,14 @@ export default function Overview() {
         lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
         now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
       />
+      <Panel title="Jezgra" style={{ marginBottom: 16 }} sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
+        <div style={{ padding: "4px 8px 8px" }}>
+          <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
+        </div>
+        <div className="dim small" style={{ padding: "0 16px 12px" }}>
+          Točkice teku samo po linijama koje danas imaju stvarne događaje. Brojke su iz baze; izvori bez ključa pišu „nema ključa“.
+        </div>
+      </Panel>
       <FirstSteps />
       <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
         <div className="kpis">
@@ -236,36 +244,27 @@ export default function Overview() {
             <Link className="btn" to={`/chart?s=${sym}&tf=M5`}>Otvori chart</Link>
           </div>
         </Panel>
-        <Panel title="Jezgra" sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
-          <div style={{ padding: "4px 8px 8px" }}>
-            <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
-          </div>
-          <div className="dim small" style={{ padding: "0 16px 12px" }}>
-            Točkice teku samo po linijama koje danas imaju stvarne događaje. Brojke su iz baze; izvori bez ključa pišu „nema ključa“.
-          </div>
+        <Panel title="Kontekst tržišta" sub="smjer prema najbližoj likvidnosti po timeframeu + fundamentalni rezultat">
+          <table className="t">
+            <thead>
+              <tr><th>Instrument</th><th className="n">Cijena</th><th className="n">1 d</th><th className="n">W</th><th className="n">D</th><th className="n">H4</th><th className="n">H1</th><th className="n">Fundamenti</th><th /></tr>
+            </thead>
+            <tbody>
+              {(ov?.contexts ?? []).map((c) => (
+                <tr key={c.symbol}>
+                  <td><Link to={`/trzista/${c.symbol}`} style={{ color: "var(--text)" }}>{c.name}</Link> <span className="dim mono small">{c.symbol}</span></td>
+                  <td className="n">{fmtPrice(c.price)}</td>
+                  <td className={`n ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</td>
+                  {(["W", "D", "H4", "H1"] as const).map((tf) => <td className="n" key={tf}><Arrow d={c.bias[tf]} /></td>)}
+                  <td className="n">{c.fund === null ? <span className="dim">nema podataka</span> : <span className={c.fund > 0 ? "up" : c.fund < 0 ? "down" : ""}>{c.fund > 0 ? "+" : ""}{c.fund}</span>}</td>
+                  <td className="n"><DemoTag show={c.is_demo} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!ov ? <div className="nodata">Učitavanje…</div> : null}
         </Panel>
       </div>
-
-      <Panel title="Kontekst tržišta" sub="smjer prema najbližoj likvidnosti po timeframeu + fundamentalni rezultat" style={{ marginTop: 16 }}>
-        <table className="t">
-          <thead>
-            <tr><th>Instrument</th><th className="n">Cijena</th><th className="n">1 d</th><th className="n">W</th><th className="n">D</th><th className="n">H4</th><th className="n">H1</th><th className="n">Fundamenti</th><th /></tr>
-          </thead>
-          <tbody>
-            {(ov?.contexts ?? []).map((c) => (
-              <tr key={c.symbol}>
-                <td><Link to={`/trzista/${c.symbol}`} style={{ color: "var(--text)" }}>{c.name}</Link> <span className="dim mono small">{c.symbol}</span></td>
-                <td className="n">{fmtPrice(c.price)}</td>
-                <td className={`n ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</td>
-                {(["W", "D", "H4", "H1"] as const).map((tf) => <td className="n" key={tf}><Arrow d={c.bias[tf]} /></td>)}
-                <td className="n">{c.fund === null ? <span className="dim">nema podataka</span> : <span className={c.fund > 0 ? "up" : c.fund < 0 ? "down" : ""}>{c.fund > 0 ? "+" : ""}{c.fund}</span>}</td>
-                <td className="n"><DemoTag show={c.is_demo} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!ov ? <div className="nodata">Učitavanje…</div> : null}
-      </Panel>
     </>
   );
 }

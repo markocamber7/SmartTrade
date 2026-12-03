@@ -6,71 +6,32 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { DemoTag, Panel, Unverified } from "../components/Shell";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { api, post } from "../lib/api";
 import { type Analysis, type ChartData } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
+import { ALARMABLE, hitDrawing, paintDrawing, STEP, TOOLS, type DrawView, type Drawing, type Pt, type Tool } from "../lib/drawing";
 import { ema, hasVolume, rsi, vwap } from "../lib/indicators";
 
-const TFS = ["M5", "M15", "H1", "H4", "D", "W"] as const;
+const TFS = ["M1", "M5", "M15", "M30", "H1", "H2", "H4", "D", "W", "MN"] as const;
 type Layer = "fvg" | "liq" | "sweep" | "sessions" | "signals";
 const LAYERS: { key: Layer; label: string }[] = [
   { key: "fvg", label: "FVG zone" }, { key: "liq", label: "Likvidnost" }, { key: "sweep", label: "Sweep i CISD" },
   { key: "sessions", label: "Sesije" }, { key: "signals", label: "Signali" },
 ];
-type Tool = "pointer" | "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "measure" | "note" | "trade" | "alarm" | "erase";
-const TOOLS: { key: Tool; label: string; icon: string; key2?: string }[] = [
-  { key: "pointer", label: "Pokazivač (Esc)", icon: "M5 3l14 8-6 2-2 6z" },
-  { key: "line", label: "Trend linija (T)", icon: "M4 20L20 4", key2: "t" },
-  { key: "ray", label: "Zraka: linija produžena udesno (Z)", icon: "M4 18L14 8M14 8l6-6M4 18h0", key2: "z" },
-  { key: "hline", label: "Horizontalna linija (H)", icon: "M3 12h18", key2: "h" },
-  { key: "rect", label: "Pravokutnik / zona (R)", icon: "M4 7h16v10H4z", key2: "r" },
-  { key: "fib", label: "Fibonacci povlačenje (F)", icon: "M3 5h18M3 9h18M3 13h18M3 19h18", key2: "f" },
-  { key: "long", label: "Long pozicija: ulaz → stop → cilj (L)", icon: "M4 14h16M4 14V5h16v9M4 14v5h16v-5", key2: "l" },
-  { key: "short", label: "Short pozicija: ulaz → stop → cilj (S)", icon: "M4 10h16M4 10V5h16v5M4 10v9h16v-9", key2: "s" },
-  { key: "measure", label: "Mjerenje (M)", icon: "M4 20L20 4M8 20H4v-4M16 4h4v4", key2: "m" },
-  { key: "note", label: "Bilješka (N)", icon: "M5 5h14M12 5v14", key2: "n" },
-  { key: "trade", label: "Spremi trade u ručni backtest (ulaz → stop → cilj)", icon: "M4 12h16M4 6h16M4 18h16M12 3v18" },
-  { key: "alarm", label: "Alarm: klikni liniju ili zonu, dobiješ push kad je cijena probije (A)", icon: "M6 17h12l-2-3v-4a4 4 0 00-8 0v4zM10 20h4", key2: "a" },
-  { key: "erase", label: "Gumica: klikni crtež da ga obrišeš (E)", icon: "M7 20h10M5 14l7-9 7 7-6 8H8z", key2: "e" },
-];
-const STEP: Partial<Record<Tool, string[]>> = {
-  line: ["početak", "kraj"], ray: ["početak", "smjer"], rect: ["prvi kut", "suprotni kut"], fib: ["početak poteza (1)", "kraj poteza (0)"],
-  measure: ["početak", "kraj"], long: ["ULAZ", "STOP (ispod)", "CILJ (iznad, desni rub)"], short: ["ULAZ", "STOP (iznad)", "CILJ (ispod, desni rub)"],
-  trade: ["ULAZ", "STOP", "CILJ"], hline: ["cijenu"], note: ["mjesto bilješke"],
-};
-const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
-interface Pt { time: number; price: number }
-interface Drawing { id?: string; type: "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "note"; p1: Pt; p2?: Pt; p3?: Pt; text?: string; alert?: boolean; alerted_at?: string; alerted_price?: number; rearm?: boolean }
-const ALARMABLE = new Set(["hline", "line", "ray", "rect"]);
 type Ind = "ema20" | "ema50" | "ema200" | "vwap" | "rsi" | "vol";
 const INDS: { key: Ind; label: string; color: string }[] = [
   { key: "ema20", label: "EMA 20", color: "#4F8FD6" }, { key: "ema50", label: "EMA 50", color: "#B48CF0" }, { key: "ema200", label: "EMA 200", color: "#E9ECEF" },
   { key: "vwap", label: "VWAP", color: "#E9A94A" }, { key: "rsi", label: "RSI 14", color: "#6EE7A0" }, { key: "vol", label: "Volumen", color: "#8A93A1" },
 ];
-type Candle = { time: number; open: number; high: number; low: number; close: number };
-
-/** Did price reach the target or the stop first after the entry candle? Stop wins when both are inside one candle. */
-export function positionOutcome(d: Drawing, candles: Candle[]): { kind: "cilj" | "stop" | "otvoreno"; time?: number } {
-  if (!d.p2 || !d.p3) return { kind: "otvoreno" };
-  const dir = d.type === "long" ? 1 : -1;
-  for (const c of candles) {
-    if (c.time <= d.p1.time) continue;
-    const hitS = dir > 0 ? c.low <= d.p2.price : c.high >= d.p2.price;
-    const hitT = dir > 0 ? c.high >= d.p3.price : c.low <= d.p3.price;
-    if (hitS) return { kind: "stop", time: c.time };
-    if (hitT) return { kind: "cilj", time: c.time };
-  }
-  return { kind: "otvoreno" };
-}
-
 const EXPLAIN: Record<string, (m: { price: number; dir?: number }) => string> = {
   S: (m) => `Sweep: svijeća je fitiljem probila ${m.dir && m.dir > 0 ? "low" : "high"} prethodne svijeće (${fmtPrice(m.price)}), a tijelo je ostalo unutra — uzeta likvidnost.`,
   C: (m) => `CISD: kasnije zatvaranje tijelom iza suprotne strane svijeće prije sweepa (${fmtPrice(m.price)}) — promjena smjera isporuke.`,
   C1: (m) => `C1: prva svijeća koja ulazi u zadnju otvorenu FVG zonu (${fmtPrice(m.price)}). Odavde se traži sweep + CISD na nižem TF-u.`,
 };
 
-export default function ChartScreen() {
+function ChartScreen() {
   const [sp, setSp] = useSearchParams();
   const symbol = (sp.get("s") ?? "EURUSD").toUpperCase();
   const tf = (sp.get("tf") ?? "M15").toUpperCase() as (typeof TFS)[number];
@@ -116,7 +77,12 @@ export default function ChartScreen() {
   useEffect(() => setDrawings(dr?.data ?? []), [dr]);
   useEffect(() => { setReplay(null); setPend([]); setMeasure(null); }, [symbol, tf, source]);
 
-  const all = useMemo(() => data?.candles ?? [], [data]);
+  // sorted, unique times: the chart library throws on anything else, which used to take the whole screen down
+  const all = useMemo(() => {
+    const m = new Map<number, NonNullable<typeof data>["candles"][number]>();
+    for (const c of data?.candles ?? []) if (Number.isFinite(c.time) && Number.isFinite(c.close)) m.set(c.time, c);
+    return [...m.values()].sort((a, b) => a.time - b.time);
+  }, [data]);
   const candles = useMemo(() => (replay === null ? all : all.slice(0, replay + 1)), [all, replay]);
   const lastT = candles.length ? candles[candles.length - 1].time : 0;
 
@@ -159,19 +125,19 @@ export default function ChartScreen() {
     linesRef.current.forEach((l) => s.removePriceLine(l));
     linesRef.current = [];
     if (data && layers.liq) {
-      for (const [k, v] of Object.entries(data.levels)) {
+      for (const [k, v] of Object.entries(data.levels ?? {})) {
         linesRef.current.push(s.createPriceLine({ price: v, color: "#E9A94A", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: k }));
       }
     }
     if (data && layers.signals) {
-      for (const l of data.lines) {
+      for (const l of data.lines ?? []) {
         const col = l.label === "Stop" ? "#FB7185" : l.label === "Cilj" ? "#6EE7A0" : "#E9ECEF";
         linesRef.current.push(s.createPriceLine({ price: l.price, color: col, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: l.label }));
       }
     }
     const marks: SeriesMarker<Time>[] = [];
     if (data && layers.sweep) {
-      for (const m of data.marks) {
+      for (const m of data.marks ?? []) {
         if (m.time > lastT) continue;
         const up = (m.dir ?? 1) > 0;
         marks.push({
@@ -274,6 +240,10 @@ export default function ChartScreen() {
   useEffect(() => {
     let raf = 0;
     const draw = () => {
+      raf = requestAnimationFrame(draw);
+      try { paintAll(); } catch (e) { if (import.meta.env.DEV) console.warn("overlay", e); }
+    };
+    const paintAll = () => {
       const cv = overlay.current;
       const b = box.current;
       if (cv && b) {
@@ -286,7 +256,7 @@ export default function ChartScreen() {
         ctx.save();
         ctx.beginPath(); ctx.rect(0, 0, right, h - 26); ctx.clip();
         if (data && layers.sessions) {
-          for (const s of data.sessions) {
+          for (const s of data.sessions ?? []) {
             if (s.from > lastT) continue;
             const x0 = xOf(s.from), x1 = xOf(Math.min(s.to, lastT));
             if (x0 === null || x1 === null) continue;
@@ -296,7 +266,7 @@ export default function ChartScreen() {
           }
         }
         if (data && layers.fvg) {
-          for (const z of data.fvgs) {
+          for (const z of data.fvgs ?? []) {
             if (z.from > lastT) continue;
             const x0 = xOf(z.from), y0 = yOf(z.top), y1 = yOf(z.bottom);
             if (x0 === null || y0 === null || y1 === null) continue;
@@ -306,63 +276,8 @@ export default function ChartScreen() {
           }
         }
         const hov = hoverRef.current;
-        const paint = (d: Drawing, ghost: boolean) => {
-          const x1 = xOf(d.p1.time), y1 = yOf(d.p1.price);
-          if (x1 === null || y1 === null) return;
-          ctx.globalAlpha = ghost ? 0.6 : 1;
-          ctx.strokeStyle = "#E9A94A"; ctx.fillStyle = "#E9A94A"; ctx.lineWidth = 1.2; ctx.font = "10px JetBrains Mono";
-          if (d.type === "hline") { ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(right, y1); ctx.stroke(); ctx.fillText(fmtPrice(d.p1.price), 4, y1 - 3); }
-          if (d.type === "note") { ctx.font = "11px Inter"; ctx.fillText(`✎ ${d.text ?? ""}`, x1 + 4, y1); }
-          const x2 = d.p2 ? xOf(d.p2.time) : null, y2 = d.p2 ? yOf(d.p2.price) : null;
-          if (d.p2 && x2 !== null && y2 !== null) {
-            if (d.type === "line" || d.type === "ray") {
-              let ex: number = x2, ey: number = y2;
-              if (d.type === "ray" && x2 !== x1) { ex = x2 > x1 ? right : 0; ey = y1 + ((y2 - y1) * (ex - x1)) / (x2 - x1); }
-              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
-              const dp = d.p2.price - d.p1.price;
-              ctx.fillText(`${dp >= 0 ? "+" : ""}${((dp / d.p1.price) * 100).toFixed(2)} %`, x2 + 4, y2 - 4);
-            } else if (d.type === "rect") {
-              ctx.fillStyle = "rgba(233,169,74,.08)"; ctx.fillRect(x1, y1, x2 - x1, y2 - y1); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
-              ctx.fillStyle = "#E9A94A"; ctx.fillText(`${fmtPrice(Math.max(d.p1.price, d.p2.price))} – ${fmtPrice(Math.min(d.p1.price, d.p2.price))}`, Math.min(x1, x2) + 4, Math.min(y1, y2) + 11);
-            } else if (d.type === "fib") {
-              const xa = Math.min(x1, x2), xb = Math.max(x1, x2, xa + 40);
-              for (const lv of FIB) {
-                const pr = d.p2.price - (d.p2.price - d.p1.price) * lv;
-                const yy = yOf(pr);
-                if (yy === null) continue;
-                ctx.strokeStyle = lv === 0.5 || lv === 0.618 ? "#E9A94A" : "rgba(180,188,200,.55)";
-                ctx.beginPath(); ctx.moveTo(xa, yy); ctx.lineTo(xb, yy); ctx.stroke();
-                ctx.fillStyle = ctx.strokeStyle; ctx.fillText(`${lv} · ${fmtPrice(pr)}`, xb + 4, yy + 3);
-              }
-              ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(180,188,200,.4)"; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-            } else if ((d.type === "long" || d.type === "short")) {
-              const p3 = d.p3 ?? (hov ? { time: Math.max(hov.time, d.p1.time), price: hov.price } : null);
-              const xr = p3 ? xOf(p3.time) : null;
-              const x3 = Math.max(xr ?? x1 + 80, x1 + 40);
-              const risk = Math.abs(d.p1.price - d.p2.price);
-              ctx.fillStyle = "rgba(251,113,133,.22)"; ctx.fillRect(x1, Math.min(y1, y2), x3 - x1, Math.abs(y2 - y1));
-              ctx.fillStyle = "#FB7185"; ctx.fillText(`Stop ${fmtPrice(d.p2.price)} · ${((risk / d.p1.price) * 100).toFixed(2)} %`, x1 + 4, d.type === "long" ? y2 - 4 : y2 + 12);
-              if (p3) {
-                const y3 = yOf(p3.price);
-                if (y3 !== null) {
-                  const rew = (p3.price - d.p1.price) * (d.type === "long" ? 1 : -1);
-                  ctx.fillStyle = "rgba(110,231,160,.18)"; ctx.fillRect(x1, Math.min(y1, y3), x3 - x1, Math.abs(y3 - y1));
-                  ctx.fillStyle = "#6EE7A0";
-                  ctx.fillText(`Cilj ${fmtPrice(p3.price)} · ${((rew / d.p1.price) * 100).toFixed(2)} % · R:R 1:${risk > 0 ? (rew / risk).toFixed(2) : "—"}`, x1 + 4, d.type === "long" ? y3 + 12 : y3 - 4);
-                }
-              }
-              ctx.strokeStyle = "#E9ECEF"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x3, y1); ctx.stroke(); ctx.lineWidth = 1.2;
-              const out = d.p3 ? positionOutcome(d, candles) : null;
-              ctx.fillStyle = "#E9ECEF";
-              ctx.fillText(`${d.type === "long" ? "▲ LONG" : "▼ SHORT"} ${fmtPrice(d.p1.price)}${out ? ` · ${out.kind === "cilj" ? "pogodio cilj" : out.kind === "stop" ? "pogodio stop" : "još otvoreno"}` : ""}`, x1 + 4, d.type === "long" ? y1 - 4 : y1 + 12);
-            }
-          }
-          if (d.alert || d.alerted_at) {
-            ctx.font = "11px Inter"; ctx.fillStyle = d.alert ? "#E9A94A" : "#566070";
-            ctx.fillText(d.alert ? "🔔 alarm" : `🔕 okinuo ${d.alerted_at ? new Date(d.alerted_at).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}`, Math.max(4, Math.min(x1 + 6, right - 120)), y1 - 14);
-          }
-          ctx.globalAlpha = 1;
-        };
+        const view: DrawView = { xOf, yOf, right, candles, hov };
+        const paint = (d: Drawing, ghost: boolean) => paintDrawing(ctx, d, ghost, view);
         for (const d of drawings) paint(d, false);
         // live preview of the drawing being placed
         if (pend.length && hov && tool !== "measure" && tool !== "trade" && tool !== "erase") {
@@ -410,31 +325,13 @@ export default function ChartScreen() {
         }
         ctx.restore();
       }
-      raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, [data, layers, drawings, pend, measure, xOf, yOf, lastT, candles, tf, manual, symbol, tradePts, tool]);
 
   const commit = (d: Drawing) => { const next = [...drawings, { ...d, id: d.id ?? Math.random().toString(36).slice(2, 10) }]; setDrawings(next); saveDr.mutate(next); };
-  const hitTest = (d: Drawing, x: number, y: number): boolean => {
-    const x1 = xOf(d.p1.time), y1 = yOf(d.p1.price);
-    if (x1 === null || y1 === null) return false;
-    if (d.type === "hline") return Math.abs(y - y1) < 6;
-    if (d.type === "note") return Math.abs(y - y1) < 10 && x >= x1 - 6 && x <= x1 + 12 + 7 * (d.text?.length ?? 0);
-    const x2 = d.p2 ? xOf(d.p2.time) : null, y2 = d.p2 ? yOf(d.p2.price) : null;
-    if (x2 === null || y2 === null) return false;
-    if (d.type === "line" || d.type === "ray") {
-      const ex = d.type === "ray" ? (x2 >= x1 ? 1e5 : -1e5) : x2, ey = d.type === "ray" && x2 !== x1 ? y1 + ((y2 - y1) * (ex - x1)) / (x2 - x1) : y2;
-      const dx = ex - x1, dy = ey - y1, L = dx * dx + dy * dy || 1;
-      const k = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L));
-      return Math.hypot(x - (x1 + k * dx), y - (y1 + k * dy)) < 6;
-    }
-    let xb: number = x2, ys: number[] = [y1, y2];
-    if ((d.type === "long" || d.type === "short") && d.p3) { const x3 = xOf(d.p3.time), y3 = yOf(d.p3.price); xb = Math.max(x3 ?? x1 + 40, x1 + 40); if (y3 !== null) ys = [...ys, y3]; }
-    if (d.type === "fib") xb = Math.max(x1, x2, Math.min(x1, x2) + 40) + 90;
-    return x >= Math.min(x1, xb) - 4 && x <= Math.max(x1, xb) + 4 && y >= Math.min(...ys) - 4 && y <= Math.max(...ys) + 4;
-  };
+  const hitTest = (d: Drawing, x: number, y: number) => hitDrawing(d, x, y, { xOf, yOf, right: (box.current?.clientWidth ?? 0) - 60, candles, hov: null });
 
   const onMove = (e: React.MouseEvent) => {
     if (tool === "pointer") return;
@@ -677,4 +574,10 @@ export default function ChartScreen() {
       </div>
     </div>
   );
+}
+
+/** The chart restarts itself after a crash instead of going dark. */
+export default function ChartPage() {
+  const [sp] = useSearchParams();
+  return <ErrorBoundary key={`${sp.get("s")}-${sp.get("tf")}`} name="chart" autoRetry><ChartScreen /></ErrorBoundary>;
 }

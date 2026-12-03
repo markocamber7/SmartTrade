@@ -101,6 +101,7 @@ def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session
                     "source": n["source"],
                     "url": n["url"],
                     "sentiment": n["sentiment"],
+                    "meaning": n.get("meaning"),
                 }
             )
     log.sort(key=lambda x: x["time"], reverse=True)

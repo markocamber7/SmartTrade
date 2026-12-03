@@ -7,6 +7,7 @@ import { ASSET_TABS, hhmm, pct, useWatchlist, type Analysis } from "../lib/desk"
 import { RecPanel, type Assess } from "./NewsDesk";
 import { ToolsPanel } from "../components/Tools";
 import { fmtPct, fmtPrice } from "../lib/format";
+import { Meaning } from "../components/Meaning";
 
 const LEVEL_POS: Record<string, number> = { Nizak: 16, Srednji: 50, Visok: 84 };
 const TF_LABEL: Record<string, string> = { W: "Tjedni (W)", D: "Dnevni (D)", H4: "H4", H1: "H1" };
@@ -161,7 +162,7 @@ function Detail({ symbol }: { symbol: string }) {
               {a.news.map((n, i) => (
                 <tr key={i}>
                   <td className="mono dim" style={{ width: 60 }}>{hhmm(n.time)}</td>
-                  <td style={{ whiteSpace: "normal" }}>{n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title}</td>
+                  <td style={{ whiteSpace: "normal" }}>{n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title}<Meaning text={n.meaning} /></td>
                   <td className="n"><span className="tag">{n.source}</span></td>
                   <td className="n"><span className={`tag ${n.impact === "high" ? "red" : n.impact === "medium" ? "amber" : ""}`}>{n.impact === "high" ? "visok" : n.impact === "medium" ? "srednji" : "nizak"}</span></td>
                   <td className="n"><span className="tag">{n.stance}</span></td>

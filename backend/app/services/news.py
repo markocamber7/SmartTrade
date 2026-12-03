@@ -243,7 +243,7 @@ def refresh_news_and_notify(db: Session) -> dict:
         try:
             got = p.fetch()
             fetched.extend(got)
-            status[p.name] = f"ok ({len(got)})"
+            status[p.name] = getattr(p, "status_note", None) or f"ok ({len(got)})"
             for src, st in (getattr(p, "feed_status", None) or {}).items():
                 status[f"rss:{src}"] = st
         except ProviderUnavailable as exc:

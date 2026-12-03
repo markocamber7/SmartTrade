@@ -369,11 +369,21 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
     if bench.is_demo or not bench.candles:
         why.append("S&P 500 (SPY) nema stvarnu cijenu: usporedba s indeksom se ne računa, mjeri se samo smjer.")
     why.append("Ishodi se mjere nakon 1, 5 i 20 dana, pa prvi rezultati dolaze tek nakon prvog dana praćenja.")
+    col = N.collection(db)
+    if col["real"] and not col["by_rec"].get("KUPI") and not col["by_rec"].get("PRODAJ"):
+        why.append(
+            "Sve dosadašnje preporuke su DRŽI ili NEMA (premalo izvora: kalendar, FRED, vijesti). Zato tablica KUPI / "
+            "PRODAJ čeka, a mjeri se „smjer ocjene“ ispod."
+        )
+    if not col["total"]:
+        why.append("Radnik još nije zabilježio nijednu preporuku (pokreće se svaki sat; provjeri Zdravlje sustava).")
     return {
         "mine": mine,
         "why_empty": why,
         "bench_real": not bench.is_demo and bool(bench.candles),
         "puls": N.evaluate(db),
+        "lean": N.evaluate_lean(db),
+        "collection": col,
         "prilike": N.evaluate(db, ("PRILIKA",)),
         "signals": {
             "n": len(rs),

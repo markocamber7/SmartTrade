@@ -167,6 +167,8 @@ def _news(db: Session, inst: Instrument, limit: int = 8) -> list[dict]:
 
     rows = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc()).limit(500)).all()
     out = []
+    from app.services.news_desk import explain as _explain  # local: news_desk imports this module
+
     for n in rows:
         text = f"{n.title} {n.summary or ''}"
         if not is_linked(n.symbols, n.kind, n.impact, text, inst.symbol, inst.asset_class, inst.name):
@@ -185,6 +187,7 @@ def _news(db: Session, inst: Instrument, limit: int = 8) -> list[dict]:
                 "impact": n.impact,
                 "stance": stance,
                 "base": base,
+                "meaning": _explain(n.title, n.summary or "", inst.asset_class, inst.symbol),
             }
         )
         if len(out) >= limit:

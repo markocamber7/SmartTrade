@@ -5,6 +5,7 @@ import { CongressPanel } from "../components/Tools";
 import { api, post } from "../lib/api";
 import { hhmm } from "../lib/desk";
 import { fmtPct } from "../lib/format";
+import { Meaning } from "../components/Meaning";
 
 export interface Assess {
   symbol: string; name: string; asset_class: string; price: number | null; change_1d: number | null; is_demo: boolean;
@@ -23,7 +24,7 @@ interface Desk {
   symbol: string; selected: Assess; label: Record<string, string>; cards: Assess[];
   modules: { key: string; label: string; value: string; state: string }[];
   radar: { axis: string; v: number | null }[];
-  log: { time: string; symbol: string; title: string; source: string; url: string | null; sentiment: number }[];
+  log: { time: string; symbol: string; title: string; source: string; url: string | null; sentiment: number; meaning?: string | null }[];
   stats: Stats; note: string;
 }
 
@@ -198,6 +199,7 @@ export function PulsSection({ symbol }: { symbol: string }) {
               <div key={i} style={{ padding: "4px 0", borderBottom: "1px solid var(--border)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 <span className="dim">{hhmm(e.time)}</span> <b style={{ color: e.sentiment > 0 ? "var(--green)" : e.sentiment < 0 ? "var(--red)" : "var(--blue)" }}>{e.symbol}</b>{" "}
                 {e.url ? <a href={e.url} target="_blank" rel="noreferrer noopener" className="muted">{e.title}</a> : <span className="muted">{e.title}</span>} <span className="dim">· {e.source}</span>
+                {e.meaning ? <div style={{ whiteSpace: "normal" }}><Meaning text={e.meaning} /></div> : null}
               </div>
             ))}
             {d && !d.log.length ? <div className="nodata">nema podataka — izvori vijesti nisu vratili stavke</div> : null}

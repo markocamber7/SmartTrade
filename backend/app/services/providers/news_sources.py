@@ -144,13 +144,37 @@ class ForexFactoryCalendarProvider(NewsProvider):
     def __init__(self, client: httpx.Client | None = None) -> None:
         self.client = client or httpx.Client(timeout=10, headers={"User-Agent": "SmartTrade/0.1"})
 
+    MIN_GAP_S = 3 * 3600  # the file changes about once a week; the source answers 429 to frequent readers
+    BACKOFF_S = 2 * 3600
+    status_note: str | None = None
+
     def fetch(self) -> list[NewsDTO]:
+        import time
+
+        from app.core import state
+
+        st = state.get("ff_calendar") or {}
+        now = time.time()
+        last_ok = st.get("ok_at")
+        when = datetime.fromtimestamp(float(last_ok), UTC).astimezone().strftime("%d.%m. %H:%M") if last_ok else None
+        if now < float(st.get("pause_until", 0)) or (last_ok and now - float(last_ok) < self.MIN_GAP_S):
+            # events already in the database stay; reading again would only get us blocked
+            self.status_note = f"ok · zadnje čitanje {when}" if when else "čeka (izvor ograničava čitanje)"
+            return []
         try:
             r = self.client.get(self.url)
+            if r.status_code == 429:
+                state.put("ff_calendar", {**st, "pause_until": now + self.BACKOFF_S})
+                if last_ok:
+                    self.status_note = f"ok · izvor traži pauzu (429), kalendar od {when} ostaje"
+                    return []
+                raise ProviderUnavailable("calendar: izvor ograničava čitanje (429), novi pokušaj za 2 h")
             r.raise_for_status()
             rows = r.json()
         except (httpx.HTTPError, ValueError) as exc:
             raise ProviderUnavailable(f"calendar: {exc}") from exc
+        state.put("ff_calendar", {"ok_at": now, "pause_until": 0})
+        self.status_note = None
         out = []
         for row in rows:
             impact = {"High": "high", "Medium": "medium"}.get(row.get("impact", ""), "low")
