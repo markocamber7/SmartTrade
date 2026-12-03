@@ -40,6 +40,9 @@ def signals(limit: int = 50, user: User = Depends(current_user), db: Session = D
         "items": [
             {
                 "id": r.id,
+                "strategy": r.strategy,
+                "strategy_id": r.strategy_id,
+                "mine": r.user_id is not None,
                 "symbol": r.symbol,
                 "direction": r.direction,
                 "phase": r.phase,

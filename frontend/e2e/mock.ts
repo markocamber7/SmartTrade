@@ -52,6 +52,10 @@ const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
 export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
 
 const ROUTES: Record<string, unknown> = {
+  "/api/trading/signals": { items: [
+    { id: 11, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
+    { id: 12, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },
+  ] },
   "/api/search": { items: [{ symbol: "US500", name: "S&P 500", asset_class: "index", in_watchlist: true }, { symbol: "SPY", name: "SPDR S&P 500 ETF", asset_class: "etf", in_watchlist: false }] },
   "/api/desk/accuracy": {
     puls: { n_recs: 0, n_demo: 12, verdict: "", edge: null, horizons: {} }, prilike: { n_recs: 0, n_demo: 4, verdict: "", edge: null, horizons: {} },

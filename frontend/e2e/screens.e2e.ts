@@ -108,3 +108,15 @@ test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async
   await expect(page.getByTestId("mine")).toContainText("Donchian BTC");
   await expect(page.getByText("12 DEMO preporuka se ne broji")).toBeVisible();
 });
+
+test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("current-strategy")).toContainText("Donchian BTC");
+  await expect(page.getByTestId("current-strategy")).toContainText("5/30");
+  const h = page.getByTestId("signal-history");
+  await expect(h).toContainText("+1.80 R");
+  await page.getByRole("button", { name: "Moji", exact: true }).click();
+  await expect(h).not.toContainText("EURUSD");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

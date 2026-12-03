@@ -291,3 +291,20 @@ Izbornik je podijeljen tako da svaki ekran ima jednu jasnu svrhu:
 Uklonjeno: stari Laboratorij (samo animacija), Krivulje kapitala, Strategije. Stari linkovi i push obavijesti preusmjeravaju na nove ekrane (`/puls` → Signali, `/krivulje` → Moj laboratorij, `/makro` → Vijesti i makro, `/strategije` i `/trading` → Moje strategije).
 
 **Zašto je Točnost bila prazna:** bez `TWELVEDATA_API_KEY` dionice i ETF-ovi su DEMO, pa se njihove preporuke (ispravno) ne broje. Uz to se uspoređivalo s DEMO cijenom SPY-a, što je bio pravi bug: sad se usporedba s S&P 500 radi samo kad je SPY stvarna cijena, inače se mjeri samo je li smjer bio točan. Ekran sad piše zašto je nešto prazno i prikazuje forward test tvojih strategija.
+
+### Alati za crtanje na Chartu
+
+Lijevo od charta (tipka u zagradi bira alat, Esc odustaje, Ctrl+Z poništava zadnji crtež):
+
+- **Trend linija (T)** i **Zraka (Z)**, linija produžena udesno; uz kraj piše promjena u %.
+- **Horizontalna linija (H)** i **Pravokutnik / zona (R)**, uz raspon cijena.
+- **Fibonacci (F)**: klikni početak pa kraj poteza; razine 0 · 0,236 · 0,382 · 0,5 · 0,618 · 0,786 · 1.
+- **Long (L) / Short (S) pozicija**: klikni ulaz, stop pa cilj (cilj određuje i desni rub). Pokazuje stop i cilj u %, R:R i je li cijena nakon ulaza prvo pogodila cilj ili stop. Ako su oba u istoj svijeći, računa se stop.
+- **Mjerenje (M)**, **Bilješka (N)** i **Gumica (E)**, koja briše crtež na koji klikneš.
+- **Magnet** lijepi točku na open/high/low/close svijeće. Dok crtaš, oblik se vidi uživo.
+- Crteži se spremaju po korisniku i elementu. Element biraš tražilicom.
+- Alat „Spremi trade u ručni backtest“ ostaje za tradeove na suho.
+
+### Pregled
+
+Pregled sad ima **Trenutnu strategiju** (aktivna ili zadnja: backtest, forward test X/30, sljedeći korak) i **Povijest signala** (zadnjih 100: tvoje strategije i zajednička, s fazom i rezultatom u R, filter Svi / Moji / Zajednički). Klik na red otvara Signale za taj element.

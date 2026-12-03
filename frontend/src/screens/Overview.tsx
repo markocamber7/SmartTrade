@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Orb } from "../components/Orb";
 import { DemoTag, MiniCandles, PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
@@ -9,6 +10,93 @@ import { fmtPrice, fmtPct } from "../lib/format";
 interface Live { status: string; is_demo: boolean; candles: { time: number; open: number; high: number; low: number; close: number }[]; phase?: string }
 
 const PHASE: Record<string, string> = { zone_touched: "zona dodirnuta", trigger: "sweep / okidač", order_ready: "nalog spreman", filled: "u tradeu" };
+
+interface Strat {
+  id: number; name: string; status: string; symbols: string[]; tf?: string; backtest_status: string; oos: { n: number; mean_r: number | null; p: number } | null; oos_pass: boolean | null;
+  forward: { closed: number; mean_r: number | null; p: number; criteria_met: boolean };
+}
+interface Sig { id: number; strategy: string; strategy_id: number | null; mine: boolean; symbol: string; direction: string; phase: string; entry: number | null; stop: number | null; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; created_at: string }
+const SPHASE: Record<string, string> = { ...PHASE, closed: "zatvoren", expired: "istekao", cancelled: "otkazan", invalid: "poništen" };
+const STATUS: Record<string, string> = { active: "signali uključeni", draft: "skica", paused: "pauzirana", archived: "arhivirana" };
+
+/** The strategy you are working on now: where it is on the path and what to do next. */
+function CurrentStrategy() {
+  const nav = useNavigate();
+  const { data } = useQuery({ queryKey: ["my-strategies"], queryFn: () => api<{ items: Strat[]; unlock: { n: number } }>("/api/strategies") });
+  const items = data?.items ?? [];
+  const cur = items.find((x) => x.status === "active") ?? items[items.length - 1];
+  const need = data?.unlock.n ?? 30;
+  if (!data) return <Panel title="Trenutna strategija"><div className="nodata">Učitavanje…</div></Panel>;
+  if (!cur) {
+    return (
+      <Panel title="Trenutna strategija" sub="još nema">
+        <div className="muted">Još nemaš svoju strategiju. Kreni od tradeova na suho u replayu, iz njih se generira strategija.</div>
+        <button className="btn primary" style={{ marginTop: 12 }} onClick={() => nav("/laboratorij")}>Moj laboratorij →</button>
+      </Panel>
+    );
+  }
+  const fw = cur.forward;
+  const step = cur.backtest_status === "running" ? "Backtest se računa."
+    : !cur.oos ? "Pokreni backtest 70/30."
+    : !cur.oos_pass ? "Out-of-sample ne prolazi: promijeni postavke ili skupi više tradeova."
+    : cur.status !== "active" ? "Backtest prolazi: uključi signale za forward test."
+    : fw.criteria_met ? "Forward test prolazi kriterije. Faza 4 i dalje traži tvoje odobrenje."
+    : `Forward test: čeka se još ${Math.max(0, need - fw.closed)} zatvorenih signala.`;
+  return (
+    <Panel title="Trenutna strategija" sub={STATUS[cur.status] ?? cur.status} right={<Unverified />}>
+      <div data-testid="current-strategy">
+        <div style={{ fontSize: 18 }}>{cur.name}</div>
+        <div className="dim small mono">{[cur.symbols.join(", ") || "tržište nije odabrano", cur.tf].filter(Boolean).join(" · ")}</div>
+        <div className="kv" style={{ marginTop: 10 }}>
+          <span className="k">Backtest (OOS)</span>
+          <span className="v">{cur.backtest_status === "running" ? "računa…" : cur.oos ? <>{cur.oos_pass ? <span className="tag green">prolazi</span> : <span className="tag red">ne prolazi</span>} Ø {cur.oos.mean_r?.toFixed(3) ?? "—"} R · n {cur.oos.n}</> : "—"}</span>
+          <span className="k">Forward test</span>
+          <span className="v">{fw.closed}/{need} zatvoreno{fw.closed ? ` · Ø ${fw.mean_r?.toFixed(2) ?? "—"} R` : ""}</span>
+        </div>
+        <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${Math.min(100, (fw.closed / need) * 100)}%` }} /></div>
+        <div className="summary info" style={{ marginTop: 12, display: "block" }}><b>Sljedeće:</b> {step}</div>
+        <div className="row" style={{ gap: 8, marginTop: 12 }}>
+          <button className="btn primary" onClick={() => nav(`/moje-strategije?id=${cur.id}`)}>Otvori strategiju</button>
+          <button className="btn" onClick={() => nav("/laboratorij")}>Moj laboratorij</button>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+/** Every signal you received: your strategies and the shared one, with outcome. */
+function SignalHistory() {
+  const nav = useNavigate();
+  const [who, setWho] = useState<"all" | "mine" | "shared">("all");
+  const { data, isLoading } = useQuery({ queryKey: ["trading-signals", 100], queryFn: () => api<{ items: Sig[] }>("/api/trading/signals?limit=100"), refetchInterval: 60_000 });
+  const rows = (data?.items ?? []).filter((x) => who === "all" || (who === "mine" ? x.mine : !x.mine));
+  const closed = rows.filter((x) => x.result_r != null);
+  const sumR = closed.reduce((a, x) => a + (x.result_r ?? 0), 0);
+  return (
+    <Panel title="Povijest signala" sub={closed.length ? `${closed.length} zatvorenih · Σ ${sumR >= 0 ? "+" : ""}${sumR.toFixed(2)} R` : "zadnjih 100"} className="qf-scroll"
+      right={<div className="seg">{(["all", "mine", "shared"] as const).map((k) => <button key={k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>{k === "all" ? "Svi" : k === "mine" ? "Moji" : "Zajednički"}</button>)}</div>}>
+      {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">Još nema signala{who === "mine" ? " tvojih strategija (uključi signale u Mojim strategijama)" : ""}.</div> : (
+        <div style={{ maxHeight: 360, overflowY: "auto" }}>
+          <table className="t" data-testid="signal-history">
+            <thead><tr><th>Vrijeme</th><th>Element</th><th>Smjer</th><th>Strategija</th><th>Faza</th><th className="n">Ulaz</th><th className="n">R:R</th><th className="n">Rezultat</th></tr></thead>
+            <tbody>{rows.map((x) => (
+              <tr key={x.id} style={{ cursor: "pointer" }} onClick={() => nav(`/signali?s=${x.symbol}`)}>
+                <td className="mono small">{new Date(x.created_at).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+                <td>{x.symbol} {x.is_demo ? <DemoTag show /> : null}</td>
+                <td className={x.direction === "long" ? "up" : "down"}>{x.direction.toUpperCase()}</td>
+                <td className="small">{x.mine ? x.strategy : <span className="dim">zajednička · {x.strategy}</span>}</td>
+                <td className="small">{SPHASE[x.phase] ?? x.phase}</td>
+                <td className="n">{fmtPrice(x.entry)}</td>
+                <td className="n">{x.rr == null ? "—" : `1:${x.rr.toFixed(1)}`}</td>
+                <td className={`n ${(x.result_r ?? 0) > 0 ? "up" : (x.result_r ?? 0) < 0 ? "down" : ""}`}>{x.result_r == null ? "—" : `${x.result_r > 0 ? "+" : ""}${x.result_r.toFixed(2)} R`}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 function Arrow({ d }: { d: number | null | undefined }) {
   if (d === null || d === undefined) return <span className="dim">—</span>;
@@ -27,13 +115,15 @@ export default function Overview() {
   }));
   const right = (ov?.outputs ?? []).map((o) => ({ label: o.label, value: String(o.today), spark: o.spark, sub: o.sub, active: o.today > 0 }));
   const signalsToday = ov?.outputs.find((o) => o.key === "signals")?.today ?? 0;
+  const { data: mine } = useQuery({ queryKey: ["my-strategies"], queryFn: () => api<{ items: Strat[] }>("/api/strategies") });
+  const curName = (mine?.items.find((x) => x.status === "active") ?? mine?.items[mine.items.length - 1])?.name;
   return (
     <>
       <PageHead
         eyebrow="FOREX · ZLATO · INDEKSI · KRIPTO · DIONICE · MJERENO NA TVOJIM PODACIMA"
         title="Pregled"
         lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
-        now={`strategija u primjeni: Markova v2 · M5 · ${ov?.strategy_status ?? "NEPOTVRĐENO"}`}
+        now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
       />
       <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
         <div className="kpis">
@@ -61,6 +151,11 @@ export default function Overview() {
           </div>
         </div>
       </Panel>
+
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>
+        <CurrentStrategy />
+        <SignalHistory />
+      </div>
 
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>
         <Panel title="Aktivni signal" sub={sym} right={<DemoTag show={!!live?.is_demo} />}>

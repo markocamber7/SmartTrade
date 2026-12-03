@@ -79,3 +79,8 @@ def test_evaluate_direction_without_benchmark(db):
     assert e["n_recs"] == 2 and e["n_demo"] == 1
     assert h1["n"] == 0 and h1["n_direction"] == 2  # no S&P comparison without a real benchmark
     assert h1["hit_direction"] == 0.5 and abs(h1["mean_direction"] - (-0.005)) < 1e-12
+
+
+def test_signal_list_marks_mine(client):
+    items = client.get("/api/trading/signals").json()["items"]
+    assert all({"mine", "strategy", "strategy_id"} <= x.keys() for x in items)
