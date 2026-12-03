@@ -251,6 +251,76 @@ def holding(db: Session, symbol: str) -> dict:
     return prof
 
 
+# ------------------------------------------------------------------ one element
+COST_BY_CLASS = {"crypto": 0.0018, "fx": 0.0002, "forex": 0.0002, "metal": 0.0006, "index": 0.0005}
+
+
+def symbol_report(db: Session, symbol: str) -> dict:
+    """Everything quantitative about ONE element from its daily closes: returns, volatility, drawdown, trend or
+    mean reversion (variance ratio), today's z-score, momentum signal, and two simple out-of-sample rule tests."""
+    from engine import quant as Q
+
+    d = daily_log_prices(db, symbol)
+    if "error" in d:
+        return {"ok": False, "error": d["error"]}
+    s = _norm_index(d["series"]).dropna()
+    lp = s.to_numpy()
+    if len(lp) < 120:
+        return {"ok": False, "error": f"{symbol.upper()}: premalo dnevnih podataka ({len(lp)})"}
+    r = np.diff(lp)
+    cost = COST_BY_CLASS.get(d["asset_class"], 0.001)
+    year = 365 if d["asset_class"] == "crypto" else 252
+
+    def ret(days: int) -> float | None:
+        return float(np.exp(lp[-1] - lp[-1 - days]) - 1) if len(lp) > days else None
+
+    peak = np.maximum.accumulate(lp)
+    dd = np.exp(lp - peak) - 1
+    w = lp[-20:]
+    z_now = float((lp[-1] - w.mean()) / w.std(ddof=1)) if w.std(ddof=1) > 0 else 0.0
+    vr = [Q.variance_ratio(lp, q) for q in (2, 5, 10)]
+    sig = [v for v in vr if v.get("vr") is not None and abs(v.get("z", 0)) > 1.96]
+    if not sig:
+        character = "nasumično hodanje: ni trend ni povrat na sredinu nisu statistički značajni"
+    elif all(v["vr"] > 1 for v in sig):
+        character = "sklono trendu (VR > 1, značajno): pomaci se nastavljaju"
+    elif all(v["vr"] < 1 for v in sig):
+        character = "sklono povratu na sredinu (VR < 1, značajno): pomaci se djelomično vraćaju"
+    else:
+        character = "mješovito: ovisi o horizontu"
+    mom_now = None
+    if len(lp) > 253:
+        mom_now = float(np.exp(lp[-22] - lp[-253]) - 1)
+    hold = PR.holding_profile(lp)
+    return {
+        "ok": True,
+        "symbol": symbol.upper(),
+        "asset_class": d["asset_class"],
+        "source": d["source"],
+        "demo": d["demo"],
+        "from": str(s.index[0].date()),
+        "to": str(s.index[-1].date()),
+        "days": len(lp),
+        "returns": {"1m": ret(21), "3m": ret(63), "1y": ret(year)},
+        "vol_annual": float(r.std(ddof=1) * np.sqrt(year)),
+        "vol_recent": float(r[-60:].std(ddof=1) * np.sqrt(year)),
+        "max_drawdown": float(dd.min()),
+        "drawdown_now": float(dd[-1]),
+        "z20_now": round(z_now, 2),
+        "variance_ratio": vr,
+        "character": character,
+        "autocorr": Q.autocorr(r, 5),
+        "momentum_12_1": mom_now,
+        "momentum_signal": None if mom_now is None else ("gore" if mom_now > 0 else "dolje"),
+        "mean_reversion": Q.mean_reversion_backtest(lp, cost),
+        "ts_momentum": Q.ts_momentum(lp, cost),
+        "holding": hold,
+        "cost_pct": cost * 100,
+        "orderflow": d["asset_class"] == "crypto",
+        "disclaimer": DISCLAIMER,
+    }
+
+
 # ------------------------------------------------------------------ footprint
 def agg_trades(symbol: str, minutes: int = 60, max_requests: int = 25) -> list[dict]:
     """Public Binance aggTrades for the last `minutes` (paged by fromId, polite request cap)."""

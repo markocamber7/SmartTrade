@@ -195,7 +195,7 @@ def run_live_engine(db: Session) -> dict:
                         "TRADING",
                         f"{_prefix(res.is_demo)}{symbol} {arrow}: {PHASE_LABEL.get(phase, phase)}",
                         f"{body} · {_stats_line()}",
-                        url="/trading",
+                        url=f"/signali?s={symbol}",
                         dedup_key=f"trade:{key}:{phase}",
                     )
         # phases 1-2 (before an order exists)
@@ -210,7 +210,7 @@ def run_live_engine(db: Session) -> dict:
                     "TRADING",
                     f"{_prefix(res.is_demo)}{symbol}: zona dodirnuta ({'bullish' if d > 0 else 'bearish'})",
                     f"{z[0] if isinstance(z[0], str) else 'HTF'} FVG {z[2]:.5f}–{z[3]:.5f} · čeka se sweep, SMT i CISD",
-                    url="/trading",
+                    url=f"/signali?s={symbol}",
                     dedup_key=k,
                 )
         for d, st in (state.get("active") or {}).items():
@@ -222,7 +222,7 @@ def run_live_engine(db: Session) -> dict:
                     "TRADING",
                     f"{_prefix(res.is_demo)}{symbol}: sweep likvidnosti",
                     f"Preuzeta razina {st['level']:.5f} · čeka se CISD iznad/ispod {st['cisd']:.5f}",
-                    url="/trading",
+                    url=f"/signali?s={symbol}",
                     dedup_key=k,
                 )
         report[symbol] = {

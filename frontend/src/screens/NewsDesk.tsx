@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
 import { DemoTag, Panel, Unverified } from "../components/Shell";
 import { CongressPanel } from "../components/Tools";
 import { api, post } from "../lib/api";
 import { hhmm } from "../lib/desk";
-import { fmtPct, fmtPrice } from "../lib/format";
+import { fmtPct } from "../lib/format";
 
 export interface Assess {
   symbol: string; name: string; asset_class: string; price: number | null; change_1d: number | null; is_demo: boolean;
@@ -144,50 +143,24 @@ export function RecPanel({ a, history }: { a: Assess; history?: { time: string; 
   );
 }
 
-export default function NewsDesk() {
-  const [sp, setSp] = useSearchParams();
-  const symbol = (sp.get("s") ?? "EURUSD").toUpperCase();
-  const nav = useNavigate();
+/** Puls tržišta for one element (news, macro, micro, COT → KUPI / DRŽI / PRODAJ); lives inside the Signali screen. */
+export function PulsSection({ symbol }: { symbol: string }) {
   const qc = useQueryClient();
-  const { data: d, isLoading } = useQuery({ queryKey: ["news-desk", symbol], queryFn: () => api<Desk>(`/api/news-desk?symbol=${symbol}`), refetchInterval: 120_000 });
+  const { data: d, isLoading, error } = useQuery({ queryKey: ["news-desk", symbol], queryFn: () => api<Desk>(`/api/news-desk?symbol=${symbol}`), refetchInterval: 120_000 });
   const [w, setW] = useState<Record<string, number> | null>(null);
   useEffect(() => { if (d && !w) setW(d.selected.weights); }, [d, w]);
   const saveW = useMutation({ mutationFn: () => api("/api/news-desk/weights", { method: "PUT", body: JSON.stringify(w) }), onSuccess: () => qc.invalidateQueries({ queryKey: ["news-desk"] }) });
   const runNow = useMutation({ mutationFn: () => post("/api/news-desk/run"), onSuccess: () => qc.invalidateQueries({ queryKey: ["news-desk"] }) });
-  const [off, setOff] = useState(0);
   const st = d?.stats;
+  if (error) return <div className="nodata">nema podataka za {symbol}: {(error as Error).message}</div>;
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">PULS TRŽIŠTA · MAKRO · MIKRO · COT · SENTIMENT · BEZ TEHNIKE</div>
-          <h1>Što kupiti, što izbjegavati</h1>
-        </div>
-        <div className="lead">
-          {d?.note ?? "Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži."}
-          <div className="row" style={{ justifyContent: "flex-end", marginTop: 6 }}><button className="btn" onClick={() => runNow.mutate()} disabled={runNow.isPending}>{runNow.isPending ? "Računam…" : "Osvježi ocjene"}</button></div>
-        </div>
+      <div className="row between wrap" style={{ gap: 8, marginBottom: 8 }}>
+        <span className="small muted">{d?.note ?? "Vijesti su javne i cijena ih često već sadrži."}</span>
+        <button className="btn" onClick={() => runNow.mutate()} disabled={runNow.isPending}>{runNow.isPending ? "Računam…" : "Preračunaj sada"}</button>
       </div>
       <Panel title="Puls tržišta · 8 modula → jedna preporuka" sub={d ? d.symbol : ""} right={<span style={{ color: "var(--green)" }}>● {d ? d.modules.filter((m) => m.state !== "nema").length : 0}/8 RADI</span>} bodyClass="">
         <div style={{ padding: "4px 12px 8px" }}>{d ? <Hub d={d} /> : <div className="nodata" style={{ height: 262 }}>{isLoading ? "Učitavanje…" : "nema podataka"}</div>}</div>
-      </Panel>
-      <Panel title="Instrumenti" sub="ocjena vijesti i fundamenata (-2 do +2)" style={{ marginTop: 16 }}
-        right={<span className="row" style={{ gap: 6 }}><button className="btn" onClick={() => setOff(Math.max(0, off - 1))} aria-label="Lijevo">‹</button><button className="btn" onClick={() => setOff(Math.min((d?.cards.length ?? 5) - 5, off + 1))} aria-label="Desno">›</button></span>}>
-        <div className="m2" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 12 }}>
-          {(d?.cards ?? []).slice(off, off + 5).map((c) => {
-            const on = c.symbol === symbol;
-            return (
-              <div key={c.symbol} role="button" aria-pressed={on} onClick={() => { const n = new URLSearchParams(sp); n.set("s", c.symbol); setSp(n); }}
-                style={{ border: `1px solid ${on ? "var(--amber)" : "var(--border)"}`, borderRadius: 4, padding: 12, background: "var(--panel-2)", cursor: "pointer", boxShadow: on ? "0 0 18px rgba(233,169,74,.15)" : "none" }}>
-                <div className="row between"><b>{c.symbol}</b><span className={`mono small ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</span></div>
-                <div className="dim small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</div>
-                <div className="row between" style={{ marginTop: 10 }}><span className="mono" style={{ fontSize: 16 }}>{fmtPrice(c.price)}</span><span className="mono" style={{ fontSize: 22, color: (c.total ?? 0) > 0 ? "var(--green)" : (c.total ?? 0) < 0 ? "var(--red)" : "var(--dim)" }}>{fmtScore(c.total)}</span></div>
-                <div className="row between" style={{ marginTop: 10 }}><span className={`tag ${REC_TAG[c.rec]}`}>{c.rec === "NEMA" ? "NEMA PODATAKA" : c.rec === "DRZI" ? "DRŽI" : c.rec}</span><DemoTag show={c.is_demo} /></div>
-                {on ? <button className="btn" style={{ marginTop: 8, width: "100%" }} onClick={(e) => { e.stopPropagation(); nav(`/trzista/${c.symbol}`); }}>Detalj →</button> : null}
-              </div>
-            );
-          })}
-        </div>
       </Panel>
       <div className="grid g3" style={{ marginTop: 16 }}>
         <Panel title="Ocjene · komponente" right={d?.symbol}>

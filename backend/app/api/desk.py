@@ -323,7 +323,7 @@ def data_quality(_: User = Depends(current_user), db: Session = Depends(get_db))
 
 
 @router.get("/accuracy")
-def accuracy(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """How the app's own calls are doing: Puls tržišta, Prilike, strategy signals and the forward test."""
     from app.services import forward as FW
     from app.services import news_desk as N
@@ -335,7 +335,42 @@ def accuracy(_: User = Depends(current_user), db: Session = Depends(get_db)) -> 
     ).all()
     rs = [float(x.result_r) for x in sig if x.result_r is not None]
     fw = FW.view()
+    from app.core.config import get_settings
+    from app.models import UserStrategy
+    from app.services import user_signals as US
+    from app.services.market import get_series
+
+    mine = []
+    for st in db.scalars(select(UserStrategy).where(UserStrategy.user_id == user.id).order_by(UserStrategy.id)):
+        f = US.forward(db, st)
+        oos = (st.backtest or {}).get("out_of_sample") or {}
+        mine.append(
+            {
+                "id": st.id,
+                "name": st.name,
+                "status": st.status,
+                "closed": f["closed"],
+                "mean_r": f["mean_r"],
+                "win": f["win"],
+                "p": f["p"],
+                "criteria_met": f["criteria_met"],
+                "expected_mean_r": oos.get("mean_r"),
+            }
+        )
+    bench = get_series(db, "SPY", "1d", 5)
+    why = []
+    if not get_settings().twelvedata_api_key:
+        why.append(
+            "Nema TWELVEDATA_API_KEY: dionice i ETF-ovi su DEMO, pa se njihove preporuke ne broje "
+            "(besplatan ključ, vidi docs/KLJUCEVI.md)."
+        )
+    if bench.is_demo or not bench.candles:
+        why.append("S&P 500 (SPY) nema stvarnu cijenu: usporedba s indeksom se ne računa, mjeri se samo smjer.")
+    why.append("Ishodi se mjere nakon 1, 5 i 20 dana, pa prvi rezultati dolaze tek nakon prvog dana praćenja.")
     return {
+        "mine": mine,
+        "why_empty": why,
+        "bench_real": not bench.is_demo and bool(bench.candles),
         "puls": N.evaluate(db),
         "prilike": N.evaluate(db, ("PRILIKA",)),
         "signals": {

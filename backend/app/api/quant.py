@@ -44,6 +44,11 @@ def pair(body: PairIn, _: User = Depends(current_user), db: Session = Depends(ge
     return QS.pair_report(db, a, b)
 
 
+@router.get("/symbol/{symbol}")
+def quant_symbol(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return QS.symbol_report(db, _check(symbol))
+
+
 @router.get("/holding/{symbol}")
 def holding(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     return QS.holding(db, _check(symbol))
@@ -79,3 +84,72 @@ async def fa_forecasts(file: UploadFile = File(...), _: User = Depends(current_u
 @fa_router.post("/refresh")
 def fa_refresh(_: User = Depends(current_user)) -> dict:
     return FA.live_update()
+
+
+@fa_router.get("/symbol/{symbol}")
+def fa_symbol(
+    symbol: str, days: int = Query(14, ge=1, le=60), user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """Fundamental analysis of ONE element: macro, micro (company / coin), COT, news with summaries, verdict."""
+    from app.core.config import get_settings
+    from app.models import Instrument
+    from app.services import cot as COT
+    from app.services import news_desk as N
+    from app.services import sec_facts
+
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat element")
+    macro = N.macro_inputs(fetch=False)
+    a = N.assess(db, user, inst, macro)
+    _, mwhy = N.macro_score(inst.asset_class, inst.symbol, macro)
+    _, miwhy, mi_demo = N.micro_score(db, inst.symbol)
+    _, cwhy = COT.for_symbol(inst.symbol)
+    sec = None
+    if inst.asset_class == "stock":
+        sec = sec_facts.facts_for(inst.symbol, fetch=bool(get_settings().sec_user_agent))
+    news = []
+    for n in N.linked_news(db, inst, days=days)[:40]:
+        news.append(
+            {
+                "id": n.id,
+                "time": n.published_at.isoformat(),
+                "title": n.title,
+                "summary": n.summary,
+                "source": n.source,
+                "url": n.url,
+                "kind": n.kind,
+                "impact": n.impact,
+                "sentiment": N.sentiment(n.title, n.summary or "", inst.asset_class, inst.symbol),
+                "is_demo": n.is_demo,
+            }
+        )
+    return {
+        **{
+            k: a[k]
+            for k in (
+                "symbol",
+                "name",
+                "asset_class",
+                "price",
+                "change_1d",
+                "is_demo",
+                "components",
+                "weights",
+                "total",
+                "rec",
+                "confidence",
+                "risks",
+                "macro_status",
+            )
+        },
+        "macro_why": mwhy,
+        "micro_why": miwhy,
+        "micro_demo": mi_demo,
+        "cot_why": cwhy,
+        "sec": sec,
+        "news": news,
+        "news_days": days,
+        "history": N.history(db, inst.symbol, 10),
+        "note": "Fundamenti i vijesti su javni i cijena ih često već sadrži. Informativno, nije financijski savjet.",
+    }

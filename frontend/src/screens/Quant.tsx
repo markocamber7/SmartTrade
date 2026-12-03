@@ -1,50 +1,93 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { SymbolSearch } from "../components/SymbolSearch";
 import { PageHead, Panel, Unverified } from "../components/Shell";
-import { api, ApiError, DISCLAIMER, post } from "../lib/api";
+import { api, ApiError, DISCLAIMER } from "../lib/api";
 
 /* ------------------------------------------------------------------ types */
 interface TradeStats { n: number; total_pct: number; mean_pct: number | null; win: number | null; pf: number | null; hold_days: number | null; max_dd_pct: number; p?: number }
-interface PairRes {
-  ok: boolean; error?: string; a: string; b: string; n_obs: number; years: number; period: string[] | null; sources: string[]; demo: boolean;
-  costs_pct: number[]; verdict: string; passed: boolean; reasons: string[]; warnings: string[]; suspicious: boolean; rule: string;
-  hold_estimate_days: number | null; oos: TradeStats; train: TradeStats; explain: string[]; spread_tail: number[];
-  tests: {
-    correlation: { returns: number; levels: number };
-    cointegration: { stat: number; p: string; hedge_ratio: number; oos_p: string; full_p: string };
-    half_life: { train_days: number | null; full_days: number | null };
-    adf: { stat: number; p: string; lags: number; nobs: number };
-  };
-  chart?: { dates: string[]; a: number[]; b: number[] };
-}
 interface Horizon { horizon: string; days: number; n_indep: number; median_pct?: number; p10_pct?: number; p90_pct?: number; positive?: number }
 interface HoldRes { ok: boolean; error?: string; symbol: string; source: string; demo: boolean; from: string; to: string; years: number; horizons: Horizon[]; suggested: string | null }
 interface FRow { price: number; bid: number; ask: number; buy_imb: boolean; sell_imb: boolean }
 interface FBar { t: number; o: number; h: number; l: number; c: number; rows: FRow[]; poc: number | null; delta: number; volume: number; cvd: number }
 interface FRes { ok: boolean; error?: string; symbol: string; trades: number; minutes_covered: number; bar_minutes: number; tick: number; bars: FBar[]; profile: { poc: number; vah: number; val: number; levels: { price: number; volume: number }[] } }
 
-const verdictColor = (v: string) => (v.startsWith("ISPLATIVO") ? "green" : v.startsWith("STATISTIČKI") ? "amber" : "red");
 const pct = (v: number | null | undefined, d = 2) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(d)} %`);
 const fmtQ = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
 
+interface VR { q: number; vr: number | null; z?: number; p?: number }
+interface SymRep {
+  ok: boolean; error?: string; symbol: string; asset_class: string; source: string; demo: boolean; from: string; to: string; days: number;
+  returns: Record<"1m" | "3m" | "1y", number | null>; vol_annual: number; vol_recent: number; max_drawdown: number; drawdown_now: number; z20_now: number;
+  variance_ratio: VR[]; character: string; autocorr: number[]; momentum_12_1: number | null; momentum_signal: string | null;
+  mean_reversion: { ok: boolean; train?: TradeStats; oos?: TradeStats }; ts_momentum: { ok: boolean; oos?: { long_short: { cagr_pct: number; sharpe: number }; long_flat: { cagr_pct: number; sharpe: number }; buy_hold: { cagr_pct: number; sharpe: number } } };
+  cost_pct: number; orderflow: boolean; disclaimer: string;
+}
+const pp = (v: number | null | undefined, d = 1) => (v == null ? "—" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(d)} %`);
+
+function Overview({ symbol }: { symbol: string }) {
+  const { data: d, isLoading } = useQuery({ queryKey: ["quant-sym", symbol], queryFn: () => api<SymRep>(`/api/quant/symbol/${symbol}`), staleTime: 3_600_000 });
+  if (isLoading) return <div className="nodata">Računam za {symbol}…</div>;
+  if (!d?.ok) return <div className="nodata">{d?.error ?? "nema podataka"}</div>;
+  const zTxt = Math.abs(d.z20_now) < 1 ? "blizu prosjeka zadnjih 20 dana" : d.z20_now > 0 ? `${d.z20_now} σ iznad prosjeka 20 dana (rastegnuto gore)` : `${Math.abs(d.z20_now)} σ ispod prosjeka 20 dana (rastegnuto dolje)`;
+  const mr = d.mean_reversion.oos, mo = d.ts_momentum.oos;
+  return (
+    <div className="grid" style={{ gap: 16 }} data-testid="quant-overview">
+      <section className="panel" style={{ padding: 12 }}>
+        <div className="row between wrap" style={{ gap: 8 }}>
+          <span className="small muted">{d.source} · {d.from} → {d.to} · {d.days} dana</span>{d.demo ? <span className="tag demo">DEMO</span> : null}
+        </div>
+        <div className="kpis" style={{ marginTop: 10, border: "1px solid var(--border)", borderRadius: 4 }}>
+          <div className="kpi"><div className="l">Prinos</div><div className={`v ${(d.returns["1y"] ?? 0) >= 0 ? "up" : "down"}`}>{pp(d.returns["1y"])}</div><div className="s">1 god · 3 mj {pp(d.returns["3m"])} · 1 mj {pp(d.returns["1m"])}</div></div>
+          <div className="kpi"><div className="l">Volatilnost (god.)</div><div className="v">{(d.vol_annual * 100).toFixed(1)} %</div><div className="s">zadnjih 60 dana {(d.vol_recent * 100).toFixed(1)} %</div></div>
+          <div className="kpi"><div className="l">Najveći pad</div><div className="v down">{pp(d.max_drawdown)}</div><div className="s">sada {pp(d.drawdown_now)} od vrha</div></div>
+          <div className="kpi"><div className="l">Momentum 12-1</div><div className={`v ${d.momentum_signal === "gore" ? "up" : "down"}`}>{d.momentum_signal ?? "—"}</div><div className="s">{pp(d.momentum_12_1)} (12 mj. bez zadnjeg)</div></div>
+        </div>
+      </section>
+      <Panel title="Karakter kretanja" sub="omjer varijance (Lo-MacKinlay): trend ili povrat na sredinu?">
+        <div className="summary info" style={{ marginBottom: 10 }}>{d.symbol} je <b>{d.character}</b>. Danas je {zTxt}.</div>
+        <table className="t"><thead><tr><th>Horizont</th><th className="n">VR</th><th className="n">z</th><th className="n">p</th><th>Značenje</th></tr></thead>
+          <tbody>{d.variance_ratio.map((v) => (
+            <tr key={v.q}><td>{v.q} dana</td><td className="n">{v.vr ?? "—"}</td><td className="n">{v.z ?? "—"}</td><td className="n">{v.p ?? "—"}</td>
+              <td className="small">{v.vr == null ? "—" : Math.abs(v.z ?? 0) <= 1.96 ? "nije značajno" : v.vr > 1 ? "trend" : "povrat na sredinu"}</td></tr>
+          ))}</tbody>
+        </table>
+      </Panel>
+      <Panel title="Dva jednostavna pravila na ovom elementu" sub={`zadnjih 30 % povijesti (out-of-sample), trošak ${d.cost_pct.toFixed(2)} % po krugu`} right={<Unverified />}>
+        <table className="t"><thead><tr><th>Pravilo</th><th className="n">Rezultat izvan uzorka</th><th className="n">Usporedba: kupi i drži</th></tr></thead>
+          <tbody>
+            <tr><td>Povrat na sredinu (z ±2 na 20 dana)</td><td className="n">{mr ? `${mr.n} tradeova · ${pct(mr.total_pct, 1)} · win ${mr.win == null ? "—" : Math.round(mr.win * 100) + " %"}` : "premalo podataka"}</td><td className="n">—</td></tr>
+            <tr><td>Momentum 12-1 (dugo/kratko, mjesečno)</td><td className="n">{mo ? `${pct(mo.long_short.cagr_pct, 1)}/god · SR ${mo.long_short.sharpe}` : "premalo podataka"}</td><td className="n">{mo ? `${pct(mo.buy_hold.cagr_pct, 1)}/god · SR ${mo.buy_hold.sharpe}` : "—"}</td></tr>
+          </tbody>
+        </table>
+        <div className="dim small" style={{ marginTop: 6 }}>Jedan element i jedno razdoblje: rezultat može biti slučajnost. Za pravu provjeru strategije koristi Backtesting i forward test.</div>
+      </Panel>
+    </div>
+  );
+}
+
 export function QuantScreen() {
-  const [tab, setTab] = useState("pairs");
+  const [sp, setSp] = useSearchParams();
+  const symbol = (sp.get("s") ?? "US500").toUpperCase();
+  const tab = sp.get("v") ?? "pregled";
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
+  const crypto = symbol.endsWith("USDT");
   return (
     <div className="qf-scroll">
-      <PageHead eyebrow="LABORATORIJ · KVANTITATIVNE FINANCIJE" title="Kvantitativne financije"
-        lead="Statistička arbitraža i isplativost parova, koliko držati ulaganje, footprint i order flow, realizirana volatilnost, mean reversion, momentum, Deflated Sharpe, Kelly i Hawkes. Sve se računa na stvarnim podacima, a parametri su zapisani prije testa." />
-      <div className="row between wrap" style={{ margin: "0 0 12px", gap: 8 }}>
-        <div className="seg" style={{ flexWrap: "wrap", maxWidth: "100%" }}>
-          {[["pairs", "Isplativost parova"], ["invest", "Ulaganje: koliko držati"], ["flow", "Footprint i order flow"], ["lab", "Rezultati laba"], ["theory", "Objašnjenja"]].map(([k, l]) => (
-            <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>
+      <PageHead eyebrow="ANALIZA · KVANTITATIVNO · JEDAN ELEMENT" title="Kvantitativna analiza"
+        lead="Upiši bilo koji element i vidi brojke iz njegove povijesti: prinos, volatilnost, padove, je li sklon trendu ili povratu na sredinu, momentum, koliko ga je povijesno vrijedilo držati i (za kripto) order flow uživo." />
+      <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
+        <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); setSp(n); }} />
+        <div className="seg" style={{ marginTop: 10, flexWrap: "wrap", maxWidth: "100%" }}>
+          {[["pregled", "Pregled"], ["drzanje", "Koliko držati"], ...(crypto ? [["flow", "Order flow uživo"]] : []), ["lab", "Rezultati laba"], ["theory", "Objašnjenja"]].map(([k, l]) => (
+            <button key={k} className={tab === k ? "on" : ""} onClick={() => set("v", k)}>{l}</button>
           ))}
         </div>
-        <Link className="btn ghost" to="/fundamentalna">Fundamentalna analiza (CPI model, spikeovi) →</Link>
-      </div>
-      {tab === "pairs" ? <PairsPanel /> : null}
-      {tab === "invest" ? <InvestPanel /> : null}
-      {tab === "flow" ? <FlowPanel /> : null}
+      </section>
+      {tab === "pregled" ? <Overview key={symbol} symbol={symbol} /> : null}
+      {tab === "drzanje" ? <InvestPanel key={symbol} symbol={symbol} /> : null}
+      {tab === "flow" && crypto ? <FlowPanel key={symbol} symbol={symbol} /> : null}
       {tab === "lab" ? <LabPanel /> : null}
       {tab === "theory" ? <TheoryPanel /> : null}
       <div className="dim small" style={{ marginTop: 12 }}>{DISCLAIMER}</div>
@@ -52,120 +95,14 @@ export function QuantScreen() {
   );
 }
 
-/* ------------------------------------------------------------------ pairs */
-const PRESETS = [["EURUSD", "USDCHF"], ["AUDUSD", "NZDUSD"], ["EURUSD", "GBPUSD"], ["USDCAD", "USDNOK"], ["BTCUSDT", "ETHUSDT"], ["ETHUSDT", "SOLUSDT"]];
-
-function PairsPanel() {
-  const [a, setA] = useState("EURUSD");
-  const [b, setB] = useState("USDCHF");
-  const m = useMutation({ mutationFn: (p: { a: string; b: string }) => post<PairRes>("/api/quant/pairs", p) });
-  const r = m.data;
-  return (
-    <div className="grid" style={{ gap: 16 }}>
-      <Panel title="Unesi par" sub="FX (FRED dnevni tečajevi, i križni parovi npr. EURCHF), kripto *USDT (Binance), dionice i ETF-ovi iz kataloga">
-        <form className="row wrap" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); m.mutate({ a, b }); }}>
-          <input value={a} onChange={(e) => setA(e.target.value.toUpperCase())} placeholder="npr. EURUSD" style={{ width: 130 }} aria-label="Prvi instrument" />
-          <span className="dim">i</span>
-          <input value={b} onChange={(e) => setB(e.target.value.toUpperCase())} placeholder="npr. USDCHF" style={{ width: 130 }} aria-label="Drugi instrument" />
-          <button className="btn primary" disabled={m.isPending}>{m.isPending ? "Računam…" : "Izračunaj isplativost"}</button>
-        </form>
-        <div className="row wrap" style={{ gap: 6, marginTop: 10 }}>
-          {PRESETS.map(([x, y]) => (
-            <button key={x + y} className="btn ghost mono" onClick={() => { setA(x); setB(y); m.mutate({ a: x, b: y }); }}>{x}/{y}</button>
-          ))}
-        </div>
-        {m.error ? <div className="down small" style={{ marginTop: 8 }}>{m.error instanceof ApiError ? m.error.message : "Greška"}</div> : null}
-      </Panel>
-      {r && !r.ok ? <div className="nodata">{r.error}</div> : null}
-      {r && r.ok ? <PairResult r={r} /> : null}
-    </div>
-  );
-}
-
-function PairResult({ r }: { r: PairRes }) {
-  const t = r.tests;
-  return (
-    <>
-      <section className="panel">
-        <div className="pb">
-          <div className="row wrap" style={{ gap: 8 }}>
-            <span className={`tag ${verdictColor(r.verdict)}`}>{r.verdict}</span>
-            {r.passed ? <Unverified /> : null}
-            {r.demo ? <span className="tag demo">DEMO</span> : null}
-            {r.suspicious ? <span className="tag red">PF &gt; 2 ili win &gt; 70 % → sumnja na grešku / premalo tradeova</span> : null}
-            <span className="dim small">{r.a} / {r.b} · {r.period?.join(" → ")} · {r.n_obs} dana · {r.sources.join(" + ")}</span>
-          </div>
-          {r.reasons.length ? <ul className="small" style={{ margin: "8px 0 0" }}>{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul> : null}
-          {r.warnings.length ? <ul className="small" style={{ margin: "6px 0 0", color: "var(--amber)" }}>{r.warnings.map((x) => <li key={x}>{x}</li>)}</ul> : null}
-        </div>
-        <div className="kpis">
-          <div className="kpi"><div className="l">1 · Korelacija</div><div className="v">{t.correlation.returns.toFixed(2)}</div><div className="s">dnevni povrati (cijene {t.correlation.levels.toFixed(2)})</div></div>
-          <div className="kpi"><div className="l">2 · Kointegracija</div><div className="v">{t.cointegration.stat}</div><div className="s">Engle-Granger p {t.cointegration.p} · β {t.cointegration.hedge_ratio}</div></div>
-          <div className="kpi"><div className="l">3 · Poluvrijeme</div><div className="v">{t.half_life.train_days ?? "∞"}</div><div className="s">dana (OU model)</div></div>
-          <div className="kpi"><div className="l">4 · ADF</div><div className="v">{t.adf.stat}</div><div className="s">p {t.adf.p} · {t.adf.lags} lagova</div></div>
-          <div className="kpi"><div className="l">Izvan uzorka</div><div className="v" style={{ color: (r.oos.mean_pct ?? 0) > 0 ? "var(--green)" : "var(--red)" }}>{pct(r.oos.total_pct, 1)}</div><div className="s">{r.oos.n} tradeova · Ø {pct(r.oos.mean_pct)} · trošak uračunat</div></div>
-          <div className="kpi"><div className="l">Procjena držanja</div><div className="v">{r.hold_estimate_days ? `${Math.round(r.hold_estimate_days)} d` : "—"}</div><div className="s">poluvrijeme; stvarno OOS {r.oos.hold_days ?? "—"} d</div></div>
-        </div>
-      </section>
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
-        {r.chart ? (
-          <Panel title="Kretanje cijena (zadnjih 250 dana, % od početka)">
-            <LineChart series={[{ v: r.chart.a, c: "var(--blue)", n: r.a }, { v: r.chart.b, c: "var(--amber)", n: r.b }]} />
-          </Panel>
-        ) : null}
-        <Panel title="Z-score spreada (izvan uzorka)" sub={r.rule}>
-          <LineChart series={[{ v: r.spread_tail, c: "var(--green)", n: "z" }]} bands={[2, -2, 0]} />
-        </Panel>
-      </div>
-      <Panel title="Što to znači">
-        <ol className="small" style={{ margin: 0, paddingLeft: 18 }}>{r.explain.map((x) => <li key={x} style={{ marginBottom: 4 }}>{x}</li>)}</ol>
-        <div className="dim small" style={{ marginTop: 8 }}>
-          Trening (prvih 70 %): {r.train.n} tradeova, {pct(r.train.total_pct, 1)}. Troškovi po nozi: {r.costs_pct.map((c) => `${c.toFixed(2)} %`).join(" / ")}.
-          „Isplativo“ znači samo da je par prošao unaprijed zapisane kriterije na prošlim podacima, a ne da će zaraditi.
-        </div>
-      </Panel>
-    </>
-  );
-}
-
-function LineChart({ series, bands = [] }: { series: { v: number[]; c: string; n: string }[]; bands?: number[] }) {
-  const W = 600, H = 200, P = 28;
-  const all = [...series.flatMap((s) => s.v), ...bands].filter((x) => Number.isFinite(x));
-  if (!all.length) return <div className="nodata">nema podataka</div>;
-  const lo = Math.min(...all), hi = Math.max(...all);
-  const n = Math.max(...series.map((s) => s.v.length));
-  const x = (i: number) => P + (i / Math.max(n - 1, 1)) * (W - 2 * P);
-  const y = (v: number) => H - P - ((v - lo) / (hi - lo || 1)) * (H - 2 * P);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label={series.map((s) => s.n).join(", ")}>
-      {bands.map((b) => <line key={b} x1={P} x2={W - P} y1={y(b)} y2={y(b)} stroke={b === 0 ? "var(--dim)" : "var(--red)"} strokeDasharray="4 4" strokeWidth={1} />)}
-      {bands.map((b) => <text key={`t${b}`} x={W - P + 2} y={y(b) + 3} fontSize={9} fill="var(--dim)">{b}</text>)}
-      <text x={2} y={P} fontSize={9} fill="var(--dim)">{hi.toFixed(1)}</text>
-      <text x={2} y={H - P} fontSize={9} fill="var(--dim)">{lo.toFixed(1)}</text>
-      {series.map((s) => (
-        <polyline key={s.n} fill="none" stroke={s.c} strokeWidth={1.5} points={s.v.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-      ))}
-      {series.length > 1 ? series.map((s, i) => <text key={`l${s.n}`} x={P + i * 90} y={12} fontSize={10} fill={s.c}>■ {s.n}</text>) : null}
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ investing */
-function InvestPanel() {
-  const [s, setS] = useState("SPY");
-  const [q, setQ] = useState<string | null>(null);
-  const { data, isFetching, error } = useQuery({ queryKey: ["hold", q], queryFn: () => api<HoldRes>(`/api/quant/holding/${q}`), enabled: !!q });
+/* ------------------------------------------------------------------ holding */
+function InvestPanel({ symbol }: { symbol: string }) {
+  const { data, isFetching, error } = useQuery({ queryKey: ["hold", symbol], queryFn: () => api<HoldRes>(`/api/quant/holding/${symbol}`), staleTime: 3_600_000 });
   const best = data?.horizons.find((h) => h.horizon === data.suggested);
   return (
     <div className="grid" style={{ gap: 16 }}>
-      <Panel title="Koliko držati ulaganje i koliko je povijesno donosilo" sub="dionica, ETF, indeks, zlato, kripto ili FX iz kataloga">
-        <form className="row wrap" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); setQ(s.trim().toUpperCase()); }}>
-          <input value={s} onChange={(e) => setS(e.target.value.toUpperCase())} style={{ width: 140 }} aria-label="Simbol" />
-          <button className="btn primary" disabled={isFetching}>{isFetching ? "Računam…" : "Izračunaj"}</button>
-          {["SPY", "QQQ", "AAPL", "GLD", "BTCUSDT", "ETHUSDT"].map((x) => <button type="button" key={x} className="btn ghost mono" onClick={() => { setS(x); setQ(x); }}>{x}</button>)}
-        </form>
-        {error ? <div className="down small" style={{ marginTop: 8 }}>{error instanceof ApiError ? error.message : "Greška"}</div> : null}
-      </Panel>
+      {isFetching && !data ? <div className="nodata">Računam…</div> : null}
+      {error ? <div className="down small">{error instanceof ApiError ? error.message : "Greška"}</div> : null}
       {data && !data.ok ? <div className="nodata">{data.error}</div> : null}
       {data && data.ok ? (
         <Panel title={`${data.symbol} · povijest ${data.from} → ${data.to} (${data.years} god.)`} right={data.demo ? <span className="tag demo">DEMO</span> : <span className="dim small">{data.source}</span>}>
@@ -207,8 +144,7 @@ function InvestPanel() {
 }
 
 /* ------------------------------------------------------------------ footprint */
-function FlowPanel() {
-  const [sym, setSym] = useState("ETHUSDT");
+function FlowPanel({ symbol: sym }: { symbol: string }) {
   const [mins, setMins] = useState(30);
   const [bar, setBar] = useState(5);
   const { data, isFetching, refetch } = useQuery({
@@ -219,9 +155,7 @@ function FlowPanel() {
       <Panel title="Footprint i order flow (uživo, Binance)" sub="svaki trade: tko je agresor (kupac diže ask, prodavač udara bid)"
         right={<button className="btn ghost" onClick={() => refetch()} disabled={isFetching}>{isFetching ? "…" : "Osvježi"}</button>}>
         <div className="row wrap" style={{ gap: 8 }}>
-          <select style={{ width: "auto" }} value={sym} onChange={(e) => setSym(e.target.value)} aria-label="Instrument">
-            {["ETHUSDT", "BTCUSDT", "SOLUSDT", "PAXGUSDT", "XRPUSDT", "EURUSD"].map((s) => <option key={s}>{s}</option>)}
-          </select>
+          <span className="mono">{sym}</span>
           <select style={{ width: "auto" }} value={mins} onChange={(e) => setMins(Number(e.target.value))} aria-label="Razdoblje">{[15, 30, 60, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</select>
           <select style={{ width: "auto" }} value={bar} onChange={(e) => setBar(Number(e.target.value))} aria-label="Svijeća">{[1, 5, 15].map((m) => <option key={m} value={m}>svijeća {m} min</option>)}</select>
           {data?.ok ? <span className="dim small">{data.trades.toLocaleString("hr-HR")} tradeova · pokriveno {data.minutes_covered} min · korak cijene {data.tick}</span> : null}

@@ -54,7 +54,7 @@ export interface DeskCard {
 export interface SignalDesk {
   symbol: string; analysis: Analysis; cards: DeskCard[];
   modules: { key: string; label: string; value: string; state: string }[];
-  decision: string; ladder: { label: string; price: number; current?: boolean; range?: number[] }[];
+  decision: string; tag?: string; ladder: { label: string; price: number; current?: boolean; range?: number[] }[];
   radar: { axis: string; v: number | null }[]; log: TickerEvent[];
 }
 export interface LabView {

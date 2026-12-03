@@ -523,7 +523,7 @@ def evaluate_outcomes(db: Session) -> int:
             if r.symbol not in cache:
                 cache[r.symbol] = get_series(db, r.symbol, "1d", 120).candles
             p = _close_on_or_after(cache[r.symbol], t)
-            b = _close_on_or_after(bench.candles, t) if r.bench_price else None
+            b = _close_on_or_after(bench.candles, t) if r.bench_price and not bench.is_demo else None
             if p is None:
                 continue
             oc[str(h)] = {"ret": p / r.price - 1, "bench": (b / r.bench_price - 1) if b and r.bench_price else None}
@@ -556,7 +556,8 @@ def run(db: Session) -> dict:
     if not cf or datetime.fromisoformat(cf["at"]) < datetime.now(UTC) - timedelta(hours=24):
         crypto_fund.refresh()
     bench_v = get_series(db, BENCH, "1d", 5)
-    bench_p = bench_v.candles[-1].close if bench_v.candles else None
+    # never compare against a DEMO benchmark: without a real SPY price the excess return is not measured
+    bench_p = bench_v.candles[-1].close if bench_v.candles and not bench_v.is_demo else None
     day0 = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     recorded = pushed = 0
     for inst in db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True))):
@@ -629,17 +630,35 @@ def evaluate(db: Session, recs: tuple[str, ...] = ("KUPI", "PRODAJ")) -> dict:
         .order_by(NewsRecommendation.created_at)
     ).all()
     first = db.scalar(select(func.min(NewsItem.published_at)))
-    out: dict = {"n_recs": len(rows), "news_archive_from": first.isoformat() if first else None, "horizons": {}}
+    all_recs = db.scalars(select(NewsRecommendation).where(NewsRecommendation.rec.in_(recs))).all()
+    now = datetime.now(UTC)
+    oldest = min((r.created_at for r in rows), default=None)
+    if oldest is not None and oldest.tzinfo is None:
+        oldest = oldest.replace(tzinfo=UTC)
+    out: dict = {
+        "n_recs": len(rows),
+        "n_demo": len(all_recs) - len(rows),
+        "first_rec": oldest.isoformat() if oldest else None,
+        "days_tracked": (now - oldest).days if oldest else 0,
+        "news_archive_from": first.isoformat() if first else None,
+        "horizons": {},
+    }
     for h in HORIZONS:
         xs = []
+        raw = []
         for r in rows:
             o = (r.outcomes or {}).get(str(h))
-            if not o or o.get("bench") is None:
+            if not o:
                 continue
             d = -1 if r.rec == "PRODAJ" else 1
-            xs.append(d * (o["ret"] - o["bench"]))
+            raw.append(d * o["ret"])  # was the direction right (without the index)?
+            if o.get("bench") is not None:
+                xs.append(d * (o["ret"] - o["bench"]))
         n = len(xs)
-        res: dict = {"n": n}
+        res: dict = {"n": n, "n_direction": len(raw)}
+        if raw:
+            res["hit_direction"] = float((np.array(raw) > 0).mean())
+            res["mean_direction"] = float(np.mean(raw))
         if n:
             arr = np.array(xs)
             res.update({"hit_rate": float((arr > 0).mean()), "mean_excess": float(arr.mean())})

@@ -432,7 +432,7 @@ export default function Backtest() {
   const { data: fams } = useQuery({ queryKey: ["bt-families"], queryFn: () => api<Families>("/api/backtest/families") });
   const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
-  const [tab, setTabState] = useState("dry");
+  const [tab, setTabState] = useState(() => (["analyse", "manual", "strategy", "izazovi"].includes(sp.get("tab") ?? "") ? sp.get("tab")! : "dry"));
   const { data: chs } = useQuery({ queryKey: ["challenges"], queryFn: () => api<{ items: ChItem[] }>("/api/challenges"), enabled: !!sp.get("izazov") });
   const challenge = chs?.items.find((c) => c.id === sp.get("izazov")) ?? null;
   const setTab = (t: string) => { setTabState(t); if (t !== "dry" && sp.get("izazov")) setSp({}); };

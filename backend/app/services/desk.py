@@ -639,6 +639,7 @@ def desk(db: Session, user: User, symbol: str) -> dict:
         "cards": cards,
         "modules": modules,
         "decision": decision,
+        "tag": _tag(an, sig),
         "ladder": ladder,
         "radar": radar,
         "log": ticker(db, 40),

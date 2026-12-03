@@ -2,17 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
-import { fmtPct } from "../lib/format";
 
 interface MacroRow { id: string; label: string; unit: string; value: number | null; change: number | null; change_label: string; date: string | null; meaning: string; url: string }
 interface Macro { at: string | null; via: string | null; error: string | null; series: MacroRow[]; note: string }
 
-export function MacroScreen() {
+export function MacroScreen({ embedded = false }: { embedded?: boolean }) {
   const { data: m } = useQuery({ queryKey: ["desk", "macro"], queryFn: () => api<Macro>("/api/desk/macro"), refetchInterval: 300_000 });
   return (
     <>
-      <PageHead eyebrow="MAKRO · FRED · KAMATE · INFLACIJA · DOLAR · STRAH" title="Makro"
-        lead="Glavni makro pokazatelji koji pokreću valute, zlato, indekse i dionice. Svaki redak kaže što znači za tržište." />
+      {embedded ? null : <PageHead eyebrow="MAKRO · FRED · KAMATE · INFLACIJA · DOLAR · STRAH" title="Makro"
+        lead="Glavni makro pokazatelji koji pokreću valute, zlato, indekse i dionice. Svaki redak kaže što znači za tržište." />}
       <Panel title="Pokazatelji" sub={m?.via === "api" ? "FRED službeni API (ključ)" : "FRED javni CSV"} right={m?.at ? `osvježeno ${new Date(m.at).toLocaleString("hr-HR")}` : "još nije pročitano"}>
         {m?.error && !m.series.some((r) => r.value !== null) ? <div className="summary bad" style={{ marginBottom: 10 }}>FRED: {m.error}</div> : null}
         <table className="t">
@@ -100,49 +99,93 @@ export function DataQualityScreen() {
   );
 }
 
-interface Ev { n_recs: number; verdict: string; edge: boolean | null; horizons: Record<string, { n: number; hit_rate?: number; mean_excess?: number }> }
-interface Acc { puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string }
+interface Ev {
+  n_recs: number; n_demo?: number; days_tracked?: number; verdict: string; edge: boolean | null;
+  horizons: Record<string, { n: number; hit_rate?: number; mean_excess?: number; n_direction?: number; hit_direction?: number; mean_direction?: number }>;
+}
+interface Mine { id: number; name: string; status: string; closed: number; mean_r: number | null; win: number | null; p: number; criteria_met: boolean; expected_mean_r: number | null }
+interface Acc {
+  puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; mine: Mine[]; why_empty: string[]; bench_real: boolean;
+  forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
+}
+const pc = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)} %`);
+const sg = (v: number | null | undefined, d = 2) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}`);
 
-function EvTable({ e }: { e: Ev }) {
+function EvTable({ e, bench }: { e: Ev; bench: boolean }) {
+  if (!e.n_recs) {
+    return <div className="nodata" style={{ textAlign: "left" }}>Još nema preporuka sa stvarnom cijenom{e.n_demo ? ` (${e.n_demo} DEMO preporuka se ne broji)` : ""}.</div>;
+  }
   return (
     <>
       <table className="t">
-        <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Točnost</th><th className="n">Ø bolje od S&P 500</th></tr></thead>
+        <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Smjer točan</th><th className="n">Ø prinos u smjeru</th>{bench ? <th className="n">Ø bolje od S&P 500</th> : null}</tr></thead>
         <tbody>
           {["1", "5", "20"].map((h) => {
-            const x = e.horizons[h];
-            return <tr key={h}><td>{h} {h === "1" ? "dan" : "dana"}</td><td className="n">{x?.n ?? 0}</td><td className="n">{x?.hit_rate == null ? "—" : `${Math.round(x.hit_rate * 100)} %`}</td><td className={`n ${(x?.mean_excess ?? 0) >= 0 ? "up" : "down"}`}>{x?.mean_excess == null ? "—" : fmtPct(x.mean_excess, 2)}</td></tr>;
+            const x = e.horizons[h] ?? { n: 0 };
+            return (
+              <tr key={h}>
+                <td>{h} {h === "1" ? "dan" : "dana"}</td>
+                <td className="n">{x.n_direction ?? 0}</td>
+                <td className="n">{pc(x.hit_direction)}</td>
+                <td className={`n ${(x.mean_direction ?? 0) >= 0 ? "up" : "down"}`}>{x.mean_direction == null ? "—" : `${sg(x.mean_direction * 100, 2)} %`}</td>
+                {bench ? <td className="n">{x.mean_excess == null ? "—" : `${sg(x.mean_excess * 100, 2)} %`}</td> : null}
+              </tr>
+            );
           })}
         </tbody>
       </table>
-      <div className={`summary ${e.edge ? "good" : e.edge === false ? "bad" : "info"}`} style={{ marginTop: 8, padding: "8px 12px" }}>{e.verdict}</div>
-      <div className="dim small" style={{ marginTop: 4 }}>Zabilježeno: {e.n_recs}</div>
+      <div className="small muted" style={{ marginTop: 6 }}>{e.n_recs} preporuka praćeno {e.days_tracked ?? 0} dana. {e.verdict}</div>
     </>
   );
 }
 
 export function AccuracyScreen() {
-  const { data: a } = useQuery({ queryKey: ["desk", "accuracy"], queryFn: () => api<Acc>("/api/desk/accuracy"), refetchInterval: 600_000 });
+  const { data: a, isLoading } = useQuery({ queryKey: ["desk", "accuracy"], queryFn: () => api<Acc>("/api/desk/accuracy"), refetchInterval: 600_000 });
   const fw = Object.entries(a?.forward.summary ?? {});
   return (
     <>
-      <PageHead eyebrow="LAB · PRAĆENJE TOČNOSTI · BEZ ULJEPŠAVANJA" title="Točnost"
-        lead="Aplikacija bilježi svaku svoju preporuku s cijenom tog trenutka i nakon 1, 5 i 20 dana mjeri je li bila u pravu i je li bila bolja od S&P 500. Tako se vidi radi li ili ne." />
-      <div className="grid g2">
-        <Panel title="Prilike za ulaganje" sub="kupnja · usporedba sa S&P 500" right={<Unverified />}>{a ? <EvTable e={a.prilike} /> : null}</Panel>
-        <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} /> : null}</Panel>
-        <Panel title="Signali strategije" sub="zatvoreni signali (stvarne cijene)">
-          <div className="kv">
-            <span className="k">Zatvoreno</span><span className="v">{a?.signals.n ?? 0}</span>
-            <span className="k">Win</span><span className="v">{a?.signals.win == null ? "—" : `${Math.round(a.signals.win * 100)} %`}</span>
-            <span className="k">Ø R po tradeu</span><span className="v">{a?.signals.avg_r == null ? "—" : a.signals.avg_r.toFixed(2)}</span>
-          </div>
-          <div className="dim small" style={{ marginTop: 6 }}>FX signali trebaju stvarne cijene (OANDA ili Twelve Data).</div>
-        </Panel>
-        <Panel title="Papirnato trgovanje (forward test)" sub={`od ${a?.forward.meta.forward_start?.slice(0, 10) ?? "—"}`}>
-          <table className="t"><thead><tr><th>Strategija</th><th className="n">Zatvoreno</th><th className="n">Win</th><th className="n">Ø R</th></tr></thead>
-            <tbody>{fw.slice(0, 10).map(([k, v]) => <tr key={k}><td className="small">{v.name ?? k}</td><td className="n">{v.closed?.n ?? 0}</td><td className="n">{v.closed?.win == null ? "—" : `${Math.round(v.closed.win * 100)} %`}</td><td className="n">{v.closed?.mean_r == null ? "—" : v.closed.mean_r.toFixed(2)}</td></tr>)}</tbody>
+      <PageHead eyebrow="STRATEGIJE · TOČNOST · BEZ ULJEPŠAVANJA" title="Točnost"
+        lead="Je li aplikacija bila u pravu? Svaka preporuka i svaki signal bilježe se s cijenom tog trenutka i mjere kasnije na stvarnim cijenama." />
+      {isLoading ? <div className="nodata">Učitavam…</div> : null}
+      {a?.why_empty.length ? (
+        <div className="summary info" style={{ display: "block", marginBottom: 16 }} data-testid="why-empty">
+          <b>Zašto je nešto prazno:</b>
+          <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>{a.why_empty.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      ) : null}
+      <Panel title="Moje strategije · forward test" sub="signali uživo, samo tvoji" right={<Link to="/moje-strategije" className="small">otvori →</Link>}>
+        {a?.mine.length ? (
+          <table className="t" data-testid="mine">
+            <thead><tr><th>Strategija</th><th>Status</th><th className="n">Zatvoreno</th><th className="n">Win</th><th className="n">Ø R</th><th className="n">Backtest očekuje Ø R</th><th className="n">p</th><th>Kriterij</th></tr></thead>
+            <tbody>{a.mine.map((m) => (
+              <tr key={m.id}>
+                <td>{m.name}</td><td className="small">{m.status === "active" ? "signali uključeni" : m.status === "paused" ? "pauzirano" : "skica"}</td>
+                <td className="n">{m.closed}/30</td><td className="n">{pc(m.win)}</td><td className={`n ${(m.mean_r ?? 0) >= 0 ? "up" : "down"}`}>{sg(m.mean_r, 3)}</td>
+                <td className="n">{sg(m.expected_mean_r, 3)}</td><td className="n">{m.closed >= 2 ? m.p.toFixed(3) : "—"}</td>
+                <td>{m.criteria_met ? <span className="tag green">ispunjen</span> : <span className="tag">još ne</span>}</td>
+              </tr>
+            ))}</tbody>
           </table>
+        ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
+      </Panel>
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Prilike za ulaganje" sub="kupnja" right={<Unverified />}>{a ? <EvTable e={a.prilike} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Zajednička strategija" sub="zatvoreni signali, stvarne cijene">
+          {a?.signals.n ? (
+            <div className="kv">
+              <span className="k">Zatvoreno</span><span className="v">{a.signals.n}</span>
+              <span className="k">Win</span><span className="v">{pc(a.signals.win)}</span>
+              <span className="k">Ø R po tradeu</span><span className="v">{a.signals.avg_r == null ? "—" : a.signals.avg_r.toFixed(2)}</span>
+            </div>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Još nema zatvorenih signala na stvarnim cijenama. Forex signali trebaju stvarne M5 cijene (OANDA ili Twelve Data ključ).</div>}
+        </Panel>
+        <Panel title="Lab strategije · papirnato" sub={a?.forward.meta.forward_start ? `od ${a.forward.meta.forward_start.slice(0, 10)}` : "forward test"}>
+          {fw.length ? (
+            <table className="t"><thead><tr><th>Strategija</th><th className="n">Zatvoreno</th><th className="n">Win</th><th className="n">Ø R</th></tr></thead>
+              <tbody>{fw.slice(0, 10).map(([k, v]) => <tr key={k}><td className="small">{v.name ?? k}</td><td className="n">{v.closed?.n ?? 0}</td><td className="n">{pc(v.closed?.win)}</td><td className="n">{sg(v.closed?.mean_r ?? null, 2)}</td></tr>)}</tbody>
+            </table>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Forward test lab strategija još nema zapisa (worker ga radi jednom dnevno).</div>}
         </Panel>
       </div>
       <div className="footnote">{a?.note} Informativno, nije financijski savjet.</div>

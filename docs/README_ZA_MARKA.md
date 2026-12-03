@@ -270,3 +270,24 @@ mjesecu). Ništa se ne plaća i ne treba ključ. Sve je „Informativno, nije fi
 **Iskreno:** kontrole su stroge. Na provjeri (Donchian H4, BTC+ETH) strategija **nije** bolja od slučaja (p 0,60 i 0,61),
 što se slaže s ranijim nalazom da ta strategija ne prolazi. Ništa od ovoga ne obećava zaradu. Informativno, nije
 financijski savjet.
+
+## Sedma runda: jednostavniji izbornik
+
+Izbornik je podijeljen tako da svaki ekran ima jednu jasnu svrhu:
+
+| Grupa | Ekran | Što radi |
+|---|---|---|
+| TRŽIŠTE | Tržišta, Chart | kao prije |
+| | **Signali** | spojeni Signali + Puls tržišta. Upišeš element (npr. „SP500“, „zlato“, „bitcoin“) u tražilicu umjesto traženja po listi. Na vrhu sažetak: cijena, tehnika, vijesti i fundamenti, rizik. Prekidač Tehnika / Vijesti i fundamenti. |
+| | Ulaganja | kandidati + kartica **Trend strategije** (validirane trend strategije koje su bile na ekranu Strategije) |
+| | **Vijesti i makro** | vijesti (klik na naslov ili „Čitaj“ otvara cijeli sažetak) + kartica Makro pokazatelji |
+| ANALIZA | **Fundamentalna analiza** | upišeš bilo koji element i dobiješ makro, fundamente tvrtke (SEC, samo dionice), COT, vijesti za 3/14/30 dana koje možeš pročitati i povijest ocjena |
+| | **Kvantitativna analiza** | jedan element, bilo koji: prinos, volatilnost, najveći pad, trend ili povrat na sredinu (omjer varijance), momentum, dva jednostavna pravila izvan uzorka, koliko ga je povijesno vrijedilo držati, order flow za kripto. Parovi su uklonjeni. |
+| | Učenje iz videa | kao prije |
+| STRATEGIJE | **Moj laboratorij** | izgled „stanica“, ali sad pokazuje tvoj stvarni put iz baze: tradeovi na suho → strategija iz tradeova → spremljena → backtest 70/30 → kontrole slučaja → forward test → Faza 4 (zaključano). Uvijek kaže sljedeći korak i vodi na pravi alat. |
+| | Backtesting, Moje strategije | kao prije |
+| | **Točnost** (popravljeno) | vidi dolje |
+
+Uklonjeno: stari Laboratorij (samo animacija), Krivulje kapitala, Strategije. Stari linkovi i push obavijesti preusmjeravaju na nove ekrane (`/puls` → Signali, `/krivulje` → Moj laboratorij, `/makro` → Vijesti i makro, `/strategije` i `/trading` → Moje strategije).
+
+**Zašto je Točnost bila prazna:** bez `TWELVEDATA_API_KEY` dionice i ETF-ovi su DEMO, pa se njihove preporuke (ispravno) ne broje. Uz to se uspoređivalo s DEMO cijenom SPY-a, što je bio pravi bug: sad se usporedba s S&P 500 radi samo kad je SPY stvarna cijena, inače se mjeri samo je li smjer bio točan. Ekran sad piše zašto je nešto prazno i prikazuje forward test tvojih strategija.

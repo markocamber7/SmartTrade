@@ -71,3 +71,40 @@ test("Slijepi izazov: datum skriven, oznaka izazova, ljestvica", async ({ page }
   await page.getByRole("button", { name: /Zatvori ručno/ }).click();
   await expect.poll(() => posts.find((p) => p.includes(`izazov:${CHALLENGE.id}`))).toBeTruthy();
 });
+
+test("Signali: tražilica elemenata (SP500 → US500)", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/signali");
+  await page.getByLabel("Traži element").fill("sp500");
+  await page.getByRole("option", { name: /US500/ }).click();
+  await expect(page).toHaveURL(/s=US500/);
+  await expect(page.getByTestId("signal-summary")).toBeVisible();
+});
+
+test("Stari URL-ovi vode na nove ekrane", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/puls");
+  await expect(page).toHaveURL(/\/signali\?v=puls/);
+  await page.goto("/krivulje");
+  await expect(page).toHaveURL(/\/laboratorij/);
+  await page.goto("/makro");
+  await expect(page).toHaveURL(/\/obavijesti\?tab=makro/);
+});
+
+test("Moj laboratorij: stanice iz baze i sljedeći korak", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/laboratorij");
+  await expect(page.getByRole("heading", { name: "Moj laboratorij" })).toBeVisible();
+  await expect(page.getByTestId("next-step")).toContainText("Odradi još 10 tradeova");
+  await expect(page.getByTestId("stations")).toContainText("Donchian BTC");
+  await expect(page.getByTestId("stations")).toContainText("zaključano");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/tocnost");
+  await expect(page.getByTestId("why-empty")).toContainText("TWELVEDATA_API_KEY");
+  await expect(page.getByTestId("mine")).toContainText("Donchian BTC");
+  await expect(page.getByText("12 DEMO preporuka se ne broji")).toBeVisible();
+});

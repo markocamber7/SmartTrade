@@ -100,3 +100,55 @@ def sources(_: User = Depends(current_user)) -> dict:
             "sec_user_agent": bool(s.sec_user_agent),
         },
     }
+
+
+_ALIAS = {
+    "sp500": "US500",
+    "spx": "US500",
+    "s&p": "US500",
+    "nasdaq": "US100",
+    "ndx": "US100",
+    "dax": "DE40",
+    "zlato": "XAUUSD",
+    "gold": "XAUUSD",
+    "srebro": "XAGUSD",
+    "silver": "XAGUSD",
+    "bitcoin": "BTCUSDT",
+    "btc": "BTCUSDT",
+    "ethereum": "ETHUSDT",
+    "eth": "ETHUSDT",
+    "euro": "EURUSD",
+}
+
+
+def _norm(s: str) -> str:
+    return "".join(ch for ch in s.lower() if ch.isalnum())
+
+
+@router.get("/search")
+def search(q: str = "", limit: int = 12, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Find any instrument by symbol, name or a common alias ("SP500", "zlato", "bitcoin"). No prices: fast."""
+    insts = db.scalars(select(Instrument).order_by(Instrument.symbol)).all()
+    nq = _norm(q)
+    alias = next((v for k, v in _ALIAS.items() if nq and _norm(k) == nq), None)
+    scored = []
+    for i in insts:
+        ns, nn = _norm(i.symbol), _norm(i.name or "")
+        if not nq:
+            score = 0 if i.in_watchlist else 1
+        elif alias == i.symbol or ns == nq:
+            score = -3
+        elif ns.startswith(nq):
+            score = -2
+        elif nq in ns or nq in nn:
+            score = -1
+        else:
+            continue
+        scored.append((score, i.symbol, i))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return {
+        "items": [
+            {"symbol": i.symbol, "name": i.name, "asset_class": i.asset_class, "in_watchlist": i.in_watchlist}
+            for _, _, i in scored[: max(1, min(limit, 50))]
+        ]
+    }

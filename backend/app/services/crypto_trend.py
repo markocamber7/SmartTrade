@@ -144,7 +144,7 @@ def run_and_notify(db: Session) -> dict:
                 "CRYPTO_TREND",
                 f"{pre}NEPOTVRĐENO · {c['symbol']} dnevni trend: {pos['direction'].upper()}",
                 f"Od {pos['since']} · ulaz ~{pos['entry']:.2f} · početni SL {pos['initial_stop']:.2f}",
-                url="/trading",
+                url="/ulaganja?tab=trend",
                 dedup_key=f"ctrend:{c['symbol']}:{pos['since']}:{pos['direction']}",
             )
             sent += r == "sent"

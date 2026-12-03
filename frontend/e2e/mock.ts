@@ -52,6 +52,13 @@ const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
 export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
 
 const ROUTES: Record<string, unknown> = {
+  "/api/search": { items: [{ symbol: "US500", name: "S&P 500", asset_class: "index", in_watchlist: true }, { symbol: "SPY", name: "SPDR S&P 500 ETF", asset_class: "etf", in_watchlist: false }] },
+  "/api/desk/accuracy": {
+    puls: { n_recs: 0, n_demo: 12, verdict: "", edge: null, horizons: {} }, prilike: { n_recs: 0, n_demo: 4, verdict: "", edge: null, horizons: {} },
+    signals: { n: 0, win: null, avg_r: null }, bench_real: false,
+    mine: [{ id: 7, name: "Donchian BTC", status: "active", closed: 5, mean_r: -0.1, win: 0.4, p: 0.62, criteria_met: false, expected_mean_r: 0.04 }],
+    why_empty: ["Nema TWELVEDATA_API_KEY: dionice i ETF-ovi su DEMO i ne broje se."], forward: { meta: {}, summary: {} }, note: "",
+  },
   "/api/me": ME,
   "/api/strategies": { items: [STRATEGY], max_active: 5, unlock: { n: 30, mean_r: 0, p: 0.05 }, disclaimer: "Informativno, nije financijski savjet." },
   "/api/strategies/7": STRATEGY,

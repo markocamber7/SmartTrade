@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Card, DemoBadge, Disclaimer, Loading, NoData, TopBar } from "../components/ui";
+import { Link, useSearchParams } from "react-router-dom";
+import { MacroScreen } from "./Data";
+import { PageHead } from "../components/Shell";
+import { Card, DemoBadge, Disclaimer, Loading, NoData } from "../components/ui";
 import { api } from "../lib/api";
 import { fmtTime } from "../lib/format";
 
@@ -22,6 +24,38 @@ interface News {
 const KINDS: Record<string, string> = { BIG_NEWS: "VELIKA VIJEST", CALENDAR: "KALENDAR", NEWS: "VIJEST", MARKET: "TRŽIŠTE" };
 
 export default function Notifications() {
+  const [sp, setSp] = useSearchParams();
+  if (sp.get("tab") === "makro") {
+    return (
+      <>
+        <NewsMacroTabs makro onPick={(m) => setSp(m ? { tab: "makro" } : {})} />
+        <MacroScreen embedded />
+      </>
+    );
+  }
+  return (
+    <>
+      <NewsMacroTabs makro={false} onPick={(m) => setSp(m ? { tab: "makro" } : {})} />
+      <div className="legacy"><NewsList /></div>
+    </>
+  );
+}
+
+function NewsMacroTabs({ makro, onPick }: { makro: boolean; onPick: (makro: boolean) => void }) {
+  return (
+    <>
+      <PageHead eyebrow="TRŽIŠTE · VIJESTI · KALENDAR · MAKRO" title="Vijesti i makro"
+        lead="Vijesti i makro događaji koji pokreću tržište na jednom mjestu. Klikni vijest za čitanje." />
+      <div className="seg" style={{ marginBottom: 12 }}>
+        <button className={!makro ? "on" : ""} onClick={() => onPick(false)}>Vijesti i obavijesti</button>
+        <button className={makro ? "on" : ""} onClick={() => onPick(true)}>Makro pokazatelji</button>
+      </div>
+    </>
+  );
+}
+
+function NewsList() {
+  const [open, setOpen] = useState<number | null>(null);
   const [kind, setKind] = useState<string>("");
   const [showLog, setShowLog] = useState(false);
   const q = useQuery({
@@ -36,7 +70,7 @@ export default function Notifications() {
   });
   return (
     <>
-      <TopBar title="Obavijesti" sub="Tržišne vijesti i događaji" right={<Link className="iconbtn" to="/postavke" aria-label="Postavke obavijesti">⚙︎</Link>} />
+      <div className="row between"><span /><Link className="iconbtn" to="/postavke" aria-label="Postavke obavijesti">⚙︎</Link></div>
       <div className="tabs">
         <button className={`tab ${kind === "" ? "active" : ""}`} onClick={() => setKind("")}>Sve</button>
         {Object.entries(KINDS).map(([k, v]) => (
@@ -55,8 +89,12 @@ export default function Notifications() {
               {n.is_demo ? <DemoBadge /> : null}
             </div>
           </div>
-          <div style={{ fontWeight: 600, margin: "8px 0 4px" }}>{n.title}</div>
-          {n.summary ? <div className="small muted">{n.summary.slice(0, 220)}</div> : null}
+          <div style={{ fontWeight: 600, margin: "8px 0 4px", cursor: n.summary ? "pointer" : "default" }} onClick={() => setOpen(open === n.id ? null : n.id)}>{n.title}</div>
+          {n.summary ? (
+            open === n.id
+              ? <div className="small" style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{n.summary}</div>
+              : <div className="small muted">{n.summary.slice(0, 220)}{n.summary.length > 220 ? <> … <button className="btn ghost" style={{ minHeight: 0, padding: "0 4px" }} onClick={() => setOpen(n.id)}>Čitaj</button></> : null}</div>
+          ) : null}
           <div className="row between small muted" style={{ marginTop: 6 }}>
             <span>
               {n.source} · {fmtTime(n.published_at)} {n.kind === "CALENDAR" ? `· utjecaj: ${n.impact === "high" ? "visok" : "srednji"}` : ""}

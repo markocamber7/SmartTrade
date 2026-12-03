@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { SymbolSearch } from "../components/SymbolSearch";
+import { REC_LABEL, REC_TAG } from "./NewsDesk";
 import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER, post, upload } from "../lib/api";
 
@@ -22,7 +24,7 @@ const RULE_HR: Record<string, string> = { prati_30: "Prati 5-min impuls, izlaz 3
 const PAT_HR: Record<string, string> = { A: "A · bikovski spike → preokret", B: "B · medvjeđi spike → preokret", C: "C · nastavak", "djelomičan": "djelomičan povrat" };
 const p3 = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(3)} %`);
 
-export function FundamentalScreen() {
+function MacroEvents() {
   const { data, isLoading } = useQuery({ queryKey: ["fa"], queryFn: () => api<FA>("/api/fundamental"), refetchInterval: 120_000 });
   const syms = Object.keys(data?.instruments ?? {});
   const [sym, setSym] = useState<string | null>(null);
@@ -31,8 +33,7 @@ export function FundamentalScreen() {
   const label = (k: string) => data?.labels?.[k] ?? k;
   return (
     <div className="qf-scroll">
-      <PageHead eyebrow="LABORATORIJ · FUNDAMENTALNA ANALIZA" title="Fundamentalna analiza"
-        lead="Kako cijena reagira na US makro objave (CPI, NFP, PPI, PCE, maloprodaja, BDP, JOLTS, zahtjevi, FOMC): spike i preokret (uzorci A/B/C), Reversal Ratio, volatilnost prije i poslije, CPI model iznenađenja. Radi stalno: nakon svake objave radnik izmjeri reakciju." />
+      <div className="small muted" style={{ marginBottom: 10 }}>Kako zlato i BTC reagiraju na US makro objave (CPI, NFP, PPI, PCE, maloprodaja, BDP, JOLTS, zahtjevi, FOMC): spike i preokret, volatilnost prije i poslije, CPI model.</div>
       {isLoading ? <div className="nodata">Učitavam…</div> : null}
       {data?.error ? <div className="nodata">{data.error}</div> : null}
       {data && syms.length ? (
@@ -217,6 +218,123 @@ function ExplainPanel() {
     <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", marginTop: 16 }}>
       {items.map(([t, x]) => <Panel key={t} title={t}><div className="small">{x}</div></Panel>)}
       <Panel title="Povezano"><div className="small">Statistički alati (volatilnost, Hawkes grupiranje šokova, Deflated Sharpe) su u <Link to="/kvant">Kvantitativnim financijama</Link>.</div></Panel>
+    </div>
+  );
+}
+
+interface FaNews { id: number; time: string; title: string; summary: string | null; source: string; url: string | null; kind: string; impact: string; sentiment: number; is_demo: boolean }
+interface FaSym {
+  symbol: string; name: string; asset_class: string; price: number | null; change_1d: number | null; is_demo: boolean;
+  components: { macro: number | null; micro: number | null; news: number | null; cot?: number | null }; weights: Record<string, number>;
+  total: number | null; rec: string; confidence: string; risks: string[]; macro_status: string;
+  macro_why: string[]; micro_why: string[]; micro_demo: boolean; cot_why: string[];
+  sec: null | { status: string; message?: string; quarter?: string; period_end?: string; form?: string; revenue?: number | null; revenue_yoy?: number | null; net_income?: number | null; net_margin?: number | null; eps_diluted?: number | null; debt_to_equity?: number | null };
+  news: FaNews[]; news_days: number; history: { time: string; rec: string; score: number | null; price: number | null }[]; note: string;
+}
+const sc = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1).replace(".", ",")}`);
+const big = (v: number | null | undefined) => (v == null ? "—" : Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(1)} mlrd` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(0)} mil` : v.toLocaleString("hr-HR"));
+
+function Comp({ label, v, why, src }: { label: string; v: number | null | undefined; why: string[]; src: string }) {
+  return (
+    <div style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 12, background: "var(--panel-2)", minWidth: 0 }}>
+      <div className="row between"><span className="eyebrow">{label}</span><span className={`mono ${(v ?? 0) > 0 ? "up" : (v ?? 0) < 0 ? "down" : ""}`} style={{ fontSize: 18 }}>{sc(v)}</span></div>
+      {why.length ? <ul className="small" style={{ margin: "8px 0 0 16px", padding: 0, color: "var(--text-2)" }}>{why.map((w) => <li key={w} style={{ marginBottom: 3 }}>{w}</li>)}</ul> : <div className="dim small" style={{ marginTop: 8 }}>nema podataka</div>}
+      <div className="dim small" style={{ marginTop: 6 }}>{src}</div>
+    </div>
+  );
+}
+
+function SymbolFA({ symbol }: { symbol: string }) {
+  const [days, setDays] = useState(14);
+  const [open, setOpen] = useState<number | null>(null);
+  const { data: d, isLoading, error } = useQuery({ queryKey: ["fa-sym", symbol, days], queryFn: () => api<FaSym>(`/api/fundamental/symbol/${symbol}?days=${days}`), refetchInterval: 300_000 });
+  if (isLoading) return <div className="nodata">Učitavam fundamente za {symbol}…</div>;
+  if (error || !d) return <div className="nodata">nema podataka za {symbol}{error ? `: ${(error as Error).message}` : ""}</div>;
+  const sec = d.sec;
+  return (
+    <>
+      <section className="panel" style={{ padding: 12 }} data-testid="fa-verdict">
+        <div className="row between wrap" style={{ gap: 8 }}>
+          <div><div className="eyebrow">{d.asset_class}</div><div style={{ fontSize: 20, fontWeight: 600 }}>{d.name} <span className="dim mono small">{d.symbol}</span></div></div>
+          <div className="row wrap" style={{ gap: 8 }}>
+            {d.is_demo ? <span className="tag demo">DEMO</span> : null}
+            <span className={`tag ${REC_TAG[d.rec] ?? ""}`}>{REC_LABEL[d.rec] ?? d.rec}</span>
+            <span className="mono">ocjena {sc(d.total)}</span><span className="dim small">pouzdanost: {d.confidence}</span>
+          </div>
+        </div>
+        <div className="small muted" style={{ marginTop: 6 }}>{d.risks.join(" ")}</div>
+      </section>
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 12 }}>
+        <Comp label="Makro" v={d.components.macro} why={d.macro_why} src={`FRED · ${d.macro_status}`} />
+        <Comp label={d.asset_class === "crypto" ? "Mikro (coin)" : "Mikro (tvrtka)"} v={d.components.micro} why={d.micro_why} src={d.micro_demo ? "DEMO" : d.asset_class === "crypto" ? "CoinGecko" : "SEC / fundamenti"} />
+        <Comp label="Vijesti (ton)" v={d.components.news} why={[`${d.news.length} povezanih vijesti u ${d.news_days} dana`]} src="RSS, središnje banke, Finnhub" />
+        <Comp label="COT (pozicije velikih)" v={d.components.cot} why={d.cot_why} src="CFTC" />
+      </div>
+      {sec ? (
+        <Panel title="Financije tvrtke (SEC)" sub={sec.status === "ok" ? `${sec.form ?? ""} · kvartal do ${sec.period_end ?? "—"}` : "SEC EDGAR"} style={{ marginTop: 12 }}>
+          {sec.status === "ok" ? (
+            <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }}>
+              <div className="kpi"><div className="l">Prihod</div><div className="v">{big(sec.revenue)}</div><div className="s">g/g {sec.revenue_yoy == null ? "—" : `${(sec.revenue_yoy * 100).toFixed(1)} %`}</div></div>
+              <div className="kpi"><div className="l">Neto dobit</div><div className="v">{big(sec.net_income)}</div><div className="s">marža {sec.net_margin == null ? "—" : `${(sec.net_margin * 100).toFixed(1)} %`}</div></div>
+              <div className="kpi"><div className="l">EPS (razrijeđeni)</div><div className="v">{sec.eps_diluted ?? "—"}</div></div>
+              <div className="kpi"><div className="l">Dug / kapital</div><div className="v">{sec.debt_to_equity == null ? "—" : sec.debt_to_equity.toFixed(2)}</div></div>
+            </div>
+          ) : <div className="nodata">{sec.message ?? "nema podataka"} {sec.message?.includes("pročitani") ? "(za SEC treba SEC_USER_AGENT u .env)" : ""}</div>}
+        </Panel>
+      ) : null}
+      <Panel title="Vijesti" sub={`${d.symbol} · povezane vijesti`} style={{ marginTop: 12 }}
+        right={<div className="seg">{[3, 14, 30].map((x) => <button key={x} className={days === x ? "on" : ""} onClick={() => setDays(x)}>{x} d</button>)}</div>}>
+        {d.news.length ? (
+          <div data-testid="fa-news">
+            {d.news.map((n) => (
+              <div key={n.id} style={{ padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+                <div className="row between" style={{ gap: 8, alignItems: "flex-start" }}>
+                  <button onClick={() => setOpen(open === n.id ? null : n.id)} style={{ background: "none", border: "none", padding: 0, textAlign: "left", color: "var(--text)", cursor: "pointer", font: "inherit", fontWeight: 600 }}>
+                    <span style={{ color: n.sentiment > 0 ? "var(--green)" : n.sentiment < 0 ? "var(--red)" : "var(--blue)" }}>●</span> {n.title}
+                  </button>
+                  <span className="dim small mono" style={{ whiteSpace: "nowrap" }}>{new Date(n.time).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+                </div>
+                <div className="dim small">{n.source}{n.impact === "high" ? " · visok utjecaj" : ""}{n.is_demo ? " · DEMO" : ""} · ton {n.sentiment > 0 ? "pozitivan" : n.sentiment < 0 ? "negativan" : "neutralan"}</div>
+                {open === n.id ? (
+                  <div style={{ marginTop: 8 }}>
+                    <div className="small" style={{ whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{n.summary || "Izvor nije dao sažetak."}</div>
+                    {n.url ? <a className="small" href={n.url} target="_blank" rel="noreferrer noopener">Pročitaj cijeli članak kod izvora →</a> : null}
+                  </div>
+                ) : n.summary ? <div className="small muted" style={{ marginTop: 4 }}>{n.summary.slice(0, 180)}{n.summary.length > 180 ? "…" : ""}</div> : null}
+              </div>
+            ))}
+          </div>
+        ) : <div className="nodata">Nema povezanih vijesti u zadnjih {d.news_days} dana (izvori možda nisu dostupni).</div>}
+      </Panel>
+      {d.history.length ? (
+        <Panel title="Povijest ocjene" sub="zadnjih 10 zapisa" style={{ marginTop: 12 }}>
+          <table className="t"><thead><tr><th>Vrijeme</th><th>Preporuka</th><th className="n">Ocjena</th><th className="n">Cijena</th></tr></thead>
+            <tbody>{d.history.map((h) => <tr key={h.time}><td className="small mono">{new Date(h.time).toLocaleString("hr-HR")}</td><td><span className={`tag ${REC_TAG[h.rec] ?? ""}`}>{REC_LABEL[h.rec] ?? h.rec}</span></td><td className="n">{sc(h.score)}</td><td className="n">{h.price ?? "—"}</td></tr>)}</tbody>
+          </table>
+        </Panel>
+      ) : null}
+      <div className="footnote">{d.note}</div>
+    </>
+  );
+}
+
+export function FundamentalScreen() {
+  const [sp, setSp] = useSearchParams();
+  const symbol = (sp.get("s") ?? "US500").toUpperCase();
+  const view = sp.get("v") === "objave" ? "objave" : "element";
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
+  return (
+    <div className="qf-scroll">
+      <PageHead eyebrow="ANALIZA · FUNDAMENTI · VIJESTI · MAKRO" title="Fundamentalna analiza"
+        lead="Upiši bilo koji element (npr. SP500, zlato, AAPL, bitcoin) i dobiješ makro, fundamente tvrtke ili coina, pozicije velikih (COT) i vijesti koje možeš pročitati." />
+      <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
+        <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); n.set("v", "element"); setSp(n); }} />
+        <div className="seg" style={{ marginTop: 10 }}>
+          <button className={view === "element" ? "on" : ""} onClick={() => set("v", "element")}>{symbol}: fundamenti i vijesti</button>
+          <button className={view === "objave" ? "on" : ""} onClick={() => set("v", "objave")}>Reakcija na makro objave (zlato, BTC)</button>
+        </div>
+      </section>
+      {view === "element" ? <SymbolFA key={symbol} symbol={symbol} /> : <MacroEvents />}
     </div>
   );
 }

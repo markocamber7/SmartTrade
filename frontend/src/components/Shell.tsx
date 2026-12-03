@@ -5,29 +5,30 @@ import { hhmm, pct, useStatus, useTicker } from "../lib/desk";
 const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions" }[] }[] = [
   { grp: "PREGLED", items: [{ to: "/", label: "Pregled" }] },
   {
-    grp: "MARKET",
+    grp: "TRŽIŠTE",
     items: [
       { to: "/trzista", label: "Tržišta" },
       { to: "/chart", label: "Chart" },
       { to: "/signali", label: "Signali", badge: "decisions" },
-      { to: "/puls", label: "Puls tržišta" },
       { to: "/ulaganja", label: "Ulaganja" },
-      { to: "/obavijesti", label: "Vijesti i obavijesti" },
-      { to: "/makro", label: "Makro" },
+      { to: "/obavijesti", label: "Vijesti i makro" },
     ],
   },
   {
-    grp: "LAB",
+    grp: "ANALIZA",
     items: [
-      { to: "/laboratorij", label: "Laboratorij" },
-      { to: "/znanje", label: "Učenje iz videa" },
       { to: "/fundamentalna", label: "Fundamentalna analiza" },
-      { to: "/kvant", label: "Kvantitativne financije" },
+      { to: "/kvant", label: "Kvantitativna analiza" },
+      { to: "/znanje", label: "Učenje iz videa" },
+    ],
+  },
+  {
+    grp: "STRATEGIJE",
+    items: [
+      { to: "/laboratorij", label: "Moj laboratorij" },
       { to: "/backtesting", label: "Backtesting" },
       { to: "/moje-strategije", label: "Moje strategije" },
-      { to: "/tocnost", label: "Točnost (praćenje)" },
-      { to: "/krivulje", label: "Krivulje kapitala" },
-      { to: "/strategije", label: "Strategije" },
+      { to: "/tocnost", label: "Točnost" },
     ],
   },
   { grp: "NOVAC", items: [{ to: "/portfelj", label: "Portfelj i dnevnik" }] },
@@ -35,8 +36,10 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 ];
 
 const SECTION: Record<string, string> = {
-  "": "PREGLED", trzista: "MARKET", chart: "CHART", signali: "SIGNALI", puls: "PULS TRŽIŠTA", ulaganja: "ULAGANJA", obavijesti: "VIJESTI",
-  laboratorij: "LABORATORIJ", backtesting: "BACKTESTING", "moje-strategije": "STRATEGIJE", znanje: "LABORATORIJ", fundamentalna: "LABORATORIJ", kvant: "LABORATORIJ", tocnost: "TOČNOST", makro: "MAKRO", pouzdanost: "SUSTAV", sustav: "SUSTAV", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
+  "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "SIGNALI", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
+  fundamentalna: "ANALIZA", kvant: "ANALIZA", znanje: "ANALIZA",
+  laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE",
+  portfelj: "NOVAC", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
 };
 
 function Clock() {

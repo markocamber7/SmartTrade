@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { DemoTag, MiniCandles, Panel, Unverified } from "../components/Shell";
+import { DemoTag, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
+import { SymbolSearch } from "../components/SymbolSearch";
+import { PulsSection, REC_LABEL, REC_TAG, type Assess } from "./NewsDesk";
 import { hhmm, useStatus, type SignalDesk } from "../lib/desk";
 import { fmtPct, fmtPrice } from "../lib/format";
 
@@ -119,30 +121,18 @@ function Radar({ d }: { d: SignalDesk }) {
 const TAG: Record<string, string> = { "SIGNAL LONG": "green", "SIGNAL SHORT": "red", "ČEKA ZONU": "", PAZI: "amber", "NEMA SETUPA": "", "PRAĆENJE": "blue" };
 const LOGC: Record<string, string> = { SIGNAL: "var(--green)", VIJEST: "var(--blue)", KALENDAR: "var(--blue)", PUSH: "var(--green)", GREŠKA: "var(--red)", TEST: "var(--amber)", UTIŠANO: "var(--muted)" };
 
-export default function Signals() {
-  const [sp, setSp] = useSearchParams();
-  const symbol = (sp.get("s") ?? "EURUSD").toUpperCase();
+interface SharedSignal { id: number; symbol: string; direction: string; phase: string; entry: number | null; stop: number | null; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; created_at: string }
+const PHASE: Record<string, string> = { order_ready: "signal", filled: "u tradeu", closed: "zatvoreno", cancelled: "poništeno", expired: "isteklo" };
+
+/** Technical side (top-down W/D/H4/H1 → M15/M5) for one element. */
+function TechSection({ symbol }: { symbol: string }) {
   const nav = useNavigate();
-  const { data: d, isLoading } = useQuery({ queryKey: ["desk", "signals", symbol], queryFn: () => api<SignalDesk>(`/api/desk/signals?symbol=${symbol}`), refetchInterval: 60_000 });
-  const { data: st } = useStatus();
+  const { data: d, isLoading, error } = useQuery({ queryKey: ["desk", "signals", symbol], queryFn: () => api<SignalDesk>(`/api/desk/signals?symbol=${symbol}`), refetchInterval: 60_000 });
   const [picked, setPicked] = useState<string | null>(null);
-  const [off, setOff] = useState(0);
   const mod = d?.modules.find((m) => m.key === picked);
-  const pos = d?.analysis.risk.position;
-  const ccy = st?.account_currency === "EUR" ? "€" : "$";
+  if (error) return <div className="nodata">nema podataka za {symbol}: {(error as Error).message}</div>;
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">SIGNAL DESK · TOP-DOWN · W/D/H4/H1 → M15 / M5</div>
-          <h1>Signali u stvarnom vremenu</h1>
-        </div>
-        <div style={{ textAlign: "right" }}>
-          <div className="eyebrow">PAPIRNATI RAČUN</div>
-          <div className="mono" style={{ fontSize: 24 }}>{st ? st.account.toLocaleString("hr-HR", { minimumFractionDigits: 2 }) : "—"} <span className="dim" style={{ fontSize: 12 }}>{ccy}</span></div>
-          <div className="dim small mono">veličina računa za izračun rizika · bez izvršavanja</div>
-        </div>
-      </div>
       <Panel title="12 modula → jedan signal" sub="odluka u stvarnom vremenu" right={<span style={{ color: "var(--green)" }}>● {d ? `${d.modules.filter((m) => m.state !== "nema").length}/12` : "…"} RADI</span>} bodyClass="">
         <div style={{ padding: "4px 12px 8px" }}>
           {d ? <Hub d={d} onPick={(k) => setPicked(picked === k ? null : k)} picked={picked} /> : <div className="nodata" style={{ height: 262 }}>{isLoading ? "Učitavanje…" : "nema podataka"}</div>}
@@ -153,30 +143,6 @@ export default function Signals() {
             <button className="btn" onClick={() => nav(`/trzista/${symbol}`)}>Detalj instrumenta</button>
           </div>
         ) : null}
-      </Panel>
-
-      <Panel title="Instrumenti" sub="15 min · danas" style={{ marginTop: 16 }}
-        right={<span className="row" style={{ gap: 6 }}><button className="btn" onClick={() => setOff(Math.max(0, off - 1))} aria-label="Lijevo">‹</button><button className="btn" onClick={() => setOff(Math.min((d?.cards.length ?? 5) - 5, off + 1))} aria-label="Desno">›</button></span>}>
-        <div className="m2" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 12 }}>
-          {(d?.cards ?? []).slice(off, off + 5).map((c) => {
-            const on = c.symbol === symbol;
-            const tag = c.tag ?? "—";
-            return (
-              <div key={c.symbol} onClick={() => { const n = new URLSearchParams(sp); n.set("s", c.symbol); setSp(n); setPicked(null); }}
-                style={{ border: `1px solid ${on ? "var(--amber)" : "var(--border)"}`, borderRadius: 4, padding: 12, background: "var(--panel-2)", cursor: "pointer",
-                  boxShadow: on ? "0 0 18px rgba(233,169,74,.15)" : "none" }} role="button" aria-pressed={on}>
-                <div className="row between"><b>{c.symbol}</b><span className={`mono small ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</span></div>
-                <div className="mono" style={{ fontSize: 16 }}>{fmtPrice(c.price)}</div>
-                <MiniCandles c={c.candles.slice(-32)} w={200} h={64} />
-                <div className="row between" style={{ marginTop: 6 }}>
-                  <span className={`tag ${TAG[tag] ?? ""}`}>{tag}</span>
-                  <span className="row" style={{ gap: 4 }}><DemoTag show={c.is_demo} />{on && c.rr ? <span className="mono dim small">R:R 1:{c.rr.toLocaleString("hr-HR")}</span> : null}</span>
-                </div>
-                {on ? <button className="btn" style={{ marginTop: 8, width: "100%" }} onClick={(e) => { e.stopPropagation(); nav(`/trzista/${c.symbol}`); }}>Detalj →</button> : null}
-              </div>
-            );
-          })}
-        </div>
       </Panel>
 
       <div className="grid g3" style={{ marginTop: 16 }}>
@@ -196,8 +162,81 @@ export default function Signals() {
           </div>
         </Panel>
       </div>
-      <div className="row between" style={{ marginTop: 12 }}>
-        <span className="row"><Unverified /><span className="dim small">Signali strategije nisu potvrđeni backtestom. {pos?.size != null ? `Sizer: ${pos.size} ${pos.size_unit}, rizik ${pos.risk_amount} ${ccy}.` : ""}</span></span>
+    </>
+  );
+}
+
+function SharedSignals({ symbol }: { symbol: string }) {
+  const { data } = useQuery({ queryKey: ["trading-signals"], queryFn: () => api<{ items: SharedSignal[] }>("/api/trading/signals?limit=50"), refetchInterval: 60_000 });
+  const rows = (data?.items ?? []).filter((x) => x.symbol === symbol).slice(0, 10);
+  return (
+    <Panel title="Zadnji signali" sub={`${symbol} · zajednička strategija i tvoje strategije`} style={{ marginTop: 16 }} className="qf-scroll">
+      {rows.length ? (
+        <table className="t">
+          <thead><tr><th>Vrijeme</th><th>Smjer</th><th className="n">Ulaz</th><th className="n">Stop</th><th className="n">Cilj</th><th>Faza</th><th className="n">R</th></tr></thead>
+          <tbody>{rows.map((x) => (
+            <tr key={x.id}>
+              <td className="mono small">{new Date(x.created_at).toLocaleString("hr-HR")} {x.is_demo ? <DemoTag show /> : null}</td>
+              <td className={x.direction === "long" ? "up" : "down"}>{x.direction === "long" ? "KUPNJA" : "PRODAJA"}</td>
+              <td className="n">{fmtPrice(x.entry)}</td><td className="n">{fmtPrice(x.stop)}</td><td className="n">{fmtPrice(x.target)}</td>
+              <td>{PHASE[x.phase] ?? x.phase}</td><td className={`n ${(x.result_r ?? 0) >= 0 ? "up" : "down"}`}>{x.result_r == null ? "—" : x.result_r.toFixed(2)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      ) : <div className="nodata">Za {symbol} još nema signala.</div>}
+    </Panel>
+  );
+}
+
+export default function Signals() {
+  const [sp, setSp] = useSearchParams();
+  const symbol = (sp.get("s") ?? "EURUSD").toUpperCase();
+  const view = sp.get("v") === "puls" ? "puls" : "tech";
+  const nav = useNavigate();
+  const { data: st } = useStatus();
+  const { data: tech } = useQuery({ queryKey: ["desk", "signals", symbol], queryFn: () => api<SignalDesk>(`/api/desk/signals?symbol=${symbol}`), refetchInterval: 60_000 });
+  const { data: puls } = useQuery({ queryKey: ["news-desk", symbol], queryFn: () => api<{ selected: Assess }>(`/api/news-desk?symbol=${symbol}`), refetchInterval: 120_000 });
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
+  const card = tech?.cards.find((c) => c.symbol === symbol);
+  const pos = tech?.analysis.risk.position;
+  const ccy = st?.account_currency === "EUR" ? "€" : "$";
+  const rec = puls?.selected.rec;
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">SIGNALI · TEHNIKA + VIJESTI I FUNDAMENTI</div>
+          <h1>Signali</h1>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div className="eyebrow">PAPIRNATI RAČUN</div>
+          <div className="mono" style={{ fontSize: 20 }}>{st ? st.account.toLocaleString("hr-HR", { minimumFractionDigits: 2 }) : "—"} <span className="dim" style={{ fontSize: 12 }}>{ccy}</span></div>
+          <div className="dim small mono">samo za izračun rizika · bez izvršavanja</div>
+        </div>
+      </div>
+      <section className="panel" style={{ padding: 12 }}>
+        <SymbolSearch value={symbol} onPick={(s) => set("s", s)} />
+        <div className="kpis" style={{ marginTop: 12, border: "1px solid var(--border)", borderRadius: 4 }} data-testid="signal-summary">
+          <div className="kpi"><div className="l">{symbol}</div><div className="v">{fmtPrice(card?.price ?? puls?.selected.price ?? null)}</div><div className={`s ${(puls?.selected.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(puls?.selected.change_1d ?? null)} danas</div></div>
+          <div className="kpi"><div className="l">Tehnika</div><div className="v small">{tech ? <span className={`tag ${TAG[tech.tag ?? ""] ?? ""}`}>{tech.tag ?? "—"}</span> : "…"}</div><div className="s" style={{ whiteSpace: "normal" }}>{tech?.decision ?? ""}</div></div>
+          <div className="kpi"><div className="l">Vijesti i fundamenti</div><div className="v small">{rec ? <span className={`tag ${REC_TAG[rec] ?? ""}`}>{REC_LABEL[rec] ?? rec}</span> : "…"}</div><div className="s">ocjena {puls?.selected.total == null ? "—" : puls.selected.total.toFixed(1)} · pouzdanost {puls?.selected.confidence ?? "—"}</div></div>
+          <div className="kpi"><div className="l">Rizik pozicije</div><div className="v">{pos?.size != null ? pos.size : "—"}</div><div className="s">{pos?.size != null ? `${pos.size_unit} · ` : ""}{pos?.rr ? `R:R 1:${pos.rr}` : "nema aktivnog setupa"}</div></div>
+        </div>
+        <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+          <div className="seg">
+            <button className={view === "tech" ? "on" : ""} onClick={() => set("v", "tech")}>Tehnika</button>
+            <button className={view === "puls" ? "on" : ""} onClick={() => set("v", "puls")}>Vijesti i fundamenti (Puls)</button>
+          </div>
+          <span className="grow" />
+          <button className="btn" onClick={() => nav(`/chart?s=${symbol}`)}>Chart</button>
+          <button className="btn" onClick={() => nav(`/fundamentalna?s=${symbol}`)}>Fundamentalna analiza</button>
+          <button className="btn" onClick={() => nav(`/trzista/${symbol}`)}>Detalj instrumenta</button>
+        </div>
+      </section>
+      <div style={{ marginTop: 16 }}>{view === "tech" ? <TechSection key={symbol} symbol={symbol} /> : <PulsSection key={symbol} symbol={symbol} />}</div>
+      <SharedSignals symbol={symbol} />
+      <div className="row between wrap" style={{ marginTop: 12, gap: 8 }}>
+        <span className="row"><Unverified /><span className="dim small">Signali nisu potvrđeni forward testom.</span></span>
         <span className="dim small">Informativno, nije financijski savjet. Samo push, bez izvršavanja naloga.</span>
       </div>
     </>

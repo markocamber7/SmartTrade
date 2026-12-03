@@ -8,18 +8,21 @@ import Overview from "./screens/Overview";
 import Markets from "./screens/Markets";
 import ChartScreen from "./screens/ChartScreen";
 import Signals from "./screens/Signals";
-import NewsDesk from "./screens/NewsDesk";
 import Investments from "./screens/Investments";
-import Lab from "./screens/Lab";
-import Curves from "./screens/Curves";
+import MyLab from "./screens/MyLab";
 import Backtest from "./screens/Backtest";
 import MyStrategies from "./screens/MyStrategies";
 import { SystemScreen } from "./screens/System";
-import { AccuracyScreen, DataQualityScreen, MacroScreen } from "./screens/Data";
+import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
 import Notifications from "./screens/Notifications";
-import Trading from "./screens/Trading";
 import JournalScreen from "./screens/Journal";
 import Settings from "./screens/Settings";
+
+/** Puls tržišta now lives inside Signali (keeps the chosen element). */
+function PulsRedirect() {
+  const s = new URLSearchParams(useLocation().search).get("s");
+  return <Navigate to={`/signali?v=puls${s ? `&s=${s}` : ""}`} replace />;
+}
 
 function OldInstrument() {
   const { symbol } = useParams();
@@ -44,23 +47,23 @@ export default function App() {
           <Route path="/instrument/:symbol" element={<OldInstrument />} />
           <Route path="/chart" element={<ChartScreen />} />
           <Route path="/signali" element={<Signals />} />
-          <Route path="/puls" element={<NewsDesk />} />
-          <Route path="/vijesti-desk" element={<Navigate to="/puls" replace />} />
+          <Route path="/puls" element={<PulsRedirect />} />
+          <Route path="/vijesti-desk" element={<PulsRedirect />} />
           <Route path="/ulaganja" element={<Investments />} />
-          <Route path="/obavijesti" element={<Legacy><Notifications /></Legacy>} />
-          <Route path="/laboratorij" element={<Lab />} />
-          <Route path="/krivulje" element={<Curves />} />
+          <Route path="/obavijesti" element={<Notifications />} />
+          <Route path="/laboratorij" element={<MyLab />} />
+          <Route path="/krivulje" element={<Navigate to="/laboratorij" replace />} />
           <Route path="/backtesting" element={<Backtest />} />
           <Route path="/moje-strategije" element={<MyStrategies />} />
           <Route path="/znanje" element={<KnowledgeScreen />} />
           <Route path="/fundamentalna" element={<FundamentalScreen />} />
           <Route path="/kvant" element={<QuantScreen />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />
-          <Route path="/makro" element={<MacroScreen />} />
+          <Route path="/makro" element={<Navigate to="/obavijesti?tab=makro" replace />} />
           <Route path="/pouzdanost" element={<DataQualityScreen />} />
           <Route path="/sustav" element={<SystemScreen />} />
-          <Route path="/strategije" element={<Legacy><Trading /></Legacy>} />
-          <Route path="/trading" element={<Navigate to="/strategije" replace />} />
+          <Route path="/strategije" element={<Navigate to="/moje-strategije" replace />} />
+          <Route path="/trading" element={<Navigate to="/moje-strategije" replace />} />
           <Route path="/portfelj" element={<JournalScreen />} />
           <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
           <Route path="*" element={<Navigate to="/" replace />} />

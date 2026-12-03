@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { TrendPanel } from "../components/TrendPanel";
+import { CryptoTrendPanel } from "../components/CryptoTrendPanel";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DemoTag, Disclaimer, Panel, Spark } from "../components/Shell";
 import { api, post } from "../lib/api";
 import { useWatchlist } from "../lib/desk";
@@ -32,6 +34,9 @@ export default function Investments() {
   const nav = useNavigate();
   const { data, isLoading } = useQuery({ queryKey: ["investments"], queryFn: () => api<Resp>("/api/investments") });
   const { data: wl } = useWatchlist();
+  const [sp, setSp] = useSearchParams();
+  const view = sp.get("tab") === "trend" ? "trend" : "kandidati";
+  const [trendKind, setTrendKind] = useState<"trend" | "crypto">("trend");
   const [tab, setTab] = useState("sve");
   const [sel, setSel] = useState<string | null>(null);
   const scan = useMutation({ mutationFn: () => post("/api/investments/scan"), onSuccess: () => qc.invalidateQueries({ queryKey: ["investments"] }) });
@@ -49,11 +54,25 @@ export default function Investments() {
           <h1>Ulaganja</h1>
           <div className="muted small">Kandidati za dugoročno ulaganje. Nije financijski savjet.</div>
         </div>
-        <div className="row">
-          <div className="seg">{TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} onClick={() => setTab(t.k)}>{t.l}</button>)}</div>
-          <button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Pokreni skener"}</button>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <div className="seg">
+            <button className={view === "kandidati" ? "on" : ""} onClick={() => setSp({})}>Kandidati</button>
+            <button className={view === "trend" ? "on" : ""} onClick={() => setSp({ tab: "trend" })}>Trend strategije</button>
+          </div>
+          {view === "kandidati" ? <><div className="seg">{TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} onClick={() => setTab(t.k)}>{t.l}</button>)}</div>
+          <button className="btn" onClick={() => scan.mutate()} disabled={scan.isPending}>{scan.isPending ? "Skeniram…" : "Pokreni skener"}</button></> : null}
         </div>
       </div>
+      {view === "trend" ? (
+        <div className="legacy" data-testid="trend-strategies">
+          <div className="small muted" style={{ marginBottom: 10 }}>Sporije strategije praćenja trenda (mjesečno i dnevno). Signali idu kao push; aplikacija ne izvršava naloge.</div>
+          <div className="tabs">
+            <button className={`tab ${trendKind === "trend" ? "active" : ""}`} onClick={() => setTrendKind("trend")}>Trend (mjesečno)</button>
+            <button className={`tab ${trendKind === "crypto" ? "active" : ""}`} onClick={() => setTrendKind("crypto")}>Kripto trend (dnevno)</button>
+          </div>
+          {trendKind === "trend" ? <TrendPanel /> : <CryptoTrendPanel />}
+        </div>
+      ) : <>
       <TopOpportunities />
       <OpportunitiesPanel />
       {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
@@ -106,6 +125,7 @@ export default function Investments() {
           </Panel>
         ) : null}
       </div>
+      </>}
       <Disclaimer />
     </>
   );
