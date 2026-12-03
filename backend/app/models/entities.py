@@ -293,3 +293,52 @@ class ExecutedTrade(Base):
     r: Mapped[float | None] = mapped_column(Float, nullable=True)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class KnowledgeSource(Base):
+    """A trader/channel the lab follows (YouTube, X, other). Only public metadata or text the user adds is stored."""
+
+    __tablename__ = "kb_sources"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    platform: Mapped[str] = mapped_column(String(16))  # youtube | x | other
+    url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class KnowledgeDoc(Base):
+    """A video / post / note: its text (transcript the user pasted, or the public video description from the
+    official API) and the concepts found in it."""
+
+    __tablename__ = "kb_docs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_id: Mapped[int | None] = mapped_column(ForeignKey("kb_sources.id", ondelete="SET NULL"), nullable=True)
+    author: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    title: Mapped[str] = mapped_column(String(300))
+    url: Mapped[str | None] = mapped_column(String(500), nullable=True, index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # transcript | description | post | note | builtin
+    text: Mapped[str] = mapped_column(Text, default="")
+    concepts: Mapped[list] = mapped_column(JSON, default=list)
+    writeup: Mapped[str | None] = mapped_column(Text, nullable=True)  # the strategy written out in Croatian
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class StrategyIdea(Base):
+    """A testable strategy written from concepts (one family + a small pre-registered grid of variants)."""
+
+    __tablename__ = "kb_ideas"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    doc_id: Mapped[int | None] = mapped_column(ForeignKey("kb_docs.id", ondelete="SET NULL"), nullable=True)
+    key: Mapped[str] = mapped_column(String(64), unique=True)  # family + grid hash (same idea is tested once)
+    title: Mapped[str] = mapped_column(String(300))
+    family: Mapped[str] = mapped_column(String(32))
+    concepts: Mapped[list] = mapped_column(JSON, default=list)
+    grid: Mapped[list] = mapped_column(JSON, default=list)  # list of UI params dicts (backtest_lab.FAMILIES)
+    rules: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(16), default="queued")  # queued|running|rejected|passed|error
+    results: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    tested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

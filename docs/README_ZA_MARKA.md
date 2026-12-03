@@ -169,6 +169,31 @@ Uz **0,25 % rizika po tradeu** ≈ 12 % godišnje, najveći pad ≈ 24 % (2024. 
 strategija s ponovljenim dokazom. U aplikaciji: Trading → **Kripto trend (D)** (42 coina) + forward test.
 Nemoj koristiti 1 % po tradeu: pozicije se otvaraju istovremeno i kreću zajedno (pad do −68 %).
 
+### Treća noć (2.–3. 12. 2026.) — lab uči iz videa + rad 24/7
+**Novi ekran: LAB → Učenje iz videa (Baza znanja).** Dodaš link videa + transkript (YouTube: ⋯ → Prikaži transkript →
+kopiraj), objavu s X-a ili screenshot analize. Lab:
+1. pronađe pojmove iz rječnika (~55: ICT/SMC, MMXM, CRT, Judas/Po3, ali i RSI, MACD, prosjeci, Bollinger, proboji,
+   mean reversion, momentum, Wyckoff…);
+2. raspiše strategiju (s ANTHROPIC_API_KEY to radi Claude, inače rječnik) i napiše je kao kod od postojećih detektora,
+   s varijantama i kombinacijama (sesija, likvidnost, ulaz FVG/CE/OTE, izlaz, filtar dnevnog biasa);
+3. radnik je testira svaki sat i cijelu noć (EURUSD/GBPUSD 2022–24, troškovi, n ≥ 30 i Ø R > 0 u svakoj ćeliji, BH-FDR);
+4. u **07:05** šalje jutarnji izvještaj na mobitel; „Automatiziraj“ je dopušten samo za ono što prođe, i daje samo signale.
+
+Što **ne** radi i zašto: automatsko skidanje transkripata s YouTubea i čitanje X-a scraperom zabranjuju njihovi
+uvjeti korištenja (a X API za čitanje se plaća). Zato lab čita samo ono što mu daš i, uz besplatni `YOUTUBE_API_KEY`,
+javni naslov i opis novih videa praćenih trejdera (službeni API). Trejderi su upisani (ICT, ApolloMMXM, MMXM Trader,
+Sir Pickle, TTrades, Smart Money Balkan); za Sir Pickle i Smart Money Balkan lab ne zna strategiju dok ne dodaš transkript.
+Pojmovi bez koda (order block, breaker, unicorn, VWAP, trend linije…) su označeni „nema građevnog bloka“ — ne testiraju
+se izmišljeno; pošalji mi transkript i dopišem detektor.
+
+**Krug 23 (modeli mentora): 0 prolaza od 339.** Novi detektori: ICT 2022 model (sweep → MSS s FVG-om → ulaz FVG/CE/OTE),
+MMXM aproksimacija, Judas swing / Power of 3, CRT + CISD (fraktalni), RSI i MACD. Najbolji: ICT 2022, London, sweep PDH/PDL,
+H4 trend → +0,55 R ali samo 39 tradeova u 3 godine — i slučajni hod daje +0,51 R, dakle šum. Probni krug Baze
+znanja (ugrađeni sažetci + probna bilješka s RSI/MACD/Bollinger/proboj: 17 strategija, 224 varijante): 0 prolaza. Detalji: `docs/EXPERIMENTS.md` „Krug 23“.
+
+**24/7:** da vijesti, prilike i obavijesti rade i kad je laptop ugašen, aplikacija mora biti na stalno upaljenom
+serveru. Upute korak po korak (besplatni Oracle Cloud server + besplatna DuckDNS domena + HTTPS): `docs/SERVER_24_7.md`.
+
 ## 5. Poznata ograničenja i rizici
 - Samo dva korelirana instrumenta i 4 godine; mali rubovi (< 0,1 R) se ne mogu pouzdano otkriti s jednom godinom testa.
 - **Test godina 2025 je potrošena** — svaka nova ideja treba novu, neviđenu godinu podataka.

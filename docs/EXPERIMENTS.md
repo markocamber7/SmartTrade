@@ -506,3 +506,34 @@ Indeksi (QQQ/NQ, za koje je rad napisan): nema podataka u repou.
 Zarattinijevo pravilo prve svijeće s TP 10 R na FX-u: win 11–15 %, uz troškove negativno. Klasični proboj daje 30–46 %
 win uz RR 2, ispod praga isplativosti (~36–40 % s troškovima). Ništa ne prelazi kriterije; test se ne otvara.
 Kumulativno ~1770 konfiguracija.
+
+## Krug 23 — modeli mentora (predregistracija, 2026-12-02)
+Zahtjev: laboratorij uči iz videa trejdera (ICT, ApolloMMXM, MMXM Trader, Sir Pickle, TTrades, Smart Money Balkan).
+Transkripti nisu automatski skinuti (uvjeti YouTubea/X-a to zabranjuju). Testiraju se **javno opisani** modeli kao
+eksplicitna pravila (`engine/strategies/mentors.py`). To je naše tumačenje pojmova, a ne privatna pravila autora:
+- `ict2022` — sweep likvidnosti (swing na ulaznom TF-u / PDH-PDL / azijski raspon / H1-H4 swing) → pomak koji zatvori
+  iza zadnjeg potvrđenog suprotnog swinga (MSS) i ostavi FVG, sve unutar 12 svijeća istog dana → limit ulaz na rubu FVG-a,
+  na CE ili na OTE 70,5 % pomaka; SL na ekstremu sweepa. Jedan trade dnevno po smjeru.
+- `ict2022 target=origin` — aproksimacija MMXM-a: cilj je ishodište niza prema sweepu (najviši high / najniži low
+  48 svijeća prije sweepa), najmanje 1:2.
+- `judas` — Judas swing / Power of 3: azijski raspon 19–24 NY; u prozoru (London 02–05, NY 07–11 ili oba) cijena uzme
+  azijski high/low i ode iza ponoćnog opena, prva svijeća koja zatvori natrag preko ponoćnog opena → ulaz suprotno, SL
+  na ekstremu. Bias: bez / D trend / prethodni dan. Po3 varijanta: cilj high/low prethodnog dana.
+- `crt_cisd` — fraktalni CRT u stilu TTrades: C2 (H1/H4 u nastanku) probije C1, cijena se vrati u C1 i niži TF napravi
+  CISD → ulaz prema drugoj strani C1, SL ekstrem C2.
+- Kombinacije: iste ideje + filtar dnevnog biasa (`f_dbias`).
+- 48 + 8 + 27 + 6 + 16 + 8 = **113** konfiguracija × FX, BTC/ETH, zlato (PAXG) + kontrola na slučajnom hodu.
+**Kriteriji nepromijenjeni** (svaki simbol train i val n ≥ 30 i Ø R > 0, BH-FDR p < 0,05 preko svih konfiguracija).
+
+## Krug 23 — ishod: **0 prolaza od 339** (113 × 3 tržišta)
+| Tržište | Pozitivno u svim ćelijama | Najbolja | Ø R | n |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 3/113 (sve s n < 30 po ćeliji) | ICT 2022: sweep PDH/PDL, H4 trend, London, ulaz rub FVG-a, RR 2 | +0,55 | 39 |
+| FX | | ICT 2022 + dnevni bias, PDH/PDL, NY jutro, RR 2 (GBP train −0,03) | +0,25 | 96 |
+| BTC/ETH | 2/113 (n ≤ 9) | ICT 2022 OTE, azijski raspon, London | +0,36 | 53 (val n=3) |
+| Zlato PAXG | 0 s n ≥ 30 | ICT 2022 daje 1–6 tradeova (PAXG M5 svijeće) | — | ≤ 6 |
+| Slučajni hod (kontrola) | 0/113 | MMXM varijanta | **+0,51** | 61 |
+Najbolja FX varijanta (+0,55 R, 39 tradeova kroz 3 godine) izgleda dobro, ali slučajni hod bez ikakvog ruba daje
++0,51 R s 61 tradeom → razlika je u razini šuma. Kriteriji se ne mijenjaju; test godina 2025 se ne otvara.
+Kandidat za praćenje unaprijed (paper, NEPOTVRĐENO): `ict2022` London + PDH/PDL + H4 — treba ~2 godine signala za n ≥ 30.
+Kumulativno ~2110 konfiguracija, 0 intradnevnih prolaza.

@@ -49,6 +49,9 @@ register("price_alerts", "app.services.tools.check_alerts")
 register("congress", "app.services.congress.refresh")
 register("opportunities", "app.services.opportunities.run")
 register("warm_queue", "app.services.market.process_warm_queue")
+register("kb_nightly", "app.services.knowledge.nightly")
+register("kb_queue", "app.services.knowledge.process_queue")
+register("kb_report", "app.services.knowledge.morning_report")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -99,6 +102,18 @@ async def warm_queue(ctx: dict) -> Any:
     return await _job(JOBS["warm_queue"])
 
 
+async def kb_nightly(ctx: dict) -> Any:
+    return await _job(JOBS["kb_nightly"])
+
+
+async def kb_queue(ctx: dict) -> Any:
+    return await _job(JOBS["kb_queue"])
+
+
+async def kb_report(ctx: dict) -> Any:
+    return await _job(JOBS["kb_report"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -120,6 +135,9 @@ class WorkerSettings:
         congress,
         opportunities,
         warm_queue,
+        kb_nightly,
+        kb_queue,
+        kb_report,
     ]
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
@@ -135,4 +153,8 @@ class WorkerSettings:
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
         cron(crypto_trend, hour={0}, minute={11}),
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),
+        # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
+        cron(kb_nightly, hour={22}, minute={13}),
+        cron(kb_queue, minute={49}),
+        cron(kb_report, hour={6}, minute={5}),
     ]

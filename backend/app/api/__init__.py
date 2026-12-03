@@ -5,6 +5,7 @@ from app.api import (
     desk,
     health,
     investments,
+    knowledge,
     market,
     me,
     news_desk,
@@ -28,3 +29,4 @@ router.include_router(news_desk.router)
 router.include_router(tools.router)
 router.include_router(opportunities.router)
 router.include_router(backtest.router)
+router.include_router(knowledge.router)

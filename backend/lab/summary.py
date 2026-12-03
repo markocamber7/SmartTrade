@@ -30,7 +30,7 @@ def _family(cid: str) -> str:
 
 
 def idea_kind(family: str) -> str:
-    if family.startswith(("ict", "quarterly", "sb_", "silver", "turtle", "crt")):
+    if family.startswith(("ict", "quarterly", "sb_", "silver", "turtle", "crt", "judas")):
         return "ict"
     if family in ("cvd_div", "delta_climax", "cvd_trend") or "delta" in family:
         return "orderflow"

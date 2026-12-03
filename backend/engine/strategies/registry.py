@@ -12,6 +12,7 @@ import numpy as np
 from engine.features import liquidity_target
 from engine.signals import Signal
 from engine.strategies import families as F
+from engine.strategies import mentors as M
 from engine.strategies.context import Context
 
 # Parameters that only affect exits / management (detection is cached across them).
@@ -234,6 +235,44 @@ FAMILIES: dict[str, FamilySpec] = {
         lambda p: False,
         hold_days=0.0,
         description="Vremenski momentum na dnevnim svijećama",
+    ),
+    "ict2022": FamilySpec(
+        "ict2022",
+        M.detect_ict2022,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="ICT 2022 model: sweep, pomak (MSS) s FVG-om, ulaz FVG/CE/OTE (MMXM varijanta: cilj ishodište)",
+    ),
+    "judas": FamilySpec(
+        "judas",
+        M.detect_judas,
+        lambda p: p["tf"],
+        lambda p: True,
+        description="Judas swing / Power of 3: Azija, lažni pomak preko ponoćnog opena, povratak i distribucija",
+    ),
+    "crt_cisd": FamilySpec(
+        "crt_cisd",
+        M.detect_crt_cisd,
+        lambda p: p["tf"],
+        lambda p: p["htf_c"] == "H1",
+        hold_days=2.0,
+        description="CRT + CISD na nižem TF-u (fraktalni model u stilu TTrades)",
+    ),
+    "rsi_rev": FamilySpec(
+        "rsi_rev",
+        M.detect_rsi_rev,
+        lambda p: p["tf"],
+        lambda p: p["tf"] in ("M5", "M15"),
+        hold_days=5.0,
+        description="RSI povratak iz prekupljenosti/preprodanosti (opcionalno uz SMA200 trend)",
+    ),
+    "macd_cross": FamilySpec(
+        "macd_cross",
+        M.detect_macd_cross,
+        lambda p: p["tf"],
+        lambda p: p["tf"] in ("M5", "M15"),
+        hold_days=5.0,
+        description="MACD presjek signalne linije (opcionalno samo na strani nulte linije)",
     ),
 }
 

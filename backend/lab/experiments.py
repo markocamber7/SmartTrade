@@ -315,6 +315,66 @@ ROUND22: list[StrategyConfig] = [
     for x in ("rr10", "rr2", "rr3", "time")
 ]  # 36 + 72 = 108 (FX, gold, BTC/ETH)
 
+# ---- Round 23 (mentor models: ICT 2022 / OTE / MMXM / Judas / Power of 3 / CRT+CISD, variants + combinations)
+ROUND23: list[StrategyConfig] = (
+    grid(
+        "ict2022",
+        tf=["M5"],
+        session=["ny_am", "london"],
+        liq=["swing", "pdhl", "asia"],
+        entry=["fvg", "ote"],
+        htf=["none", "H4"],
+        exit=["rr2", "liq"],
+        be=[False],
+    )  # 48
+    + grid(
+        "ict2022",
+        tf=["M15"],
+        session=["all"],
+        liq=["H1", "H4"],
+        entry=["fvg", "ote"],
+        htf=["none", "D"],
+        target=["origin"],
+        exit=["htf_liq"],
+        be=[False],
+    )  # 8  (MMXM approximation)
+    + grid(
+        "judas",
+        tf=["M15"],
+        window=["london", "ny_am", "both"],
+        bias=["none", "D", "pd"],
+        exit=["rr2", "rr3", "time"],
+        be=[False],
+    )  # 27
+    + grid(
+        "judas",
+        tf=["M15"],
+        window=["london", "ny_am", "both"],
+        bias=["D", "pd"],
+        target=["pdhl"],
+        exit=["range"],
+        be=[False],
+    )  # 6  (Power of 3: target previous day high/low)
+    + grid(
+        "crt_cisd", tf=["M5", "M15"], htf_c=["H1", "H4"], session=["all", "zg"], exit=["crt", "rr2"], be=[False]
+    )  # 16
+    # combinations: the same models + the daily-bias filter learned from manual trades
+    + grid(
+        "ict2022",
+        tf=["M5"],
+        session=["ny_am", "london"],
+        liq=["pdhl", "asia"],
+        entry=["fvg"],
+        htf=["none"],
+        exit=["rr2"],
+        be=[False],
+        f_dbias=[True],
+    )  # 4
+    + grid(
+        "crt_cisd", tf=["M15"], htf_c=["H1", "H4"], session=["all"], exit=["crt", "rr2"], be=[False], f_dbias=[True]
+    )  # 4
+)  # 113
+
 ROUNDS: dict[int, list[StrategyConfig]] = {
     1: ROUND1,
     2: ROUND2,
@@ -335,6 +395,7 @@ ROUNDS: dict[int, list[StrategyConfig]] = {
     20: ROUND20,
     21: ROUND20_OF,
     22: ROUND22,
+    23: ROUND23,
 }
 
 

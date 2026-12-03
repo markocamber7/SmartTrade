@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     openbb_provider: str = "fmp"
     enable_congress: bool = True
     coingecko_api_key: str = ""  # optional free demo key
+    youtube_api_key: str = ""  # optional: YouTube Data API v3 (public video titles/descriptions only)
 
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-opus-5-5"

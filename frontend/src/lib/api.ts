@@ -51,3 +51,18 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const post = <T>(path: string, body?: unknown) =>
   api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 export const del = <T>(path: string) => api<T>(path, { method: "DELETE" });
+
+/** multipart upload (the browser sets the boundary, so no JSON content type) */
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { method: "POST", body: form, headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try {
+      msg = (await res.json()).detail ?? msg;
+    } catch {
+      /* ignore */
+    }
+    throw new ApiError(res.status, String(msg));
+  }
+  return (await res.json()) as T;
+}

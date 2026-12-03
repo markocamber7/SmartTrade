@@ -68,6 +68,40 @@ FAMILIES: dict[str, dict[str, Any]] = {
         },
         "search": ["tf", "model", "entry", "izlaz"],
     },
+    "ict2022": {
+        "name": "ICT 2022 model (sweep → MSS s FVG-om → ulaz FVG/CE/OTE; MMXM varijanta)",
+        "params": {
+            "tf": ["M5", "M15"],
+            "session": ["ny_am", "london", "zg", "all"],
+            "liq": ["swing", "pdhl", "asia", "H1", "H4"],
+            "entry": ["fvg", "ce", "ote"],
+            "htf": ["none", "H4", "D"],
+            "target": ["none", "origin"],
+            "izlaz": ["RR 1:2", "RR 1:3", "prvi liquidity"],
+        },
+        "search": ["session", "liq", "entry", "izlaz"],
+    },
+    "judas": {
+        "name": "Judas swing / Power of 3 (Azija → lažni pomak → povratak preko ponoćnog opena)",
+        "params": {
+            "tf": ["M15", "M5"],
+            "window": ["london", "ny_am", "both"],
+            "bias": ["none", "D", "pd"],
+            "target": ["none", "pdhl"],
+            "izlaz": ["RR 1:2", "RR 1:3", "kraj sesije", "prethodni dan H/L"],
+        },
+        "search": ["window", "bias", "izlaz"],
+    },
+    "crt_cisd": {
+        "name": "CRT + CISD (fraktalni model: H1/H4 svijeća + ulaz na nižem TF-u)",
+        "params": {
+            "tf": ["M15", "M5"],
+            "htf_c": ["H1", "H4"],
+            "session": ["all", "zg"],
+            "izlaz": ["CRT raspon", "RR 1:2", "RR 1:3"],
+        },
+        "search": ["tf", "htf_c", "session", "izlaz"],
+    },
 }
 EXIT_MAP = {
     "prvi liquidity": {"exit": "htf_liq", "tp": "first"},
@@ -75,6 +109,8 @@ EXIT_MAP = {
     "RR 1:3": {"exit": "rr3", "tp": "fixed"},
     "kraj sesije": {"exit": "time"},
     "Q1 raspon": {"exit": "range"},
+    "prethodni dan H/L": {"exit": "range", "target": "pdhl"},
+    "CRT raspon": {"exit": "crt"},
 }
 
 
@@ -90,6 +126,8 @@ def to_config(family: str, params: dict):
         p[k] = v
     ex = EXIT_MAP[p.pop("izlaz")]
     p.update(ex)
+    if family == "ict2022" and p.get("target") == "origin":
+        p["exit"] = "htf_liq"  # MMXM: target the origin of the run into the sweep (min 1:2)
     if family == "ict_marko_v31" and p["exit"] != "htf_liq":
         p["tp"] = "fixed"
     p["be"] = False
@@ -459,7 +497,12 @@ def job_analyse(job: str, family: str, trades: list[dict]) -> dict:
     }
 
 
-SEARCH_VALUES = {("ict_marko_v31", "session"): ["zg", "all"]}
+SEARCH_VALUES = {
+    ("ict_marko_v31", "session"): ["zg", "all"],
+    ("ict2022", "session"): ["ny_am", "london", "zg"],
+    ("ict2022", "liq"): ["swing", "pdhl", "asia"],
+    ("ict2022", "entry"): ["fvg", "ote"],
+}
 
 
 def learn_filters(rows: list[dict], trades: list[dict]) -> dict:
@@ -512,6 +555,31 @@ def rules_text(family: str, params: dict) -> list[str]:
             f"Opening range {p.get('range_min')} min na otvaranju ({p.get('session')}).",
             f"Pravilo: {VALUE_TXT.get(str(p.get('rule')), p.get('rule'))}; "
             f"stop: {p.get('stop')}; izlaz: {p.get('izlaz')}.",
+        ]
+    elif family == "ict2022":
+        ent = {"fvg": "rub FVG-a", "ce": "sredina FVG-a (CE)", "ote": "OTE 70,5 % povlačenja pomaka"}
+        liq = {"swing": "swing na ulaznom TF-u", "pdhl": "high/low prethodnog dana", "asia": "azijski raspon"}
+        out += [
+            f"Sweep likvidnosti: {liq.get(str(p.get('liq')), 'značajni ' + str(p.get('liq')) + ' swing')}.",
+            "Pomak (displacement) zatvori iza zadnjeg potvrđenog suprotnog swinga (MSS) i ostavi FVG.",
+            f"Limit ulaz: {ent.get(str(p.get('entry')), p.get('entry'))}; stop iza ekstrema sweepa.",
+            f"Sesija: {VALUE_TXT.get(str(p.get('session')), p.get('session'))}; HTF trend: {p.get('htf', 'none')}.",
+            "Cilj: ishodište pomaka prema sweepu (MMXM)."
+            if p.get("target") == "origin"
+            else f"Cilj: {p.get('izlaz')}.",
+        ]
+    elif family == "judas":
+        out += [
+            "Akumulacija: azijski raspon 19–24 h NY.",
+            "Manipulacija: cijena uzme azijski high/low i ode iza ponoćnog opena (NY 00:00).",
+            "Distribucija: prva svijeća koja zatvori natrag preko ponoćnog opena → ulaz suprotno, stop na ekstremu.",
+            f"Prozor: {p.get('window')}; bias: {p.get('bias')}; izlaz: {p.get('izlaz')}.",
+        ]
+    elif family == "crt_cisd":
+        out += [
+            f"C1 = zadnja zatvorena {p.get('htf_c')} svijeća; C2 (u nastanku) probije C1 high/low.",
+            f"Cijena se vrati u raspon C1 i {p.get('tf')} napravi CISD → ulaz prema drugoj strani C1.",
+            f"Stop na ekstremu C2; izlaz: {p.get('izlaz')}; sesija: {VALUE_TXT.get(str(p.get('session')), '')}.",
         ]
     elif family == "quarterly":
         out += [
