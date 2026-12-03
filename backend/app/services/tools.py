@@ -69,6 +69,14 @@ def check_alerts(db: Session) -> dict:
     return {"checked": len(rows), "fired": fired}
 
 
+def run_alerts(db: Session) -> dict:
+    """Every 5 minutes: price alerts, alerts drawn on the chart, 15-minute calendar reminders."""
+    from app.services import drawing_alerts
+    from app.services.news import calendar_reminders
+
+    return {**check_alerts(db), "drawings": drawing_alerts.check(db), "calendar_15": calendar_reminders(db)}
+
+
 # ------------------------------------------------------------------ tutor
 def evaluate_checklist(answers: dict[str, str], analysis: dict | None) -> dict:
     """Deterministic checks: every question answered, R:R ≥ 2, daily risk guard, higher TF, fundamentals, news."""

@@ -200,14 +200,14 @@ def _aware(dt: datetime) -> datetime:
 
 
 def push_upcoming_calendar(
-    db: Session, user: User, favorites: set[str], lead: timedelta = timedelta(minutes=60)
+    db: Session, user: User, favorites: set[str], lead: timedelta = timedelta(minutes=60), tag: str = "cal"
 ) -> int:
     now = datetime.now(UTC)
     rows = db.scalars(
         select(NewsItem).where(
             NewsItem.kind == "CALENDAR",
             NewsItem.impact == "high",
-            NewsItem.published_at >= now - timedelta(minutes=5),
+            NewsItem.published_at >= now - (timedelta(minutes=5) if tag == "cal" else timedelta(0)),
             NewsItem.published_at <= now + lead,
         )
     )
@@ -225,7 +225,7 @@ def push_upcoming_calendar(
             title=f"{prefix}KALENDAR za {max(mins, 0)} min: {it.title}"[:300],
             body=f"{it.summary or ''} · visok utjecaj",
             url="/obavijesti",
-            dedup_key=f"cal:{it.dedup_key}",
+            dedup_key=f"{tag}:{it.dedup_key}",
         )
         sent += res == "sent"
     return sent
@@ -262,3 +262,43 @@ def refresh_news_and_notify(db: Session) -> dict:
     out = {"sources": status, "new": len(new), "pushed": pushed}
     state.put("news_refresh", {**out, "at": datetime.now(UTC).isoformat()})
     return out
+
+
+def calendar_reminders(db: Session) -> int:
+    """Second reminder 15 minutes before each high-impact event (the first one goes about an hour before)."""
+    from app.services.market import favorites_for
+
+    return sum(
+        push_upcoming_calendar(db, u, favorites_for(db, u.id), lead=timedelta(minutes=15), tag="cal15")
+        for u in db.scalars(select(User))
+    )
+
+
+def upcoming(db: Session, user: User, limit: int = 5, hours: int = 72) -> list[dict]:
+    """Next high-impact calendar events, with whether they are pushed to this user."""
+    from app.services.market import favorites_for
+
+    now = datetime.now(UTC)
+    favs = favorites_for(db, user.id)
+    rows = db.scalars(
+        select(NewsItem)
+        .where(
+            NewsItem.kind == "CALENDAR",
+            NewsItem.impact == "high",
+            NewsItem.published_at >= now - timedelta(minutes=2),
+            NewsItem.published_at <= now + timedelta(hours=hours),
+        )
+        .order_by(NewsItem.published_at)
+        .limit(limit)
+    ).all()
+    return [
+        {
+            "title": r.title,
+            "summary": r.summary,
+            "at": _aware(r.published_at).isoformat(),
+            "in_min": int((_aware(r.published_at) - now).total_seconds() // 60),
+            "pushed": is_push_relevant(r, favs)[0],
+            "is_demo": r.is_demo,
+        }
+        for r in rows
+    ]

@@ -97,11 +97,13 @@ def put_drawings(
     row = db.scalars(
         select(ChartDrawing).where(ChartDrawing.user_id == user.id, ChartDrawing.symbol == symbol.upper())
     ).first()
+    from app.services.drawing_alerts import merge
+
     if row is None:
-        row = ChartDrawing(user_id=user.id, symbol=symbol.upper(), data=body.data)
+        row = ChartDrawing(user_id=user.id, symbol=symbol.upper(), data=merge([], body.data))
         db.add(row)
     else:
-        row.data = body.data
+        row.data = merge(list(row.data or []), body.data)
         row.updated_at = datetime.now(UTC)
     db.commit()
     return {"symbol": symbol.upper(), "data": row.data}

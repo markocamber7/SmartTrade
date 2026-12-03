@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -36,10 +37,14 @@ def signals(limit: int = 50, user: User = Depends(current_user), db: Session = D
         .order_by(TradeSignal.created_at.desc())
         .limit(min(limit, 200))
     ).all()
+    from app.services.journal import decisions_for
+
+    dec = decisions_for(db, user, [r.id for r in rows])
     return {
         "items": [
             {
                 "id": r.id,
+                "decision": dec.get(r.id),
                 "strategy": r.strategy,
                 "strategy_id": r.strategy_id,
                 "mine": r.user_id is not None,
@@ -105,3 +110,59 @@ def forward(_: User = Depends(current_user)) -> dict:
     from app.services import forward as fw
 
     return fw.view()
+
+
+class DecisionIn(BaseModel):
+    decision: str = Field(pattern="^(usao|preskocio|propustio)$")
+    reason: str | None = Field(default=None, max_length=500)
+    tags: list[str] = Field(default_factory=list, max_length=10)
+    result_r: float | None = Field(default=None, ge=-20, le=50)
+
+
+@router.put("/signals/{sid}/decision")
+def put_decision(sid: int, body: DecisionIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Journal: took it, skipped it or missed it, and why. A record only; nothing is executed."""
+    from app.services import journal
+
+    sig = journal.visible(db, user, sid)
+    if sig is None:
+        raise HTTPException(404, "nema signala")
+    journal.set_decision(db, user, sig, body.decision, body.reason, body.tags, body.result_r)
+    return {"ok": True, "decision": journal.decisions_for(db, user, [sid]).get(sid)}
+
+
+@router.delete("/signals/{sid}/decision")
+def delete_decision(sid: int, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.models import SignalDecision
+
+    row = db.scalars(
+        select(SignalDecision).where(SignalDecision.user_id == user.id, SignalDecision.signal_id == sid)
+    ).first()
+    if row is not None:
+        db.delete(row)
+        db.commit()
+    return {"ok": True}
+
+
+@router.get("/discipline")
+def get_discipline(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services import journal
+
+    return journal.discipline(db, user)
+
+
+@router.get("/weekly")
+def get_weekly(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """The same summary the Sunday push sends."""
+    from app.services import weekly
+
+    s = weekly.summary(db, user)
+    title, body = weekly.text(s)
+    return {**s, "title": title, "body": body}
+
+
+@router.get("/calendar/next")
+def calendar_next(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services.news import upcoming
+
+    return {"items": upcoming(db, user, limit=5)}

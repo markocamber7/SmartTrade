@@ -382,3 +382,19 @@ class AuditLog(Base):
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class SignalDecision(Base):
+    """Journal linked to a signal: did the user take it, skip it or miss it, and why. Only a record, never an order."""
+
+    __tablename__ = "signal_decisions"
+    __table_args__ = (UniqueConstraint("user_id", "signal_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    signal_id: Mapped[int] = mapped_column(ForeignKey("trade_signals.id", ondelete="CASCADE"), index=True)
+    decision: Mapped[str] = mapped_column(String(12))  # usao | preskocio | propustio
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    tags: Mapped[list] = mapped_column(JSON, default=list)
+    result_r: Mapped[float | None] = mapped_column(Float, nullable=True)  # own result if different from the signal's
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

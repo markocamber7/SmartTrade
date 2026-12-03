@@ -789,7 +789,14 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
         "is_demo": is_demo,
         "source": src,
         "candles": [
-            {"time": int(c.ts.timestamp()), "open": c.open, "high": c.high, "low": c.low, "close": c.close}
+            {
+                "time": int(c.ts.timestamp()),
+                "open": c.open,
+                "high": c.high,
+                "low": c.low,
+                "close": c.close,
+                "volume": float(getattr(c, "volume", 0) or 0),
+            }
             for c in candles
         ],
         "levels": levels,

@@ -66,7 +66,7 @@ register("trend_refresh", "app.services.trend.refresh_and_notify")
 register("crypto_trend", "app.services.crypto_trend.run_and_notify")
 register("forward_test", "app.services.forward.run_daily")
 register("news_desk", "app.services.news_desk.run")
-register("price_alerts", "app.services.tools.check_alerts")
+register("price_alerts", "app.services.tools.run_alerts")
 register("congress", "app.services.congress.refresh")
 register("opportunities", "app.services.opportunities.run")
 register("warm_queue", "app.services.market.process_warm_queue")
@@ -78,6 +78,7 @@ register("fa_weekly", "app.services.fundamental.job_weekly")
 register("user_strategies", "app.services.user_signals.run_all")
 register("ops_check", "app.services.ops.check")
 register("backup", "app.services.ops.job_backup")
+register("weekly_report", "app.services.weekly.job")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -160,6 +161,10 @@ async def backup(ctx: dict) -> Any:
     return await _job(JOBS["backup"])
 
 
+async def weekly_report(ctx: dict) -> Any:
+    return await _job(JOBS["weekly_report"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -189,6 +194,7 @@ class WorkerSettings:
         user_strategies,
         ops_check,
         backup,
+        weekly_report,
     ]
     on_startup = startup
     cron_jobs = [
@@ -217,4 +223,6 @@ class WorkerSettings:
         # operations: health check (push to admins when a job is late/failing), daily backup 02:19 UTC
         cron(ops_check, minute={4, 19, 34, 49}),
         cron(backup, hour={2}, minute={19}),
+        # weekly report push, Sunday 17:53 UTC (~19 h Zagreb)
+        cron(weekly_report, weekday={6}, hour={17}, minute={53}),
     ]

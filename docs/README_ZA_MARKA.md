@@ -308,3 +308,20 @@ Lijevo od charta (tipka u zagradi bira alat, Esc odustaje, Ctrl+Z poništava zad
 ### Pregled
 
 Pregled sad ima **Trenutnu strategiju** (aktivna ili zadnja: backtest, forward test X/30, sljedeći korak) i **Povijest signala** (zadnjih 100: tvoje strategije i zajednička, s fazom i rezultatom u R, filter Svi / Moji / Zajednički). Klik na red otvara Signale za taj element.
+
+## Osma runda: alarmi, indikatori, dnevnik uz signale, tjedni izvještaj, prvi koraci
+
+- **Alarmi iz crteža**: na Chartu alat Alarm (A). Klikneš horizontalnu liniju, trend liniju, zraku ili zonu i ona dobije oznaku 🔔.
+  - Svakih 5 minuta radnik provjerava cijenu.
+  - Kad je cijena probije (ili uđe u zonu), dobiješ push jednom i alarm se sam gasi (🔕 okinuo).
+  - Trend linija i zraka se za alarm produžuju do sadašnjeg trenutka.
+  - Ponovni klik na crtež opet uključuje alarm.
+- **Indikatori** iznad charta: EMA 20/50/200, VWAP (dnevni), RSI 14 i Volumen. Pamte se u pregledniku. VWAP i volumen trebaju volumen (kripto, dionice); forex izvori ga nemaju.
+- **Dnevnik uz signale**: u Povijesti signala (Pregled) svaki signal ima „zabilježi“: ušao / preskočio / propustio, razlog (brze oznake + bilješka) i tvoj rezultat u R ako se razlikuje.
+  - **Disciplina** (Pregled i Portfelj i dnevnik) uspoređuje prosjek svih signala, tvojih tradeova i preskočenih.
+  - Ocjena ide tek od 10 zabilježenih zatvorenih signala.
+- **Tjedni izvještaj**: push nedjeljom oko 19 h. Sadrži signale tjedna, Σ R, forward test, nezabilježene odluke, važne objave idućeg tjedna i sljedeći korak. Isti sažetak je na Pregledu („Ovaj tjedan“).
+- **Kalendar**: push 60 minuta i 15 minuta prije važne objave. Na Pregledu je odbrojavanje („Važne objave“).
+- **Prvi koraci** na Pregledu: tri koraka za novog korisnika, iz stvarnog napretka. Nestaju kad su gotovi ili kad klikneš Sakrij.
+- **Za rad**: `docs/USABILITY.md` je protokol provjere upotrebljivosti (zadaci, mjere, SUS upitnik, prazna tablica rezultata).
+- Nova tablica `signal_decisions` (migracija 0014) se primjenjuje sama pri `docker compose up -d --build`.

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { DisciplinePanel } from "../components/Discipline";
 import { DemoTag, PageHead, Panel, Unverified } from "../components/Shell";
 import { api, del, post } from "../lib/api";
 import { pct, useWatchlist, type Guard } from "../lib/desk";
@@ -78,6 +79,7 @@ export default function JournalScreen() {
         </div>
       </section>
 
+      <div style={{ marginTop: 16 }}><DisciplinePanel /></div>
       <Panel title="Moji tradeovi" sub="koje sam stvarno uzeo" style={{ marginTop: 16 }} right={<button className="btn primary" onClick={() => setShowForm(!showForm)}>{showForm ? "Zatvori obrazac" : "+ Dodaj trade"}</button>}>
         {showForm ? <div style={{ marginBottom: 14 }}><TradeForm onDone={() => { refresh(); setShowForm(false); }} /></div> : null}
         {t?.items.length ? (

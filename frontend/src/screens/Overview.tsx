@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { DecisionCell, DisciplinePanel, type Decision } from "../components/Discipline";
 import { Orb } from "../components/Orb";
+import { UpcomingEvents } from "../components/Upcoming";
 import { DemoTag, MiniCandles, PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
 import { hhmm, int, pct, type Overview as OV } from "../lib/desk";
@@ -15,7 +17,7 @@ interface Strat {
   id: number; name: string; status: string; symbols: string[]; tf?: string; backtest_status: string; oos: { n: number; mean_r: number | null; p: number } | null; oos_pass: boolean | null;
   forward: { closed: number; mean_r: number | null; p: number; criteria_met: boolean };
 }
-interface Sig { id: number; strategy: string; strategy_id: number | null; mine: boolean; symbol: string; direction: string; phase: string; entry: number | null; stop: number | null; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; created_at: string }
+interface Sig { id: number; decision: Decision | null; strategy: string; strategy_id: number | null; mine: boolean; symbol: string; direction: string; phase: string; entry: number | null; stop: number | null; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; created_at: string }
 const SPHASE: Record<string, string> = { ...PHASE, closed: "zatvoren", expired: "istekao", cancelled: "otkazan", invalid: "poništen" };
 const STATUS: Record<string, string> = { active: "signali uključeni", draft: "skica", paused: "pauzirana", archived: "arhivirana" };
 
@@ -78,7 +80,7 @@ function SignalHistory() {
       {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">Još nema signala{who === "mine" ? " tvojih strategija (uključi signale u Mojim strategijama)" : ""}.</div> : (
         <div style={{ maxHeight: 360, overflowY: "auto" }}>
           <table className="t" data-testid="signal-history">
-            <thead><tr><th>Vrijeme</th><th>Element</th><th>Smjer</th><th>Strategija</th><th>Faza</th><th className="n">Ulaz</th><th className="n">R:R</th><th className="n">Rezultat</th></tr></thead>
+            <thead><tr><th>Vrijeme</th><th>Element</th><th>Smjer</th><th>Strategija</th><th>Faza</th><th className="n">Ulaz</th><th className="n">R:R</th><th className="n">Rezultat</th><th className="n">Moja odluka</th></tr></thead>
             <tbody>{rows.map((x) => (
               <tr key={x.id} style={{ cursor: "pointer" }} onClick={() => nav(`/signali?s=${x.symbol}`)}>
                 <td className="mono small">{new Date(x.created_at).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
@@ -89,11 +91,54 @@ function SignalHistory() {
                 <td className="n">{fmtPrice(x.entry)}</td>
                 <td className="n">{x.rr == null ? "—" : `1:${x.rr.toFixed(1)}`}</td>
                 <td className={`n ${(x.result_r ?? 0) > 0 ? "up" : (x.result_r ?? 0) < 0 ? "down" : ""}`}>{x.result_r == null ? "—" : `${x.result_r > 0 ? "+" : ""}${x.result_r.toFixed(2)} R`}</td>
+                <td className="n"><DecisionCell id={x.id} d={x.decision} /></td>
               </tr>
             ))}</tbody>
           </table>
         </div>
       )}
+    </Panel>
+  );
+}
+
+/** First steps for a new user, from real progress; hidden when done or dismissed. */
+function FirstSteps() {
+  const nav = useNavigate();
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem("st_first_steps") === "skriveno"; } catch { return false; } });
+  const manual = useQuery({ queryKey: ["bt-manual"], queryFn: () => api<{ n: number }>("/api/backtest/manual") });
+  const st = useQuery({ queryKey: ["my-strategies"], queryFn: () => api<{ items: Strat[] }>("/api/strategies") });
+  if (hidden || !manual.data || !st.data) return null;
+  const items = st.data.items;
+  const steps = [
+    { done: manual.data.n >= 10, title: "Odradi 10 tradeova na suho", text: `Replay skriva budućnost; ti biraš ulaz, stop i cilj (${Math.min(manual.data.n, 10)}/10).`, to: "/backtesting", act: "Replay" },
+    { done: items.length > 0, title: "Generiraj i spremi strategiju", text: "Kod traži pravila koja ponavljaju tvoje tradeove, pa ih testira 70/30.", to: "/backtesting?tab=analyse", act: "Generiraj" },
+    { done: items.some((x) => x.status === "active"), title: "Uključi signale (forward test)", text: "Signali dolaze kao push. Ti odlučuješ hoćeš li ući i bilježiš odluku.", to: "/moje-strategije", act: "Moje strategije" },
+  ];
+  if (steps.every((x) => x.done)) return null;
+  const next = steps.findIndex((x) => !x.done);
+  return (
+    <Panel title="Prvi koraci" sub="tri koraka do signala uživo" style={{ marginBottom: 16 }}
+      right={<button className="btn" style={{ minHeight: 24, fontSize: 11 }} onClick={() => { setHidden(true); try { localStorage.setItem("st_first_steps", "skriveno"); } catch { /* private mode */ } }}>Sakrij</button>}>
+      <div className="grid m1" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }} data-testid="first-steps">
+        {steps.map((x, i) => (
+          <div key={x.title} style={{ border: `1px solid ${i === next ? "var(--amber)" : "var(--border)"}`, borderRadius: 4, padding: 12, opacity: x.done ? 0.6 : 1 }}>
+            <div className="mono small" style={{ color: x.done ? "var(--green)" : i === next ? "var(--amber)" : "var(--dim)" }}>{x.done ? "✓ gotovo" : `korak ${i + 1}`}</div>
+            <div style={{ fontWeight: 600, margin: "4px 0" }}>{x.title}</div>
+            <div className="small muted">{x.text}</div>
+            {!x.done ? <button className={`btn ${i === next ? "primary" : ""}`} style={{ marginTop: 10 }} onClick={() => nav(x.to)}>{x.act} →</button> : null}
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+interface Weekly { title: string; body: string; from: string; to: string }
+function ThisWeek() {
+  const { data } = useQuery({ queryKey: ["weekly"], queryFn: () => api<Weekly>("/api/trading/weekly"), refetchInterval: 600_000 });
+  return (
+    <Panel title="Ovaj tjedan" sub={data ? `${data.from.slice(5)} → ${data.to.slice(5)}` : "tjedni izvještaj"}>
+      {data ? <div data-testid="weekly"><div style={{ fontWeight: 600 }}>{data.title.replace("Tjedni izvještaj: ", "")}</div><div className="small muted" style={{ marginTop: 6 }}>{data.body}</div></div> : <div className="nodata">Učitavanje…</div>}
     </Panel>
   );
 }
@@ -125,6 +170,7 @@ export default function Overview() {
         lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
         now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
       />
+      <FirstSteps />
       <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
         <div className="kpis">
           <div className="kpi"><div className="l">Aktivni signali</div><div className="v">{signalsToday}</div><div className="s">danas</div></div>
@@ -155,6 +201,11 @@ export default function Overview() {
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>
         <CurrentStrategy />
         <SignalHistory />
+      </div>
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr)", marginTop: 16 }}>
+        <ThisWeek />
+        <UpcomingEvents />
+        <DisciplinePanel />
       </div>
 
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>

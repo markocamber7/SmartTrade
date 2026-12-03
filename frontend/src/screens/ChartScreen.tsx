@@ -10,6 +10,7 @@ import { SymbolSearch } from "../components/SymbolSearch";
 import { api, post } from "../lib/api";
 import { type Analysis, type ChartData } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
+import { ema, hasVolume, rsi, vwap } from "../lib/indicators";
 
 const TFS = ["M5", "M15", "H1", "H4", "D", "W"] as const;
 type Layer = "fvg" | "liq" | "sweep" | "sessions" | "signals";
@@ -17,7 +18,7 @@ const LAYERS: { key: Layer; label: string }[] = [
   { key: "fvg", label: "FVG zone" }, { key: "liq", label: "Likvidnost" }, { key: "sweep", label: "Sweep i CISD" },
   { key: "sessions", label: "Sesije" }, { key: "signals", label: "Signali" },
 ];
-type Tool = "pointer" | "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "measure" | "note" | "trade" | "erase";
+type Tool = "pointer" | "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "measure" | "note" | "trade" | "alarm" | "erase";
 const TOOLS: { key: Tool; label: string; icon: string; key2?: string }[] = [
   { key: "pointer", label: "Pokazivač (Esc)", icon: "M5 3l14 8-6 2-2 6z" },
   { key: "line", label: "Trend linija (T)", icon: "M4 20L20 4", key2: "t" },
@@ -30,6 +31,7 @@ const TOOLS: { key: Tool; label: string; icon: string; key2?: string }[] = [
   { key: "measure", label: "Mjerenje (M)", icon: "M4 20L20 4M8 20H4v-4M16 4h4v4", key2: "m" },
   { key: "note", label: "Bilješka (N)", icon: "M5 5h14M12 5v14", key2: "n" },
   { key: "trade", label: "Spremi trade u ručni backtest (ulaz → stop → cilj)", icon: "M4 12h16M4 6h16M4 18h16M12 3v18" },
+  { key: "alarm", label: "Alarm: klikni liniju ili zonu, dobiješ push kad je cijena probije (A)", icon: "M6 17h12l-2-3v-4a4 4 0 00-8 0v4zM10 20h4", key2: "a" },
   { key: "erase", label: "Gumica: klikni crtež da ga obrišeš (E)", icon: "M7 20h10M5 14l7-9 7 7-6 8H8z", key2: "e" },
 ];
 const STEP: Partial<Record<Tool, string[]>> = {
@@ -39,7 +41,13 @@ const STEP: Partial<Record<Tool, string[]>> = {
 };
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 interface Pt { time: number; price: number }
-interface Drawing { type: "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "note"; p1: Pt; p2?: Pt; p3?: Pt; text?: string }
+interface Drawing { id?: string; type: "line" | "ray" | "hline" | "rect" | "fib" | "long" | "short" | "note"; p1: Pt; p2?: Pt; p3?: Pt; text?: string; alert?: boolean; alerted_at?: string; alerted_price?: number; rearm?: boolean }
+const ALARMABLE = new Set(["hline", "line", "ray", "rect"]);
+type Ind = "ema20" | "ema50" | "ema200" | "vwap" | "rsi" | "vol";
+const INDS: { key: Ind; label: string; color: string }[] = [
+  { key: "ema20", label: "EMA 20", color: "#4F8FD6" }, { key: "ema50", label: "EMA 50", color: "#B48CF0" }, { key: "ema200", label: "EMA 200", color: "#E9ECEF" },
+  { key: "vwap", label: "VWAP", color: "#E9A94A" }, { key: "rsi", label: "RSI 14", color: "#6EE7A0" }, { key: "vol", label: "Volumen", color: "#8A93A1" },
+];
 type Candle = { time: number; open: number; high: number; low: number; close: number };
 
 /** Did price reach the target or the stop first after the entry candle? Stop wins when both are inside one candle. */
@@ -74,11 +82,17 @@ export default function ChartScreen() {
   });
   const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`) });
   const qc = useQueryClient();
-  const { data: dr } = useQuery({ queryKey: ["desk", "drawings", symbol], queryFn: () => api<{ data: Drawing[] }>(`/api/desk/drawings/${symbol}`) });
+  const { data: dr } = useQuery({ queryKey: ["desk", "drawings", symbol], queryFn: () => api<{ data: Drawing[] }>(`/api/desk/drawings/${symbol}`), refetchInterval: 60_000 });
   const saveDr = useMutation({
     mutationFn: (d: Drawing[]) => api(`/api/desk/drawings/${symbol}`, { method: "PUT", body: JSON.stringify({ data: d }) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["desk", "drawings", symbol] }),
   });
+  const [ind, setInd] = useState<Record<Ind, boolean>>(() => {
+    try { return { ema20: false, ema50: false, ema200: false, vwap: false, rsi: false, vol: false, ...JSON.parse(localStorage.getItem("st_chart_ind") ?? "{}") }; }
+    catch { return { ema20: false, ema50: false, ema200: false, vwap: false, rsi: false, vol: false }; }
+  });
+  const toggleInd = (k: Ind) => { const n = { ...ind, [k]: !ind[k] }; setInd(n); try { localStorage.setItem("st_chart_ind", JSON.stringify(n)); } catch { /* private mode */ } };
+  const indRef = useRef<Partial<Record<Ind, ISeriesApi<"Line"> | ISeriesApi<"Histogram">>>>({});
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ fvg: true, liq: true, sweep: true, sessions: false, signals: true });
   const [tool, setTool] = useState<Tool>(sp.get("tool") === "trade" ? "trade" : "pointer");
   const [tradePts, setTradePts] = useState<Pt[]>([]);
@@ -172,6 +186,45 @@ export default function ChartScreen() {
     marks.sort((a, b) => (a.time as number) - (b.time as number));
     s.setMarkers(marks);
   }, [candles, data, layers, lastT]);
+
+  // indicators: lines on the price scale, RSI and volume in their own strips at the bottom
+  useEffect(() => {
+    const chart = chartRef.current, main = seriesRef.current;
+    if (!chart || !main) return;
+    const bottom = (ind.rsi ? 0.2 : 0) + (ind.vol ? 0.12 : 0);
+    main.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.04 + bottom } });
+    const calc: Record<Ind, () => (number | null)[]> = {
+      ema20: () => ema(candles, 20), ema50: () => ema(candles, 50), ema200: () => ema(candles, 200), vwap: () => vwap(candles), rsi: () => rsi(candles, 14), vol: () => candles.map((c) => c.volume ?? 0),
+    };
+    for (const it of INDS) {
+      const cur = indRef.current[it.key];
+      if (!ind[it.key] || (it.key === "vol" && !hasVolume(candles))) {
+        if (cur) { chart.removeSeries(cur); delete indRef.current[it.key]; }
+        continue;
+      }
+      let ser = cur;
+      if (!ser) {
+        if (it.key === "vol") {
+          ser = chart.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+        } else {
+          ser = chart.addLineSeries({ color: it.color, lineWidth: it.key === "rsi" ? 1 : 2, priceScaleId: it.key === "rsi" ? "rsi" : "right", lastValueVisible: it.key === "rsi", priceLineVisible: false, crosshairMarkerVisible: false, title: it.label });
+          if (it.key === "rsi") {
+            ser.createPriceLine({ price: 70, color: "#566070", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
+            ser.createPriceLine({ price: 30, color: "#566070", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
+          }
+        }
+        indRef.current[it.key] = ser;
+      }
+      if (it.key === "rsi") chart.priceScale("rsi").applyOptions({ scaleMargins: { top: 1 - bottom + 0.02, bottom: ind.vol ? 0.12 : 0 } });
+      if (it.key === "vol") chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.88, bottom: 0 } });
+      const vals = calc[it.key]();
+      if (it.key === "vol") {
+        (ser as ISeriesApi<"Histogram">).setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume ?? 0, color: c.close >= c.open ? "rgba(110,231,160,.35)" : "rgba(251,113,133,.35)" })));
+      } else {
+        (ser as ISeriesApi<"Line">).setData(candles.flatMap((c, i) => (vals[i] == null ? [] : [{ time: c.time as UTCTimestamp, value: vals[i] as number }])));
+      }
+    }
+  }, [candles, ind]);
 
   const focusT = Number(sp.get("t") || 0);
   useEffect(() => {
@@ -304,6 +357,10 @@ export default function ChartScreen() {
               ctx.fillText(`${d.type === "long" ? "▲ LONG" : "▼ SHORT"} ${fmtPrice(d.p1.price)}${out ? ` · ${out.kind === "cilj" ? "pogodio cilj" : out.kind === "stop" ? "pogodio stop" : "još otvoreno"}` : ""}`, x1 + 4, d.type === "long" ? y1 - 4 : y1 + 12);
             }
           }
+          if (d.alert || d.alerted_at) {
+            ctx.font = "11px Inter"; ctx.fillStyle = d.alert ? "#E9A94A" : "#566070";
+            ctx.fillText(d.alert ? "🔔 alarm" : `🔕 okinuo ${d.alerted_at ? new Date(d.alerted_at).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}`, Math.max(4, Math.min(x1 + 6, right - 120)), y1 - 14);
+          }
           ctx.globalAlpha = 1;
         };
         for (const d of drawings) paint(d, false);
@@ -359,7 +416,7 @@ export default function ChartScreen() {
     return () => cancelAnimationFrame(raf);
   }, [data, layers, drawings, pend, measure, xOf, yOf, lastT, candles, tf, manual, symbol, tradePts, tool]);
 
-  const commit = (d: Drawing) => { const next = [...drawings, d]; setDrawings(next); saveDr.mutate(next); };
+  const commit = (d: Drawing) => { const next = [...drawings, { ...d, id: d.id ?? Math.random().toString(36).slice(2, 10) }]; setDrawings(next); saveDr.mutate(next); };
   const hitTest = (d: Drawing, x: number, y: number): boolean => {
     const x1 = xOf(d.p1.time), y1 = yOf(d.p1.price);
     if (x1 === null || y1 === null) return false;
@@ -389,6 +446,20 @@ export default function ChartScreen() {
     if (tool === "pointer") return;
     const r = box.current!.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (tool === "alarm") {
+      for (let i = drawings.length - 1; i >= 0; i--) {
+        const d = drawings[i];
+        if (!ALARMABLE.has(d.type) || !hitTest(d, x, y)) continue;
+        const on = !d.alert;
+        const nd: Drawing = on ? { ...d, id: d.id ?? Math.random().toString(36).slice(2, 10), alert: true, rearm: !!d.alerted_at } : { ...d, alert: false };
+        const next = drawings.map((z, j) => (j === i ? nd : z));
+        setDrawings(next); saveDr.mutate(next);
+        setMsg(on ? "Alarm uključen: push kad cijena probije ovaj crtež (provjera svakih 5 min, jednom)." : "Alarm isključen.");
+        return;
+      }
+      setMsg("Klikni horizontalnu liniju, trend liniju, zraku ili zonu.");
+      return;
+    }
     if (tool === "erase") {
       for (let i = drawings.length - 1; i >= 0; i--) {
         if (hitTest(drawings[i], x, y)) { const next = drawings.filter((_, j) => j !== i); setDrawings(next); saveDr.mutate(next); setMsg("Crtež obrisan (Ctrl+Z ga vraća samo dok ne osvježiš stranicu)."); undoRef.current = drawings; return; }
@@ -489,6 +560,13 @@ export default function ChartScreen() {
               <button key={l.key} className={`btn ${layers[l.key] ? "go" : ""}`} onClick={() => setLayers({ ...layers, [l.key]: !layers[l.key] })}>{l.label}</button>
             ))}
           </div>
+          <div className="row" style={{ gap: 4 }} data-testid="indicators">
+            {INDS.map((it) => (
+              <button key={it.key} className={`btn ${ind[it.key] ? "on" : ""}`} aria-pressed={ind[it.key]} onClick={() => toggleInd(it.key)}
+                title={it.key === "vol" || it.key === "vwap" ? "Treba volumen (kripto, dionice); forex izvori ga nemaju" : undefined}
+                style={ind[it.key] ? { borderColor: it.color, color: it.color } : undefined}>{it.label}</button>
+            ))}
+          </div>
           <span className="grow" />
           {data?.histdata_available ? (
             <div className="seg" title="HistData = isti povijesni izvor kao backtest">
@@ -505,7 +583,7 @@ export default function ChartScreen() {
           <a className="btn" style={{ display: "inline-flex", alignItems: "center" }} href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`} target="_blank" rel="noreferrer noopener">Otvori u TradingViewu ↗</a>
         </div>
         <div className="panel" style={{ flex: 1, display: "flex", minHeight: 0 }}>
-          <div style={{ width: 44, borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 0" }}>
+          <div style={{ width: 44, borderRight: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, padding: "8px 0", overflowY: "auto" }}>
             {TOOLS.map((t) => (
               <button key={t.key} title={t.label} aria-label={t.label} aria-pressed={tool === t.key} onClick={() => pickTool(t.key)}
                 className="iconbtn" style={{ borderColor: tool === t.key ? "var(--amber)" : "transparent", color: tool === t.key ? "var(--amber)" : "var(--muted)" }}>
@@ -547,8 +625,9 @@ export default function ChartScreen() {
                 </>
               ) : <span data-testid="tool-status" className={msg ? "warn" : ""}>{msg ?? (tool === "trade" ? `ručni trade: klikni ${STEP.trade![tradePts.length]}${source !== "histdata" ? " (preporuka: izvor HISTDATA za ishod)" : ""}`
                 : tool === "erase" ? "gumica: klikni crtež koji želiš obrisati"
+                : tool === "alarm" ? "alarm: klikni liniju ili zonu (ponovni klik isključuje)"
                 : tool !== "pointer" ? `${TOOLS.find((t) => t.key === tool)?.label.replace(/ \(.\)$/, "")}: klikni ${STEP[tool]?.[pend.length] ?? ""} · Esc odustani`
-                : "alati lijevo (tipke T Z H R F L S M N E) · crteži se spremaju po elementu · Ctrl+Z poništi")}</span>}
+                : "alati lijevo (tipke T Z H R F L S M N A E) · crteži se spremaju po elementu · Ctrl+Z poništi")}</span>}
               <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noreferrer noopener" className="dim">Charts: TradingView Lightweight Charts™</a>
             </div>
           </div>

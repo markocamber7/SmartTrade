@@ -120,3 +120,19 @@ test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
   await expect(h).not.toContainText("EURUSD");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page }) => {
+  const posts = await mockApi(page, { "/api/trading/signals/12/decision": { ok: true } });
+  await page.goto("/");
+  await expect(page.getByTestId("first-steps")).toContainText("Odradi 10 tradeova");
+  await expect(page.getByTestId("upcoming")).toContainText(/USD CPI m\/m.*za 4\d min/);
+  await expect(page.getByTestId("weekly")).toContainText("1 zatvoreno");
+  await expect(page.getByTestId("discipline")).toContainText("Premalo");
+  await expect(page.getByTestId("decide-11")).toHaveText("ušao");
+  await page.getByTestId("decide-12").click();
+  await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "strah" }).click();
+  await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "preskočio" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signals/12/decision"))).toContain('"tags":["strah"]');
+  await page.getByRole("button", { name: "Sakrij" }).click();
+  await expect(page.getByTestId("first-steps")).toHaveCount(0);
+});

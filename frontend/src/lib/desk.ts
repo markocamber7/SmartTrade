@@ -74,7 +74,7 @@ export interface CurvesView {
 }
 export interface ChartData {
   symbol: string; tf: string; status: string; is_demo: boolean; source: string;
-  candles: { time: number; open: number; high: number; low: number; close: number }[];
+  candles: { time: number; open: number; high: number; low: number; close: number; volume?: number }[];
   levels: Record<string, number>; fvgs: { from: number; bottom: number; top: number; dir: number }[];
   sessions: { name: string; from: number; to: number }[];
   marks: { kind: string; time: number; price: number; dir?: number }[];

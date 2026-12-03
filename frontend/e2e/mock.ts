@@ -53,9 +53,15 @@ export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUS
 
 const ROUTES: Record<string, unknown> = {
   "/api/trading/signals": { items: [
-    { id: 11, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
-    { id: 12, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },
+    { id: 11, decision: { decision: "usao", reason: null, tags: [], result_r: null }, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
+    { id: 12, decision: null, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },
   ] },
+  "/api/trading/discipline": {
+    signals: 2, decided: 1, undecided: 1, counts: { usao: 1, preskocio: 0, propustio: 0 }, follow_rate: 1, closed: 1, mean_r_all: 1.8, mean_r_taken: 1.8, mean_r_skipped: null,
+    sum_r_taken: 1.8, sum_r_all: 1.8, n_taken: 1, n_skipped: 0, top_reasons: [], verdict: "Premalo zabilježenih zatvorenih signala za zaključak (1/10).", note: "Informativno.",
+  },
+  "/api/trading/weekly": { title: "Tjedni izvještaj: 2 signala, 1 zatvoreno, Σ +1.80 R", body: "Strategija Donchian BTC: forward 5/30. Sljedeće: čekaj signale.", from: "2026-11-26", to: "2026-12-03" },
+  "/api/trading/calendar/next": { items: [{ title: "USD CPI m/m", summary: null, at: new Date(Date.now() + 42 * 60000).toISOString(), in_min: 42, pushed: true, is_demo: false }] },
   "/api/search": { items: [{ symbol: "US500", name: "S&P 500", asset_class: "index", in_watchlist: true }, { symbol: "SPY", name: "SPDR S&P 500 ETF", asset_class: "etf", in_watchlist: false }] },
   "/api/desk/accuracy": {
     puls: { n_recs: 0, n_demo: 12, verdict: "", edge: null, horizons: {} }, prilike: { n_recs: 0, n_demo: 4, verdict: "", edge: null, horizons: {} },
