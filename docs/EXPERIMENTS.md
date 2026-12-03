@@ -620,3 +620,20 @@ Izvori: slajdovi „Tests to determine if a pair is worth trading“, „Quantit
   ispred troška 0,18 %. Svako pravilo neto −0,16 do −0,23 %.
 - **Deflated Sharpe** najbolje od 2110 konfiguracija (ict2022 London): SR/trade 0,355, a granica sreće SR0 je 0,317.
   DSR 0,59 < 0,95, pa nije dokazano i Kelly = 0.
+
+## Krug 26 — pred-registracija: strategije korisnika (više korisnika, sva tržišta) i forward test
+Zapisano **prije** prvog uključivanja signala; kriteriji se kasnije ne mijenjaju.
+- **Izvor strategije**: ~10 tradeova na suho na replay chartu (forex HistData 2022–2025, kripto i zlato PAXG s Binance
+  javnih podataka od 2021, dionice/ETF dnevno samo iz izvora koji nije DEMO). Kod traži postavke postojećih obitelji
+  (ICT/sesijske samo unutardnevno; RSI, MACD, MA presjek, Donchian, Bollinger na svim tržištima) koje ponavljaju najviše
+  tradeova (isti smjer, ±2 h unutardnevno, ±1,5 svijeće dnevno). Izbor postavki = in-sample.
+- **Backtest spremljene strategije**: cijela povijest tržišta (FX 2022–2025, kripto zadnje 2 godine, dnevno sve dostupno),
+  kronološki **70/30** (prvih 70 % vremena in-sample, zadnjih 30 % out-of-sample), s troškovima (FX pipovi, kripto 0,18 %,
+  dionice ≈ 0,1 % po krugu). OOS prolaz: **n ≥ 30, Ø R > 0, jednostrani p < 0,05**. PF > 2 ili win > 70 % = sumnja na bug.
+- **Forward test** (uživo, signali samo vlasniku): broje se samo signali nastali **nakon prvog uključivanja**, na zatvorenim
+  svijećama (svijeća u nastajanju se odbacuje), s istim kodom kao backtest. DEMO izvor ne daje signale.
+- **Kriterij za fazu 4 (izvršavanje naloga)**: forward **n ≥ 30 zatvorenih signala, Ø R > 0, p < 0,05**. Ispunjen kriterij
+  **ne otključava ništa sam**: faza 4 traži izričito odobrenje vlasnika aplikacije i poseban kod koji ne postoji. Do tada
+  aplikacija šalje samo signale. Sve strategije ostaju NEPOTVRĐENO dok forward test ne prođe.
+- Provjera alata (ne rezultat): Donchian H4 na BTC+ETH (2024-12 – 2026-12) daje IS Ø R −0,02 (n 203), OOS Ø R −0,07
+  (n 94, p 0,64), dakle **ne prolazi**. To pokazuje da alat ne „uljepšava“ rezultat.

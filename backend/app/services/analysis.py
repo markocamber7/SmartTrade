@@ -207,7 +207,7 @@ def _live_signal(db: Session, symbol: str) -> TradeSignal | None:
     since = datetime.now(UTC) - timedelta(days=2)
     return db.scalars(
         select(TradeSignal)
-        .where(TradeSignal.symbol == symbol, TradeSignal.created_at >= since)
+        .where(TradeSignal.symbol == symbol, TradeSignal.created_at >= since, TradeSignal.user_id.is_(None))
         .where(TradeSignal.phase.in_(("order_ready", "filled", "trigger")))
         .order_by(TradeSignal.created_at.desc())
         .limit(1)

@@ -102,6 +102,52 @@ FAMILIES: dict[str, dict[str, Any]] = {
         },
         "search": ["tf", "htf_c", "session", "izlaz"],
     },
+    # ---- classic indicator strategies: work on every market (FX, crypto, gold, stocks/ETF daily)
+    "rsi_rev": {
+        "name": "RSI povratak (preprodano/prekupljeno → povratak, stop 1,5 × ATR)",
+        "markets": "any",
+        "params": {
+            "tf": ["H1", "H4", "D"],
+            "lo": [30, 20],
+            "trend": ["none", "sma200"],
+            "izlaz": ["RR 1:2", "RR 1:1.5"],
+        },
+        "search": ["tf", "lo", "trend", "izlaz"],
+    },
+    "macd_cross": {
+        "name": "MACD presjek signalne linije (stop 2 × ATR)",
+        "markets": "any",
+        "params": {"tf": ["H1", "H4", "D"], "zero": [False, True], "izlaz": ["RR 1:2", "prateći stop"]},
+        "search": ["tf", "zero", "izlaz"],
+    },
+    "ma_cross": {
+        "name": "Presjek pomičnih prosjeka (trend)",
+        "markets": "any",
+        "params": {"tf": ["D", "H4"], "prosjeci": ["10/50", "20/100", "50/200"], "izlaz": ["prateći stop", "RR 1:3"]},
+        "search": ["tf", "prosjeci", "izlaz"],
+    },
+    "donchian": {
+        "name": "Donchian proboj kanala (trend)",
+        "markets": "any",
+        "params": {
+            "tf": ["D", "H4", "H1"],
+            "n": [20, 55],
+            "htf": ["none", "D"],
+            "izlaz": ["prateći stop", "RR 1:3"],
+        },
+        "search": ["tf", "n", "htf", "izlaz"],
+    },
+    "bollinger": {
+        "name": "Bollinger povratak prema sredini",
+        "markets": "any",
+        "params": {
+            "tf": ["H1", "D", "M15"],
+            "z": [2.0, 2.5],
+            "session": ["all", "zg"],
+            "izlaz": ["sredina", "RR 1:1.5"],
+        },
+        "search": ["tf", "z", "session", "izlaz"],
+    },
 }
 EXIT_MAP = {
     "prvi liquidity": {"exit": "htf_liq", "tp": "first"},
@@ -111,7 +157,11 @@ EXIT_MAP = {
     "Q1 raspon": {"exit": "range"},
     "prethodni dan H/L": {"exit": "range", "target": "pdhl"},
     "CRT raspon": {"exit": "crt"},
+    "RR 1:1.5": {"exit": "rr1.5"},
+    "prateći stop": {"exit": "trail"},
+    "sredina": {"exit": "mid"},
 }
+INTRADAY_ONLY = {"ict_marko_v31", "orb2", "quarterly", "ict2022", "judas", "crt_cisd"}
 
 
 def to_config(family: str, params: dict):
@@ -126,6 +176,11 @@ def to_config(family: str, params: dict):
         p[k] = v
     ex = EXIT_MAP[p.pop("izlaz")]
     p.update(ex)
+    if family == "rsi_rev":
+        p["hi"] = 100 - p["lo"]
+    if family == "ma_cross":
+        fast, slow = str(p.pop("prosjeci")).split("/")
+        p["fast"], p["slow"] = int(fast), int(slow)
     if family == "ict2022" and p.get("target") == "origin":
         p["exit"] = "htf_liq"  # MMXM: target the origin of the run into the sweep (min 1:2)
     if family == "ict_marko_v31" and p["exit"] != "htf_liq":

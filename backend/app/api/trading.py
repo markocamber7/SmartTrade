@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -29,8 +29,13 @@ def live(symbol: str, _: User = Depends(current_user), db: Session = Depends(get
 
 
 @router.get("/signals")
-def signals(limit: int = 50, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    rows = db.scalars(select(TradeSignal).order_by(TradeSignal.created_at.desc()).limit(min(limit, 200))).all()
+def signals(limit: int = 50, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    rows = db.scalars(
+        select(TradeSignal)
+        .where(or_(TradeSignal.user_id.is_(None), TradeSignal.user_id == user.id))
+        .order_by(TradeSignal.created_at.desc())
+        .limit(min(limit, 200))
+    ).all()
     return {
         "items": [
             {

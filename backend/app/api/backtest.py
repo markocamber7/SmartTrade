@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -12,19 +10,22 @@ from sqlalchemy.orm import Session
 from app.core import state
 from app.core.db import get_db
 from app.core.security import current_user
-from app.models import ManualTrade, User
+from app.models import ManualTrade, User, UserStrategy
 from app.services import backtest_lab as BL
+from app.services import strategy_builder as SB
 
 router = APIRouter(prefix="/api/backtest")
 
 
 @router.get("/families")
-def families(_: User = Depends(current_user)) -> dict:
+def families(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    act = db.scalars(select(UserStrategy).where(UserStrategy.user_id == user.id, UserStrategy.status == "active")).all()
     return {
         "families": {k: {"name": v["name"], "params": v["params"]} for k, v in BL.FAMILIES.items()},
         "symbols": list(BL.SYMBOLS),
         "years": list(BL.YEARS),
-        "active": state.get("active_strategy"),
+        "active": {"name": act[0].name, "family": act[0].family, "params": act[0].params} if act else None,
+        "active_count": len(act),
     }
 
 
@@ -111,7 +112,7 @@ def add_manual(body: TradeIn, user: User = Depends(current_user), db: Session = 
         r = round((body.exit_price - body.entry) * d / abs(body.entry - body.stop), 2)
         oc = {"status": body.exit_reason or "ručno", "r": r, "exit_time": body.exit_time}
     else:
-        oc = BL.outcome_of(body.symbol.upper(), body.time, d, body.entry, body.stop, body.target)
+        oc = SB.outcome(db, body.symbol.upper(), body.time, d, body.entry, body.stop, body.target)
     data = body.model_dump(exclude={"exit_reason"})
     t = ManualTrade(user_id=user.id, **{**data, "symbol": body.symbol.upper()}, outcome=oc)
     db.add(t)
@@ -143,7 +144,7 @@ def analyse(body: AnalyseIn, user: User = Depends(current_user), db: Session = D
     trades = [_trade(t) for t in rows]
 
     def fn(job: str, fam: str, tr: list[dict]) -> dict:
-        res = BL.clean(BL.job_analyse(job, fam, tr))
+        res = BL.clean(SB.analyse(job, fam, tr))
         state.put(f"bt_analysis:{user.id}", res)
         return res
 
@@ -165,27 +166,33 @@ class ActivateIn(BaseModel):
     family: str
     params: dict
     stats: dict | None = None
+    symbols: list[str] = Field(default_factory=lambda: ["EURUSD", "GBPUSD"])
 
 
 @router.post("/activate")
-def activate(body: ActivateIn, _: User = Depends(current_user)) -> dict:
-    try:
-        cfg = BL.to_config(body.family, body.params)
-    except (ValueError, KeyError) as exc:
-        raise HTTPException(400, str(exc)) from exc
-    act = {
-        "family": cfg.family,
-        "params": cfg.params,
-        "name": f"Moja strategija: {BL.FAMILIES[body.family]['name']}",
-        "ui_params": body.params,
-        "stats": body.stats or {},
-        "at": datetime.now(UTC).isoformat(),
-    }
-    state.put("active_strategy", act)
-    return act
+def activate(body: ActivateIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Saves the settings as the user's own strategy (Moje strategije) and turns its signals on (only for this user).
+    The 70/30 backtest runs in the background. Signals only, NEPOTVRĐENO."""
+    from app.api.strategies import PatchIn, StrategyIn, _create, patch
+
+    st = _create(
+        db,
+        user,
+        StrategyIn(
+            name=f"Moja strategija: {BL.FAMILIES.get(body.family, {}).get('name', body.family)}"[:120],
+            family=body.family,
+            params=body.params,
+            symbols=body.symbols,
+            source="replay",
+        ),
+    )
+    return patch(st.id, PatchIn(status="active"), user, db)
 
 
 @router.delete("/activate")
-def deactivate(_: User = Depends(current_user)) -> dict:
-    state.put("active_strategy", None)
+def deactivate(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Pauses all of this user's active strategies (other users are not affected)."""
+    for st in db.scalars(select(UserStrategy).where(UserStrategy.user_id == user.id, UserStrategy.status == "active")):
+        st.status = "paused"
+    db.commit()
     return {"ok": True}

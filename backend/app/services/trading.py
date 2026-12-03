@@ -54,17 +54,8 @@ def shipped() -> dict:
     return _shipped_cached(mtime)
 
 
-def active_override() -> dict | None:
-    """Strategy chosen by the user in the Backtesting section (replaces the shipped one in the live engine)."""
-    from app.core import state
-
-    return state.get("active_strategy") or None
-
-
 def shipped_config() -> StrategyConfig:
-    ov = active_override()
-    if ov:
-        return StrategyConfig(ov["family"], dict(ov["params"]))
+    """The shared (lab-shipped) strategy. Strategies users build run per user in app.services.user_signals."""
     c = shipped()["config"]
     return StrategyConfig(c["family"], dict(c["params"]))
 
@@ -142,7 +133,7 @@ def _stats_line() -> str:
 def run_live_engine(db: Session) -> dict:
     """Worker job (every 5 min): detect setups on the newest closed M5 bars and push phase alerts."""
     cfg = shipped_config()
-    users = list(db.scalars(select(User)))
+    users = list(db.scalars(select(User).where(User.active.is_(True))))
     s = get_settings()
     report: dict = {}
     syms = [x.strip() for x in s.trading_symbols.split(",") if x.strip()]
@@ -361,21 +352,6 @@ def strategy_overview() -> dict:
     sh = shipped()
     cfg = shipped_config()
     spec = FAMILIES[cfg.family]
-    ov = active_override()
-    if ov:
-        return {
-            "name": ov["name"],
-            "id": cfg.id,
-            "family": cfg.family,
-            "params": cfg.params,
-            "description": spec.description,
-            "validated": False,
-            "stats": {"cells": (ov.get("stats") or {}).get("cells", {})},
-            "note": "Postavljena iz odjeljka Backtesting (in-sample). NEPOTVRĐENO.",
-            "test_is_clean": False,
-            "history_count": 0,
-            "custom": True,
-        }
     return {
         "name": sh.get("name"),
         "id": cfg.id,

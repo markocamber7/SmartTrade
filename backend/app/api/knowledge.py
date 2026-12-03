@@ -6,10 +6,9 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core import state
 from app.core.db import get_db, session_factory
 from app.core.security import current_user
 from app.models import KnowledgeDoc, KnowledgeSource, StrategyIdea, User
@@ -222,7 +221,7 @@ class AutomateIn(BaseModel):
 
 
 @router.post("/ideas/{iid}/automate")
-def automate(iid: int, body: AutomateIn, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+def automate(iid: int, body: AutomateIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Make a variant the active signal strategy. Only variants that passed the filter; signals only, never orders."""
     i = db.get(StrategyIdea, iid)
     if not i:
@@ -234,13 +233,40 @@ def automate(iid: int, body: AutomateIn, _: User = Depends(current_user), db: Se
             "značila signale bez dokaza, pa nije dopuštena.",
         )
     v = next(x for x in i.results["variants"] if x["config_id"] == body.config_id)
-    act = {
-        "family": i.family,
-        "params": v["params"],
-        "name": f"Baza znanja: {i.title}",
-        "ui_params": v["params"],
+    from app.models import UserStrategy
+    from app.services.user_signals import MAX_ACTIVE
+
+    n_act = (
+        db.scalar(
+            select(func.count())
+            .select_from(UserStrategy)
+            .where(UserStrategy.user_id == user.id, UserStrategy.status == "active")
+        )
+        or 0
+    )
+    if n_act >= MAX_ACTIVE:
+        raise HTTPException(400, f"Najviše {MAX_ACTIVE} aktivnih strategija po korisniku")
+    st = UserStrategy(
+        user_id=user.id,
+        name=f"Baza znanja: {i.title}"[:120],
+        family=i.family,
+        params=v["params"],
+        ui_params=v["params"],
+        symbols=["EURUSD", "GBPUSD"],
+        market="fx",
+        tf=str(v["params"].get("tf", "M5")),
+        backtest={"status": "knowledge", "lab": {"n": v["n"], "mean_r": v["mean_r"], "win": v["win"]}},
+        status="active",
+        source="knowledge",
+        activated_at=datetime.now(UTC),
+    )
+    db.add(st)
+    db.commit()
+    return {
+        "id": st.id,
+        "name": st.name,
+        "family": st.family,
+        "params": st.params,
+        "status": st.status,
         "stats": {"n": v["n"], "mean_r": v["mean_r"], "win": v["win"], "validated": False},
-        "at": datetime.now(UTC).isoformat(),
     }
-    state.put("active_strategy", act)
-    return act

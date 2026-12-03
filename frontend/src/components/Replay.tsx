@@ -9,8 +9,12 @@ import { Panel } from "./Shell";
 interface Active { dir: 1 | -1; idx: number; time: number; entry: number; sl: number | null; tp: number | null }
 const TAGS = ["HTF FVG zona", "Sweep likvidnosti", "CISD", "SMT", "Narativ / struktura", "PDH/PDL", "PWH/PWL", "London sesija", "NY sesija"];
 
-function randomDay(): number {
-  const start = Date.UTC(2022, 0, 10), end = Date.UTC(2025, 11, 12);
+export interface MarketInfo { symbol: string; label: string; kind: "fx" | "crypto" | "stock"; source: string; intraday: boolean; tfs: string[]; start: string; end: string; available: boolean; why?: string | null }
+const KIND: Record<string, string> = { fx: "Forex", crypto: "Kripto i zlato", stock: "Dionice / ETF / ostalo (dnevno)" };
+
+function randomDay(m?: MarketInfo): number {
+  const start = m ? Date.parse(`${m.start}T00:00:00Z`) + 14 * 86400e3 : Date.UTC(2022, 0, 10);
+  const end = m ? Date.parse(`${m.end}T00:00:00Z`) - (m.intraday ? 3 : 60) * 86400e3 : Date.UTC(2025, 11, 12);
   for (;;) {
     const t = start + Math.random() * (end - start);
     const d = new Date(t);
@@ -25,6 +29,9 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
   const [symbol, setSymbol] = useState("EURUSD");
   const [tf, setTf] = useState("M15");
   const [anchor, setAnchor] = useState<number>(() => randomDay());
+  const { data: mk } = useQuery({ queryKey: ["markets"], queryFn: () => api<{ markets: MarketInfo[]; note: string }>("/api/strategies/markets"), staleTime: 600_000 });
+  const market = mk?.markets.find((m) => m.symbol === symbol);
+  const tfs = (market?.tfs ?? ["M5", "M15", "H1"]).filter((t) => ["M5", "M15", "H1", "H4", "D"].includes(t));
   const [cursor, setCursor] = useState<number | null>(null);
   const [active, setActive] = useState<Active | null>(null);
   const [tags, setTags] = useState<string[]>([]);
@@ -33,7 +40,8 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
   const [auto, setAuto] = useState(false);
   const { data } = useQuery({
     queryKey: ["replay", symbol, tf, anchor],
-    queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=histdata&around=${anchor}`),
+    queryFn: () => api<{ status: string; source: string; candles: ChartData["candles"] }>(`/api/strategies/chart/${symbol}?tf=${tf}&around=${anchor}`),
+    enabled: tfs.includes(tf),
   });
   const { data: saved } = useQuery({ queryKey: ["bt-manual"], queryFn: () => api<{ items: { id: number; symbol: string; time: number; exit_time: number | null; direction: string; outcome: { r?: number | null; status?: string } }[]; n: number; sum_r: number; win: number | null }>("/api/backtest/manual") });
   const save = useMutation({
@@ -52,6 +60,15 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
     });
   }, [all, anchor]);
   useEffect(() => { setCursor(null); setActive(null); }, [symbol, tf]);
+  // a market without intraday data (stocks/ETF daily) → switch to D; a new market → a random day inside its range
+  useEffect(() => { if (market && !tfs.includes(tf)) setTf(tfs.includes("H1") ? "H1" : tfs[0]); }, [market, tfs, tf]);
+  const pickMarket = (sym: string) => {
+    const m = mk?.markets.find((x) => x.symbol === sym);
+    setSymbol(sym);
+    setAnchor(randomDay(m));
+    setCursor(null);
+    setActive(null);
+  };
 
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -80,6 +97,12 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
   }, []);
 
   const visible = useMemo(() => (cursor === null ? [] : all.slice(0, cursor + 1)), [all, cursor]);
+  // price precision by market (FX 5 decimals, gold/BTC 2)
+  useEffect(() => {
+    const px = all[all.length - 1]?.close ?? 1;
+    const prec = px >= 1000 ? 2 : px >= 20 ? 3 : px >= 1 ? 5 : 6;
+    seriesRef.current?.applyOptions({ priceFormat: { type: "price", precision: prec, minMove: 10 ** -prec } });
+  }, [all]);
   const last = visible[visible.length - 1];
 
   // draw candles, the active trade's lines and markers of saved trades
@@ -180,16 +203,26 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
     <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) 320px", alignItems: "start" }}>
       <div className="panel" style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 230px)", minHeight: 520 }}>
         <div className="row wrap" style={{ gap: 8, padding: 10, borderBottom: "1px solid var(--border)" }}>
-          <select value={symbol} onChange={(e) => setSymbol(e.target.value)} style={{ width: 110, minHeight: 32 }} aria-label="Par"><option>EURUSD</option><option>GBPUSD</option></select>
-          <div className="seg">{["M5", "M15", "H1"].map((t) => <button key={t} className={t === tf ? "on" : ""} onClick={() => setTf(t)}>{t}</button>)}</div>
-          <input type="date" min="2022-01-10" max="2025-12-12" aria-label="Početni dan" style={{ width: 150, minHeight: 32 }}
+          <select value={symbol} onChange={(e) => pickMarket(e.target.value)} style={{ width: "auto", maxWidth: 220, minHeight: 32 }} aria-label="Tržište">
+            {mk ? (["fx", "crypto", "stock"] as const).map((k) => (
+              <optgroup key={k} label={KIND[k]}>
+                {mk.markets.filter((m) => m.kind === k).map((m) => (
+                  <option key={m.symbol} value={m.symbol} disabled={!m.available}>{m.symbol}{m.label !== m.symbol ? ` · ${m.label}` : ""}{m.available ? "" : " (nema podataka)"}</option>
+                ))}
+              </optgroup>
+            )) : <option>{symbol}</option>}
+          </select>
+          <div className="seg">{tfs.map((t) => <button key={t} className={t === tf ? "on" : ""} onClick={() => setTf(t)}>{t}</button>)}</div>
+          <input type="date" min={market?.start ?? "2022-01-10"} max={market?.end ?? "2025-12-12"} aria-label="Početni dan" style={{ width: 150, minHeight: 32 }}
             value={new Date(anchor * 1000).toISOString().slice(0, 10)}
             onChange={(e) => { if (e.target.value) { setAnchor(Math.floor(new Date(`${e.target.value}T06:00:00Z`).getTime() / 1000)); setCursor(null); setActive(null); } }} />
-          <button className="btn" onClick={() => { setAnchor(randomDay()); setCursor(null); setActive(null); }} title="Nasumičan dan: ne znaš što slijedi">🎲 Nasumičan dan</button>
+          <button className="btn" onClick={() => { setAnchor(randomDay(market)); setCursor(null); setActive(null); }} title="Nasumičan dan: ne znaš što slijedi">🎲 Nasumičan dan</button>
           <span className="grow" />
           <span className="mono small dim">{last ? new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" }) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
         </div>
+        {data && data.status !== "ok" ? <div className="nodata">nema podataka · {data.source}</div> : null}
         <div ref={box} style={{ flex: 1, minHeight: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />
+        <div className="small dim" style={{ padding: "4px 10px" }}>Izvor: {data?.source ?? "…"} · stvarne povijesne svijeće, budućnost skrivena</div>
         <div className="row wrap" style={{ gap: 8, padding: 10, borderTop: "1px solid var(--border)" }}>
           <button className="btn" onClick={() => step(1)}>▶ 1 svijeća</button>
           <button className="btn" onClick={() => step(10)}>▶▶ 10</button>
@@ -212,7 +245,7 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <Panel title="Kako radi" sub="backtest na suho">
           <div className="small muted">
-            1. Izaberi dan (ili 🎲). Budućnost je skrivena.<br />
+            1. Izaberi tržište (forex, kripto, zlato PAXG, dionice) i dan (ili 🎲). Budućnost je skrivena.<br />
             2. Pomiči svijeće ▶ i analiziraj kao uživo.<br />
             3. <b>KUPI/PRODAJ</b> = ulaz na zatvaranju zadnje svijeće, zatim klikni na chart <b>STOP</b> pa <b>CILJ</b>.<br />
             4. Označi zašto si ušao (dolje) i nastavi ▶: trade se zatvara sam na stopu/cilju, ili ručno.<br />

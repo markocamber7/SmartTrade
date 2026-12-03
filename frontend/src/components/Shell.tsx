@@ -24,6 +24,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
       { to: "/fundamentalna", label: "Fundamentalna analiza" },
       { to: "/kvant", label: "Kvantitativne financije" },
       { to: "/backtesting", label: "Backtesting" },
+      { to: "/moje-strategije", label: "Moje strategije" },
       { to: "/tocnost", label: "Točnost (praćenje)" },
       { to: "/krivulje", label: "Krivulje kapitala" },
       { to: "/strategije", label: "Strategije" },
@@ -35,7 +36,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 
 const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "MARKET", chart: "CHART", signali: "SIGNALI", puls: "PULS TRŽIŠTA", ulaganja: "ULAGANJA", obavijesti: "VIJESTI",
-  laboratorij: "LABORATORIJ", backtesting: "BACKTESTING", znanje: "LABORATORIJ", fundamentalna: "LABORATORIJ", kvant: "LABORATORIJ", tocnost: "TOČNOST", makro: "MAKRO", pouzdanost: "SUSTAV", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
+  laboratorij: "LABORATORIJ", backtesting: "BACKTESTING", "moje-strategije": "STRATEGIJE", znanje: "LABORATORIJ", fundamentalna: "LABORATORIJ", kvant: "LABORATORIJ", tocnost: "TOČNOST", makro: "MAKRO", pouzdanost: "SUSTAV", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
 };
 
 function Clock() {

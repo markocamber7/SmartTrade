@@ -15,6 +15,7 @@ def me(user: User = Depends(current_user)) -> dict:
     return {
         "id": user.id,
         "name": user.name,
+        "is_admin": user.is_admin,
         "timezone": user.timezone,
         "quiet_start": user.quiet_start,
         "quiet_end": user.quiet_end,

@@ -182,7 +182,9 @@ def _macro_module(an: dict) -> dict:
 def outputs(db: Session) -> list[dict]:
     d0 = _day0()
     since = datetime.now(UTC) - timedelta(hours=12)
-    sig = db.scalars(select(TradeSignal.created_at).where(TradeSignal.created_at >= since)).all()
+    sig = db.scalars(
+        select(TradeSignal.created_at).where(TradeSignal.created_at >= since, TradeSignal.user_id.is_(None))
+    ).all()
     notes = db.scalars(select(NotificationLog.created_at).where(NotificationLog.created_at >= since)).all()
     scans = db.scalars(select(ScanResult.created_at).where(ScanResult.created_at >= since)).all()
     n = lambda model: db.scalar(select(func.count()).select_from(model).where(model.created_at >= d0)) or 0  # noqa: E731
@@ -262,7 +264,9 @@ def ticker(db: Session, limit: int = 30) -> list[dict]:
                 "text": f"{n.title} · {n.source}",
             }
         )
-    for t in db.scalars(select(TradeSignal).order_by(TradeSignal.created_at.desc()).limit(8)):
+    for t in db.scalars(
+        select(TradeSignal).where(TradeSignal.user_id.is_(None)).order_by(TradeSignal.created_at.desc()).limit(8)
+    ):
         tag = "DEMO " if t.is_demo else ""
         ev.append(
             {
@@ -293,7 +297,9 @@ def overview(db: Session, user: User) -> dict:
     fw = FW.view()
     trades = fw.get("trades", [])
     rs = [float(t["r"]) for t in trades if isinstance(t, dict) and t.get("r") is not None]
-    sig = db.scalars(select(TradeSignal).order_by(TradeSignal.created_at.desc()).limit(1)).first()
+    sig = db.scalars(
+        select(TradeSignal).where(TradeSignal.user_id.is_(None)).order_by(TradeSignal.created_at.desc()).limit(1)
+    ).first()
     contexts = []
     for sym in DESK_SYMBOLS[:6]:
         inst = db.get(Instrument, sym)

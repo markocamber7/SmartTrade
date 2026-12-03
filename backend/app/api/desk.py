@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -166,7 +166,12 @@ def account(body: AccountIn, user: User = Depends(current_user), db: Session = D
 def journal(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     from app.services import forward as FW
 
-    rows = db.scalars(select(TradeSignal).order_by(TradeSignal.created_at.desc()).limit(100)).all()
+    rows = db.scalars(
+        select(TradeSignal)
+        .where(or_(TradeSignal.user_id.is_(None), TradeSignal.user_id == user.id))
+        .order_by(TradeSignal.created_at.desc())
+        .limit(100)
+    ).all()
     closed = [r.result_r for r in rows if r.result_r is not None]
     fw = FW.view()
     return {
@@ -323,7 +328,11 @@ def accuracy(_: User = Depends(current_user), db: Session = Depends(get_db)) -> 
     from app.services import forward as FW
     from app.services import news_desk as N
 
-    sig = db.scalars(select(TradeSignal).where(TradeSignal.result_r.is_not(None), TradeSignal.is_demo.is_(False))).all()
+    sig = db.scalars(
+        select(TradeSignal).where(
+            TradeSignal.result_r.is_not(None), TradeSignal.is_demo.is_(False), TradeSignal.user_id.is_(None)
+        )
+    ).all()
     rs = [float(x.result_r) for x in sig if x.result_r is not None]
     fw = FW.view()
     return {

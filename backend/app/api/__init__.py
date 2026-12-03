@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api import (
+    admin,
     backtest,
     desk,
     health,
@@ -13,6 +14,7 @@ from app.api import (
     opportunities,
     portfolio,
     quant,
+    strategies,
     tools,
     trading,
 )
@@ -20,6 +22,7 @@ from app.api import (
 router = APIRouter()
 router.include_router(health.router)
 router.include_router(me.router)
+router.include_router(admin.router)
 router.include_router(market.router)
 router.include_router(notifications.router)
 router.include_router(trading.router)
@@ -32,4 +35,5 @@ router.include_router(opportunities.router)
 router.include_router(backtest.router)
 router.include_router(knowledge.router)
 router.include_router(quant.router)
+router.include_router(strategies.router)
 router.include_router(quant.fa_router)

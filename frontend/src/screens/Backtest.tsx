@@ -7,7 +7,7 @@ import { api, del, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
 
 type Params = Record<string, string | number | boolean>;
-interface Families { families: Record<string, { name: string; params: Record<string, (string | number | boolean)[]> }>; symbols: string[]; years: number[]; active: null | { name: string; ui_params: Params; family: string } }
+interface Families { families: Record<string, { name: string; params: Record<string, (string | number | boolean)[]> }>; symbols: string[]; years: number[]; active: null | { name: string; params: Params; family: string }; active_count?: number }
 interface Cell { n: number; win: number | null; mean_r: number | null; sum_r?: number; pf?: number | null; max_dd_r?: number | null }
 interface BT {
   family: string; name: string; params: Params; years: number[]; pooled: Cell & { p?: number | null }; cells: Record<string, Cell>; equity: number[];
@@ -16,25 +16,27 @@ interface BT {
 interface Job<T> { status: string; progress?: number; message?: string; result?: T; error?: string }
 interface Manual { id: number; symbol: string; timeframe: string; direction: string; time: number; entry: number; stop: number; target: number | null; note: string | null; outcome: { status?: string; r?: number | null } }
 interface Analysis {
-  status: string; message?: string; family?: string; years?: number[];
+  status: string; message?: string; family?: string; years?: number[]; symbols?: string[]; skipped?: string[]; market?: string;
   summary?: Record<string, number | null | Record<string, number>>;
   per_trade?: { id: number; symbol: string; direction: string; time: number; matched: boolean; missing: string[]; features: { htf_zone: string | null; sweep: boolean; cisd: boolean; zg_hour: number | null; rr: number | null; bias: Record<string, boolean | null> } }[];
   best?: { params: Params; matched: number; signals: number } | null; top?: { params: Params; matched: number; signals: number }[];
   backtest?: BT | null; n_configs?: number; note?: string;
   filters?: Record<string, unknown>; tags?: Record<string, number>;
-  strategy?: null | { family: string; name: string; params: Params; rules: string[]; code: string; match: string };
+  strategy?: null | { family: string; name: string; params: Params; rules: string[]; code: string; match: string; symbols?: string[] };
 }
 
 const PARAM_LABEL: Record<string, string> = {
   tf: "Ulazni TF", session: "Sesija", clean: "Samo čisti trade (prvi dodir zone)", liq: "Sweep mora uzeti", zone_mode: "Sweep u zoni",
   smt: "SMT potreban", narrative: "Narativ na nižem TF-u", cisd_window: "CISD prozor (svijeća)", izlaz: "Izlaz (TP)",
   rule: "Pravilo", range_min: "Raspon (min)", stop: "Stop", model: "Ciklus", entry: "Ulaz",
+  lo: "RSI razina", trend: "Trend filter", zero: "Samo uz nultu liniju", prosjeci: "Prosjeci", n: "Kanal (svijeća)", htf: "HTF filter", z: "Pojas (σ)",
+  f_hours: "Sati (Zagreb)", f_dbias: "Samo uz D bias", f_min_rr: "Min. R:R",
 };
 const VALUE_LABEL: Record<string, string> = {
   zg: "09–16 Zagreb", all: "cijeli dan", london: "London", ny_am: "NY jutro", ny_open: "NY 09:30", ny_fx: "NY 08:00",
   ltf: "bilo koji swing", H1: "H1 swing (značajna)", inside: "unutar zone", recent: "zona nedavno dodirnuta",
   breakout: "proboj raspona", first_candle: "smjer prve svijeće", range: "druga strana raspona", mid: "sredina raspona",
-  daily: "dnevni", true_open: "povratak preko true opena", cisd: "CISD", true: "da", false: "ne",
+  daily: "dnevni", true_open: "povratak preko true opena", cisd: "CISD", true: "da", false: "ne", none: "bez", sma200: "iznad/ispod SMA200",
 };
 const lbl = (v: unknown) => VALUE_LABEL[String(v)] ?? String(v);
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)} %`);
@@ -83,7 +85,7 @@ function Results({ r, onActivate }: { r: BT; onActivate?: () => void }) {
       </table>
       <div className="row between" style={{ marginTop: 10 }}>
         <span className="row" style={{ gap: 6 }}><Unverified /><span className="dim small">{r.note}</span></span>
-        {onActivate ? <button className="btn primary" onClick={onActivate}>Postavi kao aktivnu strategiju</button> : null}
+        {onActivate ? <button className="btn primary" onClick={onActivate}>Spremi u Moje strategije i uključi signale</button> : null}
       </div>
     </div>
   );
@@ -91,9 +93,9 @@ function Results({ r, onActivate }: { r: BT; onActivate?: () => void }) {
 
 function StrategyBacktest({ fams }: { fams: Families }) {
   const qc = useQueryClient();
-  const [family, setFamily] = useState(fams.active?.family ?? "ict_marko_v31");
+  const [family, setFamily] = useState("ict_marko_v31");
   const spec = fams.families[family];
-  const [params, setParams] = useState<Params>(() => fams.active?.ui_params ?? {});
+  const [params, setParams] = useState<Params>({});
   const [years, setYears] = useState<number[]>([2022, 2023, 2024]);
   const [job, setJob] = useState<string | null>(null);
   const [res, setRes] = useState<BT | null>(null);
@@ -129,7 +131,8 @@ function StrategyBacktest({ fams }: { fams: Families }) {
       <Panel title="Rezultat" sub={res ? res.name : ""} right={fams.active ? <span className="tag amber">aktivna: {fams.active.name}</span> : undefined}>
         {status?.status === "error" ? <div className="summary bad">{status.error}</div> : null}
         {res ? <Results r={res} onActivate={() => activate.mutate()} /> : <div className="nodata">{status?.status === "running" ? status.message : "odaberi postavke i pokreni backtest"}</div>}
-        {activate.isSuccess ? <div className="summary good" style={{ marginTop: 8 }}>Postavljeno. Signali u aplikaciji sada koriste ove postavke (NEPOTVRĐENO).</div> : null}
+        {activate.isSuccess ? <div className="summary good" style={{ marginTop: 8 }}>Spremljeno u <Link to="/moje-strategije">Moje strategije</Link> i uključeno: signali idu samo tebi (forward test, NEPOTVRĐENO). Backtest 70/30 radi u pozadini.</div> : null}
+        {activate.error ? <div className="summary bad" style={{ marginTop: 8 }}>{(activate.error as Error).message}</div> : null}
         {res?.trades?.length ? (
           <table className="t" style={{ marginTop: 12 }}>
             <thead><tr><th>Vrijeme</th><th>Par</th><th>Smjer</th><th className="n">Ulaz</th><th className="n">R</th><th>Izlaz</th><th /></tr></thead>
@@ -194,7 +197,12 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
   const go = useMutation({ mutationFn: () => post<{ job: string }>("/api/backtest/analyse", { family }), onSuccess: (d) => setJob(d.job) });
   const [started, setStarted] = useState(false);
   useEffect(() => { if (autoStart && !started) { setStarted(true); go.mutate(); } }, [autoStart, started, go]);
-  const activate = useMutation({ mutationFn: (p: Params) => post("/api/backtest/activate", { family: (status?.result ?? last)?.strategy?.family ?? last?.family, params: p, stats: (status?.result ?? last)?.backtest ? { cells: (status?.result ?? last)!.backtest!.cells } : null }), onSuccess: () => qc.invalidateQueries() });
+  const nav = useNavigate();
+  const [name, setName] = useState("Moja strategija");
+  const activate = useMutation({
+    mutationFn: (p?: Params) => post<{ id: number }>("/api/strategies/from-analysis", { name, params: p ?? null }),
+    onSuccess: (d) => { qc.invalidateQueries({ queryKey: ["my-strategies"] }); nav(`/moje-strategije?id=${d.id}`); },
+  });
   const exportJson = async () => {
     const d = await api<unknown>("/api/backtest/export");
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
@@ -234,9 +242,12 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
                 </div>
               </div>
               <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
-                <button className="btn primary" onClick={() => activate.mutate(a.strategy!.params)} disabled={activate.isPending}>Automatiziraj: signali + push po ovoj strategiji</button>
-                {activate.isSuccess ? <span className="up small">Aktivirano. Signali (EURUSD/GBPUSD) sada koriste ovu strategiju. NEPOTVRĐENO.</span> : null}
+                <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} aria-label="Ime strategije" style={{ flex: "1 1 200px", maxWidth: 320 }} />
+                <button className="btn primary" onClick={() => activate.mutate(undefined)} disabled={activate.isPending || !name.trim()}>Spremi u Moje strategije → backtest 70/30</button>
+                <span className="dim small">Tržišta: {(a.strategy.symbols ?? a.symbols ?? []).join(", ")}. Signale uključuješ tamo (forward test, samo tebi).</span>
               </div>
+              {activate.error ? <div className="summary bad" style={{ marginTop: 8 }}>{(activate.error as Error).message}</div> : null}
+              {a.skipped?.length ? <div className="summary warn" style={{ marginTop: 8 }}>Preskočeno (nema podataka ili drugo tržište): {a.skipped.join(", ")}</div> : null}
             </div>
           ) : null}
           <div className="eyebrow">Što tvoji tradeovi imaju zajedničko ({s.n} tradeova)</div>
@@ -246,13 +257,13 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
             <div className="kpi"><div className="l">Sweep prije ulaza</div><div className="v">{pct(s.sweep)}</div></div>
             <div className="kpi"><div className="l">CISD nakon sweepa</div><div className="v">{pct(s.cisd)}</div></div>
             <div className="kpi"><div className="l">09–16 Zagreb</div><div className="v">{pct(s.in_9_16)}</div><div className="s">{s.hour_min ?? "—"}–{s.hour_max ?? "—"} h</div></div>
-            <div className="kpi"><div className="l">Medijan R:R</div><div className="v">{r2(s.rr_median)}</div><div className="s">stop {s.stop_pips_median} pipsa</div></div>
+            <div className="kpi"><div className="l">Medijan R:R</div><div className="v">{r2(s.rr_median)}</div><div className="s">stop {s.stop_pips_median != null ? `${s.stop_pips_median} pipsa` : `${s.stop_pct_median ?? "—"} %`}</div></div>
           </div>
           {a.best ? (
             <div style={{ marginTop: 14 }}>
               <div className="eyebrow">Postavke koje najbolje ponavljaju tvoje tradeove ({a.n_configs} isprobano)</div>
               <div className={`summary ${a.best.matched >= (s.n ?? 0) * 0.6 ? "good" : "warn"}`} style={{ marginTop: 6 }}>
-                Kod pogađa <b>{a.best.matched} od {s.n}</b> tvojih tradeova (±2 h, isti smjer), uz ukupno {a.best.signals} signala u tim godinama.
+                Kod pogađa <b>{a.best.matched} od {s.n}</b> tvojih tradeova (isti smjer, ±2 h unutardnevno / ±1,5 svijeće dnevno), uz ukupno {a.best.signals} signala u tom razdoblju.
                 {a.best.matched < (s.n ?? 0) * 0.6 ? " Manje od 60 %: tvoje pravilo vjerojatno nije u postojećim parametrima. Izvezi tradeove i pošalji ih Claudeu da napiše novi kod." : ""}
               </div>
               <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>{Object.entries(a.best.params).map(([k, v]) => <span key={k} className="tag">{PARAM_LABEL[k] ?? k}: {lbl(v)}</span>)}</div>
@@ -263,7 +274,7 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
             <tbody>
               {a.per_trade?.map((t) => (
                 <tr key={t.id}>
-                  <td className="small"><Link to={`/chart?s=${t.symbol}&tf=M15&src=histdata&t=${t.time}`}>{t.symbol} {t.direction} {new Date(t.time * 1000).toLocaleDateString("hr-HR")}</Link></td>
+                  <td className="small">{["EURUSD", "GBPUSD"].includes(t.symbol) ? <Link to={`/chart?s=${t.symbol}&tf=M15&src=histdata&t=${t.time}`}>{t.symbol} {t.direction} {new Date(t.time * 1000).toLocaleDateString("hr-HR")}</Link> : `${t.symbol} ${t.direction} ${new Date(t.time * 1000).toLocaleDateString("hr-HR")}`}</td>
                   <td>{t.matched ? <span className="tag green">da</span> : <span className="tag red">ne</span>}</td>
                   <td>{t.features.htf_zone ?? "—"}</td><td>{t.features.sweep ? "da" : "ne"}</td><td>{t.features.cisd ? "da" : "ne"}</td>
                   <td className="mono small">{t.features.zg_hour ?? "—"}</td><td className="small muted" style={{ whiteSpace: "normal" }}>{t.missing.join(", ") || "—"}</td>
@@ -273,9 +284,8 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
           </table>
           {a.backtest ? (
             <div style={{ marginTop: 14 }}>
-              <div className="eyebrow">Backtest tih postavki ({a.years?.join(", ")})</div>
-              <Results r={a.backtest} onActivate={a.best ? () => activate.mutate(a.best!.params) : undefined} />
-              {activate.isSuccess ? <div className="summary good" style={{ marginTop: 8 }}>Postavljeno kao aktivna strategija (NEPOTVRĐENO).</div> : null}
+              <div className="eyebrow">Backtest tih postavki na razdoblju tvojih tradeova (in-sample, {a.years?.join(", ")})</div>
+              <Results r={a.backtest} />
             </div>
           ) : null}
           <div className="dim small" style={{ marginTop: 8 }}>{a.note}</div>
@@ -295,12 +305,12 @@ export default function Backtest() {
   return (
     <>
       <PageHead eyebrow="BACKTESTING · NA SUHO → STRATEGIJA → AUTOMATIZACIJA" title="Backtesting"
-        lead="Tradaj na povijesnom chartu svijeću po svijeću (budućnost je skrivena). Aplikacija snima svaki ulaz, stop, cilj i izlaz, a nakon ~10 tradeova generira strategiju i kod koji tradaju kao ti." />
+        lead="Tradaj na povijesnom chartu svijeću po svijeću (forex, kripto, zlato, dionice; budućnost je skrivena). Aplikacija snima svaki ulaz, stop, cilj i izlaz, a nakon ~10 tradeova generira strategiju i kod koji tradaju kao ti. Spremljenu strategiju backtestiraš 70/30 i uključiš kao signale samo za sebe." />
       <div className="row between wrap" style={{ marginBottom: 12, gap: 8 }}>
         <div className="seg">
           {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
         </div>
-        {fams.active ? <span className="row" style={{ gap: 6 }}><span className="tag amber">aktivna: {fams.active.name}</span><button className="btn" onClick={() => off.mutate()}>Vrati zadanu</button></span> : <span className="dim small">aktivna: zadana strategija (Markova v2)</span>}
+        {fams.active ? <span className="row" style={{ gap: 6 }}><Link className="tag amber" to="/moje-strategije">tvoje aktivne strategije: {fams.active_count ?? 1}</Link><button className="btn" onClick={() => off.mutate()}>Pauziraj sve moje</button></span> : <Link className="dim small" to="/moje-strategije">Moje strategije → nijedna aktivna</Link>}
       </div>
       {tab === "dry" ? <Replay onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
       <Disclaimer />

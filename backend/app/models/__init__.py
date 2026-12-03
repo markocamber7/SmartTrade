@@ -21,4 +21,5 @@ from app.models.entities import (  # noqa: F401
     TradeChecklist,
     TradeSignal,
     User,
+    UserStrategy,
 )

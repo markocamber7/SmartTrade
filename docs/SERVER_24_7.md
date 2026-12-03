@@ -12,7 +12,8 @@ i otvara aplikaciju preko interneta (HTTPS), a sve ostalo radi server, i kad je 
 | Puls tržišta | svaki sat :27 | makro + mikro + vijesti + COT → KUPI/DRŽI/PRODAJ |
 | cjenovni alarmi | svakih 5 min | tvoji alarmi |
 | prilike za ulaganje | 00:37 i 14:37 | dionice, ETF, indeksi, zlato, kripto (i one koje ne pratiš) → push (max 3/dan) |
-| signali (engine) | svakih 5 min | strategija za signale (nikad nalozi) |
+| signali (engine) | svakih 5 min | zajednička strategija za signale (nikad nalozi) |
+| **Moje strategije** | svakih 5 min (:02 :07 …) | uključene strategije svakog korisnika → signal (push) samo vlasniku, forward test; nikad nalozi |
 | kongres, trend, kripto trend, forward test | dnevno | |
 | **Fundamentalna analiza** | svakih 15 min (:08 :23 :38 :53), nedjelja 21:47 | reakcija zlata i BTC-a na svaku novu makro objavu; tjedno FRED kalendar + lab |
 | **Baza znanja (lab)** | 22:13 noćni krug, svaki sat red čekanja, **06:05 jutarnji izvještaj** (07:05 po Zagrebu) | novi videi (YouTube API), backtest svih strategija na čekanju, izvještaj na mobitel |

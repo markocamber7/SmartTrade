@@ -37,6 +37,8 @@ class User(Base):
     account_currency: Mapped[str] = mapped_column(String(3), default="EUR", server_default="EUR")
     news_weights: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     notify_opportunities: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -132,8 +134,34 @@ class TradeSignal(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     data_source: Mapped[str] = mapped_column(String(32), default="unknown")
     meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    # per-user strategies (NULL = the shared/shipped strategy)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    strategy_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user_strategies.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UserStrategy(Base):
+    """A strategy a user built (from their replay trades) and backtested. Signals only, never orders."""
+
+    __tablename__ = "user_strategies"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    family: Mapped[str] = mapped_column(String(32))
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    ui_params: Mapped[dict] = mapped_column(JSON, default=dict)
+    symbols: Mapped[list] = mapped_column(JSON, default=list)
+    market: Mapped[str] = mapped_column(String(16), default="fx")  # fx | crypto | stock
+    tf: Mapped[str] = mapped_column(String(8), default="M5")
+    backtest: Mapped[dict] = mapped_column(JSON, default=dict)
+    rules_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="draft")  # draft | active | paused
+    source: Mapped[str] = mapped_column(String(32), default="replay")  # replay | knowledge | manual
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Position(Base):

@@ -220,3 +220,28 @@ U izborniku LAB su dva nova ekrana:
 Iskren rezultat: **nijedno pravilo nije prošlo** (vidi `docs/EXPERIMENTS.md`, krugovi 24 i 25). Volatilnost oko vijesti
 i grupiranje šokova su stvarni i korisni za rizik, ali smjer nakon objave, parovi, order flow i momentum nakon troškova i
 korekcije za višestruko testiranje nemaju dokazan rub. Sve je „Informativno, nije financijski savjet“.
+
+## Peta runda: svatko radi svoju strategiju (korisnici, sva tržišta, signali, forward test)
+**Korisnici** (Postavke → Korisnici, vidiš samo ti kao admin): upišeš ime i klikneš *Dodaj korisnika*. Aplikacija prikaže
+token **samo jednom** (sprema se samo njegov hash). Pošalji ga osobi privatno; ona ga upiše u Postavke → Pristupni token.
+Možeš osobu isključiti, dati joj novi token ili je obrisati. Nema javne registracije. Svatko vidi samo svoje tradeove,
+strategije i signale. Ti si admin jer je tvoj token `API_TOKEN` iz `.env`.
+
+**Kako napraviti strategiju** (svaki korisnik):
+1. *Backtesting → Na suho*: izaberi tržište (EURUSD, GBPUSD, BTC, ETH, SOL, BNB, XRP, **zlato PAXG**, a dionice/ETF
+   dnevno ako imaš izvor bez DEMO podataka, npr. besplatni `TWELVEDATA_API_KEY` u `.env`) i dan. Budućnost je skrivena.
+   Odradi ~10 tradeova: KUPI/PRODAJ → klik STOP → klik CILJ → svijeće naprijed.
+2. *Generiraj strategiju i kod*: kod izmjeri što tradeovi imaju zajedničko i nađe postavke koje ih ponavljaju.
+3. *Spremi u Moje strategije*: pokreće se backtest **70/30** na cijeloj povijesti (prvih 70 % in-sample, zadnjih 30 %
+   out-of-sample). Može i bez tradeova: *Moje strategije → + Nova*.
+4. *Uključi signale*: motor svakih 5 min gleda zatvorene svijeće i šalje push **samo tebi**. To je forward test.
+5. **Faza 4 (nalozi) je zaključana.** Ekran pokazuje napredak prema unaprijed zadanim kriterijima (30 zatvorenih
+   signala, Ø R > 0, p < 0,05). I kad se ispune, nalozi se ne šalju dok to izričito ne odobriš i dok se ne napravi i
+   provjeri poseban kod. Najviše 5 uključenih strategija po osobi.
+
+Stara „aktivna strategija“ (jedna za sve) sada je tvoja strategija u *Moje strategije* (premješta se sama pri prvom
+pokretanju radnika). Zajednička strategija iz laba i dalje šalje svoje signale svima.
+
+**Server**: nakon `git pull` pokreni `docker compose up -d --build`; api pri pokretanju sam napravi migraciju baze
+(`alembic upgrade head`), a worker dobije novi posao „Moje strategije“. Kripto povijest se skida s Binance javnih podataka i sprema u `backend/lab/output/cache/history` (jednom po
+mjesecu). Ništa se ne plaća i ne treba ključ. Sve je „Informativno, nije financijski savjet“.
