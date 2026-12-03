@@ -3,20 +3,27 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Disclaimer, PageHead, Panel, Spark, Unverified } from "../components/Shell";
 import type { MarketInfo } from "../components/Replay";
-import { api, del, post } from "../lib/api";
+import { api, del, download, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
 
 type Params = Record<string, string | number | boolean>;
-interface Stats { n: number; win: number | null; mean_r: number | null; sum_r: number; pf: number | null; max_dd_r: number; p: number }
+interface Stats { n: number; win: number | null; mean_r: number | null; sd_r?: number | null; sum_r: number; pf: number | null; max_dd_r: number; p: number }
 interface Crit { need: string; have: number | null; ok: boolean }
 interface Forward {
   signals: number; open: number; closed: number; mean_r: number | null; sum_r: number; win: number | null; p: number; equity: number[];
   criteria: Record<"n" | "mean_r" | "p", Crit>; criteria_met: boolean; execution: { locked: boolean; status: string }; since: string | null;
+  control_mirror?: Paired; expected?: { mean_r: number | null; sd_r: number | null; n_oos: number | null };
+  execution_quality?: { market_signals: number; median_lag_s: number | null; median_slip_r: number | null; fresh: number; note: string };
+}
+interface Paired { n: number; mean_real: number | null; mean_control: number | null; diff: number | null; p: number | null }
+interface Controls {
+  mirror: Paired; beats_chance: boolean; note: string;
+  random_time: { runs: number; p: number | null; mean_real: number | null; mean_random?: number; random_p5?: number; random_p95?: number };
 }
 interface Backtest {
   status: string; message?: string; sources?: Record<string, string>; period?: [number, number]; cut?: number;
   in_sample?: Stats; out_of_sample?: Stats; all?: Stats; per_symbol?: Record<string, Stats>; equity?: { t: number; r: number }[];
-  trades_per_week?: number; oos_pass?: boolean; verdict?: string; suspicious?: string[]; note?: string; lab?: { n: number; mean_r: number; win: number };
+  trades_per_week?: number; oos_pass?: boolean; controls?: Controls; verdict?: string; suspicious?: string[]; note?: string; lab?: { n: number; mean_r: number; win: number };
 }
 interface Strategy {
   id: number; name: string; family: string; family_name: string; params: Params; ui_params: Params; symbols: string[]; market: string; tf: string;
@@ -65,6 +72,56 @@ function StatRow({ label, s }: { label: string; s?: Stats }) {
       <td className={`n ${(s.mean_r ?? 0) >= 0 ? "up" : "down"}`}>{r2(s.mean_r)}</td><td className="n">{r2(s.sum_r)}</td>
       <td className="n">{r2(s.pf)}</td><td className="n">{r2(s.max_dd_r)}</td><td className="n">{s.n >= 2 ? s.p.toFixed(3) : "—"}</td>
     </tr>
+  );
+}
+
+function ControlsTable({ c }: { c: Controls }) {
+  const rt = c.random_time;
+  const p3 = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(3));
+  return (
+    <div style={{ marginTop: 12 }} data-testid="controls">
+      <div className="eyebrow">Kontrole: je li bolje od slučaja? (out-of-sample)</div>
+      <table className="t" style={{ marginTop: 6 }}>
+        <thead><tr><th>Kontrola</th><th className="n">Strategija Ø R</th><th className="n">Kontrola Ø R</th><th className="n">p</th></tr></thead>
+        <tbody>
+          <tr><td>Suprotni smjer (n {c.mirror.n})</td><td className="n">{p3(c.mirror.mean_real)}</td><td className="n">{p3(c.mirror.mean_control)}</td><td className="n">{p3(c.mirror.p)}</td></tr>
+          <tr><td>Nasumično vrijeme ({rt.runs} pon.)</td><td className="n">{p3(rt.mean_real)}</td>
+            <td className="n">{p3(rt.mean_random)}{rt.random_p5 != null ? <span className="dim small"> (5–95 %: {p3(rt.random_p5)} – {p3(rt.random_p95)})</span> : null}</td><td className="n">{p3(rt.p)}</td></tr>
+        </tbody>
+      </table>
+      <div className={`summary ${c.beats_chance ? "good" : "warn"}`} style={{ marginTop: 6 }}>
+        {c.beats_chance ? "Bolje od obje kontrole (p < 0,05). I dalje NEPOTVRĐENO dok forward test ne prođe." : "Nije bolje od slučaja: rezultat se može objasniti nasumičnim ulazima ili smjerom tržišta."}
+      </div>
+      <div className="dim small" style={{ marginTop: 4 }}>{c.note}</div>
+    </div>
+  );
+}
+
+/** Live cumulative R against the band the backtest predicts: expected mean·k ± 1.96·sd·√k after k trades. */
+function ForwardBand({ eq, exp }: { eq: number[]; exp?: Forward["expected"] }) {
+  const mu = exp?.mean_r, sd = exp?.sd_r;
+  if (!eq.length) return <div className="nodata">Još nema zatvorenih signala.</div>;
+  if (mu == null || sd == null) return <div className="dim small">Nema backtest pojasa (backtest nije gotov). Σ R: {eq[eq.length - 1].toFixed(2)}</div>;
+  const K = Math.max(eq.length, 30), W = 640, H = 160;
+  const band = Array.from({ length: K + 1 }, (_, k) => ({ k, m: mu * k, lo: mu * k - 1.96 * sd * Math.sqrt(k), hi: mu * k + 1.96 * sd * Math.sqrt(k) }));
+  const vals = [0, ...eq, ...band.map((b) => b.lo), ...band.map((b) => b.hi)];
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const x = (k: number) => (k / K) * W;
+  const y = (v: number) => H - 8 - ((v - lo) / (hi - lo || 1)) * (H - 16);
+  const area = [...band.map((b) => `${x(b.k)},${y(b.hi)}`), ...[...band].reverse().map((b) => `${x(b.k)},${y(b.lo)}`)].join(" ");
+  const live = [0, ...eq].map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const last = eq[eq.length - 1], b = band[eq.length];
+  const where = last < b.lo ? "ispod pojasa: lošije nego što je backtest predvidio" : last > b.hi ? "iznad pojasa: bolje od očekivanog (provjeri je li slučajnost)" : "unutar pojasa: u skladu s backtestom";
+  return (
+    <div data-testid="forward-band">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Forward Σ R u odnosu na pojas iz backtesta" style={{ display: "block" }}>
+        <polygon points={area} fill="rgba(79,143,214,.12)" />
+        <polyline points={band.map((q) => `${x(q.k)},${y(q.m)}`).join(" ")} fill="none" stroke="#4F8FD6" strokeDasharray="4 3" strokeWidth={1} />
+        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#1A1F26" strokeDasharray="3 4" />
+        <polyline points={live} fill="none" stroke={last >= 0 ? "#6EE7A0" : "#FB7185"} strokeWidth={1.8} />
+      </svg>
+      <div className="dim small">Plavo: 95 % pojas iz out-of-sample backtesta (Ø R {mu.toFixed(3)}, sd {sd.toFixed(2)}, n {exp?.n_oos ?? "—"}). Linija: stvarni Σ R uživo. Sada: <b>{where}</b>.</div>
+    </div>
   );
 }
 
@@ -132,6 +189,7 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
               {bt.period ? `${new Date(bt.period[0] * 1000).toLocaleDateString("hr-HR")} – ${new Date(bt.period[1] * 1000).toLocaleDateString("hr-HR")} · ` : ""}
               {bt.trades_per_week} tradeova tjedno · izvori: {Object.entries(bt.sources ?? {}).map(([k, v]) => `${k}: ${v}`).join("; ")}
             </div>
+            {bt.controls ? <ControlsTable c={bt.controls} /> : <div className="dim small" style={{ marginTop: 8 }}>Kontrole (suprotni smjer, nasumično vrijeme): ponovi backtest da se izračunaju.</div>}
           </>
         ) : bt.status === "knowledge" && bt.lab ? (
           <div className="small">Iz Baze znanja (lab, FX): n {bt.lab.n}, Ø R {r2(bt.lab.mean_r)}, win {pct(bt.lab.win)}. Klikni „Ponovi backtest“ za 70/30.</div>
@@ -147,6 +205,7 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
           <div className="kpi"><div className="l">Win</div><div className="v">{pct(f.win)}</div></div>
           <div className="kpi"><div className="l">Σ R</div><div className="v">{r2(f.sum_r)}</div><div className="s"><Spark values={f.equity} w={90} /></div></div>
         </div>
+        <div style={{ marginTop: 10 }}><ForwardBand eq={f.equity} exp={f.expected} /></div>
         <div className="bar" style={{ marginTop: 10 }} aria-label="Napredak prema 30 zatvorenih signala"><i style={{ width: `${Math.min(100, (f.closed / 30) * 100)}%` }} /></div>
         <table className="t" style={{ marginTop: 10 }}>
           <thead><tr><th>Unaprijed zadani kriterij</th><th>Treba</th><th>Sada</th><th /></tr></thead>
@@ -156,6 +215,22 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
             <tr><td>p (Ø R &gt; 0)</td><td>{f.criteria.p.need}</td><td>{f.criteria.p.have ?? "—"}</td><td>{f.criteria.p.ok ? <span className="tag green">da</span> : <span className="tag">još ne</span>}</td></tr>
           </tbody>
         </table>
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, marginTop: 10 }}>
+          <div className="small" data-testid="mirror-live">
+            <div className="eyebrow">Kontrola uživo: suprotni smjer</div>
+            {f.control_mirror && f.control_mirror.n >= 2
+              ? <>n {f.control_mirror.n} · strategija {r2(f.control_mirror.mean_real)} R · kontrola {r2(f.control_mirror.mean_control)} R · p {f.control_mirror.p?.toFixed(3)}</>
+              : <span className="dim">nema podataka (treba ≥ 2 zatvorena para)</span>}
+          </div>
+          <div className="small" data-testid="exec-quality">
+            <div className="eyebrow">Kvaliteta izvršenja</div>
+            {f.execution_quality && f.execution_quality.market_signals
+              ? <>kašnjenje (medijan) {f.execution_quality.median_lag_s == null ? "—" : `${Math.round(f.execution_quality.median_lag_s)} s`} · slippage (medijan) {f.execution_quality.median_slip_r == null ? "—" : `${f.execution_quality.median_slip_r.toFixed(3)} R`} · tržišnih {f.execution_quality.market_signals}</>
+              : <span className="dim">nema podataka (još nema tržišnih signala)</span>}
+            {f.execution_quality ? <div className="dim" style={{ marginTop: 2 }}>{f.execution_quality.note}</div> : null}
+          </div>
+        </div>
+        <div className="dim small" style={{ marginTop: 6 }}>Kontrole su samo dodatni podatak; kriteriji iznad se ne mijenjaju.</div>
         <div className={`summary ${f.criteria_met ? "info" : "warn"}`} style={{ marginTop: 10 }}>
           <b>Faza 4 · izvršavanje naloga: ZAKLJUČANO.</b> {f.execution.status}. Kriteriji se ne mijenjaju naknadno.
         </div>
@@ -254,6 +329,14 @@ export default function MyStrategies() {
                 })}
               </div>
             ) : <div className="nodata">Još nemaš strategija. Odradi ~10 tradeova u <Link to="/backtesting">Backtesting → Na suho</Link> pa „Generiraj“, ili napravi ručno (+ Nova).</div>}
+          </Panel>
+          <Panel title="Izvoz" sub="samo tvoji podaci">
+            <div className="row wrap" style={{ gap: 6 }}>
+              <button className="btn" onClick={() => download("/api/export/trades.csv", "moji_tradeovi.csv")}>Tradeovi (CSV)</button>
+              <button className="btn" onClick={() => download("/api/export/signals.csv", "moji_signali.csv")}>Signali (CSV)</button>
+              <button className="btn" onClick={() => download("/api/export/rezultati.md", "rezultati.md")}>Poglavlje „Rezultati“ (.md)</button>
+            </div>
+            <div className="dim small" style={{ marginTop: 6 }}>Poglavlje se generira iz baze: backtest 70/30, kontrole, forward test, pouzdanost sustava i ishodi lab krugova.</div>
           </Panel>
           {showNew ? <NewStrategy onCreated={(id) => { setShowNew(false); setSp({ id: String(id) }); }} /> : null}
           <Panel title="Kako do faze 4" sub="redoslijed se ne preskače">

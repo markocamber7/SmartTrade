@@ -83,6 +83,30 @@ def _h1_history(symbol: str, hour: str) -> pd.DataFrame:
     return H._binance(symbol, "1h", end - 300 * 86400 * 1000, end)
 
 
+# ------------------------------------------------------------------ controls and execution quality
+def _mirror(b, sig, fill_i: int, cost) -> dict:
+    """The same entry in the opposite direction with the same stop/target distance (chance baseline)."""
+    from app.services import controls as C
+    from engine.simulator import run_signal
+
+    ms = C.mirror(b, sig, fill_i)
+    if ms is None:
+        return {"status": "none"}
+    out = run_signal(b, ms, cost)
+    return {"status": out.status, "r": float(out.trade.r) if out.trade is not None else None}
+
+
+def _detection(ctx, m, b, sig, entry: float | None, stop: float | None) -> dict:
+    """When the engine first saw the signal: delay after the bar closed and the price then vs the signal price,
+    in R (positive = price already moved in the trade's favour, i.e. a worse fill for a market order)."""
+    fine = ctx.bars.get("M5", b)
+    px = H.from_ctx_price(m, float(fine.c[-1]))
+    lag = max(0, int(time.time()) - int(b.ct[sig.i]))
+    risk = abs((entry or 0) - (stop or 0))
+    slip = round(((px or 0) - (entry or 0)) * sig.direction / risk, 3) if risk and px is not None else None
+    return {"detect_px": px, "lag_s": lag, "slip_r": slip, "entry_type": sig.entry_type}
+
+
 # ------------------------------------------------------------------ engine run
 def _fresh_s(tf: str) -> int:
     return max(3600, 2 * H.TF_SECONDS.get(tf, 300))
@@ -140,7 +164,7 @@ def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> 
                     validated=False,
                     is_demo=False,
                     data_source=src[:32],
-                    meta={"bar_t": bar_t, "tf": cfg.entry_tf},
+                    meta={"bar_t": bar_t, "tf": cfg.entry_tf, **_detection(ctx, m, b, sig, entry, stop)},
                     user_id=st.user_id,
                     strategy_id=st.id,
                 )
@@ -154,6 +178,8 @@ def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> 
                 row.result_r = float(o.trade.r)
                 if o.status == "closed":
                     row.meta = {**(row.meta or {}), "exit_t": int(b.t[o.trade.exit_i]), "reason": o.trade.exit_reason}
+            if o.fill_i is not None and (row.meta or {}).get("control", {}).get("status") != "closed":
+                row.meta = {**(row.meta or {}), "control": _mirror(b, sig, o.fill_i, ctx.cost)}
             row.updated_at = datetime.now(UTC)
             db.commit()
             if changed and now_t - bar_t <= _fresh_s(cfg.entry_tf) + H.TF_SECONDS.get(cfg.entry_tf, 300):
@@ -229,8 +255,18 @@ def forward(db: Session, st: UserStrategy) -> dict:
     rows = db.scalars(
         select(TradeSignal).where(TradeSignal.strategy_id == st.id).order_by(TradeSignal.created_at)
     ).all()
+    from app.services import controls as C
+
     closed = [r for r in rows if r.phase == "closed" and r.result_r is not None]
     rs = np.array([r.result_r for r in closed], float)
+    ctrl = [((r.meta or {}).get("control") or {}) for r in closed]
+    mirror = C.paired(
+        [float(r.result_r or 0.0) for r in closed],
+        [c.get("r") if c.get("status") == "closed" else None for c in ctrl],
+    )
+    mk = [r for r in rows if (r.meta or {}).get("entry_type") == "market" and (r.meta or {}).get("slip_r") is not None]
+    fresh = [r for r in mk if (r.meta or {}).get("lag_s", 1e9) <= 900]
+    bt = (st.backtest or {}).get("out_of_sample") or {}
     n = len(rs)
     mean = float(rs.mean()) if n else None
     p = float(p_value_positive_mean(rs)) if n >= 2 else 1.0
@@ -253,6 +289,16 @@ def forward(db: Session, st: UserStrategy) -> dict:
         "win": float((rs > 0).mean()) if n else None,
         "p": p,
         "equity": np.cumsum(rs).round(3).tolist(),
+        "control_mirror": mirror,
+        "execution_quality": {
+            "market_signals": len(mk),
+            "median_lag_s": float(np.median([(r.meta or {})["lag_s"] for r in mk])) if mk else None,
+            "median_slip_r": float(np.median([(r.meta or {})["slip_r"] for r in fresh])) if fresh else None,
+            "fresh": len(fresh),
+            "note": "Kašnjenje = od zatvaranja svijeće do trenutka kad je motor vidio signal. Slippage = pomak "
+            "cijene u tom trenutku u R (samo tržišni ulazi viđeni unutar 15 min).",
+        },
+        "expected": {"mean_r": bt.get("mean_r"), "sd_r": bt.get("sd_r"), "n_oos": bt.get("n")},
         "criteria": crit,
         "criteria_met": met,
         "execution": {

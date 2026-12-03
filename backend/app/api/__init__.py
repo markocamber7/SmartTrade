@@ -4,6 +4,7 @@ from app.api import (
     admin,
     backtest,
     desk,
+    export,
     health,
     investments,
     knowledge,
@@ -15,6 +16,7 @@ from app.api import (
     portfolio,
     quant,
     strategies,
+    system,
     tools,
     trading,
 )
@@ -36,4 +38,7 @@ router.include_router(backtest.router)
 router.include_router(knowledge.router)
 router.include_router(quant.router)
 router.include_router(strategies.router)
+router.include_router(strategies.ch_router)
+router.include_router(system.router)
+router.include_router(export.router)
 router.include_router(quant.fa_router)

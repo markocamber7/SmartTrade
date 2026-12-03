@@ -31,12 +31,12 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
     ],
   },
   { grp: "NOVAC", items: [{ to: "/portfelj", label: "Portfelj i dnevnik" }] },
-  { grp: "SUSTAV", items: [{ to: "/pouzdanost", label: "Pouzdanost podataka" }, { to: "/postavke", label: "Postavke" }] },
+  { grp: "SUSTAV", items: [{ to: "/sustav", label: "Zdravlje sustava" }, { to: "/pouzdanost", label: "Pouzdanost podataka" }, { to: "/postavke", label: "Postavke" }] },
 ];
 
 const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "MARKET", chart: "CHART", signali: "SIGNALI", puls: "PULS TRŽIŠTA", ulaganja: "ULAGANJA", obavijesti: "VIJESTI",
-  laboratorij: "LABORATORIJ", backtesting: "BACKTESTING", "moje-strategije": "STRATEGIJE", znanje: "LABORATORIJ", fundamentalna: "LABORATORIJ", kvant: "LABORATORIJ", tocnost: "TOČNOST", makro: "MAKRO", pouzdanost: "SUSTAV", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
+  laboratorij: "LABORATORIJ", backtesting: "BACKTESTING", "moje-strategije": "STRATEGIJE", znanje: "LABORATORIJ", fundamentalna: "LABORATORIJ", kvant: "LABORATORIJ", tocnost: "TOČNOST", makro: "MAKRO", pouzdanost: "SUSTAV", sustav: "SUSTAV", krivulje: "LABORATORIJ", strategije: "STRATEGIJE", portfelj: "NOVAC", postavke: "SUSTAV",
 };
 
 function Clock() {

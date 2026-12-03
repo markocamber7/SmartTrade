@@ -63,6 +63,42 @@ function SourcesCard() {
 interface AdminUser { id: number; name: string; is_admin: boolean; active: boolean; created_at: string | null; strategies: number; trades: number }
 
 /** Admin only: add a few people by hand (no public registration). The token is shown once. */
+const ACTION: Record<string, string> = {
+  korisnik_dodan: "korisnik dodan", korisnik_promijenjen: "korisnik promijenjen", novi_token: "novi token", korisnik_obrisan: "korisnik obrisan",
+  prijava_blokirana: "prijava blokirana (previše krivih tokena)", strategija_spremljena: "strategija spremljena", "signali_uključeni": "signali uključeni",
+  signali_pauzirani: "signali pauzirani", strategija_obrisana: "strategija obrisana", backup: "ručni backup", izazov_dodan: "izazov dodan", izazov_obrisan: "izazov obrisan",
+};
+interface AuditItem { id: number; at: string; user: string | null; action: string; detail: Record<string, unknown> | null; ip: string | null }
+
+function AuditCard() {
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api<{ id: number; is_admin: boolean }>("/api/me") });
+  const log = useQuery({ queryKey: ["audit"], queryFn: () => api<{ items: AuditItem[] }>("/api/admin/audit?limit=100"), enabled: !!me.data?.is_admin });
+  if (!me.data?.is_admin) return null;
+  const items = log.data?.items ?? [];
+  return (
+    <Card>
+      <h3>Dnevnik radnji</h3>
+      <div className="sub">Tko je što napravio i kada (dodavanje ljudi, tokeni, uključivanje signala, blokirane prijave). Vidi samo admin.</div>
+      {items.length ? (
+        <div style={{ overflowX: "auto", marginTop: 8 }}>
+          <table className="t" data-testid="audit">
+            <thead><tr><th>Vrijeme</th><th>Tko</th><th>Radnja</th><th>Detalji</th><th>IP</th></tr></thead>
+            <tbody>{items.map((i) => (
+              <tr key={i.id}>
+                <td className="small mono">{new Date(i.at).toLocaleString("hr-HR")}</td>
+                <td className="small">{i.user ?? "—"}</td>
+                <td className={`small ${i.action === "prijava_blokirana" ? "down" : ""}`}>{ACTION[i.action] ?? i.action}</td>
+                <td className="small muted" style={{ whiteSpace: "normal" }}>{i.detail ? Object.entries(i.detail).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(" · ") : "—"}</td>
+                <td className="small mono dim">{i.ip ?? "—"}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : <div className="nodata">{log.isLoading ? "Učitavam…" : "Nema zapisa."}</div>}
+    </Card>
+  );
+}
+
 function UsersCard() {
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<{ id: number; is_admin: boolean }>("/api/me") });
@@ -134,6 +170,7 @@ export default function Settings() {
       <TopBar title="Postavke" />
       <AccountCard />
       <UsersCard />
+      <AuditCard />
       <SourcesCard />
       <Card>
         <h3>Pristupni token</h3>

@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
-import { Replay } from "../components/Replay";
+import { Replay, type Challenge, type MarketInfo } from "../components/Replay";
+import { CandleChart, type Marker, type PriceLevel } from "../components/CandleChart";
 import { api, del, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
 
@@ -18,11 +19,65 @@ interface Manual { id: number; symbol: string; timeframe: string; direction: str
 interface Analysis {
   status: string; message?: string; family?: string; years?: number[]; symbols?: string[]; skipped?: string[]; market?: string;
   summary?: Record<string, number | null | Record<string, number>>;
-  per_trade?: { id: number; symbol: string; direction: string; time: number; matched: boolean; missing: string[]; features: { htf_zone: string | null; sweep: boolean; cisd: boolean; zg_hour: number | null; rr: number | null; bias: Record<string, boolean | null> } }[];
+  per_trade?: { id: number; symbol: string; direction: string; time: number; matched: boolean; missing: string[]; features: { htf_zone: string | null; sweep: boolean; cisd: boolean; zg_hour: number | null; rr: number | null; bias: Record<string, boolean | null> };
+    timeframe?: string | null; entry?: number; stop?: number; target?: number | null; nearest?: Nearest | null }[];
+  stability?: Stability;
   best?: { params: Params; matched: number; signals: number } | null; top?: { params: Params; matched: number; signals: number }[];
   backtest?: BT | null; n_configs?: number; note?: string;
   filters?: Record<string, unknown>; tags?: Record<string, number>;
   strategy?: null | { family: string; name: string; params: Params; rules: string[]; code: string; match: string; symbols?: string[] };
+}
+
+interface Nearest { time: number; direction: string; dt_h: number; entry: number; stop: number; target: number | null; tf: string }
+interface Stability { n_trades: number; same_config: number | null; same_family: number | null; match_rate?: number; match_ci?: [number, number]; advice?: string }
+type Trade = NonNullable<Analysis["per_trade"]>[number];
+
+function StabilityPanel({ st }: { st: Stability }) {
+  if (st.same_config == null) return null;
+  const ok = (st.same_config ?? 0) >= 0.5 && st.n_trades >= 10 && (st.match_rate ?? 0) >= 0.5;
+  return (
+    <div style={{ marginTop: 14 }} data-testid="stability">
+      <div className="eyebrow">Koliko je izbor siguran? (bootstrap, 300 ponavljanja)</div>
+      <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4, marginTop: 6 }}>
+        <div className="kpi"><div className="l">Ista postavka pobijedi</div><div className="v">{pct(st.same_config)}</div><div className="s">kad se tradeovi nasumično ponove</div></div>
+        <div className="kpi"><div className="l">Ista obitelj pobijedi</div><div className="v">{pct(st.same_family)}</div></div>
+        <div className="kpi"><div className="l">Pogođeno</div><div className="v">{pct(st.match_rate ?? null)}</div><div className="s">95 % CI {st.match_ci ? `${pct(st.match_ci[0])} – ${pct(st.match_ci[1])}` : "—"}</div></div>
+        <div className="kpi"><div className="l">Tradeova</div><div className="v">{st.n_trades}</div><div className="s">više = sigurniji izbor</div></div>
+      </div>
+      <div className={`summary ${ok ? "info" : "warn"}`} style={{ marginTop: 6 }}>{st.advice}</div>
+    </div>
+  );
+}
+
+/** Your trade next to the nearest signal of the chosen settings, on real candles around that time. */
+function CompareChart({ t }: { t: Trade }) {
+  const tf = t.nearest?.tf ?? t.timeframe ?? "H1";
+  const { data, isLoading } = useQuery({
+    queryKey: ["cmp-chart", t.symbol, tf, t.time],
+    queryFn: () => api<{ status: string; source: string; candles: { time: number; open: number; high: number; low: number; close: number }[] }>(`/api/strategies/chart/${t.symbol}?tf=${tf}&around=${t.time}`),
+    staleTime: 600_000,
+  });
+  const candles = data?.candles ?? [];
+  const snap = (ts: number) => candles.reduce((b, c) => (Math.abs(c.time - ts) < Math.abs(b - ts) ? c.time : b), candles[0]?.time ?? ts);
+  const markers: Marker[] = candles.length ? [
+    { time: snap(t.time), position: t.direction === "long" ? "belowBar" : "aboveBar", color: "#F5C451", shape: t.direction === "long" ? "arrowUp" : "arrowDown", text: "ti" },
+    ...(t.nearest ? [{ time: snap(t.nearest.time), position: (t.nearest.direction === "long" ? "belowBar" : "aboveBar") as Marker["position"], color: "#4F8FD6", shape: (t.nearest.direction === "long" ? "arrowUp" : "arrowDown") as Marker["shape"], text: "kod" }] : []),
+  ] : [];
+  const levels: PriceLevel[] = [
+    ...(t.entry != null ? [{ price: t.entry, color: "#F5C451", title: "tvoj ulaz" }] : []),
+    ...(t.stop != null ? [{ price: t.stop, color: "#FB7185", title: "tvoj stop", dashed: true }] : []),
+    ...(t.nearest ? [{ price: t.nearest.entry, color: "#4F8FD6", title: "ulaz koda" }, { price: t.nearest.stop, color: "#4F8FD6", title: "stop koda", dashed: true }] : []),
+  ];
+  if (isLoading) return <div className="nodata">Učitavam svijeće…</div>;
+  if (!candles.length) return <div className="nodata">nema podataka ({data?.source ?? "izvor"})</div>;
+  return (
+    <div data-testid="compare-chart">
+      <CandleChart candles={candles} markers={markers} levels={levels} height={260} />
+      <div className="dim small" style={{ marginTop: 4 }}>
+        Žuto: tvoj trade. Plavo: najbliži signal odabranih postavki{t.nearest ? ` (${t.nearest.dt_h > 0 ? "+" : ""}${t.nearest.dt_h} h, ${t.nearest.direction === t.direction ? "isti smjer" : "suprotan smjer"}, TF ${t.nearest.tf})` : " — nema signala unutar ±5 dana"}. Izvor: {data?.source}.
+      </div>
+    </div>
+  );
 }
 
 const PARAM_LABEL: Record<string, string> = {
@@ -199,6 +254,7 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
   useEffect(() => { if (autoStart && !started) { setStarted(true); go.mutate(); } }, [autoStart, started, go]);
   const nav = useNavigate();
   const [name, setName] = useState("Moja strategija");
+  const [open, setOpen] = useState<number | null>(null);
   const activate = useMutation({
     mutationFn: (p?: Params) => post<{ id: number }>("/api/strategies/from-analysis", { name, params: p ?? null }),
     onSuccess: (d) => { qc.invalidateQueries({ queryKey: ["my-strategies"] }); nav(`/moje-strategije?id=${d.id}`); },
@@ -269,16 +325,22 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
               <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>{Object.entries(a.best.params).map(([k, v]) => <span key={k} className="tag">{PARAM_LABEL[k] ?? k}: {lbl(v)}</span>)}</div>
             </div>
           ) : null}
+          {a.stability ? <StabilityPanel st={a.stability} /> : null}
           <table className="t" style={{ marginTop: 12 }}>
-            <thead><tr><th>Trade</th><th>Pogođen</th><th>HTF zona</th><th>Sweep</th><th>CISD</th><th>Sat</th><th>Što nedostaje</th></tr></thead>
+            <thead><tr><th>Trade</th><th>Pogođen</th><th>HTF zona</th><th>Sweep</th><th>CISD</th><th>Sat</th><th>Što nedostaje</th><th>Najbliži signal koda</th><th /></tr></thead>
             <tbody>
               {a.per_trade?.map((t) => (
-                <tr key={t.id}>
+                <Fragment key={t.id}>
+                <tr>
                   <td className="small">{["EURUSD", "GBPUSD"].includes(t.symbol) ? <Link to={`/chart?s=${t.symbol}&tf=M15&src=histdata&t=${t.time}`}>{t.symbol} {t.direction} {new Date(t.time * 1000).toLocaleDateString("hr-HR")}</Link> : `${t.symbol} ${t.direction} ${new Date(t.time * 1000).toLocaleDateString("hr-HR")}`}</td>
                   <td>{t.matched ? <span className="tag green">da</span> : <span className="tag red">ne</span>}</td>
                   <td>{t.features.htf_zone ?? "—"}</td><td>{t.features.sweep ? "da" : "ne"}</td><td>{t.features.cisd ? "da" : "ne"}</td>
                   <td className="mono small">{t.features.zg_hour ?? "—"}</td><td className="small muted" style={{ whiteSpace: "normal" }}>{t.missing.join(", ") || "—"}</td>
+                  <td className="small">{t.nearest ? <span className={t.nearest.direction === t.direction ? "" : "down"}>{t.nearest.dt_h > 0 ? "+" : ""}{t.nearest.dt_h} h</span> : <span className="dim">—</span>}</td>
+                  <td><button className="btn" style={{ minHeight: 24, fontSize: 11 }} onClick={() => setOpen(open === t.id ? null : t.id)}>{open === t.id ? "Zatvori" : "Usporedi"}</button></td>
                 </tr>
+                {open === t.id ? <tr><td colSpan={9} style={{ whiteSpace: "normal" }}><CompareChart t={t} /></td></tr> : null}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -295,10 +357,85 @@ function AnalyseToCode({ fams, autoStart }: { fams: Families; autoStart?: boolea
   );
 }
 
+interface ChResult { user: string; user_id: number; n: number; sum_r: number; mean_r: number; win: number }
+interface ChItem extends Challenge { created_by: string; created_at: string; participants: number; mine: ChResult | null }
+
+function Leaderboard({ id }: { id: string }) {
+  const { data } = useQuery({ queryKey: ["challenge", id], queryFn: () => api<Challenge & { results: ChResult[] }>(`/api/challenges/${id}`), refetchInterval: 30_000 });
+  const res = data?.results ?? [];
+  return res.length ? (
+    <table className="t" data-testid="leaderboard">
+      <thead><tr><th>#</th><th>Tko</th><th className="n">Tradeova</th><th className="n">Σ R</th><th className="n">Ø R</th><th className="n">Win</th></tr></thead>
+      <tbody>{res.map((r, i) => <tr key={r.user_id}><td>{i + 1}</td><td>{r.user}</td><td className="n">{r.n}</td><td className={`n ${r.sum_r >= 0 ? "up" : "down"}`}>{r.sum_r.toFixed(2)}</td><td className="n">{r.mean_r.toFixed(2)}</td><td className="n">{pct(r.win)}</td></tr>)}</tbody>
+    </table>
+  ) : <div className="nodata">Još nitko nije zatvorio trade u ovom izazovu.</div>;
+}
+
+/** Blind challenges: everyone trades the same hidden day; the leaderboard compares decisions on identical candles. */
+function Challenges({ onPlay }: { onPlay: (c: Challenge) => void }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["challenges"], queryFn: () => api<{ items: ChItem[]; is_admin: boolean }>("/api/challenges") });
+  const { data: mk } = useQuery({ queryKey: ["markets"], queryFn: () => api<{ markets: MarketInfo[] }>("/api/strategies/markets"), staleTime: 600_000 });
+  const [title, setTitle] = useState("");
+  const [symbol, setSymbol] = useState("EURUSD");
+  const [tf, setTf] = useState("M15");
+  const [sel, setSel] = useState<string | null>(null);
+  const create = useMutation({ mutationFn: () => post<ChItem>("/api/challenges", { title, symbol, tf }), onSuccess: () => { setTitle(""); qc.invalidateQueries({ queryKey: ["challenges"] }); } });
+  const remove = useMutation({ mutationFn: (id: string) => del(`/api/challenges/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["challenges"] }) });
+  const market = mk?.markets.find((m) => m.symbol === symbol);
+  const items = data?.items ?? [];
+  return (
+    <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", alignItems: "start" }}>
+      <Panel title="Slijepi izazovi" sub="isti skriveni dan za sve" className="qf-scroll">
+        <div className="small muted" style={{ marginBottom: 8 }}>Admin zada tržište i TF, aplikacija izabere nasumičan dan koji nitko ne zna. Svi tradaju iste svijeće (datum je skriven, vidi se samo sat), a ljestvica uspoređuje odluke. Tradeovi se spremaju i u tvoje tradeove na suho.</div>
+        {items.length ? (
+          <table className="t">
+            <thead><tr><th>Izazov</th><th>Tržište</th><th className="n">Sudionika</th><th className="n">Moj Σ R</th><th /></tr></thead>
+            <tbody>{items.map((c) => (
+              <tr key={c.id} className={sel === c.id ? "on" : ""}>
+                <td><button className="btn" style={{ minHeight: 24, fontSize: 11 }} onClick={() => setSel(c.id)}>{c.title}</button></td>
+                <td className="small">{c.symbol} · {c.tf}</td><td className="n">{c.participants}</td>
+                <td className="n">{c.mine ? c.mine.sum_r.toFixed(2) : "—"}</td>
+                <td className="row" style={{ gap: 4 }}>
+                  <button className="btn primary" style={{ minHeight: 24, fontSize: 11 }} onClick={() => onPlay(c)}>Igraj</button>
+                  {data?.is_admin ? <button className="btn" style={{ minHeight: 24, fontSize: 11 }} onClick={() => { if (confirm(`Obrisati izazov „${c.title}“?`)) remove.mutate(c.id); }}>×</button> : null}
+                </td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : <div className="nodata">Još nema izazova.{data?.is_admin ? " Napravi prvi desno." : " Admin ih dodaje."}</div>}
+      </Panel>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+        {sel ? <Panel title="Ljestvica" sub={items.find((c) => c.id === sel)?.title}><Leaderboard id={sel} /></Panel> : null}
+        {data?.is_admin ? (
+          <Panel title="Novi izazov" sub="samo admin">
+            <label>Naslov</label>
+            <input value={title} maxLength={80} placeholder="npr. Petak EURUSD" onChange={(e) => setTitle(e.target.value)} />
+            <label>Tržište</label>
+            <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+              {(mk?.markets ?? []).filter((m) => m.available).map((m) => <option key={m.symbol} value={m.symbol}>{m.symbol}</option>)}
+            </select>
+            <label>TF</label>
+            <select value={tf} onChange={(e) => setTf(e.target.value)}>
+              {(market?.tfs ?? ["M15"]).filter((t) => ["M5", "M15", "H1", "H4", "D"].includes(t)).map((t) => <option key={t}>{t}</option>)}
+            </select>
+            <button className="btn primary" style={{ width: "100%", marginTop: 10 }} disabled={!title.trim() || create.isPending} onClick={() => create.mutate()}>Napravi (nasumičan dan)</button>
+            {create.error ? <div className="summary bad" style={{ marginTop: 8 }}>{(create.error as Error).message}</div> : null}
+          </Panel>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export default function Backtest() {
   const { data: fams } = useQuery({ queryKey: ["bt-families"], queryFn: () => api<Families>("/api/backtest/families") });
   const qc = useQueryClient();
-  const [tab, setTab] = useState("dry");
+  const [sp, setSp] = useSearchParams();
+  const [tab, setTabState] = useState("dry");
+  const { data: chs } = useQuery({ queryKey: ["challenges"], queryFn: () => api<{ items: ChItem[] }>("/api/challenges"), enabled: !!sp.get("izazov") });
+  const challenge = chs?.items.find((c) => c.id === sp.get("izazov")) ?? null;
+  const setTab = (t: string) => { setTabState(t); if (t !== "dry" && sp.get("izazov")) setSp({}); };
   const [autoGen, setAutoGen] = useState(false);
   const off = useMutation({ mutationFn: () => api("/api/backtest/activate", { method: "DELETE" }), onSuccess: () => qc.invalidateQueries() });
   if (!fams) return <div className="nodata">Učitavanje…</div>;
@@ -308,11 +445,19 @@ export default function Backtest() {
         lead="Tradaj na povijesnom chartu svijeću po svijeću (forex, kripto, zlato, dionice; budućnost je skrivena). Aplikacija snima svaki ulaz, stop, cilj i izlaz, a nakon ~10 tradeova generira strategiju i kod koji tradaju kao ti. Spremljenu strategiju backtestiraš 70/30 i uključiš kao signale samo za sebe." />
       <div className="row between wrap" style={{ marginBottom: 12, gap: 8 }}>
         <div className="seg">
-          {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+          {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"], ["izazovi", "Izazovi"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
         </div>
         {fams.active ? <span className="row" style={{ gap: 6 }}><Link className="tag amber" to="/moje-strategije">tvoje aktivne strategije: {fams.active_count ?? 1}</Link><button className="btn" onClick={() => off.mutate()}>Pauziraj sve moje</button></span> : <Link className="dim small" to="/moje-strategije">Moje strategije → nijedna aktivna</Link>}
       </div>
-      {tab === "dry" ? <Replay onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
+      {tab === "dry" && challenge ? (
+        <>
+          <div className="row wrap" style={{ gap: 8, marginBottom: 8 }}><span className="small muted">Igraš izazov „{challenge.title}“. Tradeovi dobivaju oznaku izazova.</span><button className="btn" onClick={() => setSp({})}>Izađi iz izazova</button></div>
+          <Replay key={challenge.id} challenge={challenge} onGenerate={() => { setAutoGen(true); setTab("analyse"); }} />
+          <Panel title="Ljestvica" sub={challenge.title}><Leaderboard id={challenge.id} /></Panel>
+        </>
+      ) : tab === "dry" && sp.get("izazov") ? <div className="nodata">Učitavam izazov…</div>
+      : tab === "izazovi" ? <Challenges onPlay={(c) => { setSp({ izazov: c.id }); setTabState("dry"); }} />
+      : tab === "dry" ? <Replay key="free" onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
       <Disclaimer />
     </>
   );

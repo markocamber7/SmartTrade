@@ -1,0 +1,98 @@
+import type { Page, Route } from "@playwright/test";
+
+/** Mocked API: every /api call is answered in the browser. Unknown paths get 404 (screens must show "nema podataka").
+ *  All values below are fixtures for the tests, not market data. */
+export type Handler = (route: Route, url: URL) => unknown;
+
+const H = 3600;
+const now = Math.floor(Date.now() / 1000);
+
+export const ME = { id: 1, name: "Marko", is_admin: true };
+
+const candles = Array.from({ length: 400 }, (_, i) => {
+  const t = 1736146800 + i * 900; // fixed fixture series, 15 min apart
+  const c = 1.03 + Math.sin(i / 12) * 0.002 + i * 0.00001;
+  return { time: t, open: c - 0.0002, high: c + 0.0006, low: c - 0.0007, close: c };
+});
+
+export const STRATEGY = {
+  id: 7, name: "Donchian BTC", family: "donchian", family_name: "Donchian proboj", params: { n: 20 }, ui_params: {}, symbols: ["BTCUSDT"],
+  market: "crypto", tf: "H4", status: "active", source: "manual", rules: ["Ulaz na proboj 20-svijećnog kanala."], created_at: "2026-11-01T10:00:00Z",
+  activated_at: "2026-11-01T10:00:00Z", backtest_status: "ok", oos: { n: 41, win: 0.39, mean_r: 0.04, sum_r: 1.6, pf: 1.07, max_dd_r: 6.2, p: 0.38 },
+  oos_pass: false, suspicious: [], job: null, validated: false,
+  forward: {
+    signals: 6, open: 1, closed: 5, mean_r: -0.1, sum_r: -0.5, win: 0.4, p: 0.62, equity: [1, 0, -1, 0.5, -0.5], since: "2026-11-01T10:00:00Z",
+    criteria: { n: { need: "≥ 30", have: 5, ok: false }, mean_r: { need: "> 0", have: -0.1, ok: false }, p: { need: "< 0.05", have: 0.62, ok: false } },
+    criteria_met: false, execution: { locked: true, status: "zaključano: forward test još nema 30 zatvorenih signala" },
+    control_mirror: { n: 5, mean_real: -0.1, mean_control: 0.05, diff: -0.15, p: 0.7 },
+    execution_quality: { market_signals: 4, median_lag_s: 42, median_slip_r: 0.012, fresh: 4, note: "Kašnjenje = od zatvaranja svijeće do signala." },
+    expected: { mean_r: 0.04, sd_r: 1.3, n_oos: 41 },
+  },
+  backtest: {
+    status: "ok", period: [1640995200, 1764547200], cut: 1735689600, verdict: "Out-of-sample ne prolazi kriterij (p 0,38).",
+    in_sample: { n: 96, win: 0.41, mean_r: 0.09, sum_r: 8.6, pf: 1.16, max_dd_r: 7.1, p: 0.21 },
+    out_of_sample: { n: 41, win: 0.39, mean_r: 0.04, sum_r: 1.6, pf: 1.07, max_dd_r: 6.2, p: 0.38 },
+    equity: [{ t: 1641000000, r: 1 }, { t: 1700000000, r: 6 }, { t: 1735689600, r: 8.6 }, { t: 1764547200, r: 10.2 }],
+    trades_per_week: 0.6, sources: { BTCUSDT: "binance" }, suspicious: [],
+    controls: {
+      mirror: { n: 41, mean_real: 0.04, mean_control: -0.02, diff: 0.06, p: 0.4 },
+      random_time: { runs: 30, p: 0.55, mean_real: 0.04, mean_random: 0.05, random_p5: -0.2, random_p95: 0.25 },
+      beats_chance: false, note: "Suprotni smjer i nasumično vrijeme.",
+    },
+  },
+  signals: [{ id: 1, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1, time: now - 50 * H, created_at: new Date((now - 50 * H) * 1000).toISOString() }],
+};
+
+const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
+  job, label: ["Moje strategije (signali korisnika)", "Cijene", "Backup baze"][k], status: ["radi", "kasni", "greška"][k], expect_s: [1200, 1200, 93600][k],
+  last_run: now - 300, last_ok: [now - 300, now - 7200, now - 200000][k], duration: 1.4, runs: 120, fails: [0, 1, 4][k], streak_fail: [0, 0, 3][k],
+  last_error: k === 2 ? "PermissionError: lab/output/backups" : null,
+}));
+
+export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
+
+const ROUTES: Record<string, unknown> = {
+  "/api/me": ME,
+  "/api/strategies": { items: [STRATEGY], max_active: 5, unlock: { n: 30, mean_r: 0, p: 0.05 }, disclaimer: "Informativno, nije financijski savjet." },
+  "/api/strategies/7": STRATEGY,
+  "/api/strategies/markets": {
+    markets: [
+      { symbol: "EURUSD", label: "EUR/USD", kind: "fx", source: "histdata", intraday: true, tfs: ["M5", "M15", "H1", "H4", "D"], start: "2022-01-03", end: "2025-12-31", available: true },
+      { symbol: "BTCUSDT", label: "Bitcoin", kind: "crypto", source: "binance", intraday: true, tfs: ["M5", "M15", "H1", "H4", "D"], start: "2020-01-01", end: "", available: true },
+    ],
+    families: { donchian: { name: "Donchian proboj", params: { n: [20, 55] }, intraday_only: false } }, note: "",
+  },
+  "/api/backtest/families": { families: { donchian: { name: "Donchian proboj", params: { n: [20, 55] } } }, symbols: ["EURUSD"], years: [2024], active: null },
+  "/api/backtest/manual": { items: [], n: 0, sum_r: 0, win: null },
+  "/api/challenges": { items: [{ ...CHALLENGE, participants: 2, mine: null }], is_admin: true },
+  [`/api/challenges/${CHALLENGE.id}`]: { ...CHALLENGE, tag: `izazov:${CHALLENGE.id}`, results: [{ user: "Ana", user_id: 2, n: 3, sum_r: 2.5, mean_r: 0.83, win: 0.67 }, { user: "Marko", user_id: 1, n: 2, sum_r: -1, mean_r: -0.5, win: 0 }] },
+  "/api/system": {
+    jobs: JOBS, summary: { radi: 1, kasni: 1, "greška": 1, "čeka prvo pokretanje": 0 }, worker_started: now - 86400,
+    signals_per_day: Array.from({ length: 15 }, (_, i) => ({ day: new Date((now - (14 - i) * 86400) * 1000).toISOString().slice(0, 10), shared: i % 3, users: i % 2 })),
+    users: 3, active_strategies: 2, backups: [{ file: "smarttrade_2026-12-02_0219.json.gz", bytes: 52000, at: "2026-12-02T02:19:00Z" }], note: "Upozorenja idu adminu.", is_admin: true,
+  },
+  "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
+  "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
+};
+
+export async function mockApi(page: Page, extra: Record<string, Handler | unknown> = {}): Promise<string[]> {
+  const posts: string[] = [];
+  await page.addInitScript(() => localStorage.setItem("smarttrade_token", "e2e-token"));
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    if (method !== "GET") posts.push(`${method} ${url.pathname} ${route.request().postData() ?? ""}`);
+    const key = url.pathname;
+    if (key in extra) {
+      const h = extra[key];
+      const body = typeof h === "function" ? await (h as Handler)(route, url) : h;
+      if (body !== undefined) return route.fulfill({ json: body });
+      return;
+    }
+    if (key.startsWith("/api/strategies/chart/")) return route.fulfill({ json: { status: "ok", source: "histdata (test)", candles, symbol: "EURUSD", tf: "M15", is_demo: false } });
+    if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });
+    if (key in ROUTES) return route.fulfill({ json: ROUTES[key] });
+    return route.fulfill({ status: 404, json: { detail: "nema podataka (mock)" } });
+  });
+  return posts;
+}

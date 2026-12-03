@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { CHALLENGE, mockApi } from "./mock";
+
+test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/moje-strategije?id=7");
+  await expect(page.getByRole("heading", { name: "Moje strategije" })).toBeVisible();
+  await expect(page.getByText("Faza 4 · izvršavanje naloga: ZAKLJUČANO.")).toBeVisible();
+  await expect(page.getByTestId("controls")).toContainText("Nije bolje od slučaja");
+  await expect(page.getByTestId("forward-band")).toContainText("pojas");
+  await expect(page.getByTestId("exec-quality")).toContainText("42 s");
+  await expect(page.getByText("NEPOTVRĐENO").first()).toBeVisible();
+  await expect(page.getByText("nije financijski savjet").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Poglavlje „Rezultati“ (.md)" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Zdravlje sustava: statusi poslova i ručni backup", async ({ page }) => {
+  const posts = await mockApi(page, { "/api/system/backup": { file: "smarttrade_test.json.gz", bytes: 2048, rows: {} } });
+  await page.goto("/sustav");
+  const jobs = page.getByTestId("jobs");
+  await expect(jobs).toContainText("radi");
+  await expect(jobs).toContainText("kasni");
+  await expect(jobs).toContainText("PermissionError");
+  await page.getByRole("button", { name: "Napravi backup sada" }).click();
+  await expect(page.getByText("Spremljeno: smarttrade_test.json.gz")).toBeVisible();
+  expect(posts.some((p) => p.startsWith("POST /api/system/backup"))).toBe(true);
+});
+
+test("Postavke: token novog korisnika prikazuje se jednom, dnevnik radnji", async ({ page }) => {
+  await mockApi(page, { "/api/admin/users": (route) => (route.request().method() === "POST"
+    ? { user: { id: 2, name: "Ana", is_admin: false, active: true, created_at: "2026-12-03T00:00:00Z" }, token: "st_jednokratni_test_token" }
+    : { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z" }] }) });
+  await page.goto("/postavke");
+  await expect(page.getByTestId("audit")).toContainText("prijava blokirana");
+  await page.getByPlaceholder("Ime nove osobe").fill("Ana");
+  await page.getByRole("button", { name: "Dodaj korisnika" }).click();
+  await expect(page.getByText("st_jednokratni_test_token")).toBeVisible();
+  await expect(page.getByText("prikazuje se samo sada")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("st_jednokratni_test_token")).toHaveCount(0);
+});
+
+test("Replay: ulaz, stop, cilj, trade se sprema", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  const posts = await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByText("Izvor: histdata (test)")).toBeVisible();
+  await page.getByRole("button", { name: "KUPI (long)" }).click();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.8); // stop: low on the chart
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08); // target: high on the chart
+  await expect(page.getByText("Trade je otvoren")).toBeVisible();
+  await page.getByRole("button", { name: /Zatvori ručno/ }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("POST /api/backtest/manual"))).toBeTruthy();
+});
+
+test("Slijepi izazov: datum skriven, oznaka izazova, ljestvica", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  const posts = await mockApi(page);
+  await page.goto(`/backtesting?izazov=${CHALLENGE.id}`);
+  await expect(page.getByTestId("challenge-mode")).toContainText("datum skriven");
+  await expect(page.getByLabel("Početni dan")).toHaveCount(0);
+  await expect(page.getByTestId("leaderboard")).toContainText("Ana");
+  await page.getByRole("button", { name: "KUPI (long)" }).click();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.8);
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08);
+  await page.getByRole("button", { name: /Zatvori ručno/ }).click();
+  await expect.poll(() => posts.find((p) => p.includes(`izazov:${CHALLENGE.id}`))).toBeTruthy();
+});

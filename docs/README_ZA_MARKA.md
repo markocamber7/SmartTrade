@@ -245,3 +245,28 @@ pokretanju radnika). Zajednička strategija iz laba i dalje šalje svoje signale
 **Server**: nakon `git pull` pokreni `docker compose up -d --build`; api pri pokretanju sam napravi migraciju baze
 (`alembic upgrade head`), a worker dobije novi posao „Moje strategije“. Kripto povijest se skida s Binance javnih podataka i sprema u `backend/lab/output/cache/history` (jednom po
 mjesecu). Ništa se ne plaća i ne treba ključ. Sve je „Informativno, nije financijski savjet“.
+
+## Šesta runda: pouzdanost, kontrole, izazovi, sigurnost, poglavlje „Rezultati"
+
+**Što je novo i gdje je:**
+- **SUSTAV → Zdravlje sustava** (`/sustav`): svaki posao workera (zadnji uspjeh, trajanje, greške), signali po danu, popis
+  backupa i gumb „Napravi backup sada". Ako posao kasni ili 3× padne, dobiješ push (kategorija SUSTAV). Backup baze svaki
+  dan u 02:19 UTC, čuva se 30 dana (upute za vraćanje: `docs/SERVER_24_7.md`).
+- **Moje strategije**: uz backtest 70/30 sad stoje **kontrole** (isti tradeovi u suprotnom smjeru, ulazi u nasumično
+  vrijeme). Ako strategija nije bolja od tih kontrola, piše „Nije bolje od slučaja". Forward test ima **pojas iz backtesta**
+  (je li uživo u skladu s očekivanim), kontrolu suprotnog smjera uživo i **kvalitetu izvršenja** (kašnjenje, slippage).
+  Kriteriji za fazu 4 nisu promijenjeni; faza 4 i dalje zaključana.
+- **Izvoz** (Moje strategije, lijevo): tvoji tradeovi i signali kao CSV (Excel) i **poglavlje „Rezultati" (.md)** za
+  diplomski, generirano iz baze (backtest, kontrole, forward, pouzdanost sustava, ishodi lab krugova).
+- **Backtesting → Generiraj**: „Koliko je izbor siguran?" (bootstrap: koliko često bi pobijedila ista postavka s malo
+  drukčijim tradeovima) i uz svaki trade gumb **Usporedi**: chart s tvojim ulazom (žuto) i najbližim signalom koda (plavo).
+- **Backtesting → Izazovi**: ti (admin) zadaš tržište i TF, aplikacija izabere nasumičan dan koji nitko ne zna. Svi tradaju
+  iste svijeće, datum je skriven (vidi se samo sat), a ljestvica uspoređuje rezultat.
+- **Sigurnost**: 20 krivih tokena s iste IP adrese u 10 min → ta IP je blokirana 15 min. **Postavke → Dnevnik radnji**
+  (samo admin): dodavanje ljudi, novi tokeni, uključivanje signala, blokirane prijave.
+- **Testovi**: 13 novih backend testova (ukupno 179) i 8 e2e testova u pregledniku (`cd frontend && npm run e2e`,
+  API je u njima lažiran, nema stvarnih podataka). CI ih sad pokreće.
+
+**Iskreno:** kontrole su stroge. Na provjeri (Donchian H4, BTC+ETH) strategija **nije** bolja od slučaja (p 0,60 i 0,61),
+što se slaže s ranijim nalazom da ta strategija ne prolazi. Ništa od ovoga ne obećava zaradu. Informativno, nije
+financijski savjet.

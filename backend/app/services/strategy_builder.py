@@ -10,6 +10,7 @@ Deterministic code only; no data is invented (a market without data is skipped a
 from __future__ import annotations
 
 import itertools
+import math
 from typing import Any
 
 import numpy as np
@@ -312,12 +313,38 @@ def analyse(job: str, family: str, trades: list[dict], db: Any = None) -> dict:
                 )
         ranked.sort(key=lambda r: (-r["matched"], r["signals"]))
         best = ranked[0] if ranked else None
+        stability = _stability(ranked, len(ct))
+        nearest: list[dict | None] = [None] * len(ct)
+        if best:
+            bcfg = BL.to_config(best["family"], best["params"])
+            bs = {
+                s: [(int(c.bars[bcfg.entry_tf].t[x.i]), x.direction, x) for x in _signals(c, bcfg)]
+                for s, c in ctxs.items()
+            }
+            for k, tr in enumerate(ct):
+                cand = [
+                    (abs(t_ - tr["time"]), t_, d_, x)
+                    for t_, d_, x in bs.get(tr["symbol"], [])
+                    if abs(t_ - tr["time"]) <= 5 * 86400
+                ]
+                if cand:
+                    _, t_, d_, x = min(cand, key=lambda z: z[0])
+                    m_ = mk[tr["symbol"]]
+                    nearest[k] = {
+                        "time": t_,
+                        "direction": "long" if d_ > 0 else "short",
+                        "dt_h": round((t_ - tr["time"]) / 3600, 1),
+                        "entry": H.from_ctx_price(m_, x.entry),
+                        "stop": H.from_ctx_price(m_, x.stop),
+                        "target": H.from_ctx_price(m_, x.target),
+                        "tf": bcfg.entry_tf,
+                    }
         bt = None
         if best:
             BL._job_set(job, progress=0.93, message="backtest najbolje postavke na razdoblju tradeova…")
             bt = run_on(ctxs, BL.to_config(best["family"], best["params"]), mk)
         per_trade = []
-        for t, f, hit in zip(ct, rows, best["hits"] if best else [False] * len(ct), strict=True):
+        for k, (t, f, hit) in enumerate(zip(ct, rows, best["hits"] if best else [False] * len(ct), strict=True)):
             missing = []
             if not f["sweep"]:
                 missing.append("nema sweepa prije ulaza")
@@ -336,6 +363,11 @@ def analyse(job: str, family: str, trades: list[dict], db: Any = None) -> dict:
                     "matched": hit,
                     "features": f,
                     "missing": missing,
+                    "timeframe": t.get("timeframe"),
+                    "entry": use[k]["entry"],
+                    "stop": use[k]["stop"],
+                    "target": use[k].get("target"),
+                    "nearest": nearest[k],
                 }
             )
         kinds = sorted({m.kind for m in markets})
@@ -353,6 +385,7 @@ def analyse(job: str, family: str, trades: list[dict], db: Any = None) -> dict:
             "top": [{k: v for k, v in r.items() if k != "hits"} for r in ranked[:5]],
             "backtest": bt,
             "n_configs": len(ranked),
+            "stability": stability,
             "filters": filters,
             "strategy": (
                 {
@@ -403,11 +436,13 @@ def generic_rules(best: dict) -> list[str]:
 
 
 # ------------------------------------------------------------------ backtests
-def _trades(ctx, cfg, sym: str, m: H.Market) -> list[dict]:
+def _trades(ctx, cfg, sym: str, m: H.Market, raw: list | None = None) -> list[dict]:
     from engine.simulator import simulate
 
     b = ctx.bars[cfg.entry_tf]
     trades, _ = simulate(b, _signals(ctx, cfg), ctx.cost)
+    if raw is not None:
+        raw.extend(trades)
     return [
         {
             "symbol": sym,
@@ -429,6 +464,7 @@ def _stats(rs: list[float]) -> dict:
 
     s = summarize(np.array(rs, float), with_ci=False)
     s.pop("ci", None)
+    s["sd_r"] = float(np.std(rs, ddof=1)) if len(rs) >= 2 else None
     return s
 
 
@@ -460,6 +496,7 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
     tr: list[dict] = []
     span: list[tuple[int, int]] = []
     sources: dict[str, str] = {}
+    raw: dict[str, tuple] = {}
     for n, sym in enumerate(symbols):
         m = H.market(db, sym)
         if m is None:
@@ -479,7 +516,9 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
             continue
         b = ctx.bars[cfg.entry_tf]
         span.append((int(b.t[0]), int(b.t[-1])))
-        tr += _trades(ctx, cfg, sym, m)
+        rt: list = []
+        tr += _trades(ctx, cfg, sym, m, rt)
+        raw[sym] = (b, rt, ctx.cost)
     if not span:
         return {"status": "no_data", "message": "nema podataka", "sources": sources}
     t0, t1 = min(a for a, _ in span), max(b for _, b in span)
@@ -493,6 +532,9 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
         if st["n"] >= MIN_N and ((st.get("pf") or 0) > 2 or (st.get("win") or 0) > 0.7):
             flags.append(f"{name}: PF {st.get('pf') or 0:.2f}, win {(st.get('win') or 0) * 100:.0f} % — {SUSPICIOUS}")
     passes = st_oos["n"] >= MIN_N and (st_oos["mean_r"] or 0) > 0 and st_oos["p"] < 0.05
+    if progress:
+        progress(0.92, "kontrole: suprotni smjer i nasumično vrijeme…")
+    controls = oos_controls(raw, cut)
     eq = np.cumsum([x["r"] for x in tr]).round(3)
     step = max(1, len(eq) // 400)
     weeks = max((t1 - t0) / (7 * 86400), 1.0)
@@ -516,7 +558,77 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
             else "OOS ne prolazi kriterije (n ≥ 30, Ø R > 0, p < 0,05). Može se forward testirati, ali bez dokaza."
         ),
         "suspicious": flags,
+        "controls": controls,
         "validated": False,
         "note": "Prvih 70 % vremena = in-sample (na tome je strategija izabrana), zadnjih 30 % = out-of-sample. "
         "S troškovima (spread + slippage). NEPOTVRĐENO.",
+    }
+
+
+def oos_controls(raw: dict[str, tuple], cut: int) -> dict:
+    """Out-of-sample trades against (1) the same trades in the opposite direction and (2) random entry times."""
+    from app.services import controls as C
+
+    real: list[float] = []
+    mir: list[float | None] = []
+    groups = []
+    for b, trades, cost in raw.values():
+        oos = [t for t in trades if int(b.t[t.signal.i]) >= cut]
+        for t in oos:
+            real.append(float(t.r))
+            mir.append(C.run_one(b, C.mirror(b, t.signal, t.fill_i), cost))
+        groups.append((b, oos, cost, int(np.searchsorted(b.t, cut)), len(b)))
+    m = C.paired(real, mir)
+    rnd = C.random_time(groups)
+    better = [x for x in (m.get("p"), rnd.get("p")) if x is not None]
+    return {
+        "mirror": m,
+        "random_time": rnd,
+        "beats_chance": bool(better) and all(x < 0.05 for x in better),
+        "note": "Suprotni smjer: isti ulaz, isti stop i cilj, obrnut smjer. Nasumično vrijeme: isti broj tradeova, "
+        "isti smjer i rizik, ulaz u nasumičnoj svijeći razdoblja (30 ponavljanja). p < 0,05 = bolje od slučaja.",
+    }
+
+
+def _stability(ranked: list[dict], n: int, boots: int = 300, seed: int = 11) -> dict:
+    """How sure is the choice? Resample the user's trades with replacement and pick the best settings again.
+    With few trades the winner changes often: that is the honest uncertainty of building from ~10 trades."""
+    if not ranked or n < 2:
+        return {"n_trades": n, "same_config": None, "same_family": None}
+    hits = np.array([r["hits"] for r in ranked], dtype=float)  # configs × trades
+    sig = np.array([r["signals"] for r in ranked], dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n, size=(boots, n))
+    counts = hits[:, idx].sum(axis=2)  # configs × boots
+    score = counts - sig[:, None] / (sig.max() + 1.0)  # most matches first, fewer extra signals breaks ties
+    win = score.argmax(axis=0)
+    same_cfg = float(np.mean(win == 0))
+    fam0 = ranked[0]["family"]
+    same_fam = float(np.mean([ranked[w]["family"] == fam0 for w in win]))
+    rate = ranked[0]["matched"] / n
+    z = 1.96
+    den = 1 + z * z / n
+    centre = (rate + z * z / (2 * n)) / den
+    half = z * math.sqrt(rate * (1 - rate) / n + z * z / (4 * n * n)) / den
+    if n < 10:
+        advice = "Premalo tradeova: izbor je vrlo nesiguran. Odradi barem 10, bolje 20–30."
+    elif rate < 0.5:
+        advice = (
+            f"Postavke ponavljaju samo {rate * 100:.0f} % tvojih tradeova: tvoje pravilo vjerojatno nije među "
+            "postojećim parametrima. Izvezi tradeove za novi kod."
+        )
+    elif same_cfg < 0.5:
+        advice = (
+            "Izbor postavki nije stabilan: s malo drukčijim tradeovima pobijedila bi druga postavka. "
+            "Dodaj još tradeova."
+        )
+    else:
+        advice = "Izbor je razmjerno stabilan za ovaj broj tradeova (i dalje NEPOTVRĐENO)."
+    return {
+        "n_trades": n,
+        "same_config": round(same_cfg, 2),
+        "same_family": round(same_fam, 2),
+        "match_rate": round(rate, 2),
+        "match_ci": [round(max(0.0, centre - half), 2), round(min(1.0, centre + half), 2)],
+        "advice": advice,
     }

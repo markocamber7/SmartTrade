@@ -10,8 +10,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.security import admin_user, hash_token
-from app.models import ManualTrade, User, UserStrategy
+from app.core.security import admin_user, audit, hash_token
+from app.models import AuditLog, ManualTrade, User, UserStrategy
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -62,6 +62,7 @@ def create(body: UserIn, me: User = Depends(admin_user), db: Session = Depends(g
     )
     db.add(u)
     db.commit()
+    audit(db, me, "korisnik_dodan", {"id": u.id, "ime": u.name, "admin": u.is_admin})
     return {
         "user": _row(db, u),
         "token": token,
@@ -83,6 +84,7 @@ def patch(uid: int, body: UserPatch, me: User = Depends(admin_user), db: Session
     if body.name is not None:
         u.name = body.name.strip()
     db.commit()
+    audit(db, me, "korisnik_promijenjen", {"id": u.id, **body.model_dump(exclude_none=True)})
     return _row(db, u)
 
 
@@ -96,6 +98,7 @@ def rotate(uid: int, me: User = Depends(admin_user), db: Session = Depends(get_d
     token = _new_token()
     u.token_hash = hash_token(token)
     db.commit()
+    audit(db, me, "novi_token", {"id": u.id, "ime": u.name})
     return {"user": _row(db, u), "token": token, "note": "Stari token više ne vrijedi. Novi se prikazuje samo sada."}
 
 
@@ -106,6 +109,27 @@ def delete(uid: int, me: User = Depends(admin_user), db: Session = Depends(get_d
         raise HTTPException(404)
     if u.id == me.id:
         raise HTTPException(400, "Ne možeš obrisati sam sebe.")
+    name = u.name
     db.delete(u)
     db.commit()
+    audit(db, me, "korisnik_obrisan", {"id": uid, "ime": name})
     return {"deleted": uid}
+
+
+@router.get("/audit")
+def audit_log(limit: int = 100, _: User = Depends(admin_user), db: Session = Depends(get_db)) -> dict:
+    names = {u.id: u.name for u in db.scalars(select(User))}
+    rows = db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(min(limit, 500))).all()
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "at": r.created_at.isoformat() if r.created_at else None,
+                "user": names.get(r.user_id or 0),
+                "action": r.action,
+                "detail": r.detail,
+                "ip": r.ip,
+            }
+            for r in rows
+        ]
+    }

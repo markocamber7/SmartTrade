@@ -25,7 +25,7 @@ services:
       DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
       REDIS_URL: redis://redis:6379/0
       SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
-    volumes: ["./data:/data:ro", "./docs:/docs:ro"]
+    volumes: ["./data:/data:ro", "./docs:/docs:ro", "backups:/app/lab/output/backups"]
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -45,7 +45,7 @@ services:
       DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
       REDIS_URL: redis://redis:6379/0
       SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
-    volumes: ["./data:/data:ro", "./docs:/docs:ro"]
+    volumes: ["./data:/data:ro", "./docs:/docs:ro", "backups:/app/lab/output/backups"]
     depends_on:
       api: { condition: service_healthy }
   web:
@@ -58,6 +58,8 @@ services:
     ports: ["${WEB_PORT:-8080}:8080"]
 volumes:
   dbdata:
+  # daily database backups (worker 02:19 UTC, last 30 kept); survives container rebuilds
+  backups:
 secrets:
   # Optional CA bundle for TLS-intercepting proxies; an empty file is fine.
   extra_ca:

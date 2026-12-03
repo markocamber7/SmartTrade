@@ -15,6 +15,8 @@ i otvara aplikaciju preko interneta (HTTPS), a sve ostalo radi server, i kad je 
 | signali (engine) | svakih 5 min | zajednička strategija za signale (nikad nalozi) |
 | **Moje strategije** | svakih 5 min (:02 :07 …) | uključene strategije svakog korisnika → signal (push) samo vlasniku, forward test; nikad nalozi |
 | kongres, trend, kripto trend, forward test | dnevno | |
+| **Nadzor poslova** | svakih 15 min (:04 :19 :34 :49) | posao koji kasni ili 3× zaredom padne → push adminu (SUSTAV, najviše 1× u 6 h po poslu); ekran *Zdravlje sustava* |
+| **Backup baze** | dnevno 02:19 | sve tablice osim tržišnih podataka → `lab/output/backups/*.json.gz` (Docker volumen `backups`), čuva se 30 zadnjih |
 | **Fundamentalna analiza** | svakih 15 min (:08 :23 :38 :53), nedjelja 21:47 | reakcija zlata i BTC-a na svaku novu makro objavu; tjedno FRED kalendar + lab |
 | **Baza znanja (lab)** | 22:13 noćni krug, svaki sat red čekanja, **06:05 jutarnji izvještaj** (07:05 po Zagrebu) | novi videi (YouTube API), backtest svih strategija na čekanju, izvještaj na mobitel |
 
@@ -80,3 +82,13 @@ ne može sam pokretati Python, bazu i radnika. Zato je potreban stalno upaljen s
 - Aplikacija nikad ne šalje naloge brokeru: na serveru su samo signali i obavijesti.
 - `.env` (ključevi) nikad ne ide u git. Prebacuje se samo `scp`-om.
 - Otvoreni su samo portovi 22 (SSH), 80 i 443. Baza i Redis nisu dostupni izvana.
+
+## Vraćanje backupa
+Backup se vraća samo u **praznu** bazu (nikad preko postojećih podataka):
+
+```bash
+docker compose run --rm api sh -c "alembic upgrade head && python -m app.services.ops restore lab/output/backups/<datoteka>.json.gz"
+```
+
+Popis backupa i gumb „Napravi backup sada": SUSTAV → Zdravlje sustava (samo admin). Za kopiju izvan servera:
+`docker compose cp worker:/app/lab/output/backups ./backups-kopija`. Backup sadrži hash tokena, ne same tokene; ne stavljaj ga u git.

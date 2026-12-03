@@ -637,3 +637,15 @@ Zapisano **prije** prvog uključivanja signala; kriteriji se kasnije ne mijenjaj
   aplikacija šalje samo signale. Sve strategije ostaju NEPOTVRĐENO dok forward test ne prođe.
 - Provjera alata (ne rezultat): Donchian H4 na BTC+ETH (2024-12 – 2026-12) daje IS Ø R −0,02 (n 203), OOS Ø R −0,07
   (n 94, p 0,64), dakle **ne prolazi**. To pokazuje da alat ne „uljepšava“ rezultat.
+
+### Krug 26 — dodatak (3. 12. 2026.): kontrole uz rezultat (kriteriji se NE mijenjaju)
+Zapisano prije nego što ijedna korisnička strategija ima forward rezultat. Kriteriji iznad ostaju isti; ovo su samo
+dodatni podaci koji se uvijek prikazuju uz njih:
+- **Kontrola suprotnog smjera**: za svaki OOS trade (i svaki forward signal) isti ulaz, isti stop i cilj u obrnutom smjeru.
+  Uparena razlika, jednostrani p (strategija > kontrola).
+- **Kontrola nasumičnog vremena**: isti broj OOS tradeova, isti smjer i rizik, ulaz u nasumičnoj svijeći istog razdoblja,
+  30 ponavljanja; permutacijski p. „Bolje od slučaja" = obje kontrole p < 0,05.
+- **Pojas backtesta**: forward Σ R uspoređuje se s 95 % pojasom iz OOS (Ø R · k ± 1,96 · sd · √k).
+- **Kvaliteta izvršenja**: kašnjenje od zatvaranja svijeće do signala i slippage u R (tržišni ulazi viđeni unutar 15 min).
+- **Stabilnost izbora** (graditelj): bootstrap 300× tradeova na suho — koliko često pobijedi ista postavka; Wilson CI za
+  udio pogođenih tradeova.

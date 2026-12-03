@@ -11,6 +11,7 @@ import json
 import math
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -155,7 +156,7 @@ def single_asset_section() -> dict:
             assets[k] = (cr[k], CRYPTO_RT)
     for k, f in OTHER.items():
         assets[k] = (_fred(f)[lambda s: s.index >= "2005-01-01"], 0.001)
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for k, (s, c) in assets.items():
         lp = s.to_numpy()
         out[k] = {
@@ -268,9 +269,9 @@ def orderflow_section() -> dict:
                     pv.append(p)
                     keys.append((rule, f"{sym}/{per}"))
     rej, adj = benjamini_hochberg(pv)
-    for (rule, cell), a, j in zip(keys, adj, rej, strict=True):
-        res["rules"][rule][cell]["p_fdr"] = round(float(a), 4)
-        res["rules"][rule][cell]["fdr_ok"] = bool(j)
+    for (rule, ck), a, j in zip(keys, adj, rej, strict=True):
+        res["rules"][rule][ck]["p_fdr"] = round(float(a), 4)
+        res["rules"][rule][ck]["fdr_ok"] = bool(j)
     res["verdicts"] = {
         rule: all(
             v["n"] >= 30 and (v["mean_pct"] or 0) > 0 and v.get("fdr_ok") for k, v in cells.items() if k[-5:] != "2025+"
@@ -316,7 +317,7 @@ def dsr_section() -> dict:
 
 
 def main() -> None:
-    rep = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds")}
+    rep: dict[str, Any] = {"generated_at": datetime.now(UTC).isoformat(timespec="seconds")}
     for name, fn in (
         ("pairs", pairs_section),
         ("single", single_asset_section),

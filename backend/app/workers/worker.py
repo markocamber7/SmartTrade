@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 from arq import cron
@@ -22,11 +23,31 @@ def _run_sync(fn_path: str) -> Any:
 
 
 async def _job(fn_path: str) -> Any:
+    from app.services import ops
+
+    name = next((k for k, v in JOBS.items() if v == fn_path), fn_path)
+    t0 = time.monotonic()
     try:
-        return await asyncio.to_thread(_run_sync, fn_path)
-    except Exception as exc:  # keep the worker alive; errors are logged
+        res = await asyncio.to_thread(_run_sync, fn_path)
+    except Exception as exc:  # keep the worker alive; errors are logged and shown on /sustav
         print(f"[worker] {fn_path} failed: {exc!r}")
+        _safe(ops.record, name, False, time.monotonic() - t0, repr(exc))
         return None
+    _safe(ops.record, name, True, time.monotonic() - t0)
+    return res
+
+
+def _safe(fn, *args) -> None:
+    try:
+        fn(*args)
+    except Exception as exc:  # health bookkeeping must never break a job
+        print(f"[worker] health record failed: {exc!r}")
+
+
+async def startup(ctx: dict) -> None:
+    from app.services import ops
+
+    _safe(ops.mark_started)
 
 
 JOBS: dict[str, str] = {}
@@ -55,6 +76,8 @@ register("kb_report", "app.services.knowledge.morning_report")
 register("fa_live", "app.services.fundamental.job_live")
 register("fa_weekly", "app.services.fundamental.job_weekly")
 register("user_strategies", "app.services.user_signals.run_all")
+register("ops_check", "app.services.ops.check")
+register("backup", "app.services.ops.job_backup")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -129,6 +152,14 @@ async def user_strategies(ctx: dict) -> Any:
     return await _job(JOBS["user_strategies"])
 
 
+async def ops_check(ctx: dict) -> Any:
+    return await _job(JOBS["ops_check"])
+
+
+async def backup(ctx: dict) -> Any:
+    return await _job(JOBS["backup"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -156,7 +187,10 @@ class WorkerSettings:
         fa_live,
         fa_weekly,
         user_strategies,
+        ops_check,
+        backup,
     ]
+    on_startup = startup
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
         cron(refresh_news, minute=set(range(2, 60, 10)), run_at_startup=True),
@@ -180,4 +214,7 @@ class WorkerSettings:
         cron(fa_weekly, weekday={6}, hour={21}, minute={47}),
         # every user's own active strategies: signals (push) only to the owner, forward test; never orders
         cron(user_strategies, minute=set(range(2, 60, 5))),
+        # operations: health check (push to admins when a job is late/failing), daily backup 02:19 UTC
+        cron(ops_check, minute={4, 19, 34, 49}),
+        cron(backup, hour={2}, minute={19}),
     ]

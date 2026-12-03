@@ -24,11 +24,16 @@ function randomDay(m?: MarketInfo): number {
 
 /** Dry-run backtesting: the chart is revealed candle by candle (the future is hidden); the user enters, sets stop and
  *  target on the chart, and the trade is closed by the next candles (stop first) or by hand. Every trade is saved. */
-export function Replay({ onGenerate }: { onGenerate: () => void }) {
+export interface Challenge { id: string; title: string; symbol: string; tf: string; around: number }
+/** time of day only (Zagreb): in a blind challenge the date stays hidden, sessions stay visible */
+const hhmm = (t: number) => new Date(t * 1000).toLocaleTimeString("hr-HR", { timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit" });
+
+export function Replay({ onGenerate, challenge }: { onGenerate: () => void; challenge?: Challenge | null }) {
   const qc = useQueryClient();
-  const [symbol, setSymbol] = useState("EURUSD");
-  const [tf, setTf] = useState("M15");
-  const [anchor, setAnchor] = useState<number>(() => randomDay());
+  const [symbol, setSymbol] = useState(challenge?.symbol ?? "EURUSD");
+  const [tf, setTf] = useState(challenge?.tf ?? "M15");
+  const [anchor, setAnchor] = useState<number>(() => challenge?.around ?? randomDay());
+  const blind = !!challenge;
   const { data: mk } = useQuery({ queryKey: ["markets"], queryFn: () => api<{ markets: MarketInfo[]; note: string }>("/api/strategies/markets"), staleTime: 600_000 });
   const market = mk?.markets.find((m) => m.symbol === symbol);
   const tfs = (market?.tfs ?? ["M5", "M15", "H1"]).filter((t) => ["M5", "M15", "H1", "H4", "D"].includes(t));
@@ -82,8 +87,9 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
       autoSize: true,
       layout: { background: { color: "#0D1014" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: true },
       grid: { vertLines: { color: "#12161B" }, horzLines: { color: "#12161B" } },
-      timeScale: { timeVisible: true, borderColor: "#1A1F26", rightOffset: 12 },
+      timeScale: { timeVisible: true, borderColor: "#1A1F26", rightOffset: 12, ...(blind ? { tickMarkFormatter: (t: Time) => hhmm(t as number) } : {}) },
       rightPriceScale: { borderColor: "#1A1F26" },
+      ...(blind ? { localization: { timeFormatter: (t: Time) => hhmm(t as number) } } : {}),
     });
     const s = chart.addCandlestickSeries({ upColor: "#6EE7A0", downColor: "#FB7185", borderVisible: false, wickUpColor: "#6EE7A0", wickDownColor: "#FB7185", priceFormat: { type: "price", precision: 5, minMove: 0.00001 } });
     chart.subscribeClick((p) => {
@@ -94,7 +100,7 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
     chartRef.current = chart;
     seriesRef.current = s;
     return () => { chart.remove(); chartRef.current = null; seriesRef.current = null; };
-  }, []);
+  }, [blind]);
 
   const visible = useMemo(() => (cursor === null ? [] : all.slice(0, cursor + 1)), [all, cursor]);
   // price precision by market (FX 5 decimals, gold/BTC 2)
@@ -139,14 +145,15 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
     const c = all[exitIdx];
     save.mutate({
       symbol, timeframe: tf, direction: a.dir > 0 ? "long" : "short", time: a.time, entry: a.entry, stop: a.sl, target: a.tp,
-      exit_time: c?.time ?? null, exit_price: exitPrice, exit_reason: reason, tags, note: note || null,
+      exit_time: c?.time ?? null, exit_price: exitPrice, exit_reason: reason, tags: challenge ? [...tags, `izazov:${challenge.id}`] : tags, note: note || null,
     });
+    if (challenge) qc.invalidateQueries({ queryKey: ["challenge", challenge.id] });
     const r = ((exitPrice - a.entry) * a.dir) / Math.abs(a.entry - (a.sl ?? a.entry));
     setMsg(`Trade zatvoren (${reason}): ${r >= 0 ? "+" : ""}${r.toFixed(2)} R. Spremljeno.`);
     setActive(null);
     setTags([]);
     setNote("");
-  }, [all, save, symbol, tf, tags, note]);
+  }, [all, save, symbol, tf, tags, note, challenge, qc]);
 
   const step = useCallback((n: number) => {
     if (cursor === null) return;
@@ -203,6 +210,7 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
     <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) 320px", alignItems: "start" }}>
       <div className="panel" style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 230px)", minHeight: 520 }}>
         <div className="row wrap" style={{ gap: 8, padding: 10, borderBottom: "1px solid var(--border)" }}>
+          {blind ? <span className="tag amber" data-testid="challenge-mode">Slijepi izazov: {challenge!.title} · {symbol} · {tf} · datum skriven</span> : <>
           <select value={symbol} onChange={(e) => pickMarket(e.target.value)} style={{ width: "auto", maxWidth: 220, minHeight: 32 }} aria-label="Tržište">
             {mk ? (["fx", "crypto", "stock"] as const).map((k) => (
               <optgroup key={k} label={KIND[k]}>
@@ -217,8 +225,9 @@ export function Replay({ onGenerate }: { onGenerate: () => void }) {
             value={new Date(anchor * 1000).toISOString().slice(0, 10)}
             onChange={(e) => { if (e.target.value) { setAnchor(Math.floor(new Date(`${e.target.value}T06:00:00Z`).getTime() / 1000)); setCursor(null); setActive(null); } }} />
           <button className="btn" onClick={() => { setAnchor(randomDay(market)); setCursor(null); setActive(null); }} title="Nasumičan dan: ne znaš što slijedi">🎲 Nasumičan dan</button>
+          </>}
           <span className="grow" />
-          <span className="mono small dim">{last ? new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" }) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
+          <span className="mono small dim">{last ? (blind ? `${hhmm(last.time)} (Zagreb)` : new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
         </div>
         {data && data.status !== "ok" ? <div className="nodata">nema podataka · {data.source}</div> : null}
         <div ref={box} style={{ flex: 1, minHeight: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />

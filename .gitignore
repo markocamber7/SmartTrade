@@ -24,3 +24,6 @@ coverage/
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# daily database backups (contain user data and token hashes): never in git
+backend/lab/output/backups/

@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
+import threading
+import time
+from collections import deque
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -48,12 +52,77 @@ def ensure_default_user(db: Session) -> User:
     return user
 
 
-def current_user(authorization: str | None = Header(default=None), db: Session = Depends(get_db)) -> User:
-    if not authorization or not authorization.lower().startswith("bearer "):
+# ------------------------------------------------------------------ brute-force protection
+FAIL_LIMIT = 20  # wrong tokens per IP ...
+FAIL_WINDOW = 600  # ... within 10 minutes
+BLOCK_SECONDS = 900  # → that IP is blocked for 15 minutes
+_fails: dict[str, deque] = {}
+_blocked: dict[str, float] = {}
+_lock = threading.Lock()
+
+
+def client_ip(request: Request | None) -> str:
+    """Real client IP. Behind our own proxy (private address) the proxy appends the client to X-Forwarded-For, so the
+    LAST entry is the one it added (earlier entries can be forged by the client)."""
+    if request is None or request.client is None:
+        return "?"
+    host = request.client.host
+    fwd = request.headers.get("x-forwarded-for")
+    try:
+        private = ipaddress.ip_address(host).is_private or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        private = False
+    if fwd and private:
+        return fwd.split(",")[-1].strip()[:64]
+    return host
+
+
+def _is_blocked(ip: str, now: float) -> bool:
+    with _lock:
+        until = _blocked.get(ip)
+        if until and until > now:
+            return True
+        _blocked.pop(ip, None)
+        return False
+
+
+def _fail(ip: str, now: float, db: Session) -> None:
+    with _lock:
+        q = _fails.setdefault(ip, deque())
+        q.append(now)
+        while q and q[0] < now - FAIL_WINDOW:
+            q.popleft()
+        block = len(q) >= FAIL_LIMIT
+        if block:
+            _blocked[ip] = now + BLOCK_SECONDS
+            q.clear()
+    if block:
+        audit(db, None, "prijava_blokirana", {"pokušaja": FAIL_LIMIT, "minuta": BLOCK_SECONDS // 60}, ip)
+
+
+def audit(db: Session, user: User | None, action: str, detail: dict | None = None, ip: str | None = None) -> None:
+    from app.models import AuditLog
+
+    try:
+        db.add(AuditLog(user_id=user.id if user else None, action=action, detail=detail or {}, ip=ip))
+        db.commit()
+    except Exception:  # noqa: BLE001 - logging must never break the request
+        db.rollback()
+
+
+def current_user(
+    request: Request, authorization: str | None = Header(default=None), db: Session = Depends(get_db)
+) -> User:
+    token = authorization.split(" ", 1)[1].strip() if authorization and " " in authorization else ""
+    if not authorization or not authorization.lower().startswith("bearer ") or not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Nedostaje token")
-    token = authorization.split(" ", 1)[1].strip()
+    ip = client_ip(request)
+    now = time.time()
+    if _is_blocked(ip, now):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Previše pogrešnih tokena. Pokušaj ponovno za 15 min.")
     user = db.scalar(select(User).where(User.token_hash == hash_token(token)))
     if user is None:
+        _fail(ip, now, db)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Neispravan token")
     if not user.active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Račun je deaktiviran")

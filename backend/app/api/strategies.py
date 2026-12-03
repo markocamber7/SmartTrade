@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core import state
 from app.core.db import get_db, session_factory
-from app.core.security import current_user
+from app.core.security import audit, current_user
 from app.models import TradeSignal, User, UserStrategy
 from app.services import backtest_lab as BL
 from app.services import history as H
@@ -189,6 +189,7 @@ def _create(db: Session, user: User, body: StrategyIn) -> UserStrategy:
     )
     db.add(st)
     db.commit()
+    audit(db, user, "strategija_spremljena", {"id": st.id, "ime": st.name, "obitelj": st.family, "tržišta": syms})
     _start_backtest(st.id)
     db.refresh(st)
     return st
@@ -273,6 +274,13 @@ def patch(sid: int, body: PatchIn, user: User = Depends(current_user), db: Sessi
     elif body.status == "paused":
         st.status = "paused"
     db.commit()
+    if body.status:
+        audit(
+            db,
+            user,
+            f"signali_{'uključeni' if body.status == 'active' else 'pauzirani'}",
+            {"id": st.id, "ime": st.name},
+        )
     return _row(db, st, full=True)
 
 
@@ -287,6 +295,111 @@ def rerun(sid: int, user: User = Depends(current_user), db: Session = Depends(ge
 @router.delete("/{sid}")
 def delete(sid: int, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     st = _mine(db, user, sid)
+    name = st.name
     db.delete(st)
     db.commit()
+    audit(db, user, "strategija_obrisana", {"id": sid, "ime": name})
     return {"deleted": sid}
+
+
+# ------------------------------------------------------------------ blind challenges (same day for everybody)
+CH_KEY = "challenges"
+ch_router = APIRouter(prefix="/api/challenges", tags=["challenges"])
+
+
+class ChallengeIn(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    symbol: str
+    tf: str = "M15"
+    around: int | None = None
+
+
+def _challenges() -> list[dict]:
+    return list(state.get(CH_KEY, []) or [])
+
+
+def _results(db: Session, cid: str) -> list[dict]:
+    from app.models import ManualTrade
+
+    tag = f"izazov:{cid}"
+    names = {u.id: u.name for u in db.scalars(select(User))}
+    per: dict[int, list[float]] = {}
+    for t in db.scalars(select(ManualTrade)):
+        if tag in (t.tags or []) and (t.outcome or {}).get("r") is not None:
+            per.setdefault(t.user_id, []).append(float(t.outcome["r"]))
+    out = [
+        {
+            "user": names.get(uid, "?"),
+            "user_id": uid,
+            "n": len(rs),
+            "sum_r": round(sum(rs), 2),
+            "mean_r": round(sum(rs) / len(rs), 3),
+            "win": round(sum(1 for r in rs if r > 0) / len(rs), 2),
+        }
+        for uid, rs in per.items()
+    ]
+    return sorted(out, key=lambda r: -r["sum_r"])
+
+
+@ch_router.get("")
+def challenges(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    items = []
+    for c in reversed(_challenges()):
+        res = _results(db, c["id"])
+        mine = next((r for r in res if r["user_id"] == user.id), None)
+        items.append({**c, "participants": len(res), "mine": mine})
+    return {"items": items, "is_admin": user.is_admin}
+
+
+@ch_router.post("")
+def create_challenge(body: ChallengeIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    import random
+    import secrets
+
+    from app.core.security import admin_user
+
+    admin_user(user)
+    m = H.market(db, body.symbol.upper())
+    if m is None or body.tf not in m.tfs:
+        raise HTTPException(400, "Nepoznato tržište ili TF")
+    around = body.around
+    if around is None:  # a random weekday inside the market's history (nobody knows the day)
+        lo = int(datetime.fromisoformat(m.start).replace(tzinfo=UTC).timestamp()) + 14 * 86400
+        hi = int((datetime.fromisoformat(m.end).replace(tzinfo=UTC) if m.end else datetime.now(UTC)).timestamp())
+        hi -= (3 if m.intraday else 60) * 86400
+        for _ in range(50):
+            t = random.randint(lo, hi)
+            d = datetime.fromtimestamp(t, UTC)
+            if d.weekday() < 5:
+                around = int(d.replace(hour=6, minute=0, second=0).timestamp())
+                break
+    c = {
+        "id": secrets.token_hex(4),
+        "title": body.title.strip(),
+        "symbol": m.symbol,
+        "tf": body.tf,
+        "around": around,
+        "created_by": user.name,
+        "created_at": datetime.now(UTC).isoformat(),
+    }
+    state.put(CH_KEY, [*_challenges(), c][-50:])
+    audit(db, user, "izazov_dodan", {"id": c["id"], "naslov": c["title"], "tržište": c["symbol"]})
+    return c
+
+
+@ch_router.get("/{cid}")
+def challenge(cid: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    c = next((x for x in _challenges() if x["id"] == cid), None)
+    if c is None:
+        raise HTTPException(404, "Nema izazova")
+    return {**c, "results": _results(db, cid), "tag": f"izazov:{cid}"}
+
+
+@ch_router.delete("/{cid}")
+def delete_challenge(cid: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.core.security import admin_user
+
+    admin_user(user)
+    state.put(CH_KEY, [x for x in _challenges() if x["id"] != cid])
+    audit(db, user, "izazov_obrisan", {"id": cid})
+    return {"deleted": cid}
