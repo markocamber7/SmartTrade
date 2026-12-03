@@ -231,3 +231,7 @@ label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px;
 @media (prefers-reduced-motion: reduce) {
   .blink, .ticker .track { animation: none !important; }
 }
+
+/* lab screens with wide tables: panels scroll sideways on phones instead of the page */
+.qf-scroll .pb { overflow-x: auto; }
+.qf-scroll .panel { min-width: 0; }

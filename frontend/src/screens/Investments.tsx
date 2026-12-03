@@ -5,6 +5,7 @@ import { DemoTag, Disclaimer, Panel, Spark } from "../components/Shell";
 import { api, post } from "../lib/api";
 import { useWatchlist } from "../lib/desk";
 import { OpportunitiesPanel, TopOpportunities } from "../components/Opportunities";
+import { HoldingEstimate } from "./Quant";
 
 interface Item {
   symbol: string; name: string; asset_class: string; verdict: string;
@@ -90,6 +91,7 @@ export default function Investments() {
               <div className="reason warn">Poklapanje fundamenata i trenda: {cur.agreement}.</div>
               <div className="eyebrow" style={{ marginTop: 10 }}>Makro kontekst i sažetak</div>
               <div className="muted small" style={{ whiteSpace: "pre-line" }}>{cur.summary}</div>
+              <div style={{ marginTop: 10 }}><HoldingEstimate symbol={cur.symbol} /></div>
               <div className="row wrap" style={{ marginTop: 8, gap: 6 }}>
                 <span className="tag">{cur.summary_source === "fallback" ? "sažetak bez AI-a" : "Claude sažetak"}</span>
                 <DemoTag show={cur.is_demo} />

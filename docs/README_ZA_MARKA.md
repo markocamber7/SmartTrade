@@ -202,3 +202,21 @@ serveru. Upute korak po korak (besplatni Oracle Cloud server + besplatna DuckDNS
 - Pravila skenera (KUPNJA/DRŽI/PRODAJA) nisu backtestirana; to su objašnjive heuristike, informativne.
 - Jedan korisnik u v1 (token); shema je spremna za više korisnika. Rate-limit je u memoriji procesa (jedan api kontejner).
 - Ništa ovdje nije financijski savjet; aplikacija ne trguje i ne obećava zaradu.
+
+## Četvrta runda: Fundamentalna analiza, Kvantitativne financije, Isplativost parova, Footprint
+U izborniku LAB su dva nova ekrana:
+- **Fundamentalna analiza** (`/fundamentalna`): reakcija EURUSD, GBPUSD i zlata na CPI, NFP, PPI, PCE, maloprodaju,
+  BDP, JOLTS, zahtjeve i FOMC (stvarna vremena objava iz FRED kalendara). Prikazuje uzorke A/B/C, Reversal Ratio,
+  volatilnost prije i poslije, graf svake objave, CPI model iznenađenja i nadolazeće objave. Radi stalno: radnik
+  ~1 h nakon svake objave izmjeri reakciju. Prognoze (konsenzus) možeš učitati CSV-om.
+- **Kvantitativne financije** (`/kvant`):
+  - *Isplativost parova*: upišeš npr. EURUSD i USDCHF (ili BTCUSDT i ETHUSDT, ili dvije dionice) i dobiješ korelaciju,
+    kointegraciju, poluvrijeme, ADF, backtest izvan uzorka s troškovima, procjenu držanja i presudu.
+  - *Ulaganje: koliko držati*: za dionicu, ETF ili kriptu povijesni povrat držanja 1 mj, 3 mj, 6 mj, 1 god i 2 god
+    (medijan, loših i dobrih 10 %) i koje je trajanje povijesno imalo najbolji omjer. Isto je na ekranu Ulaganja.
+  - *Footprint i order flow*: uživo footprint chart (bid × ask po cijeni, delta, CVD, POC, value area, neravnoteže)
+    za kriptu s Binancea. FX nema pravi volumen, pa za njega piše „nema podataka“.
+  - *Rezultati laba* i *Objašnjenja* (stat. arbitraža, RV, mean reversion, momentum, Deflated Sharpe, Kelly, Hawkes).
+Iskren rezultat: **nijedno pravilo nije prošlo** (vidi `docs/EXPERIMENTS.md`, krugovi 24 i 25). Volatilnost oko vijesti
+i grupiranje šokova su stvarni i korisni za rizik, ali smjer nakon objave, parovi, order flow i momentum nakon troškova i
+korekcije za višestruko testiranje nemaju dokazan rub. Sve je „Informativno, nije financijski savjet“.

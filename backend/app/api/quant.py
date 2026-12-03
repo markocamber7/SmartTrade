@@ -1,0 +1,81 @@
+"""Laboratorij: Kvantitativne financije (/api/quant) and Fundamentalna analiza (/api/fundamental)."""
+
+from __future__ import annotations
+
+import re
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.core.db import get_db
+from app.core.security import current_user
+from app.models import User
+from app.services import fundamental as FA
+from app.services import quant as QS
+
+router = APIRouter(prefix="/api/quant")
+fa_router = APIRouter(prefix="/api/fundamental")
+
+SYM = re.compile(r"^[A-Za-z0-9./_-]{2,20}$")
+
+
+class PairIn(BaseModel):
+    a: str = Field(min_length=2, max_length=20)
+    b: str = Field(min_length=2, max_length=20)
+
+
+def _check(sym: str) -> str:
+    if not SYM.match(sym):
+        raise HTTPException(400, f"Neispravan simbol: {sym}")
+    return sym.upper().replace("/", "")
+
+
+@router.get("")
+def report(_: User = Depends(current_user)) -> dict:
+    return QS.lab_report()
+
+
+@router.post("/pairs")
+def pair(body: PairIn, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    a, b = _check(body.a), _check(body.b)
+    if a == b:
+        raise HTTPException(400, "Odaberi dva različita instrumenta")
+    return QS.pair_report(db, a, b)
+
+
+@router.get("/holding/{symbol}")
+def holding(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return QS.holding(db, _check(symbol))
+
+
+@router.get("/footprint/{symbol}")
+def footprint(
+    symbol: str,
+    minutes: int = Query(60, ge=5, le=240),
+    bar: int = Query(5, ge=1, le=60),
+    _: User = Depends(current_user),
+) -> dict:
+    return QS.footprint(_check(symbol), minutes, bar)
+
+
+@fa_router.get("")
+def fa_report(_: User = Depends(current_user)) -> dict:
+    return FA.report()
+
+
+@fa_router.post("/forecasts")
+async def fa_forecasts(file: UploadFile = File(...), _: User = Depends(current_user)) -> dict:
+    raw = await file.read()
+    if len(raw) > 500_000:
+        raise HTTPException(400, "Datoteka je prevelika (max 500 kB)")
+    rows = FA.parse_forecasts(raw.decode("utf-8", errors="replace"))
+    if not rows:
+        raise HTTPException(400, "Nijedan redak nije prepoznat. Zaglavlje mora biti: date,actual,forecast[,event]")
+    total = FA.save_forecasts(rows)
+    return {"added": len(rows), "total": total}
+
+
+@fa_router.post("/refresh")
+def fa_refresh(_: User = Depends(current_user)) -> dict:
+    return FA.live_update()

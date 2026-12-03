@@ -14,6 +14,7 @@ i otvara aplikaciju preko interneta (HTTPS), a sve ostalo radi server, i kad je 
 | prilike za ulaganje | 00:37 i 14:37 | dionice, ETF, indeksi, zlato, kripto (i one koje ne pratiš) → push (max 3/dan) |
 | signali (engine) | svakih 5 min | strategija za signale (nikad nalozi) |
 | kongres, trend, kripto trend, forward test | dnevno | |
+| **Fundamentalna analiza** | svakih 15 min (:08 :23 :38 :53), nedjelja 21:47 | reakcija zlata i BTC-a na svaku novu makro objavu; tjedno FRED kalendar + lab |
 | **Baza znanja (lab)** | 22:13 noćni krug, svaki sat red čekanja, **06:05 jutarnji izvještaj** (07:05 po Zagrebu) | novi videi (YouTube API), backtest svih strategija na čekanju, izvještaj na mobitel |
 
 ## Opcija A — besplatan server u oblaku (preporučeno): Oracle Cloud „Always Free“

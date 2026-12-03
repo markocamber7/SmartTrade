@@ -1,4 +1,6 @@
+import { FundamentalScreen } from "./screens/Fundamental";
 import { KnowledgeScreen } from "./screens/Knowledge";
+import { QuantScreen } from "./screens/Quant";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNav, SideNav, Ticker, TopBar } from "./components/Shell";
@@ -48,6 +50,8 @@ export default function App() {
           <Route path="/krivulje" element={<Curves />} />
           <Route path="/backtesting" element={<Backtest />} />
           <Route path="/znanje" element={<KnowledgeScreen />} />
+          <Route path="/fundamentalna" element={<FundamentalScreen />} />
+          <Route path="/kvant" element={<QuantScreen />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />
           <Route path="/makro" element={<MacroScreen />} />
           <Route path="/pouzdanost" element={<DataQualityScreen />} />

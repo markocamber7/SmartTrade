@@ -52,6 +52,8 @@ register("warm_queue", "app.services.market.process_warm_queue")
 register("kb_nightly", "app.services.knowledge.nightly")
 register("kb_queue", "app.services.knowledge.process_queue")
 register("kb_report", "app.services.knowledge.morning_report")
+register("fa_live", "app.services.fundamental.job_live")
+register("fa_weekly", "app.services.fundamental.job_weekly")
 
 
 async def refresh_quotes(ctx: dict) -> Any:
@@ -114,6 +116,14 @@ async def kb_report(ctx: dict) -> Any:
     return await _job(JOBS["kb_report"])
 
 
+async def fa_live(ctx: dict) -> Any:
+    return await _job(JOBS["fa_live"])
+
+
+async def fa_weekly(ctx: dict) -> Any:
+    return await _job(JOBS["fa_weekly"])
+
+
 async def dca_reminders(ctx: dict) -> Any:
     return await _job(JOBS["dca_reminders"])
 
@@ -138,6 +148,8 @@ class WorkerSettings:
         kb_nightly,
         kb_queue,
         kb_report,
+        fa_live,
+        fa_weekly,
     ]
     cron_jobs = [
         cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
@@ -157,4 +169,7 @@ class WorkerSettings:
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),
         cron(kb_report, hour={6}, minute={5}),
+        # fundamental analysis: measure each release ~1 h after it (every 15 min), weekly calendar + lab refresh
+        cron(fa_live, minute={8, 23, 38, 53}, run_at_startup=True),
+        cron(fa_weekly, weekday={6}, hour={21}, minute={47}),
     ]

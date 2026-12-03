@@ -537,3 +537,86 @@ Najbolja FX varijanta (+0,55 R, 39 tradeova kroz 3 godine) izgleda dobro, ali sl
 +0,51 R s 61 tradeom → razlika je u razini šuma. Kriteriji se ne mijenjaju; test godina 2025 se ne otvara.
 Kandidat za praćenje unaprijed (paper, NEPOTVRĐENO): `ict2022` London + PDH/PDL + H4 — treba ~2 godine signala za n ≥ 30.
 Kumulativno ~2110 konfiguracija, 0 intradnevnih prolaza.
+
+## Krug 24 — Fundamentalna analiza: reakcija cijene na US makro objave (predregistracija, 2026-12-03)
+Izvor: slajdovi „CPI kvantitativni model“ i „Market spike“ (Broker Hunt). Autorov vlastiti OOS test CPI modela:
+točnost smjera 49,19 %, AUC 0,482, dakle bez ruba. Ovdje se provjerava na našim podacima. Sve je zapisano prije pokretanja.
+- **Događaji**: FRED kalendar objava (`data/fundamental/release_dates.json`, CT → UTC): CPI (+ temeljni), PPI, NFP,
+  maloprodaja, BDP, PCE, JOLTS, tjedni zahtjevi za naknadu, FOMC (sastanci s projekcijama). Kalendar postoji tek od 2025.,
+  pa je uzorak 2025. (EURUSD/GBPUSD M1, do 31. 12. 2025.) i 2025.–2026. (PAXG M5 kao zlato, do 1. 12. 2026.).
+  Ista minuta s više objava = jedan događaj (prioritet: FOMC > NFP > CPI > PCE > PPI > maloprodaja > BDP > JOLTS > zahtjevi).
+- **Mjere** (log povrati r = 100·ln(Pt/Pt−1), P0 = zadnja cijena prije t0):
+  CAR(0,k) za k = 1, 5, 15, 30, 60 min; RV prije/poslije = Σr² 30 min prije i 30 min poslije, VR = RV_poslije/RV_prije.
+- **Uzorak spikea**: impuls = ekstrem u 0–5 min, smjer d = predznak (ekstrem − P0); P30 = cijena u 30. minuti.
+  Reversal Ratio RR = (ekstrem − P30)·d / |ekstrem − P0|.
+  **A/B (preokret)**: RR > 1 (P30 se vratio preko P0; A = bikovski spike pa medvjeđi preokret, B obrnuto);
+  **C (nastavak)**: (P30 − P0)·d ≥ |ekstrem − P0|; inače **djelomičan povrat**.
+- **Pravila za trgovanje** (4): prati (ulaz u smjeru d na zatvaranju 5. minute) ili blijedi (suprotno), izlaz u 30. ili
+  60. minuti. Trošak = 3 × normalni round-trip (širi spread oko vijesti); PAXG 2 × kripto trošak.
+  Prolaz: n ≥ 30 po instrumentu, Ø neto > 0 na svakom instrumentu **i** u obje kronološke polovice, BH-FDR p < 0,05
+  preko svih 4 × instrumenata. PF > 2 ili win > 70 % = sumnja na grešku.
+- **CPI model iznenađenja** (Model 1): CAR(0,30) = a + b·Z, Z = iznenađenje / σ, σ = proširujući std prethodnih
+  iznenađenja (min 12, shift 1), HC3 greške, kronološki 70/30 → OOS R² i točnost smjera. Konsenzus prognoze nemamo
+  besplatno, pa je **PROXY** iznenađenje = stvarni m/m − prethodni m/m (FRED revidirane vrijednosti, ne prvo
+  objavljivanje). Prava prognoza ulazi samo kroz upload CSV-a (`datum, stvarno, prognoza`) ili ubuduće iz kalendara.
+  Model 2 iz slajdova (ΔDXY, ΔUS2Y) se ne radi: nema minutnih podataka DXY i US2Y (piše „nema podataka“).
+
+## Krug 25 — Kvantitativne financije (predregistracija, 2026-12-03)
+Izvori: slajdovi „Tests to determine if a pair is worth trading“, „Quantitative Finance Essentials 01–04“
+(Gatev i sur. 2006, Andersen i sur. 2003, Lo i MacKinlay 1988, Jegadeesh i Titman 1993) i „4 projects in QF“
+(Deflated Sharpe, Kelly, Hawkes, gustoća iz opcija, predikcijska tržišta). Plus footprint/order flow.
+- **Isplativost parova** (`engine/pairs.py`), dnevne log cijene, kronološki 70/30. Na treningu: OLS hedge omjer,
+  Engle-Granger ADF (AIC lagovi, MacKinnon kritične vrijednosti −3,90/−3,34/−3,04), poluvrijeme −ln2/β.
+  Pravilo: ulaz |z| ≥ 2, izlaz z = 0, stop |z| ≥ 4, vremenski stop 3 × poluvrijeme. Trošak po nozi (FX 2 bp, kripto 18 bp).
+  **ISPLATIVO (NEPOTVRĐENO)** samo ako EG p < 5 % na treningu, poluvrijeme 1–60 dana, ≥ 5 OOS tradeova i Ø OOS > 0.
+  Lab svemir: 9 FX tečajeva (FRED dnevno, svi parovi = 36) i 20 kripto valuta (svi parovi = 190), BH-FDR preko svih
+  parova na t-testu OOS tradeova. Kontrola: 200 parova neovisnih slučajnih hodova (očekujemo ~5 % lažnih „kointegracija“).
+- **Mean reversion** (jedan instrument): Lo-MacKinlay omjer varijance VR(q), q = 2, 5, 10 (heteroskedastično robusni z*);
+  pravilo z = (P − SMA20)/σ20, ulaz |z| > 2 suprotno, izlaz z = 0; 70/30; trošak.
+- **Momentum**: vremenski (12-1 mj., mjesečno, long/flat i long/short) i presječni (kripto, 126 dana, top/bottom 20 %,
+  tjedni rebalans); 70/30, trošak; usporedba s kupi-i-drži.
+- **Realizirana volatilnost**: RV iz 1-min, 5-min i dnevnih povrata (učinak frekvencije); HAR-RV prognoza
+  (Corsi 2009) OOS R² protiv naivne (jučerašnji RV).
+- **Deflated Sharpe** (Bailey i López de Prado 2014) na najboljoj od svih ~2110 testiranih konfiguracija laba:
+  E[max SR] ≈ σ_SR·((1−γ)Z⁻¹(1−1/N) + γZ⁻¹(1−1/(Ne))) i DSR = Φ((SR−SR0)√(T−1)/√(1−skew·SR+(kurt−1)/4·SR²)).
+- **Kelly** f* = (bp − q)/b iz statistike strategija laba (pri negativnom rubu f* = 0, ne ulaže se).
+- **Hawkes** (eksponencijalna jezgra, MLE): vremena 5-min povrata |r| > 4σ (BTC, ETH, PAXG); omjer grananja n = α/β,
+  OOS log-vjerodostojnost protiv Poissona. Opisno (grupiranje šokova), nije signal.
+- **Order flow** (Binance M5 s taker buy volumenom, BTC/ETH): delta = kupnja − prodaja, delta_z (288 svijeća, shift 1).
+  Pravila: (a) nastavak: |delta_z| > 2 → 12 svijeća u smjeru delte; (b) apsorpcija: |delta_z| > 2 i |povrat| < 0,25·ATR
+  → suprotno od delte 12 svijeća; (c) CVD divergencija: novi 48-svijećni high/low cijene bez novog CVD ekstrema → suprotno,
+  12 svijeća. Kripto trošak. Kripto split: train 2020–23, val 2024 (2025+ je već otvoren, samo informativno).
+  Prolaz: n ≥ 30 po simbolu i periodu, Ø > 0 svugdje, BH-FDR p < 0,05.
+- **Footprint** (živo, Binance aggTrades): volumen po cijeni kupnja × prodaja, delta, POC, VAH/VAL, dijagonalne
+  neravnoteže ≥ 300 %. Alat za gledanje, ne strategija. FX iz HistData nema volumena → za FX „nema podataka“.
+- **Ne radi se**: gustoća vjerojatnosti iz opcija (nema besplatnog izvora opcijskih lanaca s dopuštenim uvjetima),
+  arbitraža Kalshi/Polymarket (predikcijska tržišta, geo-ograničenja, nisu ulaganja).
+**Kriteriji nepromijenjeni**; negativni rezultati se objavljuju.
+
+## Krug 24 — ishod: **0 od 4 pravila prolazi**
+| Instrument | Događaja | Ø pomak 30 min | Preokret A/B | VR poslije/prije | Najbolje pravilo (neto) |
+|---|---|---|---|---|---|
+| EURUSD M1 2025 | 102 | 0,088 % | 38 % | 1,78× | blijedi 30 min −0,029 %/trade |
+| GBPUSD M1 2025 | 102 | 0,080 % | 39 % | 1,52× | blijedi 30 min −0,038 % |
+| PAXG M5 2025–26 | 208 | 0,274 % | 30 % | 1,92× (NFP 11×, FOMC 19×) | blijedi 60 min −0,337 % |
+- Volatilnost nakon objave jasno raste (NFP, CPI, FOMC najviše), dakle reakcija postoji. Smjer nakon prvih 5 minuta ipak
+  nije predvidljiv: bruto rezultat praćenja i blijeđenja je oko 0, a nakon širih troškova oko vijesti sva su pravila negativna.
+- CPI model iznenađenja (PROXY): EURUSD n = 10, OOS točnost 33 % (3 test točke); PAXG n = 20, OOS točnost 50 %, R² 0,08.
+  To se slaže s autorovim OOS rezultatom (49 %, AUC 0,48): nema ruba. Pravi konsenzus može se učitati CSV-om.
+- Stalni rad: radnik svakih 15 min mjeri svaku novu objavu na PAXG i BTC (Binance 1-min), jednom tjedno osvježava kalendar i lab.
+
+## Krug 25 — ishod: **ništa ne prolazi nakon korekcije za višestruko testiranje**
+- **Parovi**: FX 10/36 kointegrirano na treningu, 2 zadovoljavaju pravilo para (AUDUSD/USDNOK, USDCAD/USDNOK). Kripto 76/780
+  kointegrirano, 7 zadovoljava pravilo para (n OOS 5–15; dio s PF > 2 označen kao sumnja). **BH-FDR: 0 prolaza.**
+  Kod gotovo svih kointegracija se na zadnjih 30 % raspala. Kontrola: neovisni slučajni hodovi daju 3 % lažnih kointegracija i 0 % lažnih prolaza.
+- **Omjer varijance**: FX, kripto i nafta su blizu VR = 1 (slučajni hod). NASDAQ ima značajan kratkoročni povrat na sredinu
+  (VR(2) = 0,90, z −3,5), ali pravilo z ± 2 nakon FDR-a ne prolazi ni na jednom od 16 instrumenata.
+- **Momentum**: vremenski 12-1 bolji od kupi-i-drži izvan uzorka na 3/16 instrumenata. Presječni kripto (40 valuta) daje
+  na treningu Sharpe 0,31, a izvan uzorka −0,01.
+- **Realizirana volatilnost**: EURUSD 7,6 % (1 min) prema 7,1 % (dnevno), dakle mikrostruktura malo napuhuje RV.
+  HAR-RV prognoza ima 17–36 % manju grešku od naivne (OOS R² 0,13–0,57). Korisno za veličinu pozicije i rizik, ne za smjer.
+- **Hawkes**: omjer grananja 0,41–0,48 (BTC, ETH, PAXG), poluživot 26–46 min, izvan uzorka bolji od Poissona. Šokovi se grupiraju.
+- **Order flow** (nastavak, apsorpcija, CVD divergencija): bruto ±0,02 % po tradeu na 2–10 tisuća tradeova, dakle nema ruba
+  ispred troška 0,18 %. Svako pravilo neto −0,16 do −0,23 %.
+- **Deflated Sharpe** najbolje od 2110 konfiguracija (ict2022 London): SR/trade 0,355, a granica sreće SR0 je 0,317.
+  DSR 0,59 < 0,95, pa nije dokazano i Kelly = 0.

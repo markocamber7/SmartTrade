@@ -12,6 +12,7 @@ from app.api import (
     notifications,
     opportunities,
     portfolio,
+    quant,
     tools,
     trading,
 )
@@ -30,3 +31,5 @@ router.include_router(tools.router)
 router.include_router(opportunities.router)
 router.include_router(backtest.router)
 router.include_router(knowledge.router)
+router.include_router(quant.router)
+router.include_router(quant.fa_router)
