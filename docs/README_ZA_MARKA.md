@@ -360,3 +360,38 @@ Pregled sad ima **Trenutnu strategiju** (aktivna ili zadnja: backtest, forward t
 
   Rečenica se gradi iz istih pravila kao i ton vijesti. Ne obećava ništa; ovo je informativno, nije financijski
   savjet.
+
+## Deseta runda: „bot“ kao Hermes, ali po našim pravilima
+
+Hermes (Nikola Janjić) je zatvoreni, plaćeni intraday bot. Sam otvara pozicije na cTrader računu, trguje metalima,
+naftom i US indeksima, još je u kalibraciji i nema javnih provjerljivih rezultata. Ne možemo ga ubaciti: kod je
+zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjesto toga, aplikacija sada ima dva dijela.
+
+**1. Prop-firm zaštita (Pregled → „Prop-firm zaštita“)**
+- Pravila po korisniku, s mogućnošću promjene (gumb „Pravila“):
+  - dnevni gubitak (zadano 4 %) i ukupni gubitak od početka izazova (zadano 8 %);
+  - najviše tradeova dnevno (3) i pauza do sutra nakon 3 gubitka zaredom;
+  - bez signala 15 min prije i poslije važne vijesti za tu valutu (zlato, nafta, indeksi i kripto prate USD);
+  - rizik po tradeu (0,5 %).
+- Računa se iz tradeova upisanih u „Portfelj i dnevnik“, uključujući rizik koji je još otvoren. **Upiši svaki trade.**
+- Kad je granica dosegnuta, signal se **ne šalje kao ulaz**. Dobiješ jednu poruku dnevno s razlogom. Signal se i dalje
+  bilježi za forward statistiku, pa rezultati ostaju pošteni.
+- Push uz signal sada piše i veličinu pozicije za tvoj rizik (npr. „veličina ~0,25 lot (rizik 0,5 % = 50 EUR)“).
+  Za račun u EUR treba stvarni tečaj EUR/USD; bez njega veličina se ne piše.
+
+**2. Intraday bot za zlato, naftu, S&P 500 i Nasdaq 100 (Moj laboratorij → „Intraday bot“, krug 27)**
+- Na zlatu (PAXG) i forexu već je testirano oko 2110 intraday pravila i **nijedno nije prošlo**. Zato ne izmišljamo
+  novo pravilo, nego istih 221 već zapisanih pravila (ORB i modeli mentora) testiramo na pravim minutnim podacima za
+  XAUUSD, WTI, US500 i US100, svako tržište posebno. Kriteriji su zapisani u `docs/EXPERIMENTS.md` **prije** podataka.
+- **Što treba od tebe:** besplatne HistData M1 datoteke za 2022, 2023 i 2024 (histdata.com → ASCII → 1 Minute Bar
+  Quotes: XAUUSD, WTIUSD, SPXUSD, NSXUSD). Stavi ih u `data/histdata` (ne idu u git). Ovaj cloud nema pristup
+  histdata.com, zato ih treba skinuti ručno.
+- Zatim pokreni:
+  - `cd backend && python -m lab.cfd status`
+  - `python -m lab.cfd search`
+  - `python -m lab.cfd search --dataset rw` (kontrola na slučajnom hodu)
+
+  Rezultat se prikazuje u Mojem laboratoriju. Ista tržišta odmah postaju dostupna i za replay i backtest.
+- Ako nešto prođe, i dalje je **NEPOTVRĐENO**. Ide u forward test: signali stižu kao push s ulazom, stopom, ciljem i
+  veličinom, a ti odlučuješ hoćeš li ući. Za live signale na tim tržištima treba izvor svijeća od 5 min u stvarnom vremenu
+  (npr. Twelve Data ključ u `.env`, ako tvoj plan pokriva ta tržišta).

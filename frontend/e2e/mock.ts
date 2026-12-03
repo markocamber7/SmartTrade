@@ -56,6 +56,12 @@ const ROUTES: Record<string, unknown> = {
     { id: 11, decision: { decision: "usao", reason: null, tags: [], result_r: null }, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
     { id: 12, decision: null, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },
   ] },
+  "/api/trading/prop": {
+    enabled: true, allowed: false, reasons: [{ code: "news", text: "važna vijest za 10 min: USD: CPI m/m" }],
+    rules: { enabled: true, daily_loss_pct: 4, max_loss_pct: 8, max_trades_day: 3, max_losses_row: 3, news_min: 15, risk_pct: 0.5, start: null },
+    today_pnl_pct: -1, total_pnl_pct: -1, open_risk_pct: 0.5, day_used_pct: 1.5, day_left_pct: 2.5, total_used_pct: 1.5,
+    total_left_pct: 6.5, trades_today: 2, losses_row: 1, source: "tradeovi upisani u Portfelj i dnevnik",
+  },
   "/api/trading/discipline": {
     signals: 2, decided: 1, undecided: 1, counts: { usao: 1, preskocio: 0, propustio: 0 }, follow_rate: 1, closed: 1, mean_r_all: 1.8, mean_r_taken: 1.8, mean_r_skipped: null,
     sum_r_taken: 1.8, sum_r_all: 1.8, n_taken: 1, n_skipped: 0, top_reasons: [], verdict: "Premalo zabilježenih zatvorenih signala za zaključak (1/10).", note: "Informativno.",

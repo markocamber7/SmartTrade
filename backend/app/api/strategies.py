@@ -34,6 +34,14 @@ def markets(_: User = Depends(current_user), db: Session = Depends(get_db)) -> d
     }
 
 
+@router.get("/intraday-cfd")
+def intraday_cfd(_: User = Depends(current_user)) -> dict:
+    """Round 27 (gold, oil, US indices): which HistData files are present and the pre-registered result, if any."""
+    from lab import cfd
+
+    return {**cfd.status(), "disclaimer": DISCLAIMER}
+
+
 @router.get("/chart/{symbol}")
 def chart(
     symbol: str,

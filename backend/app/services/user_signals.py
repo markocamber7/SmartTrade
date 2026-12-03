@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.models import TradeSignal, User, UserStrategy
 from app.services import history as H
+from app.services import prop as P
 from app.services.notifier import notify
 from engine.stats import p_value_positive_mean
 
@@ -182,10 +183,23 @@ def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> 
                 row.meta = {**(row.meta or {}), "control": _mirror(b, sig, o.fill_i, ctx.cost)}
             row.updated_at = datetime.now(UTC)
             db.commit()
-            if changed and now_t - bar_t <= _fresh_s(cfg.entry_tf) + H.TF_SECONDS.get(cfg.entry_tf, 300):
+            fresh = now_t - bar_t <= _fresh_s(cfg.entry_tf) + H.TF_SECONDS.get(cfg.entry_tf, 300)
+            if changed and fresh and phase == "order_ready":
+                ok, why, reasons = P.gate(db, user, symbol)
+                if not ok:  # recorded for the forward test, but not pushed as an entry
+                    row.meta = {**(row.meta or {}), "prop_block": [x["code"] for x in reasons], "prop_why": why}
+                    db.commit()
+            if changed and fresh and (row.meta or {}).get("prop_block"):
+                if phase == "order_ready":
+                    P.blocked_push(
+                        db, user, symbol, (row.meta or {}).get("prop_why", ""), f"/moje-strategije?id={st.id}"
+                    )
+                continue
+            if changed and fresh:
                 arrow = "▲ KUPNJA" if sig.direction > 0 else "▼ PRODAJA"
                 body = (
                     f"Ulaz {entry:.5g} · SL {stop:.5g} · TP {target or 0:.5g} · RR {rr or 0:.1f}"
+                    + P.size_line(user, symbol, P.asset_class_of(db, symbol), entry, stop, P.eurusd(db))
                     if phase == "order_ready"
                     else PHASE_LABEL.get(phase, phase)
                     + (f" · {row.result_r:+.2f} R" if row.result_r is not None else "")

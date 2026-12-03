@@ -166,3 +166,36 @@ def calendar_next(user: User = Depends(current_user), db: Session = Depends(get_
     from app.services.news import upcoming
 
     return {"items": upcoming(db, user, limit=5)}
+
+
+class PropIn(BaseModel):
+    enabled: bool | None = None
+    daily_loss_pct: float | None = None
+    max_loss_pct: float | None = None
+    max_trades_day: int | None = None
+    max_losses_row: int | None = None
+    news_min: int | None = None
+    risk_pct: float | None = None
+    start: str | None = None
+
+
+@router.get("/prop")
+def get_prop(symbol: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Prop-firm protection: limits and where the user stands (filters signals; never places orders)."""
+    from app.services import prop
+
+    return prop.status(db, user, symbol.upper() if symbol else None)
+
+
+@router.put("/prop")
+def put_prop(body: PropIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services import prop
+
+    data = body.model_dump(exclude_unset=True)
+    try:
+        upd = prop.clean(data)
+    except ValueError as exc:
+        raise HTTPException(422, "neispravan datum početka (YYYY-MM-DD)") from exc
+    user.prop_rules = {**(user.prop_rules or {}), **upd}
+    db.commit()
+    return prop.status(db, user)

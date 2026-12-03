@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models import TradeSignal, User
+from app.services import prop as P
 from app.services.market import SeriesResult, get_series
 from app.services.notifier import notify
 from engine.costs import cost_for
@@ -189,12 +190,23 @@ def run_live_engine(db: Session) -> dict:
                     + (f" · {row.result_r:+.2f} R" if row.result_r is not None else "")
                 )
                 for u in users:
+                    extra = ""
+                    if not res.is_demo:
+                        ok, why, _ = P.gate(db, u, symbol)
+                        if not ok:
+                            if phase == "order_ready":
+                                P.blocked_push(db, u, symbol, why, f"/signali?s={symbol}")
+                            continue
+                        if phase == "order_ready":
+                            extra = P.size_line(
+                                u, symbol, P.asset_class_of(db, symbol), sig.entry, sig.stop, P.eurusd(db)
+                            )
                     notify(
                         db,
                         u,
                         "TRADING",
                         f"{_prefix(res.is_demo)}{symbol} {arrow}: {PHASE_LABEL.get(phase, phase)}",
-                        f"{body} · {_stats_line()}",
+                        f"{body}{extra} · {_stats_line()}",
                         url=f"/signali?s={symbol}",
                         dedup_key=f"trade:{key}:{phase}",
                     )

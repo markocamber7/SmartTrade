@@ -27,6 +27,14 @@ ZAGREB = "Europe/Zagreb"
 ROLLOVER_SHIFT = pd.Timedelta(hours=7)
 
 
+# App symbol -> HistData file name (free M1 downloads; CFD-style markets use HistData's own tickers).
+HISTDATA_NAME = {"USOIL": "WTIUSD", "US500": "SPXUSD", "US100": "NSXUSD"}
+
+
+def _hd(symbol: str) -> str:
+    return HISTDATA_NAME.get(symbol, symbol)
+
+
 def histdata_dir() -> Path:
     for d in HISTDATA_DIRS:
         if d.exists() and any(d.glob("*.zip")):
@@ -37,7 +45,7 @@ def histdata_dir() -> Path:
 def available_years(symbol: str) -> list[int]:
     d = histdata_dir()
     out = []
-    for p in d.glob(f"HISTDATA_COM_ASCII_{symbol}_M1*.zip"):
+    for p in d.glob(f"HISTDATA_COM_ASCII_{_hd(symbol)}_M1*.zip"):
         tail = p.stem.split("_M1")[-1]
         if tail.isdigit() and len(tail) == 4:
             out.append(int(tail))
@@ -64,7 +72,7 @@ def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True)
         if use_cache and cache.exists():
             frames.append(pd.read_pickle(cache))
             continue
-        zpath = histdata_dir() / f"HISTDATA_COM_ASCII_{symbol}_M1{y}.zip"
+        zpath = histdata_dir() / f"HISTDATA_COM_ASCII_{_hd(symbol)}_M1{y}.zip"
         with zipfile.ZipFile(zpath) as z:
             name = next(n for n in z.namelist() if n.endswith(".csv"))
             df = parse_histdata_csv(z.read(name))

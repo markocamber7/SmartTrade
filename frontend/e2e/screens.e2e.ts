@@ -136,3 +136,15 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await page.getByRole("button", { name: "Sakrij" }).click();
   await expect(page.getByTestId("first-steps")).toHaveCount(0);
 });
+
+test("Pregled: prop-firm zaštita pokazuje granice i sprema pravila", async ({ page }) => {
+  const posts = await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("prop-state")).toHaveText("signali pauzirani");
+  await expect(page.getByTestId("prop-reasons")).toContainText("važna vijest");
+  await expect(page.getByTestId("prop")).toContainText("1,5 % / 4 %");
+  await page.getByRole("button", { name: "Pravila" }).click();
+  await page.getByLabel("Dnevni gubitak (%)").fill("3");
+  await page.getByRole("button", { name: "Spremi pravila" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/prop"))).toContain('"daily_loss_pct":3');
+});

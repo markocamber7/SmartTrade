@@ -81,9 +81,30 @@ STATIC: dict[str, Market] = {
 }
 
 
+CFD_LABEL = {"XAUUSD": "Zlato (XAU/USD)", "USOIL": "Nafta WTI", "US500": "S&P 500", "US100": "Nasdaq 100"}
+
+
+def cfd_market(symbol: str) -> Market | None:
+    """Gold, oil and US indices become intraday replay markets once their HistData M1 files are in data/histdata."""
+    if symbol not in CFD_LABEL:
+        return None
+    from engine.data import available_years
+
+    try:
+        years = available_years(symbol)
+    except FileNotFoundError:
+        return None
+    if not years:
+        return None
+    return Market(symbol, CFD_LABEL[symbol], "fx", "histdata", True, False, f"{years[0]}-01-10", f"{years[-1]}-12-12")
+
+
 def market(db: Any, symbol: str) -> Market | None:
     if symbol in STATIC:
         return STATIC[symbol]
+    cm = cfd_market(symbol)
+    if cm is not None:
+        return cm
     from app.models import Instrument
 
     inst = db.get(Instrument, symbol) if db is not None else None
@@ -102,9 +123,15 @@ def markets(db: Any) -> dict:
     from app.services.providers.registry import choose_provider
 
     out = [{**m.as_dict(), "available": True} for m in STATIC.values()]
+    cfd = {s: m for s in CFD_LABEL if (m := cfd_market(s)) is not None}
+    out += [{**m.as_dict(), "available": True} for m in cfd.values()]
     classes = asset_class_map(db)
     for inst in db.scalars(select(Instrument).order_by(Instrument.symbol)):
-        if inst.symbol in STATIC or inst.asset_class not in ("stock", "etf", "index", "fx", "metal"):
+        if (
+            inst.symbol in STATIC
+            or inst.symbol in cfd
+            or inst.asset_class not in ("stock", "etf", "index", "fx", "metal")
+        ):
             continue
         m = market(db, inst.symbol)
         if m is None:

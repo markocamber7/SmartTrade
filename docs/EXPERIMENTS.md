@@ -649,3 +649,26 @@ dodatni podaci koji se uvijek prikazuju uz njih:
 - **Kvaliteta izvršenja**: kašnjenje od zatvaranja svijeće do signala i slippage u R (tržišni ulazi viđeni unutar 15 min).
 - **Stabilnost izbora** (graditelj): bootstrap 300× tradeova na suho — koliko često pobijedi ista postavka; Wilson CI za
   udio pogođenih tradeova.
+
+## Krug 27 — intraday na zlatu, nafti i US indeksima (predregistracija, 3. 12. 2026., PRIJE ikakvih podataka)
+Povod: korisnik želi „bot“ poput Hermesa (zatvoreni, plaćeni intraday bot za funded račune na metalima, nafti i US
+indeksima; pravila nisu javna, provjerljivih rezultata nema). Ne kopiramo ga; testiramo **naša već definirana pravila**
+na tim tržištima. Napisano dok u repou nema nijedne datoteke za ova tržišta.
+- **Tržišta i podaci**: XAUUSD, USOIL (HistData `WTIUSD`), US500 (`SPXUSD`), US100 (`NSXUSD`) — HistData M1, besplatno
+  preuzimanje, isto vrijeme (EST → UTC) kao FX. PAXG se **ne** koristi kao zamjena za XAUUSD (M5 svijeće su mu često doji).
+- **Pravila (bez novog podešavanja)**: istih 221 konfiguracija kao krug 22 (ORB, 108) + krug 23 (modeli mentora, 113),
+  nepromijenjene. Nijedan parametar se ne bira prema ovim tržištima.
+- **Podjela**: train 2022–2023, validacija 2024; test 2025 zapečaćen (otvara se jednom, za najviše 3 kandidata koji prođu,
+  zasebna oznaka; ako nitko ne prođe — ne otvara se).
+- **Troškovi** (retail CFD, namjerno skuplje): XAUUSD spread 0,35 $ + slippage 0,10 $; USOIL 0,04 $ + 0,01 $;
+  US500 0,6 boda + 0,25; US100 2,0 boda + 0,5. Pravilo motora o minimalnom stopu (≥ 2 × round-trip) vrijedi.
+- **Kriterij prolaza, za svako tržište zasebno** (red = konfiguracija × tržište, 884 reda):
+  1. train i validacija: svaki n ≥ 30 i Ø R > 0 nakon troškova;
+  2. jednostrani p (H0: Ø R ≤ 0) na spojenim train+val tradeovima prolazi **BH-FDR q = 0,05** preko svih 884 redova
+     **plus 2110 ranijih konfiguracija računatih kao p = 1** (kumulativno, strože);
+  3. PF > 2 ili win > 70 % = sumnja na grešku, ne prolaz.
+- **Kontrola**: isti postupak na slučajnom hodu po tržištu (`--dataset rw`); očekivano 0 prolaza.
+- **Ishod**: i ako nešto prođe, strategija ostaje **NEPOTVRĐENO** dok forward test (krug 26: n ≥ 30, Ø R > 0, p < 0,05)
+  ne prođe. Aplikacija šalje samo signale; prop-firm zaštita (dnevni/ukupni gubitak, broj tradeova, gubici zaredom,
+  vijesti) je filtar signala i **ne mijenja** ove kriterije ni statistiku (blokirani signali se i dalje bilježe).
+- Kod: `backend/lab/cfd.py` (`python -m lab.cfd status`, `python -m lab.cfd search`, `--dataset rw`).

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
+import { IntradayCfd } from "../components/IntradayCfd";
 
 interface Stats { n: number; mean_r: number | null; p: number }
 interface StratItem {
@@ -104,6 +105,7 @@ export default function MyLab() {
           </table>
         </Panel>
       ) : null}
+      <IntradayCfd />
       <Disclaimer />
     </>
   );

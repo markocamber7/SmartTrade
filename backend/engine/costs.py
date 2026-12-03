@@ -22,6 +22,10 @@ COSTS: dict[str, CostModel] = {
     "GBPUSD": CostModel(spread=1.6e-4, slippage=0.4e-4, pip=1e-4),
     "USDJPY": CostModel(spread=1.4e-2, slippage=0.3e-2, pip=1e-2),
     "XAUUSD": CostModel(spread=0.35, slippage=0.10, pip=0.1),
+    # CFD retail levels, on the expensive side (round 27): WTI oil in $/bbl, S&P 500 and Nasdaq 100 in index points
+    "USOIL": CostModel(spread=0.04, slippage=0.01, pip=0.01),
+    "US500": CostModel(spread=0.6, slippage=0.25, pip=0.1),
+    "US100": CostModel(spread=2.0, slippage=0.5, pip=0.1),
 }
 
 ZERO_COST = CostModel(0.0, 0.0, 1e-4)
