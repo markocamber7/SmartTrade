@@ -395,3 +395,15 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - Ako nešto prođe, i dalje je **NEPOTVRĐENO**. Ide u forward test: signali stižu kao push s ulazom, stopom, ciljem i
   veličinom, a ti odlučuješ hoćeš li ući. Za live signale na tim tržištima treba izvor svijeća od 5 min u stvarnom vremenu
   (npr. Twelve Data ključ u `.env`, ako tvoj plan pokriva ta tržišta).
+
+## Jedanaesta runda: dubinska analiza (Makro · Opcije · Order flow + statistika)
+
+**Gdje:** Fundamentalna analiza → upiši element (npr. EURUSD) → kartica **„dubinska analiza“** (sada je zadana).
+
+- **Makro = zašto.** Kako prinosi SAD (FRED DGS2, realni prinos DFII10) i dolar djeluju baš na taj element, COT i važne objave za njegove valute u idućih 7 dana.
+- **Opcije = gdje.** Besplatno postoje samo BTC i ETH opcije (Deribit javni API): max pain, call zid (otpor), put zid (podrška), omjer put/call. Za FX, indekse i zlato GEX i skew su samo u plaćenim servisima, pa piše „nema besplatnog izvora“. Ništa se ne izmišlja.
+- **Order flow = kada.** Profil volumena iz svijeća (POC, VAH, VAL) za 5 i 60 dana i gdje je cijena po Auction Market Theory: iznad VAH, ispod VAL ili unutar (balans). Ako izvor nema volumen, profil se računa iz vremena na cijeni i tako je i označen.
+- **„Samo kad se sva 3 slažu“.** Na vrhu piše slažu li se stupovi. Ako nedostaje opcijski stup (sve osim BTC i ETH), nikad ne piše da je ulaz u redu.
+- **Kratkoročno (dani do tjedan) i dugoročno (mjeseci).** Smjer GORE, DOLJE ili NEUTRALNO dobiva se iz više faktora (D, H4 i W bias, order flow, vijesti, makro, COT, SMA 200, moment). Uz smjer piše cilj (najbliža razina unutar 1σ), razina poništenja i vjerojatnost da cijena dođe do cilja prije poništenja.
+- **Matematika.** Dnevna i godišnja volatilnost, rasponi ±1σ i ±2σ za dan, tjedan, mjesec i 3 mjeseca, vjerojatnost dodira svake ključne razine (PDH, PDL, PWH, PWL, 20D max i min, SMA 200, POC, VAH, VAL, opcijski zidovi) i vjerojatnost „prvo gore ili prvo dolje“. Dodana je i povijesna reakcija na 20-dnevne ekstreme, s n i p-vrijednošću, uz oznaku „nije značajno“ kad je tako.
+- Vjerojatnosti računa model slučajnog hoda. To nije prognoza. Sve je **NEPOTVRĐENO**. Informativno, nije financijski savjet.

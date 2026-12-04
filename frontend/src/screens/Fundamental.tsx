@@ -6,6 +6,7 @@ import { REC_LABEL, REC_TAG } from "./NewsDesk";
 import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER, post, upload } from "../lib/api";
 import { Meaning } from "../components/Meaning";
+import { DeepAnalysis } from "../components/DeepAnalysis";
 
 interface Ev {
   t0: string; kind: string; all: string[]; car: Record<string, number | null>; rv_pre: number | null; rv_post: number | null; vr: number | null;
@@ -323,20 +324,22 @@ function SymbolFA({ symbol }: { symbol: string }) {
 export function FundamentalScreen() {
   const [sp, setSp] = useSearchParams();
   const symbol = (sp.get("s") ?? "US500").toUpperCase();
-  const view = sp.get("v") === "objave" ? "objave" : "element";
+  const v = sp.get("v");
+  const view = v === "objave" || v === "element" ? v : "dubinska";
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
   return (
     <div className="qf-scroll">
       <PageHead eyebrow="ANALIZA · FUNDAMENTI · VIJESTI · MAKRO" title="Fundamentalna analiza"
-        lead="Upiši bilo koji element (npr. SP500, zlato, AAPL, bitcoin) i dobiješ makro, fundamente tvrtke ili coina, pozicije velikih (COT) i vijesti koje možeš pročitati." />
+        lead="Upiši bilo koji element (npr. EURUSD, zlato, US100, bitcoin): dubinska analiza po okviru Makro (zašto) · Opcije (gdje) · Order flow (kada) + vjerojatnosti razina, kratkoročno i dugoročno. Uz to fundamenti, COT i vijesti." />
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
-        <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); n.set("v", "element"); setSp(n); }} />
+        <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); if (view === "objave") n.set("v", "dubinska"); setSp(n); }} />
         <div className="seg" style={{ marginTop: 10 }}>
+          <button className={view === "dubinska" ? "on" : ""} onClick={() => set("v", "dubinska")}>{symbol}: dubinska analiza</button>
           <button className={view === "element" ? "on" : ""} onClick={() => set("v", "element")}>{symbol}: fundamenti i vijesti</button>
           <button className={view === "objave" ? "on" : ""} onClick={() => set("v", "objave")}>Reakcija na makro objave (zlato, BTC)</button>
         </div>
       </section>
-      {view === "element" ? <SymbolFA key={symbol} symbol={symbol} /> : <MacroEvents />}
+      {view === "dubinska" ? <DeepAnalysis key={symbol} symbol={symbol} /> : view === "element" ? <SymbolFA key={symbol} symbol={symbol} /> : <MacroEvents />}
     </div>
   );
 }

@@ -94,6 +94,31 @@ const ROUTES: Record<string, unknown> = {
     signals_per_day: Array.from({ length: 15 }, (_, i) => ({ day: new Date((now - (14 - i) * 86400) * 1000).toISOString().slice(0, 10), shared: i % 3, users: i % 2 })),
     users: 3, active_strategies: 2, backups: [{ file: "smarttrade_2026-12-02_0219.json.gz", bytes: 52000, at: "2026-12-02T02:19:00Z" }], note: "Upozorenja idu adminu.", is_admin: true,
   },
+  "/api/fundamental/deep/US500": {
+    symbol: "US500", name: "S&P 500", asset_class: "index", price: 6000, is_demo: false, validated: false,
+    note: "Informativno, nije financijski savjet. NEPOTVRĐENO: pravila nisu prošla testiranje na podacima.",
+    agreement: { all: false, dir: 0, text: "Dostupno je 2 od 3 stupa (bez opcija ili podataka). Po pravilu 'samo kad se sva 3 slažu' — nema ulaza." },
+    pillars: {
+      macro: { dir: -1, score: -0.6, why: ["FRED DGS2 (2-g. prinos SAD) 4.10 %, promjena 20 dana +15 bp"], how: ["Kako: viši kratkoročni prinosi znače skuplji novac → pritisak na dionice."], cot: [], news_score: null, calendar: [{ time: "2026-12-05T13:30:00Z", title: "USD Non-Farm Payrolls", ccy: ["USD"], is_demo: false }], status: "ok" },
+      options: { available: false, ok: false, dir: null, why: "Nema besplatnog izvora opcijskih podataka za ovaj element (GEX, open interest po strikeu i skew zahtijevaju plaćene servise)." },
+      orderflow: { dir: -1, text: "Cijena je ISPOD područja vrijednosti (VAL): prodavači prihvaćaju niže cijene.", profile_5d: { poc: 6050, vah: 6080, val: 6020, kind: "volumen", bars: 120 }, profile_60d: { poc: 5900, vah: 6100, val: 5800, kind: "volumen", bars: 60 }, text_60d: "", dir_60d: 0, footprint: false },
+    },
+    stats: {
+      source: "twelvedata", demo: false, n: 400, sigma_d_pct: 1.0, sigma_y_pct: 16, atr_d: 60,
+      ranges: [{ label: "1 tjedan", days: 5, s1_lo: 5867, s1_hi: 6136, s2_lo: 5737, s2_hi: 6275, move_pct: 2.26 }],
+      drift_20: { ret_pct: -1.2, t: -0.8 }, drift_250: { ret_pct: 12, t: 1.4 },
+      reaction: { ok: true, window: 20, fwd: 5, base_up: 0.56, low: { n: 40, up: 0.6, mean_pct: 0.4, p: 0.62, significant: false }, high: { n: 50, up: 0.58, mean_pct: 0.2, p: 0.88, significant: false } },
+      updown: { up: { name: "VAL 5D", price: 6020, src: "volumen" }, down: { name: "PWL", price: 5900, src: "dnevne svijeće" }, p_up_first: 0.83 },
+    },
+    levels: [
+      { name: "VAL 5D", price: 6020, src: "volumen", dist_pct: 0.33, side: "iznad", touch_5d: 0.8, touch_21d: 0.9 },
+      { name: "PWL", price: 5900, src: "dnevne svijeće", dist_pct: -1.67, side: "ispod", touch_5d: 0.3, touch_21d: 0.6 },
+    ],
+    synthesis: {
+      short: { dir: -1, word: "DOLJE", horizon: "dani do tjedan", factors: [{ name: "Order flow (5D profil)", dir: -1, text: "položaj prema VAH/VAL" }, { name: "Dnevni bias (D)", dir: -1, text: "" }], plan: { target: 5900, invalidation: 6080, p_target_first: 0.6, days: 5 } },
+      long: { dir: 0, word: "NEUTRALNO", horizon: "mjeseci", factors: [{ name: "Makro (FRED)", dir: -1, text: "ocjena -0.6" }], plan: null },
+    },
+  },
   "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
   "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
 };

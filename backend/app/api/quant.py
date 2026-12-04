@@ -154,3 +154,14 @@ def fa_symbol(
         "history": N.history(db, inst.symbol, 10),
         "note": "Fundamenti i vijesti su javni i cijena ih često već sadrži. Informativno, nije financijski savjet.",
     }
+
+
+@fa_router.get("/deep/{symbol}")
+def fa_deep(symbol: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Dubinska analiza: makro (zašto), opcije (gdje), order flow (kada), statistika razina, sinteza."""
+    from app.services import deep as D
+
+    try:
+        return D.deep(db, user, _check(symbol))
+    except KeyError:
+        raise HTTPException(404, "Nepoznat element") from None

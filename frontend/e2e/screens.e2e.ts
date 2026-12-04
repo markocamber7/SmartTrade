@@ -148,3 +148,17 @@ test("Pregled: prop-firm zaštita pokazuje granice i sprema pravila", async ({ p
   await page.getByRole("button", { name: "Spremi pravila" }).click();
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/prop"))).toContain('"daily_loss_pct":3');
 });
+
+test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnostima", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/fundamentalna?s=US500");
+  await expect(page.getByTestId("deep-agree")).toContainText("nema ulaza");
+  await expect(page.getByTestId("deep-macro")).toContainText("Non-Farm Payrolls");
+  await expect(page.getByTestId("deep-options")).toContainText("Nema besplatnog izvora");
+  await expect(page.getByTestId("deep-orderflow")).toContainText("POC");
+  await expect(page.getByTestId("deep-synth")).toContainText("DOLJE");
+  await expect(page.getByTestId("deep-updown")).toContainText("83 %");
+  await expect(page.getByTestId("deep-reaction")).toContainText("nije značajno");
+  await expect(page.getByTestId("deep")).toContainText("NEPOTVRĐENO");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
