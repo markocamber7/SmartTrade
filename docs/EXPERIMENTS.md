@@ -797,3 +797,20 @@ in-sample −0,34 R po tradeu (p za > 0: 0,9996), OOS −0,17 R. Kripto sama: 30
 Slučajni hod (cijeli dan, 6 tržišta, 1735 tradeova): IS −0,17 R, OOS +0,08 R — stvarni rezultat nije bolji od slučaja.
 Zaključak: pravila kakva su zapisana gube nakon troškova; kriteriji se ne mijenjaju. Ostaje: provjera na chartu s
 korisnikom (vidi li kod iste setupove), pa eventualno nova, unaprijed zapisana pravila.
+
+## Krug 32 — konfluencija svih strategija (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži da se sve isprobane strategije spoje u jednu koja ih kombinira. Pravilo spajanja je jedno i
+zapisano je prije podataka (korisnik ga je potvrdio: „Backtestiraj mi to“).
+- **Modeli (12, fiksno)**: sve obitelji iz Backtestinga u aplikaciji s **zadanim postavkama** (prva opcija svakog
+  parametra, `backtest_lab.to_config(obitelj, {})`), bez ikakvog biranja prema rezultatu: marko_v4 (s killzonom),
+  ict_marko_v31, orb2, quarterly, ict2022, judas, crt_cisd, rsi_rev, macd_cross, ma_cross, donchian, bollinger.
+- **Signal modela**: kao u pojedinačnom backtestu (isti simulator, isti troškovi); vrijeme = zatvaranje svijeće odluke.
+- **Konfluencijski trade**: kad model A da signal u smjeru d, a **barem jedan drugi model** dao je signal u istom smjeru
+  u zadnjih **60 minuta** (uključivo), i svijeća odluke se zatvara **u killzoni** (Zagreb 08–11 ili 13–16) → uzima se
+  trade modela A (njegov ulaz, SL, TP i ishod iz simulatora; neispunjen limit = nema tradea). Najviše jedan
+  konfluencijski trade po tržištu po satu (prvi).
+- **Tržišta**: EURUSD, GBPUSD, US500, US100 (HistData 2022–2025), BTCUSDT, ETHUSDT (Binance M5 2019-09 – 2026-11).
+- **Kriterij (ne mijenja se)**: 70/30 kronološki po tržištu, spojeno svih 6: in-sample Ø R > 0 **i** OOS **n ≥ 30,
+  Ø R > 0, p < 0,05**. PF > 2 ili win > 70 % = sumnja na grešku. Uz to: svaki od 12 modela sam za sebe na istim
+  podacima (usporedba) i isti postupak na slučajnom hodu (kontrola).
+- Kod: `python -m lab.confluence` (i `--dataset rw`).
