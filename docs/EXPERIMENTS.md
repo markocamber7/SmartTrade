@@ -829,3 +829,20 @@ Win 34–37 %. Slučajni hod s istim postupkom: IS −0,14 R (n 3164), OOS −0,
 zoni; konfluencija je nešto manje loša od većine pojedinačnih modela (OOS −0,12 do −0,29 R kod onih s n > 400), ali
 ostaje negativna nakon troškova. Pojedinačni modeli s malim n (ma_cross 56, marko_v4 58, donchian 115) nisu dokaz.
 Kriteriji se ne mijenjaju. Konfluencija se može koristiti samo kao alat za analizu na chartu (NEPOTVRĐENO).
+
+## Krug 33 — zaključani kripto dnevni trend na 14 novih tržišta s dugom poviješću (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži strategiju koja radi; jedino pravilo koje je dvaput prošlo je kripto dnevni trend (krug 14 i 19).
+Test širenja na nova tržišta, **pravilo potpuno nepromijenjeno**: `cvd_trend(cvd=False, n=60, tf=D, exit=trail)` —
+long ako je zatvaranje više nego prije 60 dana, short ako je niže; SL 2 × ATR, zatim trailing 3 × ATR; jedan trade po
+tržištu istovremeno. Isti kod motora (`engine`).
+- **Tržišta (14, nijedno nije korišteno za izbor pravila)**: FRED dnevna zatvaranja: EUR, GBP, JPY, CAD, CHF, AUD, NZD,
+  NOK, SEK prema USD (DEX*), WTI i Brent nafta, prirodni plin (Henry Hub), Nasdaq Composite, Nikkei 225. Cijela
+  dostupna povijest svake serije (od 1971. do 1999., ovisno o seriji, do 11/2026). Kamate (DGS*, DTB3) se ne koriste
+  (prinosi, ne cijene); BTC i ETH se ne broje (na njima je pravilo nađeno).
+- **Ograničenje podataka**: samo zatvaranja → svijeća je O = H = L = C, ATR = prosjek |ΔC|, a stop se provjerava samo
+  na zatvaranju (malo optimistično za stop; zato su troškovi namjerno visoki). Simulacija na log-cijenama.
+- **Troškovi po tradeu (krug, proporcionalno)**: valute 0,04 %, indeksi 0,09 %, nafta i plin 0,20 %.
+- **Kriterij (ne mijenja se)**: spojeno svih 14: **n ≥ 100, Ø R > 0, jednostrani p < 0,05**, **i** spojeno od 2012-01-01
+  (nakon objave rada o vremenskom momentumu) Ø R > 0. PF > 2 ili win > 70 % = sumnja na grešku. Informativno: po
+  tržištu, po desetljeću, i isto na slučajnom hodu (ista volatilnost, bez trenda → očekivano ≤ 0).
+- Kod: `python -m lab.trend_d` (i `--dataset rw`).
