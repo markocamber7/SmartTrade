@@ -764,3 +764,25 @@ u killzoni mora biti **ulaz**. Sve ostalo je **identično krugu 29** (isti kod, 
 - **Kriterij, podaci, troškovi, kontrole i slučajni hod**: isto kao krug 29 (70/30 po tržištu, OOS n ≥ 30, Ø R > 0,
   p < 0,05; PF > 2 ili win > 70 % = sumnja na grešku). Napomena: krug 30 je drugi pokušaj na istim podacima; i prolaz
   bi se morao potvrditi forward testom prije bilo kakve tvrdnje.
+
+## Krug 30 — ishod: **ne prolazi; premalo tradeova**
+| Tržište | In-sample n / Ø R | OOS n | OOS Ø R | p |
+|---|---|---|---|---|
+| EURUSD | 31 / −0,66 | 14 | +1,97 | 0,19 |
+| GBPUSD | 22 / +0,53 | 12 | −0,32 | 0,73 |
+| US500 | 10 / −0,78 | 6 | +0,14 | 0,43 |
+| US100 | 9 / +0,75 | 5 | −1,02 | 1,0 |
+| FX spojeno | | 26 | +0,91 | 0,23 |
+Ukupno 124 tradea u 4 godine na 4 tržišta; nijedan OOS red nema n ≥ 30. Slučajni hod s istim pravilima: FX OOS Ø R +0,57
+(n 79, p 0,10) — isti red veličine, dakle bez dokaza. Kriteriji se ne mijenjaju.
+
+## Krug 31 — Markova v4 + killzone na ≥ 400 tradeova (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži test na najmanje 400 tradeova. Pravila su **točno krug 30** (killzone London 08–11, NY 13–16
+Zagreb; sve ostalo krug 29), bez ikakve promjene. Povećava se samo uzorak:
+- **Tržišta**: EURUSD, GBPUSD, US500, US100 (HistData 2022–2025) + **BTCUSDT ↔ ETHUSDT** (Binance M5, 2019-09 –
+  2026-11, troškovi 0,18 % po krugu; SMT jedan s drugim). Više nema besplatnih podataka u repou.
+- **Primarni kriterij (spojeno svih 6 tržišta)**: 70/30 kronološki po tržištu; spojeni OOS **n ≥ 30, Ø R > 0, p < 0,05**,
+  i spojeni in-sample Ø R > 0. Uz to po tržištu (informativno) i kontrole kruga 26 te slučajni hod.
+- **Ako ukupno bude < 400 tradeova**, to se piše kao rezultat; tada se (unaprijed određeno, kao drugi red, ne kao
+  zamjena) prikazuju i pravila kruga 29 (cijeli dan) na istih 6 tržišta s istim kriterijem.
+- Kod: `python -m lab.marko_v4 --round 31` (i `--dataset rw`).
