@@ -171,14 +171,43 @@ export default function Overview() {
         lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
         now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
       />
-      <Panel title="Jezgra" style={{ marginBottom: 16 }} sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
-        <div style={{ padding: "4px 8px 8px" }} data-testid="core">
-          <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
-        </div>
-        <div className="dim small" style={{ padding: "0 16px 12px" }}>
-          Točkice teku samo po linijama koje danas imaju stvarne događaje. Brojke su iz baze; izvori bez ključa pišu „nema ključa“.
-        </div>
-      </Panel>
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 2.6fr) minmax(280px, 1fr)", marginBottom: 16, alignItems: "stretch" }} data-testid="core-row">
+        <Panel title="Jezgra" sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
+          <div style={{ padding: "4px 8px 8px" }} data-testid="core">
+            <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
+          </div>
+          <div className="dim small" style={{ padding: "0 16px 12px" }}>
+            Točkice teku samo po linijama koje danas imaju stvarne događaje. Brojke su iz baze; izvori bez ključa pišu „nema ključa“.
+          </div>
+        </Panel>
+          <Panel title="Aktivni signal" sub={sym} right={<DemoTag show={!!live?.is_demo} />}>
+            {sig ? (
+              <>
+                <div className="row between">
+                  <span style={{ fontSize: 18 }}>{sig.symbol} <span className={sig.direction === "long" ? "up" : "down"}>{sig.direction.toUpperCase()}</span></span>
+                  <Unverified />
+                </div>
+                <div className="kv" style={{ marginTop: 10 }}>
+                  <span className="k">Faza</span><span className="v">{PHASE[sig.phase] ?? sig.phase}</span>
+                  <span className="k">Ulaz / stop</span><span className="v">{fmtPrice(sig.entry)} / {fmtPrice(sig.stop)}</span>
+                  <span className="k">Cilj</span><span className="v">{fmtPrice(sig.target)}</span>
+                  <span className="k">Vrijeme</span><span className="v">{hhmm(sig.created_at)}</span>
+                </div>
+              </>
+            ) : (
+              <div className="muted" style={{ marginBottom: 8 }}>
+                Nema aktivnog signala. Faza strategije za {sym}: <span className="mono">{PHASE[live?.phase ?? ""] ?? "čeka zonu"}</span>.
+              </div>
+            )}
+            <div style={{ marginTop: 12, border: "1px solid var(--border)", borderRadius: 4, padding: 6 }}>
+              <MiniCandles c={(live?.candles ?? []).slice(-60).map((x) => ({ o: x.open, h: x.high, l: x.low, c: x.close }))} w={300} h={120} />
+            </div>
+            <div className="row between" style={{ marginTop: 10 }}>
+              <span className="dim small mono">M5 · zadnjih 5 h</span>
+              <Link className="btn" to={`/chart?s=${sym}&tf=M5`}>Otvori chart</Link>
+            </div>
+          </Panel>
+      </div>
       <FirstSteps />
       <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
         <div className="kpis">
@@ -219,34 +248,7 @@ export default function Overview() {
         <DisciplinePanel />
       </div>
 
-      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>
-        <Panel title="Aktivni signal" sub={sym} right={<DemoTag show={!!live?.is_demo} />}>
-          {sig ? (
-            <>
-              <div className="row between">
-                <span style={{ fontSize: 18 }}>{sig.symbol} <span className={sig.direction === "long" ? "up" : "down"}>{sig.direction.toUpperCase()}</span></span>
-                <Unverified />
-              </div>
-              <div className="kv" style={{ marginTop: 10 }}>
-                <span className="k">Faza</span><span className="v">{PHASE[sig.phase] ?? sig.phase}</span>
-                <span className="k">Ulaz / stop</span><span className="v">{fmtPrice(sig.entry)} / {fmtPrice(sig.stop)}</span>
-                <span className="k">Cilj</span><span className="v">{fmtPrice(sig.target)}</span>
-                <span className="k">Vrijeme</span><span className="v">{hhmm(sig.created_at)}</span>
-              </div>
-            </>
-          ) : (
-            <div className="muted" style={{ marginBottom: 8 }}>
-              Nema aktivnog signala. Faza strategije za {sym}: <span className="mono">{PHASE[live?.phase ?? ""] ?? "čeka zonu"}</span>.
-            </div>
-          )}
-          <div style={{ marginTop: 12, border: "1px solid var(--border)", borderRadius: 4, padding: 6 }}>
-            <MiniCandles c={(live?.candles ?? []).slice(-60).map((x) => ({ o: x.open, h: x.high, l: x.low, c: x.close }))} w={300} h={120} />
-          </div>
-          <div className="row between" style={{ marginTop: 10 }}>
-            <span className="dim small mono">M5 · zadnjih 5 h</span>
-            <Link className="btn" to={`/chart?s=${sym}&tf=M5`}>Otvori chart</Link>
-          </div>
-        </Panel>
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr)", marginTop: 16 }}>
         <Panel title="Kontekst tržišta" sub="smjer prema najbližoj likvidnosti po timeframeu + fundamentalni rezultat">
           <table className="t">
             <thead>
