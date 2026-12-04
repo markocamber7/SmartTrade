@@ -31,6 +31,11 @@ YEARS = (2022, 2023, 2024, 2025)
 MATCH_WINDOW_S = 2 * 3600
 
 FAMILIES: dict[str, dict[str, Any]] = {
+    "marko_v4": {
+        "name": "Markova v4 (H4 FVG → ERL, CISD + SMT na M15 / M30 / M5)",
+        "params": {"tf": ["M5"], "izlaz": ["ERL"]},
+        "search": [],
+    },
     "ict_marko_v31": {
         "name": "Markova ICT (W/D/H4/H1 FVG → sweep → CISD)",
         "params": {
@@ -150,6 +155,7 @@ FAMILIES: dict[str, dict[str, Any]] = {
     },
 }
 EXIT_MAP = {
+    "ERL": {"exit": "htf_liq"},
     "prvi liquidity": {"exit": "htf_liq", "tp": "first"},
     "RR 1:2": {"exit": "rr2", "tp": "fixed"},
     "RR 1:3": {"exit": "rr3", "tp": "fixed"},
@@ -161,7 +167,7 @@ EXIT_MAP = {
     "prateći stop": {"exit": "trail"},
     "sredina": {"exit": "mid"},
 }
-INTRADAY_ONLY = {"ict_marko_v31", "orb2", "quarterly", "ict2022", "judas", "crt_cisd"}
+INTRADAY_ONLY = {"marko_v4", "ict_marko_v31", "orb2", "quarterly", "ict2022", "judas", "crt_cisd"}
 
 
 def to_config(family: str, params: dict):
@@ -229,6 +235,7 @@ def run_backtest(family: str, params: dict, years: tuple[int, ...]) -> dict:
                     "target": t.signal.target,
                     "r": round(t.r, 3),
                     "exit_reason": t.exit_reason,
+                    **setup_meta(b, t.signal),
                 }
             )
         for y in years:
@@ -254,6 +261,24 @@ def run_backtest(family: str, params: dict, years: tuple[int, ...]) -> dict:
         "trades": trades_out[-400:],
         "validated": False,
         "note": "In-sample backtest na odabranim godinama, s troškovima (spread + slippage). NEPOTVRĐENO.",
+    }
+
+
+def setup_meta(b, sig) -> dict:
+    """What the strategy saw (for drawing the setup on the chart): H4 FVG zone, ERL, CISD timeframe, touch time."""
+    m = sig.meta or {}
+    z = m.get("zone")
+    if not z or "erl" not in m:
+        return {}
+    ph = m.get("phases") or {}
+    touch = ph.get("zone_touched")
+    return {
+        "zone": [float(z[2]), float(z[3])],
+        "erl": float(m["erl"]),
+        "cisd": float(m["cisd"]),
+        "cisd_tf": m.get("cisd_tf"),
+        "touch_time": int(b.t[touch]) if touch is not None else None,
+        "cisd_time": int(b.ct[sig.i]),
     }
 
 

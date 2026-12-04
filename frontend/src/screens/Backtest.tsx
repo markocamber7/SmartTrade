@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
 import { Replay, type Challenge, type MarketInfo } from "../components/Replay";
 import { CandleChart, type Marker, type PriceLevel } from "../components/CandleChart";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { api, del, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
 
@@ -12,7 +13,11 @@ interface Families { families: Record<string, { name: string; params: Record<str
 interface Cell { n: number; win: number | null; mean_r: number | null; sum_r?: number; pf?: number | null; max_dd_r?: number | null }
 interface BT {
   family: string; name: string; params: Params; years: number[]; pooled: Cell & { p?: number | null }; cells: Record<string, Cell>; equity: number[];
-  trades_per_week: number; trades?: { symbol: string; direction: string; time: number; entry: number; stop: number; target: number | null; r: number; exit_reason: string }[]; note: string;
+  trades_per_week: number; trades?: BtTrade[]; note: string;
+}
+interface BtTrade {
+  symbol: string; direction: string; time: number; entry: number; stop: number; target: number | null; r: number; exit_reason: string;
+  zone?: [number, number]; erl?: number; cisd?: number; cisd_tf?: string; touch_time?: number | null; cisd_time?: number; exit_time?: number;
 }
 interface Job<T> { status: string; progress?: number; message?: string; result?: T; error?: string }
 interface Manual { id: number; symbol: string; timeframe: string; direction: string; time: number; entry: number; stop: number; target: number | null; note: string | null; outcome: { status?: string; r?: number | null } }
@@ -75,6 +80,40 @@ function CompareChart({ t }: { t: Trade }) {
       <CandleChart candles={candles} markers={markers} levels={levels} height={260} />
       <div className="dim small" style={{ marginTop: 4 }}>
         Žuto: tvoj trade. Plavo: najbliži signal odabranih postavki{t.nearest ? ` (${t.nearest.dt_h > 0 ? "+" : ""}${t.nearest.dt_h} h, ${t.nearest.direction === t.direction ? "isti smjer" : "suprotan smjer"}, TF ${t.nearest.tf})` : " — nema signala unutar ±5 dana"}. Izvor: {data?.source}.
+      </div>
+    </div>
+  );
+}
+
+/** One strategy trade on real M15 candles: H4 FVG, ERL (target), CISD entry, stop, touch and CISD moments. */
+function SetupChart({ t }: { t: BtTrade }) {
+  const around = t.touch_time ?? t.time;
+  const { data, isLoading } = useQuery({
+    queryKey: ["setup-chart", t.symbol, around],
+    queryFn: () => api<{ status: string; source: string; candles: { time: number; open: number; high: number; low: number; close: number }[] }>(`/api/strategies/chart/${t.symbol}?tf=M15&around=${around}`),
+    staleTime: 600_000,
+  });
+  const candles = data?.candles ?? [];
+  if (isLoading) return <div className="nodata">Učitavam svijeće…</div>;
+  if (!candles.length) return <div className="nodata">nema podataka ({data?.source ?? "izvor"})</div>;
+  const snap = (ts: number) => candles.reduce((b, c) => (Math.abs(c.time - ts) < Math.abs(b - ts) ? c.time : b), candles[0].time);
+  const long = t.direction === "long";
+  const markers: Marker[] = [
+    ...(t.touch_time ? [{ time: snap(t.touch_time), position: (long ? "belowBar" : "aboveBar") as Marker["position"], color: "#4F8FD6", shape: "circle" as Marker["shape"], text: "dodir FVG" }] : []),
+    { time: snap(t.cisd_time ?? t.time), position: long ? "belowBar" : "aboveBar", color: "#F5C451", shape: long ? "arrowUp" : "arrowDown", text: `CISD ${t.cisd_tf ?? ""}` },
+    ...(t.exit_time ? [{ time: snap(t.exit_time), position: "aboveBar" as Marker["position"], color: t.r >= 0 ? "#34D399" : "#FB7185", shape: "circle" as Marker["shape"], text: `${t.r >= 0 ? "+" : ""}${t.r.toFixed(2)} R` }] : []),
+  ];
+  const levels: PriceLevel[] = [
+    ...(t.zone ? [{ price: t.zone[1], color: "#4F8FD6", title: "H4 FVG", dashed: true }, { price: t.zone[0], color: "#4F8FD6", title: "H4 FVG", dashed: true }] : []),
+    ...(t.erl != null ? [{ price: t.erl, color: "#34D399", title: "ERL (TP)" }] : t.target != null ? [{ price: t.target, color: "#34D399", title: "TP" }] : []),
+    { price: t.cisd ?? t.entry, color: "#F5C451", title: "ulaz (CISD)" },
+    { price: t.stop, color: "#FB7185", title: "SL", dashed: true },
+  ];
+  return (
+    <div data-testid="setup-chart">
+      <CandleChart candles={candles} markers={markers} levels={levels} height={300} />
+      <div className="dim small" style={{ marginTop: 4 }}>
+        M15 svijeće. Plavo: H4 FVG (IRL) i prvi dodir. Žuto: CISD ({t.cisd_tf ?? "—"}) i limit ulaz. Zeleno: ERL = cilj. Crveno: SL. Izvor: {data?.source}. Provjeri: bi li ti ovdje ušao?
       </div>
     </div>
   );
@@ -148,7 +187,9 @@ function Results({ r, onActivate }: { r: BT; onActivate?: () => void }) {
 
 function StrategyBacktest({ fams }: { fams: Families }) {
   const qc = useQueryClient();
-  const [family, setFamily] = useState("ict_marko_v31");
+  const [pick, setFamily] = useState("marko_v4");
+  const [open, setOpen] = useState<number | null>(null);
+  const family = fams.families[pick] ? pick : Object.keys(fams.families)[0];
   const spec = fams.families[family];
   const [params, setParams] = useState<Params>({});
   const [years, setYears] = useState<number[]>([2022, 2023, 2024]);
@@ -192,13 +233,19 @@ function StrategyBacktest({ fams }: { fams: Families }) {
           <table className="t" style={{ marginTop: 12 }}>
             <thead><tr><th>Vrijeme</th><th>Par</th><th>Smjer</th><th className="n">Ulaz</th><th className="n">R</th><th>Izlaz</th><th /></tr></thead>
             <tbody>
-              {res.trades.slice(-20).reverse().map((t, i) => (
-                <tr key={i}>
-                  <td className="mono small">{new Date(t.time * 1000).toLocaleString("hr-HR")}</td><td>{t.symbol}</td>
-                  <td className={t.direction === "long" ? "up" : "down"}>{t.direction.toUpperCase()}</td><td className="n">{fmtPrice(t.entry)}</td>
-                  <td className={`n ${t.r >= 0 ? "up" : "down"}`}>{t.r.toFixed(2)}</td><td className="small">{t.exit_reason}</td>
-                  <td className="n"><Link className="btn" to={`/chart?s=${t.symbol}&tf=M15&src=histdata&t=${t.time}`}>Chart</Link></td>
-                </tr>
+              {res.trades.slice(-50).reverse().map((t, i) => (
+                <Fragment key={i}>
+                  <tr>
+                    <td className="mono small">{new Date(t.time * 1000).toLocaleString("hr-HR")}</td><td>{t.symbol}{t.cisd_tf ? <span className="dim small"> · CISD {t.cisd_tf}</span> : null}</td>
+                    <td className={t.direction === "long" ? "up" : "down"}>{t.direction.toUpperCase()}</td><td className="n">{fmtPrice(t.entry)}</td>
+                    <td className={`n ${t.r >= 0 ? "up" : "down"}`}>{t.r.toFixed(2)}</td><td className="small">{t.exit_reason}</td>
+                    <td className="n" style={{ whiteSpace: "nowrap" }}>
+                      {t.zone ? <button className={`btn ${open === i ? "on" : ""}`} data-testid="setup-toggle" onClick={() => setOpen(open === i ? null : i)}>Setup</button> : null}{" "}
+                      <Link className="btn" to={`/chart?s=${t.symbol}&tf=M15&src=histdata&t=${t.time}`}>Chart</Link>
+                    </td>
+                  </tr>
+                  {open === i ? <tr><td colSpan={7} style={{ whiteSpace: "normal" }}><SetupChart t={t} /></td></tr> : null}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -452,12 +499,12 @@ export default function Backtest() {
       {tab === "dry" && challenge ? (
         <>
           <div className="row wrap" style={{ gap: 8, marginBottom: 8 }}><span className="small muted">Igraš izazov „{challenge.title}“. Tradeovi dobivaju oznaku izazova.</span><button className="btn" onClick={() => setSp({})}>Izađi iz izazova</button></div>
-          <Replay key={challenge.id} challenge={challenge} onGenerate={() => { setAutoGen(true); setTab("analyse"); }} />
+          <ErrorBoundary key={challenge.id} name="replay" autoRetry><Replay challenge={challenge} onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /></ErrorBoundary>
           <Panel title="Ljestvica" sub={challenge.title}><Leaderboard id={challenge.id} /></Panel>
         </>
       ) : tab === "dry" && sp.get("izazov") ? <div className="nodata">Učitavam izazov…</div>
       : tab === "izazovi" ? <Challenges onPlay={(c) => { setSp({ izazov: c.id }); setTabState("dry"); }} />
-      : tab === "dry" ? <Replay key="free" onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
+      : tab === "dry" ? <ErrorBoundary key="free" name="replay" autoRetry><Replay onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /></ErrorBoundary> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
       <Disclaimer />
     </>
   );

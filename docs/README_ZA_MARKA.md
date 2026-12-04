@@ -425,3 +425,15 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Zajedničke strategije** (Markova intraday, Kripto dnevni trend, Trend 12 mjeseci): kvačicom uključiš ili isključiš njihove push signale. Postavka je spremljena po korisniku (alembic 0017).
 - **Moje strategije:** kvačica uključi ili pauzira strategiju (najviše 5 aktivnih), kao u Moje strategije.
 - Isključena strategija i dalje se računa i papirnato mjeri. Samo ti ne šalje push. Naloga nema.
+
+## Četrnaesta runda — tvoja strategija (Markova v4) i Backtesting chart
+- **Pravila (kako si ih opisao)**: bias = najnoviji H4 FVG, vrijedi samo od FVG-a (IRL) do prve vanjske likvidnosti
+  (ERL). Čeka se prvi dodir FVG-a, zatim u 3 h CISD + SMT na M15, pa M30, pa M5. Limit na CISD, SL iza ekstrema,
+  TP = ERL, bez break-evena, cijeli dan. SMT: EURUSD ↔ GBPUSD, US500 ↔ US100, BTC ↔ ETH.
+- **Backtest (krug 29, kriteriji zapisani prije)**: ne prolazi ni na jednom tržištu. Pogađa ~1 od 7 tradeova
+  (dobitni ~+3 R), a slučajni hod daje isti oblik. Detalji u `docs/EXPERIMENTS.md`.
+- **U aplikaciji**: Backtesting → Backtest pravila → „Markova v4“ → Pokreni. Uz svaki trade gumb **Setup** crta
+  H4 FVG, dodir, CISD, ulaz, SL i ERL na M15 svijećama, da provjeriš vidi li kod isto što i ti.
+- **Signali**: ako je spremiš u Moje strategije, šalje signale samo tebi (forward test, NEPOTVRĐENO). Nalozi zaključani.
+- **Backtesting replay**: loše svijeće se preskaču; ako chart ipak pukne, sam se ponovno pokrene i pokaže grešku.
+- Nakon `git pull` uvijek `docker compose up -d --build` (frontend se gradi u Dockeru).

@@ -1497,3 +1497,162 @@ def detect_tsmom(ctx: Context, p: dict) -> list[Setup]:
             Setup(i, d, "market", float(b.c[i]), float(b.c[i] - d * k * a[i]), phases={"trigger": i, "order_ready": i})
         )
     return out
+
+
+# ------------------------------------------------------- R29: Marko v4 (H4 IRL -> ERL bias, CISD + SMT on M15/M30/M5)
+V4_TFS = (("M15", 900), ("M30", 1800), ("M5", 300))  # priority on a tie (same M5 bar)
+V4_WINDOW_S = 3 * 3600
+V4_SMT_LOOKBACK = 20
+
+
+class _Agg:
+    """Higher-TF bars built from M5 (bucket = open time // seconds); ``last`` = M5 index that closes each bucket."""
+
+    def __init__(self, b: Bars, sec: int) -> None:
+        bid = b.t // sec
+        first = np.flatnonzero(np.r_[True, bid[1:] != bid[:-1]])
+        last = np.r_[first[1:] - 1, len(bid) - 1]
+        self.bid, self.first, self.last = bid[first], first, last
+        self.o = b.o[first]
+        self.c = b.c[last]
+        self.h = np.maximum.reduceat(b.h, first)
+        self.l = np.minimum.reduceat(b.l, first)  # noqa: E741
+        complete_last = len(bid) and b.ct[last[-1]] >= (self.bid[-1] + 1) * sec
+        self.last_ok = len(first) - 1 if complete_last else len(first) - 2  # the newest bucket may still be forming
+
+    def __len__(self) -> int:
+        return len(self.first)
+
+    def at(self, i: int) -> int:
+        """Bucket containing M5 bar i."""
+        return int(np.searchsorted(self.first, i, side="right")) - 1
+
+
+def _v4_aggs(ctx: Context) -> dict[str, _Agg]:
+    def build() -> dict[str, _Agg]:
+        b = ctx.bars["M5"]
+        return {name: _Agg(b, sec) for name, sec in V4_TFS}
+
+    return ctx.cached(("v4_aggs",), build)
+
+
+def v4_smt(a: _Agg, p: _Agg, s: int, k: int, d: int, lookback: int = V4_SMT_LOOKBACK) -> bool:
+    """SMT between the touch bucket s and the CISD bucket k: exactly one of the pair breaks the extreme of the
+    ``lookback`` buckets before the touch (lows for longs, highs for shorts)."""
+    if s < lookback:
+        return False
+    ps = int(np.searchsorted(p.bid, a.bid[s], side="left"))
+    pk = int(np.searchsorted(p.bid, a.bid[k], side="right")) - 1
+    if ps < lookback or pk < ps:
+        return False
+    if d > 0:
+        ours = a.l[s : k + 1].min() < a.l[s - lookback : s].min()
+        peer = p.l[ps : pk + 1].min() < p.l[ps - lookback : ps].min()
+    else:
+        ours = a.h[s : k + 1].max() > a.h[s - lookback : s].max()
+        peer = p.h[ps : pk + 1].max() > p.h[ps - lookback : ps].max()
+    return bool(ours != peer)
+
+
+def v4_fvg_events(ctx: Context) -> list[tuple[int, int, float, float, float | None]]:
+    """Every H4 FVG as (k, direction, bottom, top, ERL) - ERL = nearest unswept confirmed H4 swing in the direction,
+    known at the close of bar k (None = no external liquidity -> no bias)."""
+
+    def build():
+        hb = ctx.bars["H4"]
+        bull, bear = ctx.fvgs("H4")
+        tracker = LiquidityTracker(hb, ctx.swings("H4"), 120)
+        out = []
+        for kk in np.flatnonzero(bull | bear):
+            k = int(kk)
+            d = 1 if bull[k] else -1
+            erl = tracker.above(k + 1) if d > 0 else tracker.below(k + 1)
+            bot, top = (float(hb.h[k - 2]), float(hb.l[k])) if d > 0 else (float(hb.h[k]), float(hb.l[k - 2]))
+            out.append((k, d, bot, top, None if erl is None else float(erl)))
+        return out
+
+    return ctx.cached(("v4_events",), build)
+
+
+def detect_marko_v4(ctx: Context, p: dict) -> list[Setup]:
+    """Marko v4 (round 29, docs/EXPERIMENTS.md): newest H4 FVG = bias, valid only from the FVG (IRL) to the first
+    external liquidity (ERL). First touch of the FVG -> within 3 h a wick-CISD with SMT on M15, else M30, else M5
+    (first confirmed; tie -> M15 > M30 > M5) -> limit at the CISD level, SL beyond the extreme since the touch, TP = ERL
+    (R:R >= 1). One trade per FVG at most."""
+    if ctx.peer is None or "M5" not in ctx.peer.bars:
+        return []
+    b = ctx.bars["M5"]
+    if len(b) < 50:
+        return []
+    hb = ctx.bars["H4"]
+    hidx = ctx.hidx("M5", "H4")
+    aggs, paggs = _v4_aggs(ctx), _v4_aggs(ctx.peer)
+    events = v4_fvg_events(ctx)
+    act = np.searchsorted(hidx, [e[0] for e in events], side="left")  # first M5 bar that knows the FVG
+    out: list[Setup] = []
+    n = len(b)
+    for ei, (k, d, bot, top, erl) in enumerate(events):
+        a0 = int(act[ei])
+        end = int(act[ei + 1]) - 1 if ei + 1 < len(events) else n - 1  # a newer H4 FVG replaces this bias
+        if erl is None or a0 >= n or end < a0:
+            continue
+        seg = slice(a0, end + 1)
+        touch = (b.l[seg] <= top) if d > 0 else (b.h[seg] >= bot)
+        erl_hit = (b.h[seg] >= erl) if d > 0 else (b.l[seg] <= erl)
+        hs = hidx[seg]
+        hclose = hb.c[np.maximum(hs, 0)]
+        inval = (hs > k) & ((hclose < bot) if d > 0 else (hclose > top))
+        stop_bias = erl_hit | inval
+
+        def first(mask: np.ndarray) -> int:
+            nz = np.flatnonzero(mask)
+            return int(nz[0]) if len(nz) else -1
+
+        t_rel, s_rel = first(touch), first(stop_bias)
+        if t_rel < 0 or (0 <= s_rel <= t_rel):
+            continue  # never touched, or the bias ended (ERL taken / FVG invalidated) before the touch
+        ti = a0 + t_rel
+        w_end = int(np.searchsorted(b.ct, b.t[ti] + V4_WINDOW_S, side="right")) - 1
+        if s_rel > t_rel:
+            w_end = min(w_end, a0 + s_rel - 1)  # ERL taken or FVG invalidated: no entry after that
+        w_end = min(w_end, n - 1)
+        best = None
+        for name, _sec in V4_TFS:
+            a, pa = aggs[name], paggs[name]
+            s = a.at(ti)
+            last = min(a.at(w_end), a.last_ok)
+            if a.last[last] > w_end:
+                last -= 1  # bucket not closed inside the window
+            start = s
+            while start <= last:
+                res = wick_cisd(a, start, d, window=last - start + 1, last=last)  # type: ignore[arg-type]
+                if res is None:
+                    break
+                kc, level, _ext = res
+                if v4_smt(a, pa, s, kc, d):
+                    known = int(a.last[kc])
+                    if best is None or known < best[0]:
+                        best = (known, name, float(level))
+                    break
+                start = kc + 1
+        if best is None:
+            continue
+        known, name, level = best
+        ext = float(b.l[ti : known + 1].min()) if d > 0 else float(b.h[ti : known + 1].max())
+        risk = (level - ext) * d
+        if risk <= 0 or risk < 2.0 * ctx.cost.round_trip or (erl - level) * d < risk:
+            continue
+        out.append(
+            Setup(
+                known,
+                d,
+                "limit",
+                level,
+                ext,
+                target_hint=erl,
+                phases={"zone_touched": ti, "order_ready": known},
+                meta={"zone": ("H4", k, bot, top), "erl": erl, "cisd": level, "cisd_tf": name, "min_rr": 1.0},
+            )
+        )
+    out.sort(key=lambda s: s.i)
+    return out

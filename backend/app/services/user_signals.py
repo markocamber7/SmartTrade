@@ -113,6 +113,26 @@ def _fresh_s(tf: str) -> int:
     return max(3600, 2 * H.TF_SECONDS.get(tf, 300))
 
 
+PEERS = {  # SMT pairs (round 29): the strategy compares each symbol with its pair
+    "EURUSD": "GBPUSD",
+    "GBPUSD": "EURUSD",
+    "US500": "US100",
+    "US100": "US500",
+    "BTCUSDT": "ETHUSDT",
+    "ETHUSDT": "BTCUSDT",
+}
+NEEDS_PEER = {"marko_v4"}
+
+
+def _cached_context(db: Session, symbol: str, ctx_cache: dict) -> tuple[Any, str, bool]:
+    if symbol not in ctx_cache:
+        try:
+            ctx_cache[symbol] = live_context(db, symbol)
+        except Exception as exc:  # noqa: BLE001 - a source outage must not stop the other strategies
+            ctx_cache[symbol] = (None, f"greška izvora: {str(exc)[:80]}", False)
+    return ctx_cache[symbol]
+
+
 def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> dict:
     from engine.simulator import simulate
     from engine.strategies.registry import StrategyConfig, generate_signals
@@ -121,15 +141,17 @@ def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> 
     since = int(st.activated_at.timestamp()) if st.activated_at else int(time.time())
     out: dict = {}
     for symbol in st.symbols or []:
-        if symbol not in ctx_cache:
-            try:
-                ctx_cache[symbol] = live_context(db, symbol)
-            except Exception as exc:  # noqa: BLE001 - a source outage must not stop the other strategies
-                ctx_cache[symbol] = (None, f"greška izvora: {str(exc)[:80]}", False)
-        ctx, src, is_demo = ctx_cache[symbol]
+        ctx, src, is_demo = _cached_context(db, symbol, ctx_cache)
         if ctx is None or is_demo:
             out[symbol] = "nema podataka (DEMO izvor se ne koristi za signale)" if is_demo else src
             continue
+        if st.family in NEEDS_PEER and ctx.peer is None:
+            pair = PEERS.get(symbol)
+            pctx, psrc, pdemo = _cached_context(db, pair, ctx_cache) if pair else (None, "nema para za SMT", False)
+            if pctx is None or pdemo:
+                out[symbol] = f"nema podataka za SMT par {pair or ''}: {psrc}".strip()
+                continue
+            ctx.peer = pctx
         if cfg.entry_tf not in ctx.bars:
             out[symbol] = f"nema {cfg.entry_tf} svijeća"
             continue

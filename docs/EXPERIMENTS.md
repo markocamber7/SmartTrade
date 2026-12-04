@@ -734,3 +734,20 @@ napisane su prije prvog pokretanja koda i ne mijenjaju se nakon rezultata (promj
 - **Ishod**: i ako prođe, ostaje **NEPOTVRĐENO** dok forward test (n ≥ 30, Ø R > 0, p < 0,05) ne prođe. Samo signali;
   faza 4 (nalozi) zaključana bez izričitog odobrenja.
 - Kod: `engine/strategies/families.py` `detect_marko_v4`, `backend/lab/marko_v4.py`.
+
+## Krug 29 — ishod: **ne prolazi ni na jednom tržištu**
+Isti dan, kod pokrenut jednom (`python -m lab.marko_v4`, pa `--dataset rw`). HistData 2022–2025, 70/30 po tržištu.
+| Tržište | In-sample n / Ø R | OOS n | OOS Ø R | p | Win | PF | Prolaz |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 89 / −0,33 | 43 | +0,50 | 0,26 | 19 % | 1,59 | ne |
+| GBPUSD | 78 / −0,21 | 32 | −0,43 | 0,91 | 13 % | 0,53 | ne |
+| US500 | 34 / −0,47 | 17 | −0,62 | 0,98 | 12 % | 0,32 | ne (n < 30) |
+| US100 | 50 / −0,32 | 22 | −0,60 | 0,97 | 9 % | 0,35 | ne (n < 30) |
+| FX spojeno | | 75 | +0,11 | 0,41 | 16 % | 1,12 | ne |
+| Indeksi spojeno | | 39 | −0,61 | 0,996 | 10 % | 0,34 | ne |
+Ukupno 365 tradeova u 4 godine (≈ 1,8 tjedno na 4 tržišta); izlazi: 314 SL, 48 TP, 3 istek. Dobitni trade u medijanu
+≈ +3,3 R, ali pogađa samo ~1 od 7. Kontrole (EURUSD OOS): suprotni smjer p = 0,38, nasumično vrijeme p = 0,03 → ne
+„bolje od slučaja“ (traže se obje). **Slučajni hod** s istom volatilnošću daje isti oblik (win 13–18 %, FX OOS Ø R +0,37,
+p = 0,12), dakle ni pozitivni EURUSD OOS nije iznad šuma. Kriteriji se ne mijenjaju. Strategija je u aplikaciji
+(Backtesting → „Markova v4“) da korisnik na chartu provjeri vidi li kod iste setupove kao on; svaka izmjena pravila
+(npr. drugačiji SL ili CISD samo na M15) = novi krug s novom predregistracijom.

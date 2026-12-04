@@ -54,7 +54,16 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     mutationFn: (b: Record<string, unknown>) => post("/api/backtest/manual", b),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["bt-manual"] }),
   });
-  const all = useMemo(() => data?.candles ?? [], [data]);
+  // only clean candles reach the chart: finite OHLC, ascending unique times (a bad bar must not kill the replay)
+  const all = useMemo(() => {
+    const out: ChartData["candles"] = [];
+    for (const c of data?.candles ?? []) {
+      if (![c.time, c.open, c.high, c.low, c.close].every(Number.isFinite)) continue;
+      if (out.length && c.time <= out[out.length - 1].time) continue;
+      out.push({ ...c, high: Math.max(c.high, c.open, c.close, c.low), low: Math.min(c.low, c.open, c.close, c.high) });
+    }
+    return out;
+  }, [data]);
 
   // start position: the anchor candle (history before it is visible, the future after it hidden)
   useEffect(() => {
@@ -116,7 +125,12 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
   useEffect(() => {
     const s = seriesRef.current;
     if (!s) return;
-    s.setData(visible.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+    try {
+      s.setData(visible.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+    } catch (e) {
+      setMsg(`Chart se nije mogao nacrtati: ${(e as Error).message}`);
+      return;
+    }
     lines.current.forEach((l) => s.removePriceLine(l));
     lines.current = [];
     if (active) {
@@ -132,7 +146,7 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     }
     if (active) marks.push({ time: active.time as UTCTimestamp, position: active.dir > 0 ? "belowBar" : "aboveBar", color: "#E9ECEF", shape: active.dir > 0 ? "arrowUp" : "arrowDown", text: "otvoren" });
     marks.sort((a, b) => (a.time as number) - (b.time as number));
-    s.setMarkers(marks);
+    try { s.setMarkers(marks); } catch { /* a marker outside the loaded window is not worth a crash */ }
   }, [visible, active, saved, symbol, last]);
 
   useEffect(() => {

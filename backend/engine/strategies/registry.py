@@ -220,6 +220,16 @@ FAMILIES: dict[str, FamilySpec] = {
         description="Markova v3.1: v3 + njegov CISD (sweep prethodne svijeće fitiljem, zatvaranje tijelom iza nje), "
         "TP prvi liquidity",
     ),
+    "marko_v4": FamilySpec(
+        "marko_v4",
+        F.detect_marko_v4,
+        lambda p: "M5",
+        lambda p: False,
+        hold_days=5.0,
+        expiry_bars=12,
+        description="Markova v4: najnoviji H4 FVG = bias samo do prve vanjske likvidnosti (IRL → ERL); "
+        "prvi dodir FVG-a → CISD + SMT na M15, M30 ili M5 u 3 h; limit na CISD, SL iza ekstrema, TP = ERL",
+    ),
     "quarterly": FamilySpec(
         "quarterly",
         F.detect_quarterly,
