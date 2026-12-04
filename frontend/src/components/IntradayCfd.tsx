@@ -33,7 +33,7 @@ export function IntradayCfd() {
           </table>
           {d.markets.some((m) => !m.ready) ? (
             <div className="summary info" style={{ marginTop: 10, display: "block" }}>
-              Za test trebaju besplatne HistData M1 datoteke (histdata.com → ASCII → 1 Minute Bar Quotes, godine 2022, 2023 i 2024), stavljene u <span className="mono">data/histdata</span>:{" "}
+              Za test trebaju besplatne HistData M1 datoteke (histdata.com → ASCII ili MetaTrader → 1 Minute Bar Quotes, godine 2022, 2023 i 2024), stavljene u <span className="mono">data/histdata</span>:{" "}
               <span className="mono small">{d.markets.flatMap((m) => m.files).slice(0, 4).join(", ")}{d.markets.flatMap((m) => m.files).length > 4 ? " …" : ""}</span>
             </div>
           ) : null}

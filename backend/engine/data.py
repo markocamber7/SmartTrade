@@ -45,15 +45,44 @@ def histdata_dir() -> Path:
 def available_years(symbol: str) -> list[int]:
     d = histdata_dir()
     out = []
-    for p in d.glob(f"HISTDATA_COM_ASCII_{_hd(symbol)}_M1*.zip"):
-        tail = p.stem.split("_M1")[-1]
-        if tail.isdigit() and len(tail) == 4:
-            out.append(int(tail))
-    return sorted(out)
+    for fmt in ("ASCII", "MT"):  # HistData "Generic ASCII" or "MetaTrader" download, both fixed EST
+        for p in d.glob(f"HISTDATA_COM_{fmt}_{_hd(symbol)}_M1*.zip"):
+            tail = p.stem.split("_M1")[-1]
+            if tail.isdigit() and len(tail) == 4:
+                out.append(int(tail))
+    return sorted(set(out))
+
+
+def _zip_for(symbol: str, year: int) -> Path:
+    d = histdata_dir()
+    for fmt in ("ASCII", "MT"):
+        p = d / f"HISTDATA_COM_{fmt}_{_hd(symbol)}_M1{year}.zip"
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"HistData {symbol} {year} not found")
+
+
+def parse_histdata_mt(raw: bytes | str) -> pd.DataFrame:
+    """HistData MetaTrader M1: ``YYYY.MM.DD,HH:MM,open,high,low,close,volume``, same fixed EST as the ASCII files."""
+    buf = io.StringIO(raw.decode() if isinstance(raw, bytes) else raw)
+    df = pd.read_csv(
+        buf,
+        sep=",",
+        header=None,
+        names=["d", "t", "open", "high", "low", "close", "volume"],
+        dtype={"d": str, "t": str},
+    )
+    est = pd.to_datetime(df["d"] + " " + df["t"], format="%Y.%m.%d %H:%M")
+    df.index = (est + pd.Timedelta(hours=5)).dt.tz_localize("UTC")
+    df.index.name = "ts"
+    return df[["open", "high", "low", "close"]].astype(float)
 
 
 def parse_histdata_csv(raw: bytes | str) -> pd.DataFrame:
     """Parse one HistData M1 CSV into a UTC-indexed OHLC frame."""
+    head = (raw[:40].decode() if isinstance(raw, bytes) else raw[:40]).lstrip()
+    if ";" not in head.split("\n")[0]:
+        return parse_histdata_mt(raw)
     buf = io.StringIO(raw.decode() if isinstance(raw, bytes) else raw)
     df = pd.read_csv(
         buf, sep=";", header=None, names=["dt", "open", "high", "low", "close", "volume"], dtype={"dt": str}
@@ -72,7 +101,7 @@ def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True)
         if use_cache and cache.exists():
             frames.append(pd.read_pickle(cache))
             continue
-        zpath = histdata_dir() / f"HISTDATA_COM_ASCII_{_hd(symbol)}_M1{y}.zip"
+        zpath = _zip_for(symbol, y)
         with zipfile.ZipFile(zpath) as z:
             name = next(n for n in z.namelist() if n.endswith(".csv"))
             df = parse_histdata_csv(z.read(name))

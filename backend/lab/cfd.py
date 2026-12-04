@@ -133,7 +133,7 @@ def evaluate(results: dict[str, dict[str, dict[str, list[float]]]], cfgs: list[S
     return {"n_rows": len(rows), "n_pass": sum(r["passes"] for r in rows), "per_market": per_market, "top": rows[:20]}
 
 
-def search(dataset: str = "real", cfgs: list[StrategyConfig] | None = None) -> dict[str, Any]:
+def search(dataset: str = "real", cfgs: list[StrategyConfig] | None = None, workers: int = 1) -> dict[str, Any]:
     cfgs = cfgs or CONFIGS
     ready = [r["symbol"] for r in status()["markets"] if r["ready"]]
     if not ready:
@@ -143,7 +143,16 @@ def search(dataset: str = "real", cfgs: list[StrategyConfig] | None = None) -> d
             "message": "nema podataka: dodaj HistData M1 datoteke (python -m lab.cfd status)",
         }
     ctxs = {s: build(s, dataset) for s in ready}
-    ev = evaluate(run(ctxs, cfgs), cfgs)
+    if workers > 1:
+        from lab.run import run_configs  # same simulator, process pool
+
+        results = run_configs(ctxs, cfgs, workers)
+        for per_sym in results.values():
+            if any("test" in per for per in per_sym.values()):
+                raise splits.VaultError("test-period trades leaked into the search")
+    else:
+        results = run(ctxs, cfgs)
+    ev = evaluate(results, cfgs)
     out = {"dataset": dataset, "markets": ready, "n_configs": len(cfgs), **ev}
     name = "cfd_round27.json" if dataset == "real" else f"cfd_round27_{dataset}.json"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -155,12 +164,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["status", "search"])
     ap.add_argument("--dataset", default="real", choices=["real", "rw"])
+    ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     if a.cmd == "status":
         for r in status()["markets"]:
             print(f"{r['symbol']:7s} {'spremno' if r['ready'] else 'nedostaje: ' + ', '.join(r['files'])}")
         return
-    out = search(a.dataset)
+    out = search(a.dataset, workers=a.workers)
     print(json.dumps({k: v for k, v in out.items() if k != "top"}, indent=1, default=float))
 
 

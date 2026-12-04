@@ -51,3 +51,14 @@ def test_run_on_synthetic_minutes_keeps_test_year_out():
     out = cfd.run({"US500": Context(bars, cost_for("US500"))}, cfd.CONFIGS[:4])
     assert set(out) == {c.id for c in cfd.CONFIGS[:4]}
     assert all(set(per) <= {"train"} for r in out.values() for per in r.values())
+
+
+def test_metatrader_histdata_files_are_read_like_ascii(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "HISTDATA_DIRS", [tmp_path])
+    monkeypatch.setattr(D, "CACHE_DIR", tmp_path / "cache")
+    with zipfile.ZipFile(tmp_path / "HISTDATA_COM_MT_XAUUSD_M12024.zip", "w") as z:
+        z.writestr("DAT_MT_XAUUSD_M1_2024.csv", "2024.01.02,18:00,2062.5,2064.5,2062.4,2064.2,0\n")
+        z.writestr("DAT_MT_XAUUSD_M1_2024.txt", "notes")
+    assert D.available_years("XAUUSD") == [2024]
+    m1 = D.load_m1("XAUUSD", [2024], use_cache=False)
+    assert str(m1.index[0]) == "2024-01-02 23:00:00+00:00" and m1.close.iloc[0] == 2064.2  # 18:00 EST = 23:00 UTC
