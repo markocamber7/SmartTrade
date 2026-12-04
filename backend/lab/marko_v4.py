@@ -130,7 +130,7 @@ def run(dataset: str = "real", rnd: int = 29, variant: str = "kz") -> dict[str, 
             ],
         }
     groups = {}
-    gs = dict(GROUPS)
+    gs: dict[str, tuple[str, ...]] = dict(GROUPS)
     if rnd == 31:
         gs["Kripto (BTC + ETH)"] = ("BTCUSDT", "ETHUSDT")
         gs["Sve (6 tržišta)"] = tuple(per)
