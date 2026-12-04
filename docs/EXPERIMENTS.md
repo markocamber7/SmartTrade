@@ -846,3 +846,16 @@ tržištu istovremeno. Isti kod motora (`engine`).
   (nakon objave rada o vremenskom momentumu) Ø R > 0. PF > 2 ili win > 70 % = sumnja na grešku. Informativno: po
   tržištu, po desetljeću, i isto na slučajnom hodu (ista volatilnost, bez trenda → očekivano ≤ 0).
 - Kod: `python -m lab.trend_d` (i `--dataset rw`).
+
+## Krug 33 — ishod: **ne prolazi (drugi uvjet: od 2012. Ø R < 0)**
+| | n | Win | Ø R | p (Ø R > 0) |
+|---|---|---|---|---|
+| Cijela povijest, 14 tržišta | 4522 | 32 % | **+0,11** | **0,005** |
+| Od 2012. | 1580 | 31 % | **−0,06** | 0,89 |
+| Slučajni hod (permutirani povrati), cijela povijest | 4883 | 32 % | −0,01 | 0,61 |
+Po desetljećima: 1970-e +0,58 R, 1980-e +0,40, 1990-e +0,17, 2000-e −0,01, 2010-e −0,06, 2020-e −0,10. Pravilo je
+na dugoj povijesti stvarno bolje od slučaja (slučajni hod ≈ 0), ali prednost je **nestala nakon ~2000.** — poznato
+slabljenje trend-followinga na valutama. Od 2012. u plusu samo Nasdaq (+0,49, n 81), Nikkei (+0,35, n 120), WTI (+0,25,
+n 100) i NZD (+0,22) — pojedinačno premalo i izabrano naknadno, dakle nije dokaz. Kriteriji se ne mijenjaju. Kripto
+dnevni trend ostaje jedini prolaz (njegov uzorak je 2018+, tj. „mlado“ tržište — moguće da i tamo prednost s
+vremenom oslabi; forward test to mjeri).
