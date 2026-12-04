@@ -859,3 +859,16 @@ slabljenje trend-followinga na valutama. Od 2012. u plusu samo Nasdaq (+0,49, n 
 n 100) i NZD (+0,22) — pojedinačno premalo i izabrano naknadno, dakle nije dokaz. Kriteriji se ne mijenjaju. Kripto
 dnevni trend ostaje jedini prolaz (njegov uzorak je 2018+, tj. „mlado“ tržište — moguće da i tamo prednost s
 vremenom oslabi; forward test to mjeri).
+
+## Krug 34 — slijepi test korisnika (predregistracija, 4. 12. 2026., PRIJE prvog tradea)
+Pitanje: ima li korisnik (Marko) prednost kad tradea „na oko“, neovisno o tome možemo li je prepisati u pravila.
+- **Postupak**: Backtesting → „Slijepi test“: aplikacija (server) izabere nasumično tržište s unutardnevnim podacima i
+  nasumični radni dan; datum je skriven (vidi se samo sat po Zagrebu), budućnost se otkriva svijeću po svijeću. Trade
+  se broji kao slijep samo ako nosi potpisanu oznaku te sesije (HMAC na serveru) i ulaz je unutar 4 dana od početka.
+- **R po tradeu**: izlaz koji odredi korisnik ili SL/TP, **minus trošak** (spread + slippage tržišta iz laboratorija,
+  podijeljeno s rizikom tradea; kripto 0,18 % cijene).
+- **Kriterij (ne mijenja se)**: nakon **≥ 50 zatvorenih slijepih tradeova**: Ø neto R > 0 i jednostrani t-test p < 0,05
+  → „prednost izmjerena“ (i dalje NEPOTVRĐENO dok se ne ponovi na idućih 50). Prije 50 piše „premalo“. Win > 70 % uz
+  PF > 2 se prijavljuje kao sumnja (npr. ponavljanje istog dana).
+- Tek **nakon** prolaza traže se zajednička obilježja dobitnih tradeova (oznake, sat, tržište) — za novi, zasebno
+  predregistrirani krug.
