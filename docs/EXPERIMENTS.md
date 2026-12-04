@@ -703,3 +703,34 @@ strukturu rasprave: **Bik**, **Medvjed**, **Risk manager**, **Sudac** — sve po
   Ø R > 0 uz jednostrani t-test p < 0,05 **i** Ø R veći od kontrole (Welch, p < 0,05). Prije toga piše „premalo“.
   PF > 2 ili pogodak > 70 % tretira se kao greška u mjerenju. Promjena bilo koje težine ili praga = novi krug, brojač od 0.
 - Do prolaza sve je **NEPOTVRĐENO**; nema izvršavanja naloga.
+
+## Krug 29 — Markova v4: H4 bias IRL → ERL, CISD + SMT na M15 / M30 / M5 (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik je opisao kako stvarno trguje. Jedna konfiguracija, **bez pretrage parametara**; sve odluke ispod
+napisane su prije prvog pokretanja koda i ne mijenjaju se nakon rezultata (promjena = novi krug, brojač od 0).
+- **Bias (H4)**: najnoviji H4 FVG (bilo kojeg smjera) na zatvorenim H4 svijećama određuje smjer (bullish → long,
+  bearish → short). Novi H4 FVG zamjenjuje stari.
+- **ERL**: prva vanjska likvidnost u smjeru biasa = najbliži nepokupljeni potvrđeni H4 swing (k = 3, najviše 120 H4 svijeća
+  unatrag) poznat na zatvaranju svijeće koja je stvorila FVG. Nema ERL-a → nema biasa.
+- **Bias vrijedi samo IRL → ERL**: od nastanka FVG-a dok cijena ne dotakne ERL, dok H4 svijeća ne zatvori tijelom kroz
+  drugu stranu FVG-a, ili dok ne nastane noviji H4 FVG.
+- **Dodir**: traži se samo **prvi** dodir FVG-a (M5 svijeća ulazi u zonu). Po jednom FVG-u najviše jedan trade.
+- **Ulaz**: od prvog dodira traži se Markov CISD (svijeća fitiljem pokupi prethodnu svijeću, tijelo ostane unutra; zatim
+  zatvaranje tijelom iza te prethodne svijeće) uz SMT, na M15, M30 i M5 (svijeće složene iz M5, samo zatvorene), u
+  prozoru od **3 sata od dodira**. Uzima se prvi CISD koji se potvrdi; ako se dva potvrde u istoj M5 svijeći, prednost
+  M15 > M30 > M5. Nakon dodira i 3 sata bez CISD-a + SMT-a: nema tradea.
+- **SMT**: na istom TF-u kao CISD, od dodira do CISD-a: jedan instrument probije ekstrem zadnjih 20 svijeća prije dodira,
+  a par ne (u bilo kojem redoslijedu). Parovi: EURUSD ↔ GBPUSD, US500 ↔ US100, BTCUSDT ↔ ETHUSDT. DXY (korisnik ga je
+  naveo kao alternativu za EURUSD) nema besplatnih M1 podataka u repou → u backtestu se ne koristi. XAUUSD: nema
+  podataka za srebro → nema SMT-a → ne trguje se.
+- **Nalog**: limit na CISD razini; SL iza ekstrema od dodira do CISD-a; TP = ERL. Nema tradea ako je R:R < 1 ili je
+  stop manji od 2 × trošak. Bez break-evena. Limit vrijedi 12 M5 svijeća (1 h), otkazuje se ako cilj dođe prije ulaza.
+  Najdulje držanje 5 dana. Cijeli dan, bez filtra sesije.
+- **Podaci i troškovi**: HistData M1 2022–2025 (EURUSD, GBPUSD, US500, US100), troškovi kao u krugu 27 i za FX kao u
+  laboratoriju.
+- **Kriterij (krug 26, strategije korisnika; ne mijenja se)**: kronološki 70/30 po tržištu; OOS (zadnjih 30 %):
+  **n ≥ 30, Ø R > 0, jednostrani p < 0,05**, za svako tržište zasebno, i spojeno FX (EURUSD + GBPUSD) te indeksi.
+  PF > 2 ili win > 70 % = sumnja na grešku. Uz to se prikazuju kontrole kruga 26 (suprotni smjer, nasumično vrijeme) i
+  isti kod na slučajnom hodu (očekivano: ništa).
+- **Ishod**: i ako prođe, ostaje **NEPOTVRĐENO** dok forward test (n ≥ 30, Ø R > 0, p < 0,05) ne prođe. Samo signali;
+  faza 4 (nalozi) zaključana bez izričitog odobrenja.
+- Kod: `engine/strategies/families.py` `detect_marko_v4`, `backend/lab/marko_v4.py`.
