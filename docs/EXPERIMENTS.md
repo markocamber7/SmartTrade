@@ -814,3 +814,18 @@ zapisano je prije podataka (korisnik ga je potvrdio: „Backtestiraj mi to“).
   Ø R > 0, p < 0,05**. PF > 2 ili win > 70 % = sumnja na grešku. Uz to: svaki od 12 modela sam za sebe na istim
   podacima (usporedba) i isti postupak na slučajnom hodu (kontrola).
 - Kod: `python -m lab.confluence` (i `--dataset rw`).
+
+## Krug 32 — ishod: **ne prolazi (3968 tradeova)**
+| Tržište | In-sample n / Ø R | OOS n / Ø R | OOS p |
+|---|---|---|---|
+| EURUSD | 450 / −0,12 | 181 / −0,09 | 0,81 |
+| GBPUSD | 420 / −0,16 | 176 / −0,01 | 0,55 |
+| US500 | 384 / −0,21 | 181 / +0,02 | 0,42 |
+| US100 | 417 / −0,06 | 157 / +0,02 | 0,41 |
+| BTCUSDT | 524 / −0,17 | 198 / −0,17 | 0,96 |
+| ETHUSDT | 601 / −0,15 | 279 / −0,04 | 0,69 |
+| **Spojeno** | **2796 / −0,15** | **1172 / −0,05** | 0,88 |
+Win 34–37 %. Slučajni hod s istim postupkom: IS −0,14 R (n 3164), OOS −0,14 R (n 1446) — stvarni rezultat je u istoj
+zoni; konfluencija je nešto manje loša od većine pojedinačnih modela (OOS −0,12 do −0,29 R kod onih s n > 400), ali
+ostaje negativna nakon troškova. Pojedinačni modeli s malim n (ma_cross 56, marko_v4 58, donchian 115) nisu dokaz.
+Kriteriji se ne mijenjaju. Konfluencija se može koristiti samo kao alat za analizu na chartu (NEPOTVRĐENO).
