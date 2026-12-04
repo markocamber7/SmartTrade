@@ -751,3 +751,16 @@ Ukupno 365 tradeova u 4 godine (≈ 1,8 tjedno na 4 tržišta); izlazi: 314 SL, 
 p = 0,12), dakle ni pozitivni EURUSD OOS nije iznad šuma. Kriteriji se ne mijenjaju. Strategija je u aplikaciji
 (Backtesting → „Markova v4“) da korisnik na chartu provjeri vidi li kod iste setupove kao on; svaka izmjena pravila
 (npr. drugačiji SL ili CISD samo na M15) = novi krug s novom predregistracijom.
+
+## Krug 30 — Markova v4 + killzone (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik je pogledao setupove kruga 29 i rekao da su ulazi bili u „neprofitabilnom vremenu“. Odgovori korisnika
+(zapisani doslovno): killzone **po zagrebačkom vremenu London 08–11, New York 13–16**; QT „samo kao dodatna potvrda“;
+u killzoni mora biti **ulaz**. Sve ostalo je **identično krugu 29** (isti kod, isti 3-satni prozor od dodira).
+- **Jedina promjena**: CISD + SMT mora se potvrditi zatvaranjem svijeće unutar killzone (08:00 < zatvaranje ≤ 11:00 ili
+  13:00 < zatvaranje ≤ 16:00, Zagreb), a limit vrijedi najdulje do kraja te iste killzone (inače i dalje najviše 1 h).
+  Ako je prvi CISD izvan killzone, traži se sljedeći unutar istog 3-satnog prozora. Dodir FVG-a može biti bilo kada.
+- **QT**: ne filtrira. Uz svaki trade bilježi se dnevni kvartal (ciklus od 18:00 NY, kvartali po 6 h) i 90-minutni
+  kvartal — samo za prikaz. Uspješnost po kvartalu se **ne** gleda u ovom krugu (bilo bi naknadno biranje).
+- **Kriterij, podaci, troškovi, kontrole i slučajni hod**: isto kao krug 29 (70/30 po tržištu, OOS n ≥ 30, Ø R > 0,
+  p < 0,05; PF > 2 ili win > 70 % = sumnja na grešku). Napomena: krug 30 je drugi pokušaj na istim podacima; i prolaz
+  bi se morao potvrditi forward testom prije bilo kakve tvrdnje.
