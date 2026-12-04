@@ -51,6 +51,8 @@ EXPECT: dict[str, tuple[str, int]] = {
     "kb_nightly": ("Baza znanja (noć)", 26 * H),
     "kb_report": ("Jutarnji izvještaj", 26 * H),
     "backup": ("Backup baze", 26 * H),
+    "agent_desk": ("Agentski stol (dnevne presude)", 26 * H),
+    "agent_eval": ("Agentski stol (ishodi)", 2 * H + 30 * M),
     "fa_weekly": ("Fundamentalna (tjedno)", 8 * D),
 }
 

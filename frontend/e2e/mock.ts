@@ -119,6 +119,20 @@ const ROUTES: Record<string, unknown> = {
       long: { dir: 0, word: "NEUTRALNO", horizon: "mjeseci", factors: [{ name: "Makro (FRED)", dir: -1, text: "ocjena -0.6" }], plan: null },
     },
   },
+  "/api/agents/EURUSD": {
+    symbol: "EURUSD", name: "EUR/USD", asset_class: "fx", price: 1.1, is_demo: false, round: 28,
+    note: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    bull: { score: 6, args: [{ name: "Order flow (5D profil)", w: 2, text: "položaj prema VAH/VAL", horizon: "short" }, { name: "Makro (FRED)", w: 2, text: "ocjena +0.80", horizon: "long" }, { name: "H4 bias", w: 1, text: "", horizon: "short" }, { name: "Tjedni bias (W)", w: 1, text: "", horizon: "long" }] },
+    bear: { score: 1, args: [{ name: "Moment 20D", w: 1, text: "-0.40 %, t=-1.2", horizon: "short" }] },
+    risk: { veto: [], notes: ["Omjer nagrada/rizik 1.60.", "Veličina pozicije: ~0.5 lot (rizik 0,5 % = 50 EUR)"] },
+    judge: { direction: 1, verdict: "KUPI", net: 5, threshold: 4, why: "Bik 6 : Medvjed 1 → neto +5 ≥ 4: KUPI.", plan: { target: 1.108, invalidation: 1.095, p_target_first: 0.38, days: 5 }, rr: 1.6 },
+    agreement: { text: "Usklađenost 2/3" },
+  },
+  "/api/agents": {
+    round: 28, state: "premalo", text: "3/100 zatvorenih presuda — prerano za zaključak.", primary: { n: 3, mean_r: 0.2, win_rate: 0.33, control_mean_r: -0.1 }, vetoed: { n: 0 },
+    counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],
+    recent: [{ id: 1, time: "2026-12-03T21:43:00Z", symbol: "XAUUSD", verdict: "PRODAJ", direction: -1, vetoed: false, bull: 1, bear: 6, price: 2140, target: 2110, invalidation: 2160, status: "closed", outcome: "cilj", r: 1.45, is_demo: false }],
+  },
   "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
   "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
 };

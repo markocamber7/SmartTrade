@@ -78,6 +78,8 @@ register("fa_weekly", "app.services.fundamental.job_weekly")
 register("user_strategies", "app.services.user_signals.run_all")
 register("ops_check", "app.services.ops.check")
 register("backup", "app.services.ops.job_backup")
+register("agent_desk", "app.services.agents.run")
+register("agent_eval", "app.services.agents.job_evaluate")
 register("weekly_report", "app.services.weekly.job")
 
 
@@ -107,6 +109,14 @@ async def crypto_trend(ctx: dict) -> Any:
 
 async def forward_test(ctx: dict) -> Any:
     return await _job(JOBS["forward_test"])
+
+
+async def agent_desk(ctx: dict) -> Any:
+    return await _job(JOBS["agent_desk"])
+
+
+async def agent_eval(ctx: dict) -> Any:
+    return await _job(JOBS["agent_eval"])
 
 
 async def news_desk(ctx: dict) -> Any:
@@ -195,6 +205,8 @@ class WorkerSettings:
         ops_check,
         backup,
         weekly_report,
+        agent_desk,
+        agent_eval,
     ]
     on_startup = startup
     cron_jobs = [
@@ -225,4 +237,7 @@ class WorkerSettings:
         cron(backup, hour={2}, minute={19}),
         # weekly report push, Sunday 17:53 UTC (~19 h Zagreb)
         cron(weekly_report, weekday={6}, hour={17}, minute={53}),
+        # agentski stol (krug 28): daily verdicts on the desk elements, hourly paper outcomes
+        cron(agent_desk, hour={21}, minute={43}),
+        cron(agent_eval, minute={31}),
     ]

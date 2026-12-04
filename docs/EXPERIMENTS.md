@@ -685,3 +685,21 @@ val +0,18 R (n 252), spojeno +0,29 R, p = 0,019, ali **p nakon BH = 1,0**. Sluč
 daje jednako mnogo „pozitivnih“ pravila (15 naprema 14), pa razlika nije iznad šuma. Kriteriji se ne mijenjaju; test
 godina 2025 se ne otvara. Kumulativno ~2770 konfiguracija, 0 intradnevnih prolaza. ORB US100 se može pratiti kao
 paper/forward NEPOTVRĐENO ako korisnik to izričito želi; ne šalje se kao potvrđen signal.
+
+## Krug 28 — agentski stol (predregistracija, 4. 12. 2026., PRIJE prve presude)
+Povod: korisnik pita za „trading agente“ (TradingAgents, ai-hedge-fund…). Ne koristimo plaćeni LLM; preuzimamo samo
+strukturu rasprave: **Bik**, **Medvjed**, **Risk manager**, **Sudac** — sve po fiksnim pravilima nad dubinskom analizom.
+- **Argumenti (fiksne težine)**: svaki faktor sinteze s smjerom ±1 daje 1 bod svojoj strani; *Order flow (5D profil)*
+  i *Makro (FRED)* daju 2; opcijski stup 1; „prvo gore/dolje“ ≥ 60 % daje 1. Bik = zbroj za rast, Medvjed = za pad.
+- **Sudac**: neto = Bik − Medvjed. |neto| ≥ 4 → smjer (KUPI/PRODAJ), inače BEZ POZICIJE. Cilj i poništenje = plan iz
+  dubinske analize (5 dana, razine ≥ ½ dnevne σ od cijene); bez razine → granica 1σ.
+- **Risk manager (veto)**: DEMO podaci; važna objava za valute elementa u idućih 24 h; omjer nagrada/rizik < 1;
+  prop-firm zaštita korisnika blokira. Vetirana presuda je BEZ POZICIJE, ali se njezin smjer prati zasebno.
+- **Mjerenje**: primarni skup = dnevni rad radnika (21:43 UTC) nad 8 elemenata stola (EURUSD, GBPUSD, XAUUSD, BTCUSDT,
+  ETHUSDT, SPY, VWCE, AAPL), najviše jedna presuda po elementu dnevno. Ishod na satnim svijećama najviše 7 kalendarskih
+  dana: cilj prvi → +nagrada/rizik R; poništenje prvo (ili oboje u istoj svijeći) → −1 R; istek → R po zadnjoj cijeni.
+  Trošak −0,05 R po presudi. Kontrola: isti ulaz i iste udaljenosti, smjer bacanjem novčića (fiksno po id-u).
+- **Kriterij uspjeha (ne mijenja se)**: tek nakon ≥ 100 zatvorenih ne-vetiranih presuda iz primarnog skupa:
+  Ø R > 0 uz jednostrani t-test p < 0,05 **i** Ø R veći od kontrole (Welch, p < 0,05). Prije toga piše „premalo“.
+  PF > 2 ili pogodak > 70 % tretira se kao greška u mjerenju. Promjena bilo koje težine ili praga = novi krug, brojač od 0.
+- Do prolaza sve je **NEPOTVRĐENO**; nema izvršavanja naloga.

@@ -407,3 +407,14 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Kratkoročno (dani do tjedan) i dugoročno (mjeseci).** Smjer GORE, DOLJE ili NEUTRALNO dobiva se iz više faktora (D, H4 i W bias, order flow, vijesti, makro, COT, SMA 200, moment). Uz smjer piše cilj (najbliža razina unutar 1σ), razina poništenja i vjerojatnost da cijena dođe do cilja prije poništenja.
 - **Matematika.** Dnevna i godišnja volatilnost, rasponi ±1σ i ±2σ za dan, tjedan, mjesec i 3 mjeseca, vjerojatnost dodira svake ključne razine (PDH, PDL, PWH, PWL, 20D max i min, SMA 200, POC, VAH, VAL, opcijski zidovi) i vjerojatnost „prvo gore ili prvo dolje“. Dodana je i povijesna reakcija na 20-dnevne ekstreme, s n i p-vrijednošću, uz oznaku „nije značajno“ kad je tako.
 - Vjerojatnosti računa model slučajnog hoda. To nije prognoza. Sve je **NEPOTVRĐENO**. Informativno, nije financijski savjet.
+
+## Dvanaesta runda: Agentski stol (krug 28)
+
+**Gdje:** Analiza → **Agentski stol**. Upiši element.
+
+- **Bik** skuplja argumente za rast, **Medvjed** za pad. Svaki faktor dubinske analize daje bod, a order flow (5 dana) i makro daju 2.
+- **Risk manager** može staviti **veto**: DEMO podaci, važna objava u idućih 24 h, omjer nagrada/rizik ispod 1 ili prop-firm zaštita. Uz presudu piše i veličina pozicije.
+- **Sudac** gleda neto (Bik − Medvjed). KUPI ili PRODAJ tek kad je neto barem 4 i nema veta. Inače je presuda BEZ POZICIJE. Uz smjer piše cilj, poništenje i R:R za 5 dana.
+- Agenti nisu AI. To su fiksna pravila, bez plaćenih servisa i bez izvršavanja naloga.
+- **Mjerenje:** svaki dan u 21:43 UTC radnik donosi presudu za EURUSD, GBPUSD, XAUUSD, BTCUSDT, ETHUSDT, SPY, VWCE i AAPL, a svaki sat zatvara presude koje su gotove (cilj, poništenje ili istek nakon 7 dana). Usporedba je s bacanjem novčića. Kriterij je zapisan unaprijed u `docs/EXPERIMENTS.md` (krug 28): tek nakon 100 zatvorenih presuda, Ø R > 0 (p < 0,05) i bolje od novčića. Do tada stol ostaje **NEPOTVRĐENO**.
+- Nova tablica u bazi (`agent_verdicts`) napravi se sama pri pokretanju (alembic 0016).

@@ -18,6 +18,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
     grp: "ANALIZA",
     items: [
       { to: "/fundamentalna", label: "Fundamentalna analiza" },
+      { to: "/agenti", label: "Agentski stol" },
       { to: "/kvant", label: "Kvantitativna analiza" },
       { to: "/znanje", label: "Učenje iz videa" },
     ],
@@ -37,7 +38,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 
 const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "SIGNALI", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
-  fundamentalna: "ANALIZA", kvant: "ANALIZA", znanje: "ANALIZA",
+  fundamentalna: "ANALIZA", agenti: "ANALIZA", kvant: "ANALIZA", znanje: "ANALIZA",
   laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE",
   portfelj: "NOVAC", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
 };

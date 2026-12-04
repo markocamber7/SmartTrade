@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api import (
     admin,
+    agents,
     backtest,
     desk,
     export,
@@ -25,6 +26,7 @@ router = APIRouter()
 router.include_router(health.router)
 router.include_router(me.router)
 router.include_router(admin.router)
+router.include_router(agents.router)
 router.include_router(market.router)
 router.include_router(notifications.router)
 router.include_router(trading.router)

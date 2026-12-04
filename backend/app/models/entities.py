@@ -399,3 +399,31 @@ class SignalDecision(Base):
     result_r: Mapped[float | None] = mapped_column(Float, nullable=True)  # own result if different from the signal's
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AgentVerdict(Base):
+    """Agentski stol: one judge verdict (bull vs bear vs risk) and its measured paper outcome."""
+
+    __tablename__ = "agent_verdicts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    source: Mapped[str] = mapped_column(String(8))  # worker | user
+    symbol: Mapped[str] = mapped_column(String(32), index=True)
+    day: Mapped[str] = mapped_column(String(10), index=True)  # UTC date, one verdict per symbol/source/user/day
+    price: Mapped[float] = mapped_column(Float)
+    direction: Mapped[int] = mapped_column(Integer)  # judge's raw direction before the risk veto
+    verdict: Mapped[str] = mapped_column(String(8))  # KUPI | PRODAJ | BEZ
+    vetoed: Mapped[bool] = mapped_column(Boolean, default=False)
+    bull: Mapped[float] = mapped_column(Float)
+    bear: Mapped[float] = mapped_column(Float)
+    target: Mapped[float | None] = mapped_column(Float, nullable=True)
+    invalidation: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rr: Mapped[float | None] = mapped_column(Float, nullable=True)
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(8), default="open")  # open | closed | none
+    outcome: Mapped[str | None] = mapped_column(String(16), nullable=True)  # cilj | poništenje | istek
+    r: Mapped[float | None] = mapped_column(Float, nullable=True)
+    control_r: Mapped[float | None] = mapped_column(Float, nullable=True)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

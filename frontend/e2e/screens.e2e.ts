@@ -162,3 +162,17 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   await expect(page.getByTestId("deep")).toContainText("NEPOTVRĐENO");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/agenti?s=EURUSD");
+  await expect(page.getByTestId("agents-verdict")).toContainText("KUPI");
+  await expect(page.getByTestId("agents-verdict")).toContainText("NEPOTVRĐENO");
+  await expect(page.getByTestId("agent-bull")).toContainText("Order flow (5D profil)");
+  await expect(page.getByTestId("agent-bear")).toContainText("Moment 20D");
+  await expect(page.getByTestId("agent-risk")).toContainText("Veličina pozicije");
+  await expect(page.getByTestId("agent-judge")).toContainText("+5");
+  await expect(page.getByTestId("agents-state")).toHaveText("3/100");
+  await expect(page.getByTestId("agents-rows")).toContainText("XAUUSD");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
