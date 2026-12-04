@@ -384,7 +384,7 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
   novo pravilo, nego istih 221 već zapisanih pravila (ORB i modeli mentora) testiramo na pravim minutnim podacima za
   XAUUSD, WTI, US500 i US100, svako tržište posebno. Kriteriji su zapisani u `docs/EXPERIMENTS.md` **prije** podataka.
 - **Što treba od tebe:** besplatne HistData M1 datoteke za 2022, 2023 i 2024 (histdata.com → ASCII → 1 Minute Bar
-  Quotes: XAUUSD, WTIUSD, SPXUSD, NSXUSD). Stavi ih u `data/histdata` (ne idu u git). Ovaj cloud nema pristup
+  Quotes: XAUUSD, WTIUSD, SPXUSD, NSXUSD). Stavi ih u `data/histdata` i pushaj na granu (kao EURUSD/GBPUSD datoteke). Ovaj cloud nema pristup
   histdata.com, zato ih treba skinuti ručno.
 - Zatim pokreni:
   - `cd backend && python -m lab.cfd status`
