@@ -97,10 +97,10 @@ const ROUTES: Record<string, unknown> = {
   "/api/fundamental/deep/US500": {
     symbol: "US500", name: "S&P 500", asset_class: "index", price: 6000, is_demo: false, validated: false,
     note: "Informativno, nije financijski savjet. NEPOTVRĐENO: pravila nisu prošla testiranje na podacima.",
-    agreement: { all: false, dir: 0, text: "Dostupno je 2 od 3 stupa (bez opcija ili podataka). Po pravilu 'samo kad se sva 3 slažu' — nema ulaza." },
+    agreement: { all: false, dir: 0, n: 2, text: "Usklađenost 2/3" },
     pillars: {
       macro: { dir: -1, score: -0.6, why: ["FRED DGS2 (2-g. prinos SAD) 4.10 %, promjena 20 dana +15 bp"], how: ["Kako: viši kratkoročni prinosi znače skuplji novac → pritisak na dionice."], cot: [], news_score: null, calendar: [{ time: "2026-12-05T13:30:00Z", title: "USD Non-Farm Payrolls", ccy: ["USD"], is_demo: false }], status: "ok" },
-      options: { available: false, ok: false, dir: null, why: "Nema besplatnog izvora opcijskih podataka za ovaj element (GEX, open interest po strikeu i skew zahtijevaju plaćene servise)." },
+      options: { available: false, ok: false, dir: null, why: "Opcijski podaci (OI, GEX, skew) za ovaj element nisu javno dostupni. Pokrivenost: BTC i ETH (Deribit)." },
       orderflow: { dir: -1, text: "Cijena je ISPOD područja vrijednosti (VAL): prodavači prihvaćaju niže cijene.", profile_5d: { poc: 6050, vah: 6080, val: 6020, kind: "volumen", bars: 120 }, profile_60d: { poc: 5900, vah: 6100, val: 5800, kind: "volumen", bars: 60 }, text_60d: "", dir_60d: 0, footprint: false },
     },
     stats: {

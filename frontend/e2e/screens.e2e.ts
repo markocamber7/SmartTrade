@@ -152,9 +152,9 @@ test("Pregled: prop-firm zaštita pokazuje granice i sprema pravila", async ({ p
 test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnostima", async ({ page }) => {
   await mockApi(page);
   await page.goto("/fundamentalna?s=US500");
-  await expect(page.getByTestId("deep-agree")).toContainText("nema ulaza");
+  await expect(page.getByTestId("deep-agree")).toContainText("Usklađenost 2/3");
   await expect(page.getByTestId("deep-macro")).toContainText("Non-Farm Payrolls");
-  await expect(page.getByTestId("deep-options")).toContainText("Nema besplatnog izvora");
+  await expect(page.getByTestId("deep-options")).toContainText("nisu javno dostupni");
   await expect(page.getByTestId("deep-orderflow")).toContainText("POC");
   await expect(page.getByTestId("deep-synth")).toContainText("DOLJE");
   await expect(page.getByTestId("deep-updown")).toContainText("83 %");

@@ -77,12 +77,12 @@ def test_options_summary_and_mocked_deribit():
     bad = D.deribit_options(
         "BTC", 98000, client=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
     )
-    assert not bad["ok"] and "nedostupan" in bad["why"]
+    assert not bad["ok"] and "nije dostupan" in bad["why"]
 
 
 def test_options_view_honest_when_no_free_source():
     v = D.options_view("EURUSD", 1.1)
-    assert v["available"] is False and v["dir"] is None and "Nema besplatnog izvora" in v["why"]
+    assert v["available"] is False and v["dir"] is None and "nisu javno dostupni" in v["why"]
 
 
 def _fake_prices(monkeypatch):

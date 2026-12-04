@@ -303,7 +303,12 @@ def deribit_options(currency: str, price: float | None, client: httpx.Client | N
         r.raise_for_status()
         rows = r.json().get("result") or []
     except (httpx.HTTPError, ValueError) as exc:
-        return {"ok": False, "why": f"Deribit nedostupan: {str(exc)[:120]}", "source": "Deribit (javni API)"}
+        return {
+            "ok": False,
+            "why": "Izvor opcija (Deribit) trenutno nije dostupan.",
+            "error": str(exc)[:120],
+            "source": "Deribit (javni API)",
+        }
     at = datetime.now(UTC).isoformat()
     with _opt_lock:
         _opt_cache[currency] = (time.time(), {"rows": rows, "at": at})
@@ -316,8 +321,8 @@ def options_view(symbol: str, price: float | None, fetch: bool = True) -> dict:
         return {
             "ok": False,
             "available": False,
-            "why": "Nema besplatnog izvora opcijskih podataka za ovaj element (GEX, open interest po strikeu i skew "
-            "zahtijevaju plaćene servise). Besplatno postoje samo BTC i ETH opcije (Deribit).",
+            "why": "Opcijski podaci (OI, GEX, skew) za ovaj element nisu javno dostupni. "
+            "Pokrivenost: BTC i ETH (Deribit).",
             "dir": None,
         }
     o: dict[str, Any] = deribit_options(cur, price) if fetch else {"ok": False, "why": "nije dohvaćeno"}
@@ -594,26 +599,12 @@ def deep(db: Session, user: User, symbol: str, fetch: bool = True) -> dict:
     }
     dirs = [pillars["macro"]["dir"], opt.get("dir"), pillars["orderflow"]["dir"]]
     avail = [d for d in dirs if d is not None]
+    same = [d for d in avail if d != 0]
+    n_agree = max((same.count(1), same.count(-1)), default=0)
     if len(avail) == 3 and avail[0] != 0 and len(set(avail)) == 1:
-        agree = {
-            "all": True,
-            "dir": avail[0],
-            "text": f"Sva 3 stupa se slažu: {DIR_WORD[avail[0]]}. "
-            "Po pravilu sa slike ovo je jedini trenutak za razmatranje ulaza.",
-        }
-    elif len(avail) < 3:
-        agree = {
-            "all": False,
-            "dir": 0,
-            "text": f"Dostupno je {len(avail)} od 3 stupa (bez opcija ili podataka). "
-            "Po pravilu 'samo kad se sva 3 slažu' — nema ulaza.",
-        }
+        agree = {"all": True, "dir": avail[0], "n": 3, "text": f"Usklađenost 3/3 · {DIR_WORD[avail[0]]}"}
     else:
-        agree = {
-            "all": False,
-            "dir": 0,
-            "text": "Stupovi se ne slažu (ili je neki neutralan) — po pravilu nema ulaza, čekaj.",
-        }
+        agree = {"all": False, "dir": 0, "n": n_agree, "text": f"Usklađenost {n_agree}/3"}
 
     b_d, b_h4 = AN.tf_bias(daily), AN.tf_bias(h4)
     b_w = AN.tf_bias(AN.weekly(daily))

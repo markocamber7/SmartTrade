@@ -21,7 +21,7 @@ export interface Deep {
     options: Options;
     orderflow: { dir: Dir | null; text: string; profile_5d: Profile | null; profile_60d: Profile | null; text_60d: string; dir_60d: Dir | null; footprint: boolean };
   };
-  agreement: { all: boolean; dir: Dir; text: string };
+  agreement: { all: boolean; dir: Dir; n?: number; text: string };
   stats: {
     source: string; demo: boolean; n: number; sigma_d_pct: number | null; sigma_y_pct: number | null; atr_d: number | null; ranges: Range[];
     drift_20: { ret_pct: number; t: number } | null; drift_250: { ret_pct: number; t: number } | null;
@@ -42,7 +42,7 @@ const fp = (v: number | null | undefined) => {
 };
 
 function DirTag({ d }: { d: number | null | undefined }) {
-  if (d == null) return <span className="tag">nema podataka</span>;
+  if (d == null) return <span className="dim small" title="nema podataka" style={{ whiteSpace: "nowrap" }}>—</span>;
   return <span className={`tag ${d === 1 ? "green" : d === -1 ? "red" : "blue"}`}>{WORD[String(d)]}</span>;
 }
 
@@ -70,7 +70,7 @@ function SideView({ title, s }: { title: string; s: Side }) {
           Gdje: cilj <b className="mono">{fp(s.plan.target)}</b> · poništenje <b className="mono">{fp(s.plan.invalidation)}</b>
           {s.plan.p_target_first != null ? <> · vjerojatnost da cilj dođe prije poništenja (slučajni hod): <b>{pct(s.plan.p_target_first)}</b></> : null}
         </div>
-      ) : <div className="small dim" style={{ marginTop: 8 }}>Nema dovoljno slaganja faktora za smjer — nema cilja.</div>}
+      ) : <div className="small dim" style={{ marginTop: 8 }}>Neutralno — bez ciljne razine.</div>}
     </div>
   );
 }
@@ -94,14 +94,19 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
           </div>
         </div>
         <div className="small" style={{ marginTop: 8 }} data-testid="deep-agree">
-          <b>Makro = zašto · Opcije = gdje · Order flow = kada.</b> {d.agreement.text}
+          <div className="row wrap" style={{ gap: 10, alignItems: "center" }}>
+            {([["Makro", macro.dir], ["Opcije", o.dir], ["Order flow", of.dir]] as [string, Dir | null][]).map(([n, v]) => (
+              <span key={n} className="row" style={{ gap: 6, alignItems: "center" }}><span className="eyebrow">{n}</span>{v == null ? <span className="dim">—</span> : <span className={`mono ${cls(v)}`}>{WORD[String(v)]}</span>}</span>
+            ))}
+            <span className={`tag ${d.agreement.all ? (d.agreement.dir === 1 ? "green" : "red") : "blue"}`} style={{ marginLeft: "auto" }}>{d.agreement.text}</span>
+          </div>
         </div>
       </section>
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginTop: 12 }}>
         <Pillar title="Makro" role="1 · zašto se cijena kreće" d={macro.dir} testid="deep-macro">
           {macro.how.map((t) => <p key={t} style={{ margin: "0 0 6px" }}>{t}</p>)}
-          {macro.why.length ? <ul style={{ margin: "0 0 6px 16px", padding: 0 }}>{macro.why.map((t) => <li key={t}>{t}</li>)}</ul> : <div className="dim">FRED: {macro.status}</div>}
+          {macro.why.length ? <ul style={{ margin: "0 0 6px 16px", padding: 0 }}>{macro.why.map((t) => <li key={t}>{t}</li>)}</ul> : <div className="dim">FRED: nema podataka</div>}
           {macro.cot.length ? <div>COT: {macro.cot[0]}</div> : null}
           <div style={{ marginTop: 6 }}><b>Važne objave (7 dana):</b> {macro.calendar.length ? null : <span className="dim">nema podataka</span>}</div>
           {macro.calendar.length ? <ul style={{ margin: "4px 0 0 16px", padding: 0 }}>{macro.calendar.map((c) => <li key={c.time + c.title}>{new Date(c.time).toLocaleString("hr-HR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {c.title} ({c.ccy.join(", ")}){c.is_demo ? " · DEMO" : ""}</li>)}</ul> : null}
@@ -176,7 +181,7 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
           </div>
         ) : <div className="nodata">nema podataka</div>}
       </Panel>
-      <div className="footnote">{d.note} Pravilo sa slike: trguj samo kad se sva 3 stupa slažu; vježbaj na dnevniku, replayu i demo računu.</div>
+      <div className="footnote">{d.note} </div>
     </div>
   );
 }
