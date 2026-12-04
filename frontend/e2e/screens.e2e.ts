@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
 import { CHALLENGE, mockApi } from "./mock";
 
 test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
@@ -175,4 +175,32 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   await expect(page.getByTestId("agents-state")).toHaveText("3/100");
   await expect(page.getByTestId("agents-rows")).toContainText("XAUUSD");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async ({ page }) => {
+  let fail = true;
+  const base = Array.from({ length: 200 }, (_, i) => ({ time: 1736146800 + i * 900, open: 1.03, high: 1.031, low: 1.029, close: 1.0305 }));
+  await mockApi(page, {
+    "/api/desk/chart/EURUSD": async (route: Route) => {
+      if (fail) { await route.fulfill({ status: 500, json: { detail: "izvor nedostupan" } }); return undefined; }
+      const bad = [...base, { time: 1736146800 + 200 * 900, open: null, high: 1.03, low: 1.02, close: 1.025 }, { ...base[3] }];
+      return { symbol: "EURUSD", tf: "M15", status: "ok", is_demo: false, source: "test", candles: bad, levels: { PDH: 1.04, PDL: null }, fvgs: [], sessions: [], marks: [], lines: [], histdata_available: false };
+    },
+  });
+  await page.goto("/chart?s=EURUSD&tf=M15");
+  await expect(page.getByTestId("chart-error")).toContainText("Podaci nisu stigli", { timeout: 15000 });
+  fail = false;
+  await page.getByTestId("chart-error").getByRole("button", { name: "Pokušaj ponovno" }).click();
+  await expect(page.getByTestId("chart-error")).toHaveCount(0);
+  const bright = await page.evaluate(() => {
+    let best = 0;
+    for (const c of document.querySelectorAll("canvas")) {
+      if (c.width * c.height < 50000) continue;
+      const d = c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data; if (!d) continue; let n = 0;
+      for (let i = 0; i < d.length; i += 64) if (d[i + 3] > 0 && d[i] + d[i + 1] + d[i + 2] > 150) n++;
+      best = Math.max(best, n);
+    }
+    return best;
+  });
+  expect(bright).toBeGreaterThan(50);
 });

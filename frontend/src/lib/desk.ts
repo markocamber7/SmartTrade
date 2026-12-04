@@ -78,7 +78,7 @@ export interface ChartData {
   levels: Record<string, number>; fvgs: { from: number; bottom: number; top: number; dir: number }[];
   sessions: { name: string; from: number; to: number }[];
   marks: { kind: string; time: number; price: number; dir?: number }[];
-  lines: { label: string; price: number }[]; histdata_available: boolean;
+  lines: { label: string; price: number }[]; histdata_available: boolean; message?: string;
 }
 
 export const useStatus = () => useQuery({ queryKey: ["desk", "status"], queryFn: () => api<DeskStatus>("/api/desk/status"), refetchInterval: 30_000 });

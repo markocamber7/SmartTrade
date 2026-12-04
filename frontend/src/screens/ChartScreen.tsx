@@ -37,8 +37,9 @@ function ChartScreen() {
   const tf = (sp.get("tf") ?? "M15").toUpperCase() as (typeof TFS)[number];
   const source = sp.get("src") === "histdata" ? "histdata" : "live";
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n, { replace: true }); };
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["desk", "chart", symbol, tf, source, source === "histdata" ? sp.get("t") : null],
+    retry: 2,
     queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=${source}${source === "histdata" && sp.get("t") ? `&around=${sp.get("t")}` : ""}`),
   });
   const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`) });
@@ -74,13 +75,24 @@ function ChartScreen() {
   const [measure, setMeasure] = useState<{ a: Pt; b: Pt } | null>(null);
   const [replay, setReplay] = useState<number | null>(null);
   const [ohlc, setOhlc] = useState<{ o: number; h: number; l: number; c: number } | null>(null);
+  const [paintErr, setPaintErr] = useState<string | null>(null);
+  // the chart library paints in requestAnimationFrame: an error there is not seen by React and leaves a black canvas
+  useEffect(() => {
+    const on = (ev: ErrorEvent) => { if (/lightweight|Value is null|series|price scale/i.test(`${ev.message} ${ev.filename}`)) setPaintErr(ev.message); };
+    window.addEventListener("error", on);
+    return () => window.removeEventListener("error", on);
+  }, []);
   useEffect(() => setDrawings(dr?.data ?? []), [dr]);
   useEffect(() => { setReplay(null); setPend([]); setMeasure(null); }, [symbol, tf, source]);
 
   // sorted, unique times: the chart library throws on anything else, which used to take the whole screen down
   const all = useMemo(() => {
     const m = new Map<number, NonNullable<typeof data>["candles"][number]>();
-    for (const c of data?.candles ?? []) if (Number.isFinite(c.time) && Number.isFinite(c.close)) m.set(c.time, c);
+    const ok = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+    for (const c of data?.candles ?? []) {
+      if (!ok(c.time) || !ok(c.open) || !ok(c.high) || !ok(c.low) || !ok(c.close)) continue; // a null price stops the library from painting (black chart)
+      m.set(c.time, { ...c, high: Math.max(c.high, c.open, c.close), low: Math.min(c.low, c.open, c.close), volume: ok(c.volume) ? c.volume : 0 });
+    }
     return [...m.values()].sort((a, b) => a.time - b.time);
   }, [data]);
   const candles = useMemo(() => (replay === null ? all : all.slice(0, replay + 1)), [all, replay]);
@@ -121,16 +133,24 @@ function ChartScreen() {
     const ref = candles.length ? candles[candles.length - 1].close : 1;
     const precision = ref < 20 ? 5 : ref < 1000 ? 2 : 1;
     s.applyOptions({ priceFormat: { type: "price", precision, minMove: 1 / 10 ** precision } });
-    s.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+    try {
+      s.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+      setPaintErr(null);
+    } catch (e) {
+      setPaintErr(e instanceof Error ? e.message : String(e));
+      return;
+    }
     linesRef.current.forEach((l) => s.removePriceLine(l));
     linesRef.current = [];
     if (data && layers.liq) {
       for (const [k, v] of Object.entries(data.levels ?? {})) {
+        if (typeof v !== "number" || !Number.isFinite(v)) continue;
         linesRef.current.push(s.createPriceLine({ price: v, color: "#E9A94A", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: k }));
       }
     }
     if (data && layers.signals) {
       for (const l of data.lines ?? []) {
+        if (!Number.isFinite(l.price)) continue;
         const col = l.label === "Stop" ? "#FB7185" : l.label === "Cilj" ? "#6EE7A0" : "#E9ECEF";
         linesRef.current.push(s.createPriceLine({ price: l.price, color: col, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: l.label }));
       }
@@ -138,7 +158,7 @@ function ChartScreen() {
     const marks: SeriesMarker<Time>[] = [];
     if (data && layers.sweep) {
       for (const m of data.marks ?? []) {
-        if (m.time > lastT) continue;
+        if (!Number.isFinite(m.time) || m.time > lastT) continue;
         const up = (m.dir ?? 1) > 0;
         marks.push({
           time: m.time as UTCTimestamp,
@@ -186,7 +206,7 @@ function ChartScreen() {
         if (it.key === "vol") {
           (ser as ISeriesApi<"Histogram">).setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume ?? 0, color: c.close >= c.open ? "rgba(110,231,160,.35)" : "rgba(251,113,133,.35)" })));
         } else {
-          (ser as ISeriesApi<"Line">).setData(candles.flatMap((c, i) => (vals[i] == null ? [] : [{ time: c.time as UTCTimestamp, value: vals[i] as number }])));
+          (ser as ISeriesApi<"Line">).setData(candles.flatMap((c, i) => (vals[i] == null || !Number.isFinite(vals[i] as number) ? [] : [{ time: c.time as UTCTimestamp, value: vals[i] as number }])));
         }
         // the series' own scale always exists (chart.priceScale("rsi") throws until the chart has registered the id)
         if (it.key === "rsi") ser.priceScale().applyOptions({ scaleMargins: { top: 1 - bottom + 0.02, bottom: ind.vol ? 0.12 : 0 } });
@@ -515,7 +535,14 @@ function ChartScreen() {
               <div ref={box} style={{ position: "absolute", inset: 0 }} />
               <canvas ref={overlay} onClick={onClick} onMouseMove={onMove} onMouseLeave={() => { hoverRef.current = null; }} data-testid="chart-overlay" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: tool === "pointer" ? "none" : "auto" }} />
               {isLoading ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>Učitavanje…</div> : null}
-              {data && data.status !== "ok" ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka</div> : null}
+              {data && data.status !== "ok" ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka{data.message ? ` — ${data.message}` : ""}</div> : null}
+              {data && data.status === "ok" && !all.length ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka za {symbol} {tf}</div> : null}
+              {(!isLoading && error) || paintErr ? (
+                <div className="nodata" data-testid="chart-error" style={{ position: "absolute", inset: 0, zIndex: 6, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(13,16,20,.85)" }}>
+                  <div>{paintErr ? "Chart se nije mogao nacrtati." : `Podaci nisu stigli: ${(error as Error).message}`}</div>
+                  <button className="btn" disabled={isFetching} onClick={() => { setPaintErr(null); if (paintErr) window.location.reload(); else void refetch(); }}>{isFetching ? "Učitavam…" : "Pokušaj ponovno"}</button>
+                </div>
+              ) : null}
             </div>
             <div className="row mono small" style={{ padding: "6px 12px", gap: 12, color: "var(--dim)", borderTop: "1px solid var(--border)" }}>
               <span>S sweep · C CISD · C1 prva svijeća u zoni</span>
