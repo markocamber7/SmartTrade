@@ -12,6 +12,7 @@ from app.core.db import get_db
 from app.core.security import current_user
 from app.models import ManualTrade, User, UserStrategy
 from app.services import backtest_lab as BL
+from app.services import blind as BLD
 from app.services import strategy_builder as SB
 
 router = APIRouter(prefix="/api/backtest")
@@ -113,11 +114,25 @@ def add_manual(body: TradeIn, user: User = Depends(current_user), db: Session = 
         oc = {"status": body.exit_reason or "ručno", "r": r, "exit_time": body.exit_time}
     else:
         oc = SB.outcome(db, body.symbol.upper(), body.time, d, body.entry, body.stop, body.target)
+    if BLD.is_blind(user.id, body.symbol, body.time, body.tags):
+        oc = {**oc, "blind": True}
     data = body.model_dump(exclude={"exit_reason"})
     t = ManualTrade(user_id=user.id, **{**data, "symbol": body.symbol.upper()}, outcome=oc)
     db.add(t)
     db.commit()
     return _trade(t)
+
+
+@router.post("/blind")
+def blind_start(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Round 34: a random market and day chosen by the server; the date stays hidden in the replay."""
+    return BLD.start(db, user.id)
+
+
+@router.get("/blind")
+def blind_stats(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    rows = db.scalars(select(ManualTrade).where(ManualTrade.user_id == user.id).order_by(ManualTrade.time)).all()
+    return BLD.stats(list(rows))
 
 
 @router.delete("/manual/{tid}")

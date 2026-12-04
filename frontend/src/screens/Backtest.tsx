@@ -255,6 +255,53 @@ function StrategyBacktest({ fams }: { fams: Families }) {
   );
 }
 
+interface BlindStats { n: number; min_n: number; mean_r: number | null; sum_r: number; win: number | null; pf: number | null; p: number | null; state: string; text: string; criteria: string; suspicious: boolean }
+const BLIND_KEY = "st_blind_session";
+
+/** Round 34: is the user's own eye profitable? Server-chosen random market and day, date hidden, net R after costs. */
+function BlindTest({ onGenerate }: { onGenerate: () => void }) {
+  const qc = useQueryClient();
+  const [ses, setSes] = useState<Challenge | null>(() => {
+    try { const v = localStorage.getItem(BLIND_KEY); return v ? (JSON.parse(v) as Challenge) : null; } catch { return null; }
+  });
+  const { data: st } = useQuery({ queryKey: ["blind"], queryFn: () => api<BlindStats>("/api/backtest/blind"), refetchInterval: 20_000 });
+  const start = useMutation({
+    mutationFn: () => post<Challenge & { status: string; message?: string }>("/api/backtest/blind", {}),
+    onSuccess: (d) => {
+      if (d.status !== "ok") return;
+      const c = { id: d.id, title: d.title, symbol: d.symbol, tf: d.tf, around: d.around };
+      try { localStorage.setItem(BLIND_KEY, JSON.stringify(c)); } catch { /* private mode */ }
+      setSes(c);
+      qc.invalidateQueries({ queryKey: ["blind"] });
+    },
+  });
+  const tone = st?.state === "prolaz" ? "green" : st?.state === "pad" ? "red" : "blue";
+  return (
+    <>
+      <Panel title="Slijepi test · krug 34" sub={st?.criteria ?? ""} right={st ? <span className={`tag ${tone}`} data-testid="blind-state">{st.state === "premalo" ? `${st.n}/${st.min_n}` : st.state.toUpperCase()}</span> : undefined} style={{ marginBottom: 12 }}>
+        <div className="small" style={{ marginBottom: 8 }}>
+          Aplikacija izabere nasumično tržište i dan, <b>datum je skriven</b>, budućnost se otkriva svijeću po svijeću. Tradeaj kako inače tradeaš (KUPI/PRODAJ, pa STOP i CILJ klikom). Broje se samo tradeovi iz slijepih sesija, <b>nakon troškova</b>. Tako mjerimo imaš li prednost „na oko“, prije nego bilo što pretvaramo u bota.
+        </div>
+        {st ? (
+          <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }}>
+            <div className="kpi"><div className="l">Slijepih tradeova</div><div className="v">{st.n}</div><div className="s">cilj ≥ {st.min_n}</div></div>
+            <div className="kpi"><div className="l">Ø neto R</div><div className={`v ${(st.mean_r ?? 0) >= 0 ? "up" : "down"}`}>{st.mean_r == null ? "—" : `${st.mean_r > 0 ? "+" : ""}${st.mean_r.toFixed(2)}`}</div><div className="s">Σ {st.sum_r.toFixed(1)} R</div></div>
+            <div className="kpi"><div className="l">Pogodak</div><div className="v">{pct(st.win)}</div><div className="s">PF {st.pf == null ? "—" : st.pf.toFixed(2)}</div></div>
+            <div className="kpi"><div className="l">p (Ø R &gt; 0)</div><div className="v">{st.p == null ? "—" : st.p.toFixed(3)}</div><div className="s">&lt; 0,05 nakon 50</div></div>
+          </div>
+        ) : null}
+        {st ? <div className={`summary ${st.state === "prolaz" ? "good" : st.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{st.text}{st.suspicious ? " Sumnja: win > 70 % uz PF > 2 — provjeri ponavljaš li iste dane." : ""}</div> : null}
+        <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+          <button className="btn primary" data-testid="blind-new" onClick={() => start.mutate()} disabled={start.isPending}>{ses ? "Novi slijepi dan" : "Započni slijepi test"}</button>
+          {ses ? <span className="dim small">Svaki novi dan = novo nasumično tržište i datum. Preporuka: 2–5 tradeova po danu, pa novi dan.</span> : null}
+        </div>
+        {start.data && start.data.status !== "ok" ? <div className="summary bad" style={{ marginTop: 8 }}>{start.data.message}</div> : null}
+      </Panel>
+      {ses ? <ErrorBoundary key={ses.id} name="replay" autoRetry><Replay challenge={ses} onGenerate={onGenerate} /></ErrorBoundary> : null}
+    </>
+  );
+}
+
 function ManualTrades() {
   const qc = useQueryClient();
   const nav = useNavigate();
@@ -479,7 +526,7 @@ export default function Backtest() {
   const { data: fams } = useQuery({ queryKey: ["bt-families"], queryFn: () => api<Families>("/api/backtest/families") });
   const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
-  const [tab, setTabState] = useState(() => (["analyse", "manual", "strategy", "izazovi"].includes(sp.get("tab") ?? "") ? sp.get("tab")! : "dry"));
+  const [tab, setTabState] = useState(() => (["analyse", "manual", "strategy", "izazovi", "slijepo"].includes(sp.get("tab") ?? "") ? sp.get("tab")! : "dry"));
   const { data: chs } = useQuery({ queryKey: ["challenges"], queryFn: () => api<{ items: ChItem[] }>("/api/challenges"), enabled: !!sp.get("izazov") });
   const challenge = chs?.items.find((c) => c.id === sp.get("izazov")) ?? null;
   const setTab = (t: string) => { setTabState(t); if (t !== "dry" && sp.get("izazov")) setSp({}); };
@@ -492,7 +539,7 @@ export default function Backtest() {
         lead="Tradaj na povijesnom chartu svijeću po svijeću (forex, kripto, zlato, dionice; budućnost je skrivena). Aplikacija snima svaki ulaz, stop, cilj i izlaz, a nakon ~10 tradeova generira strategiju i kod koji tradaju kao ti. Spremljenu strategiju backtestiraš 70/30 i uključiš kao signale samo za sebe." />
       <div className="row between wrap" style={{ marginBottom: 12, gap: 8 }}>
         <div className="seg">
-          {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"], ["izazovi", "Izazovi"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+          {[["dry", "1 · Na suho (replay)"], ["analyse", "2 · Generiraj strategiju i kod"], ["slijepo", "Slijepi test (ja)"], ["manual", "Moji tradeovi"], ["strategy", "Backtest pravila"], ["izazovi", "Izazovi"]].map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
         </div>
         {fams.active ? <span className="row" style={{ gap: 6 }}><Link className="tag amber" to="/moje-strategije">tvoje aktivne strategije: {fams.active_count ?? 1}</Link><button className="btn" onClick={() => off.mutate()}>Pauziraj sve moje</button></span> : <Link className="dim small" to="/moje-strategije">Moje strategije → nijedna aktivna</Link>}
       </div>
@@ -503,6 +550,7 @@ export default function Backtest() {
           <Panel title="Ljestvica" sub={challenge.title}><Leaderboard id={challenge.id} /></Panel>
         </>
       ) : tab === "dry" && sp.get("izazov") ? <div className="nodata">Učitavam izazov…</div>
+      : tab === "slijepo" ? <BlindTest onGenerate={() => { setAutoGen(true); setTab("analyse"); }} />
       : tab === "izazovi" ? <Challenges onPlay={(c) => { setSp({ izazov: c.id }); setTabState("dry"); }} />
       : tab === "dry" ? <ErrorBoundary key="free" name="replay" autoRetry><Replay onGenerate={() => { setAutoGen(true); setTab("analyse"); }} /></ErrorBoundary> : tab === "strategy" ? <StrategyBacktest fams={fams} /> : tab === "manual" ? <ManualTrades /> : <AnalyseToCode fams={fams} autoStart={autoGen} />}
       <Disclaimer />

@@ -437,3 +437,15 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Signali**: ako je spremiš u Moje strategije, šalje signale samo tebi (forward test, NEPOTVRĐENO). Nalozi zaključani.
 - **Backtesting replay**: loše svijeće se preskaču; ako chart ipak pukne, sam se ponovno pokrene i pokaže grešku.
 - Nakon `git pull` uvijek `docker compose up -d --build` (frontend se gradi u Dockeru).
+
+## Petnaesta runda — kripto trend na drugim tržištima i slijepi test tebe
+- **Krug 33 (trend na 14 tržišta iz FRED-a: valute, indeksi, nafta, plin, zlato…)**: na cijeloj povijesti od 1970-ih
+  +0,11 R po tradeu (4522 tradea, p 0,005), ali kriterij zapisan prije bio je razdoblje **od 2012.**, a tamo je
+  −0,06 R (1580 tradeova). Ne prolazi. Po desetljećima: 1970-e +0,58, 1980-e +0,40, 1990-e +0,17, 2000-e −0,01,
+  2010-e −0,06, 2020-e −0,10. Trend je nekad radio, a zadnjih ~25 godina na tim tržištima više ne radi.
+- **Krug 34 — slijepi test (Backtesting → „Slijepi test (ja)“)**: „Započni slijepi test“ izabere nasumično tržište i
+  dan. Datum je skriven, a svijeće se otkrivaju jedna po jedna. Tradeaš kako inače tradeaš. Broje se samo tradeovi iz
+  slijepih sesija (potpis na serveru, ne može se podmetnuti), **nakon troškova**.
+- **Kriterij zapisan prije prvog tradea**: barem 50 slijepih tradeova, Ø neto R > 0 i p < 0,05. Ako prođe, tvoje oko ima
+  prednost i ima smisla to pretvarati u pravila. Ako ne prođe, problem nije u kodu nego u samoj metodi.
+- Preporuka: 2–5 tradeova po danu, pa „Novi slijepi dan“. Informativno, nije financijski savjet.

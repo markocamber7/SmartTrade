@@ -215,3 +215,19 @@ test("Signali → Tehnika: biram koje strategije mi šalju signale", async ({ pa
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signal-sources"))).toContain('"TRADING":false');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Slijepi test (krug 34): novi dan, datum skriven, statistika", async ({ page }) => {
+  const sig = "slijepo:GBPUSD:2024-03-12T06:00:00Z:abc123";
+  const posts = await mockApi(page, {
+    "/api/backtest/blind": (route) => (route.request().method() === "POST"
+      ? { status: "ok", id: sig, title: "Slijepi test", symbol: "GBPUSD", tf: "M15", around: "2024-03-12T06:00:00Z" }
+      : { n: 7, min_n: 50, mean_r: 0.12, sum_r: 0.8, win: 0.43, pf: 1.2, p: null, state: "premalo", text: "Još 43 slijepa tradea do presude.", criteria: "≥ 50 slijepih tradeova, Ø neto R > 0, p < 0,05", suspicious: false, equity: [] }),
+  });
+  await page.goto("/backtesting?tab=slijepo");
+  await expect(page.getByTestId("blind-state")).toContainText("7/50");
+  await expect(page.getByText("Još 43 slijepa tradea")).toBeVisible();
+  await page.getByTestId("blind-new").click();
+  await expect.poll(() => posts.find((p) => p.startsWith("POST /api/backtest/blind"))).toBeTruthy();
+  await expect(page.getByTestId("challenge-mode")).toContainText("datum skriven");
+  await expect(page.getByLabel("Početni dan")).toHaveCount(0);
+});
