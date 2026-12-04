@@ -15,6 +15,31 @@ from app.models import NotificationLog, PushSubscription, User
 
 Sender = Callable[[PushSubscription, dict], None]
 
+# shared strategies whose signal pushes each user can switch on or off (Signali → Tehnika)
+SIGNAL_SOURCES: dict[str, dict[str, str]] = {
+    "TRADING": {
+        "name": "Markova strategija (zajednička, intraday)",
+        "desc": "W/D/H4/H1 FVG → sweep + SMT + CISD → limit. FX i zlato, M5. Faze: zona, sweep, nalog spreman.",
+        "status": "NEPOTVRĐENO",
+    },
+    "CRYPTO_TREND": {
+        "name": "Kripto dnevni trend",
+        "desc": "Dnevni trend na kripto coinovima. Prošao backtest (krug 14, replikacija 19); papirnato u tijeku.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
+    "TREND": {
+        "name": "Trend 12 mjeseci (ulaganja)",
+        "desc": "Mjesečni trend po tržištima za dugoročna ulaganja; push kad se smjer promijeni.",
+        "status": "NEPOTVRĐENO",
+    },
+}
+
+
+def source_enabled(user: User, category: str) -> bool:
+    if category not in SIGNAL_SOURCES:
+        return True
+    return bool((user.signal_sources or {}).get(category, True))
+
 
 class SubscriptionGone(Exception):
     pass
@@ -103,6 +128,8 @@ def notify(
         db.commit()
         return status
 
+    if not source_enabled(user, category):
+        return log("suppressed", "strategija isključena u Signali → Tehnika")
     if in_quiet_hours(user, now):
         return log("suppressed", "tihi sati")
     if sent_last_hour(db, user, now) >= user.push_max_per_hour:

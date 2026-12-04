@@ -204,3 +204,14 @@ test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async (
   });
   expect(bright).toBeGreaterThan(50);
 });
+
+test("Signali → Tehnika: biram koje strategije mi šalju signale", async ({ page }) => {
+  const posts = await mockApi(page);
+  await page.goto("/signali?s=EURUSD&v=tech");
+  const box = page.getByTestId("signal-sources");
+  await expect(box).toContainText("Kripto dnevni trend");
+  await expect(box.getByLabel("Trend 12 mjeseci (ulaganja)")).not.toBeChecked();
+  await box.getByLabel("Markova strategija (zajednička, intraday)").click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signal-sources"))).toContain('"TRADING":false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

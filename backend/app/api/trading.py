@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.security import current_user
+from app.core.security import audit, current_user
 from app.models import TradeSignal, User
 from app.services import trading
 
@@ -199,3 +199,28 @@ def put_prop(body: PropIn, user: User = Depends(current_user), db: Session = Dep
     user.prop_rules = {**(user.prop_rules or {}), **upd}
     db.commit()
     return prop.status(db, user)
+
+
+class SourcesIn(BaseModel):
+    sources: dict[str, bool]
+
+
+@router.get("/signal-sources")
+def get_sources(user: User = Depends(current_user)) -> dict:
+    """Which shared strategies send this user signal pushes (own strategies are switched in Moje strategije)."""
+    from app.services.notifier import SIGNAL_SOURCES, source_enabled
+
+    return {"items": [{"key": k, **v, "enabled": source_enabled(user, k)} for k, v in SIGNAL_SOURCES.items()]}
+
+
+@router.put("/signal-sources")
+def put_sources(body: SourcesIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services.notifier import SIGNAL_SOURCES
+
+    bad = [k for k in body.sources if k not in SIGNAL_SOURCES]
+    if bad:
+        raise HTTPException(422, f"Nepoznata strategija: {', '.join(bad)}")
+    user.signal_sources = {**(user.signal_sources or {}), **body.sources}
+    db.commit()
+    audit(db, user, "izvori_signala", body.sources)
+    return get_sources(user)

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { SignalSources } from "../components/SignalSources";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { DemoTag, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
@@ -233,7 +234,7 @@ export default function Signals() {
           <button className="btn" onClick={() => nav(`/trzista/${symbol}`)}>Detalj instrumenta</button>
         </div>
       </section>
-      <div style={{ marginTop: 16 }}>{view === "tech" ? <TechSection key={symbol} symbol={symbol} /> : <PulsSection key={symbol} symbol={symbol} />}</div>
+      <div style={{ marginTop: 16 }}>{view === "tech" ? <><SignalSources /><TechSection key={symbol} symbol={symbol} /></> : <PulsSection key={symbol} symbol={symbol} />}</div>
       <SharedSignals symbol={symbol} />
       <div className="row between wrap" style={{ marginTop: 12, gap: 8 }}>
         <span className="row"><Unverified /><span className="dim small">Signali nisu potvrđeni forward testom.</span></span>

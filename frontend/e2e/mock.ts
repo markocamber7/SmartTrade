@@ -133,6 +133,11 @@ const ROUTES: Record<string, unknown> = {
     counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],
     recent: [{ id: 1, time: "2026-12-03T21:43:00Z", symbol: "XAUUSD", verdict: "PRODAJ", direction: -1, vetoed: false, bull: 1, bear: 6, price: 2140, target: 2110, invalidation: 2160, status: "closed", outcome: "cilj", r: 1.45, is_demo: false }],
   },
+  "/api/trading/signal-sources": { items: [
+    { key: "TRADING", name: "Markova strategija (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
+    { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
+    { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "NEPOTVRĐENO", enabled: false },
+  ] },
   "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
   "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
 };

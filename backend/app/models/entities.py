@@ -37,6 +37,7 @@ class User(Base):
     account_currency: Mapped[str] = mapped_column(String(3), default="EUR", server_default="EUR")
     news_weights: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     prop_rules: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # prop-firm protection (signals filter)
+    signal_sources: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # push category -> on/off
     notify_opportunities: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")

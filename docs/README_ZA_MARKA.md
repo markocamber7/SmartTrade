@@ -418,3 +418,10 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - Agenti nisu AI. To su fiksna pravila, bez plaćenih servisa i bez izvršavanja naloga.
 - **Mjerenje:** svaki dan u 21:43 UTC radnik donosi presudu za EURUSD, GBPUSD, XAUUSD, BTCUSDT, ETHUSDT, SPY, VWCE i AAPL, a svaki sat zatvara presude koje su gotove (cilj, poništenje ili istek nakon 7 dana). Usporedba je s bacanjem novčića. Kriterij je zapisan unaprijed u `docs/EXPERIMENTS.md` (krug 28): tek nakon 100 zatvorenih presuda, Ø R > 0 (p < 0,05) i bolje od novčića. Do tada stol ostaje **NEPOTVRĐENO**.
 - Nova tablica u bazi (`agent_verdicts`) napravi se sama pri pokretanju (alembic 0016).
+
+## Trinaesta runda: biram koje strategije mi šalju signale
+
+**Gdje:** Signali → **Tehnika** → panel „Strategije koje mi šalju signale“.
+- **Zajedničke strategije** (Markova intraday, Kripto dnevni trend, Trend 12 mjeseci): kvačicom uključiš ili isključiš njihove push signale. Postavka je spremljena po korisniku (alembic 0017).
+- **Moje strategije:** kvačica uključi ili pauzira strategiju (najviše 5 aktivnih), kao u Moje strategije.
+- Isključena strategija i dalje se računa i papirnato mjeri. Samo ti ne šalje push. Naloga nema.

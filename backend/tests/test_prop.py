@@ -121,3 +121,20 @@ def test_api_get_and_put(client):
     d = client.put("/api/trading/prop", json={"daily_loss_pct": 3, "news_min": 30}).json()
     assert d["rules"]["daily_loss_pct"] == 3.0 and d["rules"]["news_min"] == 30
     assert client.put("/api/trading/prop", json={"start": "nije-datum"}).status_code == 422
+
+
+def test_signal_sources_switch_off_shared_strategy_pushes(client, db):
+    from app.models import User
+    from app.services import notifier as NT
+
+    d = client.get("/api/trading/signal-sources").json()
+    keys = {x["key"]: x["enabled"] for x in d["items"]}
+    assert keys == {"TRADING": True, "CRYPTO_TREND": True, "TREND": True}
+    r = client.put("/api/trading/signal-sources", json={"sources": {"TRADING": False}})
+    assert r.status_code == 200
+    assert {x["key"]: x["enabled"] for x in r.json()["items"]}["TRADING"] is False
+    assert client.put("/api/trading/signal-sources", json={"sources": {"NEPOSTOJI": True}}).status_code == 422
+    db.expire_all()
+    u = db.query(User).first()
+    assert NT.notify(db, u, "TRADING", "EURUSD", "x", dedup_key="t1") == "suppressed"
+    assert NT.source_enabled(u, "TRADING") is False and NT.source_enabled(u, "CRYPTO_TREND") is True
