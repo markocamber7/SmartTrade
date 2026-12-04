@@ -786,3 +786,14 @@ Zagreb; sve ostalo krug 29), bez ikakve promjene. Povećava se samo uzorak:
 - **Ako ukupno bude < 400 tradeova**, to se piše kao rezultat; tada se (unaprijed određeno, kao drugi red, ne kao
   zamjena) prikazuju i pravila kruga 29 (cijeli dan) na istih 6 tržišta s istim kriterijem.
 - Kod: `python -m lab.marko_v4 --round 31` (i `--dataset rw`).
+
+## Krug 31 — ishod: **ne prolazi ni na 670 tradeova**
+| Pravila | Tržišta | Ukupno n | In-sample Ø R | OOS n | OOS Ø R | OOS p | Win |
+|---|---|---|---|---|---|---|---|
+| Krug 30 (killzone) | 6 | 190 | −0,37 | 58 | +0,20 | 0,37 | 16 % |
+| Krug 29 (cijeli dan), drugi red | 6 | **670** | **−0,34** | 194 | **−0,17** | 0,79 | 15 % |
+S killzonama ni 6 tržišta ne daje 400 tradeova (190), pa je, kako je zapisano, prikazan drugi red: 670 tradeova,
+in-sample −0,34 R po tradeu (p za > 0: 0,9996), OOS −0,17 R. Kripto sama: 305 tradeova, IS −0,37 R, OOS −0,20 R.
+Slučajni hod (cijeli dan, 6 tržišta, 1735 tradeova): IS −0,17 R, OOS +0,08 R — stvarni rezultat nije bolji od slučaja.
+Zaključak: pravila kakva su zapisana gube nakon troškova; kriteriji se ne mijenjaju. Ostaje: provjera na chartu s
+korisnikom (vidi li kod iste setupove), pa eventualno nova, unaprijed zapisana pravila.

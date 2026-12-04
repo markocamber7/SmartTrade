@@ -70,6 +70,27 @@ def test_app_wiring():
     from app.services import backtest_lab as BL
     from app.services import user_signals as US
 
-    cfg = BL.to_config("marko_v4", {})
-    assert cfg == V4 and "marko_v4" in BL.INTRADAY_ONLY
+    assert BL.to_config("marko_v4", {"kz": "none"}) == V4 and "marko_v4" in BL.INTRADAY_ONLY
+    assert BL.to_config("marko_v4", {}).params["kz"] == "ldn_ny"  # app default = round 30 (killzones)
     assert US.PEERS["EURUSD"] == "GBPUSD" and US.PEERS["US100"] == "US500" and "marko_v4" in US.NEEDS_PEER
+
+
+def test_killzone_and_qt_helpers():
+    assert F.v4_killzone_end("ldn_ny", 8.0) is None and F.v4_killzone_end("ldn_ny", 8.0833) == 11.0
+    assert F.v4_killzone_end("ldn_ny", 11.0) == 11.0 and F.v4_killzone_end("ldn_ny", 12.0) is None
+    assert F.v4_killzone_end("ldn_ny", 15.5) == 16.0 and F.v4_killzone_end(None, 9.0) is None
+    assert F.qt_quarters(18.0) == (1, 1) and F.qt_quarters(2.9) == (2, 2) and F.qt_quarters(9.0) == (3, 3)
+
+
+@pytest.mark.slow
+def test_marko_v4_killzone_entries_inside():
+    from lab.run import build_contexts
+
+    ctxs = build_contexts("real", [2024])
+    e = ctxs["EURUSD"]
+    kz = StrategyConfig("marko_v4", {**V4.params, "kz": "ldn_ny"})
+    b = e.bars["M5"]
+    sigs = generate_signals(e, kz)
+    assert sigs
+    for s in sigs:
+        assert F.v4_killzone_end("ldn_ny", float(b.zg_hour[s.i])) == s.window_end_hour

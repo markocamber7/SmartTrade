@@ -33,7 +33,7 @@ MATCH_WINDOW_S = 2 * 3600
 FAMILIES: dict[str, dict[str, Any]] = {
     "marko_v4": {
         "name": "Markova v4 (H4 FVG → ERL, CISD + SMT na M15 / M30 / M5)",
-        "params": {"tf": ["M5"], "izlaz": ["ERL"]},
+        "params": {"tf": ["M5"], "kz": ["ldn_ny", "none"], "izlaz": ["ERL"]},
         "search": [],
     },
     "ict_marko_v31": {
@@ -189,6 +189,8 @@ def to_config(family: str, params: dict):
         p["fast"], p["slow"] = int(fast), int(slow)
     if family == "ict2022" and p.get("target") == "origin":
         p["exit"] = "htf_liq"  # MMXM: target the origin of the run into the sweep (min 1:2)
+    if family == "marko_v4" and p.get("kz") == "none":
+        p.pop("kz")  # round 29 rules (whole day)
     if family == "ict_marko_v31" and p["exit"] != "htf_liq":
         p["tp"] = "fixed"
     p["be"] = False
@@ -278,6 +280,7 @@ def setup_meta(b, sig) -> dict:
         "cisd": float(m["cisd"]),
         "cisd_tf": m.get("cisd_tf"),
         "touch_time": int(b.t[touch]) if touch is not None else None,
+        "qt": list(m["qt"]) if m.get("qt") else None,
         "cisd_time": int(b.ct[sig.i]),
     }
 

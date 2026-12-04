@@ -1503,6 +1503,22 @@ def detect_tsmom(ctx: Context, p: dict) -> list[Setup]:
 V4_TFS = (("M15", 900), ("M30", 1800), ("M5", 300))  # priority on a tie (same M5 bar)
 V4_WINDOW_S = 3 * 3600
 V4_SMT_LOOKBACK = 20
+V4_KILLZONES = {"ldn_ny": ((8.0, 11.0), (13.0, 16.0))}  # round 30: Zagreb time, London 08-11 and New York 13-16
+
+
+def v4_killzone_end(kz: str | None, zg_hour: float) -> float | None:
+    """End hour of the killzone containing a bar that closes at ``zg_hour`` (None = outside every killzone)."""
+    for a, e in V4_KILLZONES.get(kz or "", ()):
+        if a < zg_hour <= e:
+            return e
+    return None
+
+
+def qt_quarters(ny_hour: float) -> tuple[int, int]:
+    """Quarterly Theory position (display only): daily cycle from 18:00 New York in 6 h quarters, and the 90-minute
+    quarter inside that 6 h block."""
+    rel = (ny_hour - 18.0) % 24.0
+    return int(rel // 6.0) + 1, int((rel % 6.0) // 1.5) + 1
 
 
 class _Agg:
@@ -1586,6 +1602,7 @@ def detect_marko_v4(ctx: Context, p: dict) -> list[Setup]:
         return []
     hb = ctx.bars["H4"]
     hidx = ctx.hidx("M5", "H4")
+    kz = p.get("kz")
     aggs, paggs = _v4_aggs(ctx), _v4_aggs(ctx.peer)
     events = v4_fvg_events(ctx)
     act = np.searchsorted(hidx, [e[0] for e in events], side="left")  # first M5 bar that knows the FVG
@@ -1629,8 +1646,9 @@ def detect_marko_v4(ctx: Context, p: dict) -> list[Setup]:
                 if res is None:
                     break
                 kc, level, _ext = res
-                if v4_smt(a, pa, s, kc, d):
-                    known = int(a.last[kc])
+                known = int(a.last[kc])
+                in_kz = kz is None or v4_killzone_end(kz, float(b.zg_hour[known])) is not None
+                if in_kz and v4_smt(a, pa, s, kc, d):
                     if best is None or known < best[0]:
                         best = (known, name, float(level))
                     break
@@ -1651,7 +1669,15 @@ def detect_marko_v4(ctx: Context, p: dict) -> list[Setup]:
                 ext,
                 target_hint=erl,
                 phases={"zone_touched": ti, "order_ready": known},
-                meta={"zone": ("H4", k, bot, top), "erl": erl, "cisd": level, "cisd_tf": name, "min_rr": 1.0},
+                meta={
+                    "zone": ("H4", k, bot, top),
+                    "erl": erl,
+                    "cisd": level,
+                    "cisd_tf": name,
+                    "min_rr": 1.0,
+                    "qt": qt_quarters(float(b.ny_hour[known]) - 5 / 60),
+                    **({"window_end_hour": v4_killzone_end(kz, float(b.zg_hour[known]))} if kz else {}),
+                },
             )
         )
     out.sort(key=lambda s: s.i)

@@ -371,7 +371,8 @@ def finalize(ctx: Context, cfg: StrategyConfig, setups: list[F.Setup]) -> list[S
                 be_at_r=1.0 if p.get("be") else None,
                 partial_at_r=1.0 if p.get("partial") else None,
                 trail_atr=trail,
-                window_end_hour=16.0 if p.get("session") == "zg" and s.entry_type == "limit" else None,
+                window_end_hour=s.meta.get("window_end_hour")
+                or (16.0 if p.get("session") == "zg" and s.entry_type == "limit" else None),
                 tag=cfg.id,
                 meta={"phases": s.phases, **s.meta},
             )

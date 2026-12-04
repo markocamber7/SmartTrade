@@ -17,7 +17,7 @@ interface BT {
 }
 interface BtTrade {
   symbol: string; direction: string; time: number; entry: number; stop: number; target: number | null; r: number; exit_reason: string;
-  zone?: [number, number]; erl?: number; cisd?: number; cisd_tf?: string; touch_time?: number | null; cisd_time?: number; exit_time?: number;
+  qt?: [number, number] | null; zone?: [number, number]; erl?: number; cisd?: number; cisd_tf?: string; touch_time?: number | null; cisd_time?: number; exit_time?: number;
 }
 interface Job<T> { status: string; progress?: number; message?: string; result?: T; error?: string }
 interface Manual { id: number; symbol: string; timeframe: string; direction: string; time: number; entry: number; stop: number; target: number | null; note: string | null; outcome: { status?: string; r?: number | null } }
@@ -113,7 +113,7 @@ function SetupChart({ t }: { t: BtTrade }) {
     <div data-testid="setup-chart">
       <CandleChart candles={candles} markers={markers} levels={levels} height={300} />
       <div className="dim small" style={{ marginTop: 4 }}>
-        M15 svijeće. Plavo: H4 FVG (IRL) i prvi dodir. Žuto: CISD ({t.cisd_tf ?? "—"}) i limit ulaz. Zeleno: ERL = cilj. Crveno: SL. Izvor: {data?.source}. Provjeri: bi li ti ovdje ušao?
+        M15 svijeće. Plavo: H4 FVG (IRL) i prvi dodir. Žuto: CISD ({t.cisd_tf ?? "—"}) i limit ulaz{t.qt ? ` · QT: dnevni Q${t.qt[0]}, 90-min Q${t.qt[1]} (samo potvrda)` : ""}. Zeleno: ERL = cilj. Crveno: SL. Izvor: {data?.source}. Provjeri: bi li ti ovdje ušao?
       </div>
     </div>
   );
@@ -124,10 +124,10 @@ const PARAM_LABEL: Record<string, string> = {
   smt: "SMT potreban", narrative: "Narativ na nižem TF-u", cisd_window: "CISD prozor (svijeća)", izlaz: "Izlaz (TP)",
   rule: "Pravilo", range_min: "Raspon (min)", stop: "Stop", model: "Ciklus", entry: "Ulaz",
   lo: "RSI razina", trend: "Trend filter", zero: "Samo uz nultu liniju", prosjeci: "Prosjeci", n: "Kanal (svijeća)", htf: "HTF filter", z: "Pojas (σ)",
-  f_hours: "Sati (Zagreb)", f_dbias: "Samo uz D bias", f_min_rr: "Min. R:R",
+  kz: "Killzone (ulaz)", f_hours: "Sati (Zagreb)", f_dbias: "Samo uz D bias", f_min_rr: "Min. R:R",
 };
 const VALUE_LABEL: Record<string, string> = {
-  zg: "09–16 Zagreb", all: "cijeli dan", london: "London", ny_am: "NY jutro", ny_open: "NY 09:30", ny_fx: "NY 08:00",
+  zg: "09–16 Zagreb", ldn_ny: "London 08–11 + NY 13–16 (Zagreb)", ERL: "ERL (prva vanjska likvidnost)", all: "cijeli dan", london: "London", ny_am: "NY jutro", ny_open: "NY 09:30", ny_fx: "NY 08:00",
   ltf: "bilo koji swing", H1: "H1 swing (značajna)", inside: "unutar zone", recent: "zona nedavno dodirnuta",
   breakout: "proboj raspona", first_candle: "smjer prve svijeće", range: "druga strana raspona", mid: "sredina raspona",
   daily: "dnevni", true_open: "povratak preko true opena", cisd: "CISD", true: "da", false: "ne", none: "bez", sma200: "iznad/ispod SMA200",
