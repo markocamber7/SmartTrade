@@ -73,8 +73,8 @@ export default function Investments() {
           {trendKind === "trend" ? <TrendPanel /> : <CryptoTrendPanel />}
         </div>
       ) : <>
-      <TopOpportunities />
-      <OpportunitiesPanel />
+      <TopOpportunities cls={tab} />
+      <OpportunitiesPanel cls={tab} />
       {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", alignItems: "start" }}>
         <Panel title="Kandidati" sub={`${rows.length} instrumenata`} right={<DemoTag show={!!data?.any_demo} />}>

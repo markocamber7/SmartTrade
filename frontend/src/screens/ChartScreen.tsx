@@ -181,13 +181,20 @@ function ChartScreen() {
         }
         indRef.current[it.key] = ser;
       }
-      if (it.key === "rsi") chart.priceScale("rsi").applyOptions({ scaleMargins: { top: 1 - bottom + 0.02, bottom: ind.vol ? 0.12 : 0 } });
-      if (it.key === "vol") chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.88, bottom: 0 } });
-      const vals = calc[it.key]();
-      if (it.key === "vol") {
-        (ser as ISeriesApi<"Histogram">).setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume ?? 0, color: c.close >= c.open ? "rgba(110,231,160,.35)" : "rgba(251,113,133,.35)" })));
-      } else {
-        (ser as ISeriesApi<"Line">).setData(candles.flatMap((c, i) => (vals[i] == null ? [] : [{ time: c.time as UTCTimestamp, value: vals[i] as number }])));
+      try {
+        const vals = calc[it.key]();
+        if (it.key === "vol") {
+          (ser as ISeriesApi<"Histogram">).setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume ?? 0, color: c.close >= c.open ? "rgba(110,231,160,.35)" : "rgba(251,113,133,.35)" })));
+        } else {
+          (ser as ISeriesApi<"Line">).setData(candles.flatMap((c, i) => (vals[i] == null ? [] : [{ time: c.time as UTCTimestamp, value: vals[i] as number }])));
+        }
+        // the series' own scale always exists (chart.priceScale("rsi") throws until the chart has registered the id)
+        if (it.key === "rsi") ser.priceScale().applyOptions({ scaleMargins: { top: 1 - bottom + 0.02, bottom: ind.vol ? 0.12 : 0 } });
+        if (it.key === "vol") ser.priceScale().applyOptions({ scaleMargins: { top: 0.88, bottom: 0 } });
+      } catch {
+        // an indicator must never take the chart down: drop it for this data and keep the candles
+        try { chart.removeSeries(ser); } catch { /* already gone */ }
+        delete indRef.current[it.key];
       }
     }
   }, [candles, ind]);

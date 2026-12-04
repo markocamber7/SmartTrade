@@ -172,7 +172,7 @@ export default function Overview() {
         now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
       />
       <Panel title="Jezgra" style={{ marginBottom: 16 }} sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
-        <div style={{ padding: "4px 8px 8px" }}>
+        <div style={{ padding: "4px 8px 4px", maxWidth: 820, margin: "0 auto" }} data-testid="core">
           <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
         </div>
         <div className="dim small" style={{ padding: "0 16px 12px" }}>

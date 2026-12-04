@@ -672,3 +672,16 @@ na tim tržištima. Napisano dok u repou nema nijedne datoteke za ova tržišta.
   ne prođe. Aplikacija šalje samo signale; prop-firm zaštita (dnevni/ukupni gubitak, broj tradeova, gubici zaredom,
   vijesti) je filtar signala i **ne mijenja** ove kriterije ni statistiku (blokirani signali se i dalje bilježe).
 - Kod: `backend/lab/cfd.py` (`python -m lab.cfd status`, `python -m lab.cfd search`, `--dataset rw`).
+
+## Krug 27 — ishod: **0 prolaza od 663** (221 × XAUUSD, US500, US100; nafta: nema podataka)
+Podaci: HistData MetaTrader M1 2022–2024 (korisnik ih je dodao 4. 12. 2026.); 2025 ostaje zapečaćena.
+| Tržište | Train i val n ≥ 30, Ø R > 0 | Prolaz (BH-FDR) | Slučajni hod: isto mjerilo |
+|---|---|---|---|
+| US100 (Nasdaq 100) | 14 / 221 | 0 | **15 / 221** |
+| US500 (S&P 500) | 6 / 221 | 0 | 1 / 221 |
+| XAUUSD (zlato) | 0 / 221 | 0 | 0 / 221 |
+Najzanimljiviji red: US100, ORB proboj 15-min raspona na otvaranju New Yorka, izlaz na kraju dana — train +0,35 R (n 445),
+val +0,18 R (n 252), spojeno +0,29 R, p = 0,019, ali **p nakon BH = 1,0**. Slučajni hod s istom volatilnošću na US100
+daje jednako mnogo „pozitivnih“ pravila (15 naprema 14), pa razlika nije iznad šuma. Kriteriji se ne mijenjaju; test
+godina 2025 se ne otvara. Kumulativno ~2770 konfiguracija, 0 intradnevnih prolaza. ORB US100 se može pratiti kao
+paper/forward NEPOTVRĐENO ako korisnik to izričito želi; ne šalje se kao potvrđen signal.

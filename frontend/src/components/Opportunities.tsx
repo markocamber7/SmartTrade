@@ -14,7 +14,7 @@ interface Opp {
   allocation: { max_fraction: number; max_amount: number; rule: string };
 }
 interface Resp { at: string | null; items: Opp[]; n_real: number; n_demo: number; rules: string; notify: boolean; note: string }
-const CLS: Record<string, string> = { stock: "dionica", etf: "ETF", index: "indeks", crypto: "kripto" };
+const CLS: Record<string, string> = { stock: "dionica", etf: "ETF", index: "indeks", metal: "sirovina", crypto: "kripto" };
 
 interface Puls {
   components: Record<string, number | null>; total: number | null; rec: string; confidence: string;
@@ -95,11 +95,11 @@ export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void 
 }
 
 /** "Trenutne prilike za ulaganje": the best current opportunities as cards (real prices first, then DEMO). */
-export function TopOpportunities() {
+export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["opportunities"], queryFn: () => api<Resp>("/api/opportunities"), refetchInterval: 300_000 });
   const follow = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
-  const best = (data?.items ?? []).slice(0, 6);
+  const best = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls).slice(0, 6);
   const [sel, setSel] = useState<Opp | null>(null);
   return (
     <section style={{ marginBottom: 16 }}>
@@ -129,14 +129,14 @@ export function TopOpportunities() {
             </div>
           ))}
         </div>
-      ) : <div className="panel nodata">{data?.at ? "trenutačno nema prilika po pravilima" : "prilike se računaju dvaput dnevno; klikni „Traži sada“ ispod"}</div>}
+      ) : <div className="panel nodata">{data?.at ? (cls === "sve" ? "trenutačno nema prilika po pravilima" : `trenutačno nema prilika po pravilima u skupini „${CLS[cls] ?? cls}“`) : "prilike se računaju dvaput dnevno; klikni „Traži sada“ ispod"}</div>}
       {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
       {best.some((o) => o.is_demo) ? <div className="dim small" style={{ marginTop: 6 }}>Oznaka DEMO: cijene nisu stvarne (dodaj TWELVEDATA_API_KEY / OANDA_API_KEY). DEMO prilike se nikad ne šalju kao push.</div> : null}
     </section>
   );
 }
 
-export function OpportunitiesPanel() {
+export function OpportunitiesPanel({ cls: outer }: { cls?: string } = {}) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["opportunities"], queryFn: () => api<Resp>("/api/opportunities"), refetchInterval: 300_000 });
   const run = useMutation({ mutationFn: () => post("/api/opportunities/run"), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
@@ -145,7 +145,8 @@ export function OpportunitiesPanel() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }),
   });
   const follow = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => { qc.invalidateQueries({ queryKey: ["watchlist"] }); run.mutate(); } });
-  const [cls, setCls] = useState("sve");
+  const [own, setCls] = useState("sve");
+  const cls = outer ?? own;
   const [open, setOpen] = useState<string | null>(null);
   const [sel, setSel] = useState<Opp | null>(null);
   const items = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls);
@@ -161,7 +162,7 @@ export function OpportunitiesPanel() {
         </span>
       }>
       <div className="row between wrap" style={{ marginBottom: 8, gap: 8 }}>
-        <div className="seg">{[["sve", "Sve"], ["stock", "Dionice"], ["etf", "ETF"], ["index", "Indeksi"], ["crypto", "Kripto"]].map(([k, l]) => <button key={k} className={cls === k ? "on" : ""} onClick={() => setCls(k)}>{l}</button>)}</div>
+        {outer === undefined ? <div className="seg">{[["sve", "Sve"], ["stock", "Dionice"], ["etf", "ETF"], ["index", "Indeksi"], ["crypto", "Kripto"]].map(([k, l]) => <button key={k} className={cls === k ? "on" : ""} onClick={() => setCls(k)}>{l}</button>)}</div> : <span />}
         <span className="dim small mono">{data?.at ? `zadnja provjera ${new Date(data.at).toLocaleString("hr-HR")}` : "još nije pokrenuto"} · stvarnih {data?.n_real ?? 0} · demo {data?.n_demo ?? 0}</span>
       </div>
       {items.length ? (
