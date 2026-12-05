@@ -395,7 +395,7 @@ def run_engine(
                 trades.append(_close(pos, ex, i, ind, instrument, cost_mult))
                 pos = None
         state["open"] = pos is not None
-        if pos is None and pending is None and i + 1 < n:
+        if pos is None and pending is None:  # a signal on the newest bar stays "pending" (fills at the next open)
             new = mod.generate_signal(ind, i, state, p)
             if new is not None:
                 allowed = cfg["regime"]["allowed"].get(new.strategy)
@@ -404,9 +404,18 @@ def run_engine(
                 else:
                     pending = new
                 signals.append(new)
+    open_pos = None
     if pos is not None:
+        open_pos = {
+            "direction": pos.direction,
+            "entry": pos.entry,
+            "sl": pos.sl,
+            "tp": pos.tp,
+            "entry_time": pos.entry_time,
+            "signal_time": pos.signal.time,
+        }
         trades.append(_close(pos, Exit(float(c[-1]), "kraj podataka", "close"), n - 1, ind, instrument, cost_mult))
-    return {"trades": trades, "signals": signals}
+    return {"trades": trades, "signals": signals, "open": open_pos, "pending": pending}
 
 
 def tag_signal(sig: Signal, ind: Arr, i: int, cfg: dict[str, Any]) -> Signal:

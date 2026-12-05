@@ -48,6 +48,7 @@ EXPECT: dict[str, tuple[str, int]] = {
     "trend_refresh": ("Trend", 26 * H),
     "crypto_trend": ("Kripto trend", 26 * H),
     "forward_test": ("Forward test (lab)", 26 * H),
+    "trend_h4": ("Trend H4 (papirnato)", 2 * H + 30 * M),
     "kb_nightly": ("Baza znanja (noć)", 26 * H),
     "kb_report": ("Jutarnji izvještaj", 26 * H),
     "backup": ("Backup baze", 26 * H),

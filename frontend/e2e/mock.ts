@@ -74,6 +74,15 @@ const ROUTES: Record<string, unknown> = {
     signals: { n: 0, win: null, avg_r: null }, bench_real: false,
     mine: [{ id: 7, name: "Donchian BTC", status: "active", closed: 5, mean_r: -0.1, win: 0.4, p: 0.62, criteria_met: false, expected_mean_r: 0.04 }],
     why_empty: ["Nema TWELVEDATA_API_KEY: dionice i ETF-ovi su DEMO i ne broje se."], forward: { meta: {}, summary: {} }, note: "",
+    trend_h4: {
+      status: "ok", name: "A Trend Following · Donchian H4 (krug 36)", rule: "H4 Donchian 20 + EMA 50/200.", criteria: "≥ 100 zatvorenih tradeova",
+      forward_start: "2026-12-05T00:00:00+00:00", updated_at: "2026-12-05T11:07:00+00:00", backtest: { mean_r: 0.104, oos_mean_r: 0.132 },
+      summary: { n: 0, mean_r: null, sum_r: 0, win: null, p: null, state: "premalo", text: "0/100 zatvorenih tradeova — prije 100 nema zaključka." },
+      markets: [
+        { symbol: "ETHUSDT", status: "ok", price: 1390.96, open: { direction: "short", entry: 1364.48, sl: 1483.45, entry_time: 1796436000 }, pending: null, closed: [] },
+        { symbol: "EURUSD", status: "nema podataka: čeka OANDA_API_KEY", closed: [] },
+      ],
+    },
   },
   "/api/me": ME,
   "/api/strategies": { items: [STRATEGY], max_active: 5, unlock: { n: 30, mean_r: 0, p: 0.05 }, disclaimer: "Informativno, nije financijski savjet." },

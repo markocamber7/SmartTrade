@@ -110,6 +110,57 @@ interface Acc {
   lean?: Lean; collection?: Col;
   puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; mine: Mine[]; why_empty: string[]; bench_real: boolean;
   forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
+  trend_h4?: TrendH4;
+}
+interface TH4Market {
+  symbol: string; status: string; price?: number | null; last_bar_close?: string | null;
+  open?: { direction: string; entry: number; sl: number; entry_time: number } | null;
+  pending?: { direction: string; signal_time: number; entry_est: number; sl_est: number } | null;
+  closed?: { net_r: number }[];
+}
+interface TrendH4 {
+  status: string; message?: string; name?: string; rule?: string; criteria?: string; updated_at?: string; forward_start?: string;
+  summary: { n?: number; mean_r?: number | null; sum_r?: number; win?: number | null; p?: number | null; state?: string; text?: string };
+  backtest?: { mean_r: number; oos_mean_r: number }; markets: TH4Market[];
+}
+const px = (v: number | null | undefined) => (v == null ? "—" : Math.abs(v) >= 100 ? v.toLocaleString("hr-HR", { maximumFractionDigits: 2 }) : v.toFixed(5));
+
+/** Round 36: paper tracking of A Donchian H4 — per market position, pending signal or the missing-data reason. */
+function TrendH4Panel({ t }: { t: TrendH4 | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="Trend Following H4 · papirnato (krug 36)" sub={t.forward_start ? `od ${t.forward_start.slice(0, 10)} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="th4-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO.</div>
+          <table className="t" data-testid="th4-table"><thead><tr><th>Tržište</th><th>Stanje</th><th className="n">Ulaz</th><th className="n">SL sada</th><th className="n">Cijena</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}</td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span>
+                  : m.open ? <span className={`tag ${m.open.direction === "long" ? "green" : "red"}`}>{m.open.direction.toUpperCase()}</span>
+                  : m.pending ? <span className="tag amber">signal {m.pending.direction.toUpperCase()} · ulaz na otvaranju</span>
+                  : <span className="dim">bez pozicije</span>}</td>
+                <td className="n">{px(m.open?.entry ?? m.pending?.entry_est)}</td>
+                <td className="n">{px(m.open?.sl ?? m.pending?.sl_est)}</td>
+                <td className="n">{px(m.price)}</td>
+                <td className="n">{m.closed?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto R</span><span className="v">{sg(s.mean_r ?? null)} (backtest {sg(t.backtest?.mean_r ?? null)}, OOS {sg(t.backtest?.oos_mean_r ?? null)})</span>
+            <span className="k">Σ R</span><span className="v">{sg(s.sum_r ?? 0)}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
 }
 const pc = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)} %`);
 const sg = (v: number | null | undefined, d = 2) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}`);
@@ -188,6 +239,7 @@ export function AccuracyScreen() {
           </table>
         ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
       </Panel>
+      <TrendH4Panel t={a?.trend_h4} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
         <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>

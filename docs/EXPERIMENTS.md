@@ -960,3 +960,17 @@ Kriteriji po strategiji (✗ = nije ispunjen):
 na svim tržištima, varijantama, walk-forwardu i s duplim troškovima, a slučajni hod daje ~0. Ali p 0,0097 ne prolazi
 Bonferroni prag zapisan unaprijed → ostaje **NEPOTVRĐENO**. Sljedeći korak, ako ga korisnik želi: novi krug s
 kriterijem zapisanim prije podataka (forward/papirnato praćenje A-H4 bez ikakve promjene parametara).
+
+## Krug 36 — papirnato praćenje A Donchian H4 uživo (predregistracija, 5. 12. 2026., PRIJE prvog forward signala)
+Korisnik je odobrio forward test jedinog kandidata iz kruga 35. **Ništa se ne trguje**: samo signali, push i dnevnik.
+- **Pravilo zaključano**: `backend/lab/spec5/donchian.py` + `[donchian]` i `[common]` iz `config.toml` točno kakvi su u
+  commitu ovog kruga (Donchian 20, EMA 50/200, ATR 14, 2 × ATR početni i trailing stop, bez TP-a, bez režimskog
+  filtra). Isti kod kao backtest; promjena bilo čega = novi krug, a ovaj se zatvara.
+- **Tržišta**: BTCUSDT, ETHUSDT (Binance javni H1), EURUSD, GBPUSD, XAUUSD, US500, US100 (OANDA H1 bid; samo ako
+  postoji `OANDA_API_KEY` — inače se ta tržišta ne prate i to piše u aplikaciji). H4 se slaže iz H1 jednako kao u
+  backtestu (poravnanje na 17:00 New York). Zagrijavanje od 2025-12-05 (fiksno, da je izračun determinističan).
+- **Broji se**: samo signali čija se svijeća zatvorila **od 2026-12-05 00:00 UTC**; R neto nakon istih troškova kao u
+  backtestu. Svaki sat se cijeli forward period ponovno izračuna iz podataka (nema ručnih izmjena).
+- **Kriterij (ne mijenja se)**: nakon **≥ 100 zatvorenih tradeova** (≈ 6 mjeseci uz ~17/mj.): Ø neto R > 0 **i**
+  jednostrani p < 0,05 → „forward prošao“ (i dalje bez automatskog izvršavanja). Ako je nakon 100 tradeova Ø R ≤ 0 →
+  strategija se gasi. Prije 100: prikazuje se samo stanje, bez zaključka. Usporedba: backtest Ø +0,10 R, OOS +0,13 R.

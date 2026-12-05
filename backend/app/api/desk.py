@@ -324,6 +324,12 @@ def data_quality(_: User = Depends(current_user), db: Session = Depends(get_db))
     return D.data_quality(db)
 
 
+def _trend_h4() -> dict:
+    from app.services import trend_h4
+
+    return trend_h4.view()
+
+
 @router.get("/accuracy")
 def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """How the app's own calls are doing: Puls tržišta, Prilike, strategy signals and the forward test."""
@@ -391,5 +397,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
             "avg_r": (sum(rs) / len(rs)) if rs else None,
         },
         "forward": {"meta": fw.get("meta", {}), "summary": fw.get("summary", {})},
+        "trend_h4": _trend_h4(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

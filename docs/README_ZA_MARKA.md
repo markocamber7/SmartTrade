@@ -466,3 +466,16 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
   B, C i D gube ~0,3 R po tradeu: troškovi su ~21 % rizika po tradeu, a prednosti prije troškova nema.
   E nije testiran (nema podataka bez pristranosti preživjelih). Detalji: `docs/EXPERIMENTS.md`, krug 35.
 - Informativno, nije financijski savjet.
+
+## Sedamnaesta runda — A Donchian H4 papirnato uživo (krug 36)
+- **Što radi**: svaki sat (u :07) radnik dohvati svježe H1 svijeće, složi H4 jednako kao u backtestu i pusti **isti,
+  zaključani kod** strategije A (Donchian 20, EMA 50/200, SL i trailing 2 × ATR, bez TP-a). Ništa se ne trguje.
+- **Push**: kad se pojavi signal („NEPOTVRĐENO · ETHUSDT Trend H4: SHORT … ulaz na otvaranju sljedeće H4 svijeće,
+  početni SL …“) i kad se trade zatvori (rezultat u R, neto). Isključuje se u Signali → Tehnika → „Trend Following H4“.
+- **Gdje vidim**: **Točnost** → panel „Trend Following H4 · papirnato“: po tržištu otvorena pozicija, trenutni SL,
+  signal na čekanju ili zašto nema podataka; broj zatvorenih tradeova prema cilju 100.
+- **Tržišta**: BTCUSDT i ETHUSDT odmah (Binance, javno). EURUSD, GBPUSD, XAUUSD, US500, US100 tek kad u `.env` na
+  serveru upišeš `OANDA_API_KEY` (besplatni practice račun, samo čitanje cijena; ključ nikad u chat ni u git).
+- **Kriterij (zapisan prije prvog signala)**: nakon ≥ 100 zatvorenih tradeova Ø neto R > 0 i p < 0,05 → „forward
+  prošao“; inače se strategija gasi. Prije 100 nema zaključka. Detalji: `docs/EXPERIMENTS.md`, krug 36.
+- Nakon `git pull`: `docker compose up -d --build`.

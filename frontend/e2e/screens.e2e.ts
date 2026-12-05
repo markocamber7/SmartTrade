@@ -107,6 +107,10 @@ test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async
   await expect(page.getByTestId("why-empty")).toContainText("TWELVEDATA_API_KEY");
   await expect(page.getByTestId("mine")).toContainText("Donchian BTC");
   await expect(page.getByText("12 DEMO preporuka se ne broji")).toBeVisible();
+  // round 36: paper tracking of A Donchian H4 — open position and the missing-key reason, no verdict before 100
+  await expect(page.getByTestId("th4-state")).toContainText("0/100");
+  await expect(page.getByTestId("th4-table")).toContainText("SHORT");
+  await expect(page.getByTestId("th4-table")).toContainText("čeka OANDA_API_KEY");
 });
 
 test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {

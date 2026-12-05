@@ -27,6 +27,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "desc": "Dnevni trend na kripto coinovima. Prošao backtest (krug 14, replikacija 19); papirnato u tijeku.",
         "status": "prošao backtest · papirnato u tijeku",
     },
+    "TREND_H4": {
+        "name": "Trend Following H4 (Donchian, krug 36)",
+        "desc": "EMA 50/200 + Donchian 20 proboj na H4, SL i trailing 2×ATR. BTC, ETH (+ FX, zlato, US500, US100 "
+        "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
+        "status": "NEPOTVRĐENO",
+    },
     "TREND": {
         "name": "Trend 12 mjeseci (ulaganja)",
         "desc": "Mjesečni trend po tržištima za dugoročna ulaganja; push kad se smjer promijeni.",
