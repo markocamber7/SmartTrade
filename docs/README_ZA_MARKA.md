@@ -488,3 +488,14 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **SMT**: gumb „SMT · par“ ispod charta (EURUSD↔GBPUSD, US500↔US100, BTC↔ETH). Ljubičasta točka: samo jedno od
   dvoje probilo je svoj high (SMT↓) ili low (SMT↑) zadnjih 10/20/50 svijeća. Svaka oznaka koristi samo svijeće do
   sebe (bez gledanja u budućnost). Isto pravilo kao SMT u strategiji v4. Zlato i ostala tržišta nemaju par.
+
+## Devetnaesta runda — DXY za SMT na EURUSD/GBPUSD
+- **SMT par**: na EURUSD i GBPUSD uključi SMT pa u izborniku pored gumba izaberi **GBPUSD** ili **DXY (sintetički)**.
+- **DXY** se računa točno po ICE formuli iz 6 parova: 50,14348112 × EURUSD^-0,576 × USDJPY^0,136 × GBPUSD^-0,119
+  × USDCAD^0,091 × USDSEK^0,042 × USDCHF^0,036 (M1, bid, poravnato po minuti). High/low su granica iz high/low
+  pojedinih parova — vrlo blizu stvarnom, ali nije službeni ICE tick.
+- **Obrnuta korelacija**: EURUSD gore = dolar dolje. SMT↓ = EURUSD novi high, a DXY **nije** napravio novi low;
+  SMT↑ = EURUSD novi low, a DXY nije napravio novi high.
+- **Dok nema podataka** chart piše „nema podataka“ i popis datoteka koje fale. Preuzmi ručno s histdata.com
+  (Generic ASCII ili MetaTrader, M1, cijele godine 2022, 2023, 2024, 2025): **USDJPY, USDCAD, USDSEK, USDCHF**
+  (16 ZIP-ova), stavi ih u `data/histdata/` uz EURUSD/GBPUSD i pushaj (ili kopiraj na server). Ništa se ne izmišlja.

@@ -270,4 +270,7 @@ test("Backtesting: limit nalog čeka do dodira, SMT s parom", async ({ page }, i
   await expect(page.getByText("Limit otkazan.")).toBeVisible();
   await page.getByTestId("smt-toggle").click();
   await expect(page.getByTestId("smt-legend")).toContainText("GBPUSD");
+  await page.getByTestId("smt-peer").selectOption("DXY");
+  await expect(page.getByTestId("smt-legend")).toContainText("obrnuta korelacija");
+  await expect(page.getByTestId("smt-nodata")).toContainText("USDJPY");
 });

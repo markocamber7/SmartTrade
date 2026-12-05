@@ -2,10 +2,16 @@
 
 export interface Bar { time: number; open: number; high: number; low: number; close: number }
 
-/** Correlated pairs used for SMT (same pairs as the strategy engine). */
-export const SMT_PEER: Record<string, string> = {
-  EURUSD: "GBPUSD", GBPUSD: "EURUSD", US500: "US100", US100: "US500", BTCUSDT: "ETHUSDT", ETHUSDT: "BTCUSDT",
+/** Correlated markets used for SMT; the first one is the default. DXY is the synthetic dollar index (ICE formula). */
+export const SMT_PEERS: Record<string, string[]> = {
+  EURUSD: ["GBPUSD", "DXY"], GBPUSD: ["EURUSD", "DXY"], US500: ["US100"], US100: ["US500"],
+  BTCUSDT: ["ETHUSDT"], ETHUSDT: ["BTCUSDT"],
 };
+
+/** Pairs that move opposite to each other (EURUSD up = dollar down = DXY down). */
+export function isInverse(a: string, b: string): boolean {
+  return (b === "DXY") !== (a === "DXY");
+}
 
 export interface LimitOrder { dir: 1 | -1; entry: number; sl: number; tp: number }
 export type LimitResult = { kind: "fill"; price: number; stopped: boolean } | { kind: "cancel" } | { kind: "wait" };
@@ -29,8 +35,9 @@ export interface SmtMark { time: number; side: "bear" | "bull"; broke: "a" | "b"
 
 /** SMT divergence on bars aligned by time: at bar j, compare each market with ITS OWN extreme of the previous
  *  `lookback` aligned bars. Exactly one of the two makes a new high -> bearish SMT; exactly one makes a new low ->
- *  bullish SMT. Uses bars up to j only. Consecutive marks of the same side are collapsed to the first one. */
-export function smtMarks(a: Bar[], b: Bar[], lookback = 20): SmtMark[] {
+ *  bullish SMT. With `inverse` (EURUSD vs DXY) B's extremes are mirrored: A's new high is confirmed by B's new LOW.
+ *  `side` always refers to market A. Uses bars up to j only. Consecutive marks of the same side are collapsed. */
+export function smtMarks(a: Bar[], b: Bar[], lookback = 20, inverse = false): SmtMark[] {
   const bm = new Map(b.map((x) => [x.time, x]));
   const A: Bar[] = [];
   const B: Bar[] = [];
@@ -46,7 +53,9 @@ export function smtMarks(a: Bar[], b: Bar[], lookback = 20): SmtMark[] {
       ha = Math.max(ha, A[k].high); hb = Math.max(hb, B[k].high);
       la = Math.min(la, A[k].low); lb = Math.min(lb, B[k].low);
     }
-    const upA = A[j].high > ha, upB = B[j].high > hb, dnA = A[j].low < la, dnB = B[j].low < lb;
+    const upA = A[j].high > ha, dnA = A[j].low < la;
+    const hiB = B[j].high > hb, loB = B[j].low < lb;
+    const upB = inverse ? loB : hiB, dnB = inverse ? hiB : loB;
     const bear = upA !== upB;
     const bull = dnA !== dnB;
     if (bear && !prev.bear) out.push({ time: A[j].time, side: "bear", broke: upA ? "a" : "b" });

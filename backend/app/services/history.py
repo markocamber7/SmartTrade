@@ -81,7 +81,26 @@ STATIC: dict[str, Market] = {
 }
 
 
-CFD_LABEL = {"XAUUSD": "Zlato (XAU/USD)", "USOIL": "Nafta WTI", "US500": "S&P 500", "US100": "Nasdaq 100"}
+CFD_LABEL = {
+    "XAUUSD": "Zlato (XAU/USD)",
+    "USOIL": "Nafta WTI",
+    "US500": "S&P 500",
+    "US100": "Nasdaq 100",
+    "DXY": "Indeks dolara DXY (sintetički, ICE formula)",
+}
+
+
+def dxy_why() -> str:
+    """Why the synthetic DXY is not available yet (which HistData files are missing)."""
+    from engine.data import dxy_missing
+
+    miss = dxy_missing()
+    pairs = sorted({m.split()[0] for m in miss})
+    return (
+        "nema podataka: DXY se računa iz 6 parova (ICE formula). Nedostaju HistData M1 datoteke: "
+        + ", ".join(pairs)
+        + " (2022–2025) — preuzmi ih ručno s histdata.com u data/histdata/."
+    )
 
 
 def cfd_market(symbol: str) -> Market | None:
@@ -125,6 +144,14 @@ def markets(db: Any) -> dict:
     out = [{**m.as_dict(), "available": True} for m in STATIC.values()]
     cfd = {s: m for s in CFD_LABEL if (m := cfd_market(s)) is not None}
     out += [{**m.as_dict(), "available": True} for m in cfd.values()]
+    if "DXY" not in cfd:
+        out.append(
+            {
+                **Market("DXY", CFD_LABEL["DXY"], "fx", "histdata", True, False, "2022-01-10", "2025-12-12").as_dict(),
+                "available": False,
+                "why": dxy_why(),
+            }
+        )
     classes = asset_class_map(db)
     for inst in db.scalars(select(Instrument).order_by(Instrument.symbol)):
         if (
@@ -296,6 +323,8 @@ def daily(db: Any, symbol: str) -> tuple[pd.DataFrame, str]:
 def window(db: Any, symbol: str, tf: str, around: int | None, n: int = 600) -> tuple[pd.DataFrame, str]:
     """About `n` real-price candles centred on `around` (unix s) for the replay chart."""
     m = market(db, symbol)
+    if m is None and symbol == "DXY":
+        return pd.DataFrame(), dxy_why()
     if m is None or tf not in m.tfs:
         return pd.DataFrame(), "nema podataka"
     if m.source == "histdata":

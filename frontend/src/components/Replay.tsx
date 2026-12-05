@@ -5,7 +5,7 @@ import { DrawLayer } from "./DrawLayer";
 import { api, post } from "../lib/api";
 import type { ChartData } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
-import { limitStep, SMT_PEER, smtMarks } from "../lib/replay";
+import { isInverse, limitStep, SMT_PEERS, smtMarks } from "../lib/replay";
 import { Panel } from "./Shell";
 
 /** kind "limit": entry is the limit price; until `filled` the order rests and idx/time are when it was placed */
@@ -49,7 +49,10 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
   const [limitDraft, setLimitDraft] = useState<1 | -1 | null>(null); // waiting for the limit-price click
   const [smt, setSmt] = useState(false);
   const [smtLb, setSmtLb] = useState(20);
-  const peer = SMT_PEER[symbol];
+  const peers = SMT_PEERS[symbol] ?? [];
+  const [peerPick, setPeerPick] = useState<string | null>(null);
+  const peer = peerPick && peers.includes(peerPick) ? peerPick : peers[0];
+  const inv = !!peer && isInverse(symbol, peer);
   const { data } = useQuery({
     queryKey: ["replay", symbol, tf, anchor],
     queryFn: () => api<{ status: string; source: string; candles: ChartData["candles"] }>(`/api/strategies/chart/${symbol}?tf=${tf}&around=${anchor}`),
@@ -80,8 +83,8 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
   const smtAll = useMemo(() => {
     if (!smt || !peerData?.candles?.length || !all.length) return [];
     const b = peerData.candles.filter((c) => [c.time, c.open, c.high, c.low, c.close].every(Number.isFinite));
-    return smtMarks(all, b, smtLb);
-  }, [smt, peerData, all, smtLb]);
+    return smtMarks(all, b, smtLb, inv);
+  }, [smt, peerData, all, smtLb, inv]);
 
   // start position, computed once per (market, timeframe, day): the anchor candle, or after a timeframe switch the
   // moment you were looking at. One effect owns the cursor: cached candles arrive in the same render as the switch,
@@ -326,8 +329,10 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
         <div className="small dim" style={{ padding: "4px 10px" }}>Izvor: {data?.source ?? "…"} · stvarne povijesne svijeće, budućnost skrivena</div>
         {smt && peer ? (
           <div className="small" style={{ padding: "0 10px 4px" }} data-testid="smt-legend">
-            <span style={{ color: "#A78BFA" }}>● SMT</span> s {peer}: samo jedno od dvoje probije svoj high (SMT↓) ili low (SMT↑) zadnjih {smtLb} svijeća.
-            {peerData && peerData.status !== "ok" ? <span className="dim"> {peer}: nema podataka.</span> : lastSmt ? <span className="dim"> Zadnji: {lastSmt.side === "bear" ? "SMT↓" : "SMT↑"} {blind ? hhmm(lastSmt.time) : new Date(lastSmt.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })} ({lastSmt.broke === "a" ? `${symbol} probio, ${peer} ne` : `${peer} probio, ${symbol} ne`}).</span> : <span className="dim"> Još nema u vidljivom dijelu.</span>}
+            <span style={{ color: "#A78BFA" }}>● SMT</span> s {peer}: {inv
+              ? <>obrnuta korelacija — {symbol} novi high bez novog low-a na {peer} (SMT↓) ili {symbol} novi low bez novog high-a na {peer} (SMT↑), zadnjih {smtLb} svijeća.</>
+              : <>samo jedno od dvoje probije svoj high (SMT↓) ili low (SMT↑) zadnjih {smtLb} svijeća.</>}
+            {peerData && peerData.status !== "ok" ? <span className="dim" data-testid="smt-nodata"> {peer}: {peerData.source?.startsWith("nema podataka") ? peerData.source : "nema podataka."}</span> : lastSmt ? <span className="dim"> Zadnji: {lastSmt.side === "bear" ? "SMT↓" : "SMT↑"} {blind ? hhmm(lastSmt.time) : new Date(lastSmt.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })} ({lastSmt.broke === "a" ? `${symbol} probio, ${peer} nije potvrdio` : `${peer} probio, ${symbol} ne`}).</span> : <span className="dim"> Još nema u vidljivom dijelu.</span>}
           </div>
         ) : null}
         <div className="row wrap" style={{ gap: 8, padding: 10, borderTop: "1px solid var(--border)" }}>
@@ -335,6 +340,11 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
           <button className="btn" onClick={() => step(10)}>▶▶ 10</button>
           <button className={`btn ${auto ? "on" : ""}`} onClick={() => setAuto(!auto)}>{auto ? "⏸ Pauza" : "⏵ Auto"}</button>
           <button className={`btn ${smt ? "on" : ""}`} disabled={!peer} data-testid="smt-toggle" onClick={() => setSmt(!smt)} title={peer ? `SMT divergencija s ${peer}` : "Za ovo tržište nema koreliranog para"}>SMT{peer ? ` · ${peer}` : " (nema para)"}</button>
+          {smt && peers.length > 1 ? (
+            <select value={peer} onChange={(e) => setPeerPick(e.target.value)} aria-label="SMT par" data-testid="smt-peer" style={{ width: "auto", minHeight: 32 }}>
+              {peers.map((p) => <option key={p} value={p}>{p === "DXY" ? "DXY (sintetički)" : p}</option>)}
+            </select>
+          ) : null}
           {smt && peer ? (
             <select value={smtLb} onChange={(e) => setSmtLb(Number(e.target.value))} aria-label="SMT svijeća unatrag" style={{ width: "auto", minHeight: 32 }}>
               {[10, 20, 50].map((k) => <option key={k} value={k}>{k} svijeća</option>)}
@@ -364,7 +374,7 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
             2. Pomiči svijeće ▶ i analiziraj kao uživo.<br />
             3. <b>KUPI/PRODAJ</b> = ulaz na zatvaranju zadnje svijeće, zatim klikni na chart <b>STOP</b> pa <b>CILJ</b>.<br />
             4. Označi zašto si ušao (dolje) i nastavi ▶: trade se zatvara sam na stopu/cilju, ili ručno.<br />            <b>LIMIT KUPI/PRODAJ</b>: klikni cijenu limita, pa STOP i CILJ. Puni se kad svijeća dotakne limit; ako cijena prije dođe do cilja, nalog se otkazuje. Na svijeći punjenja provjerava se samo stop.<br />
-            <b>SMT</b>: uključi gumb dolje; ljubičasta točka = samo jedan od para (npr. EURUSD/GBPUSD) probio svoj high/low.<br />
+            <b>SMT</b>: uključi gumb dolje; ljubičasta točka = samo jedan od para (npr. EURUSD/GBPUSD) probio svoj high/low. Za EURUSD/GBPUSD možeš izabrati i DXY (obrnuta korelacija).<br />
             5. Nakon ~10 tradeova: <b>Generiraj strategiju i kod</b>.
           </div>
           {msg ? <div className="summary info" style={{ marginTop: 8, padding: "6px 10px" }}>{msg}</div> : null}

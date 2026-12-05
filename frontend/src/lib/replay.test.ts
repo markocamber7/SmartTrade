@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { limitStep, smtMarks, type Bar } from "./replay";
+import { isInverse, limitStep, smtMarks, type Bar } from "./replay";
 
 const bar = (time: number, open: number, high: number, low: number, close: number): Bar => ({ time, open, high, low, close });
 
@@ -48,5 +48,19 @@ describe("smtMarks", () => {
     const part = smtMarks(a.slice(0, 7), b, 5);
     expect(full[0]).toEqual(part[0]);
     expect(full.length).toBe(1); // the run of bearish bars is collapsed to its first bar
+  });
+  it("inverse pair (EURUSD vs DXY): A's new high confirmed by B's new low, divergence otherwise", () => {
+    const a = [...flat(5, 100), bar(5, 100, 102, 99.5, 101.5)]; // EURUSD new high
+    const confirmed = [...flat(5, 50), bar(5, 50, 50.5, 48, 48.5)]; // DXY new low = same move
+    expect(smtMarks(a, confirmed, 5, true)).toEqual([]);
+    const diverged = [...flat(5, 50), bar(5, 50, 50.5, 49.5, 50)]; // DXY no new low -> bearish SMT on EURUSD
+    expect(smtMarks(a, diverged, 5, true)).toEqual([{ time: 5, side: "bear", broke: "a" }]);
+    const a2 = [...flat(5, 100), bar(5, 100, 100.5, 99.5, 100)];
+    const dxyHigh = [...flat(5, 50), bar(5, 50, 52, 49.5, 51)]; // DXY new high, EURUSD no new low -> bullish
+    expect(smtMarks(a2, dxyHigh, 5, true)).toEqual([{ time: 5, side: "bull", broke: "b" }]);
+  });
+  it("isInverse only for DXY against a non-DXY market", () => {
+    expect(isInverse("EURUSD", "DXY")).toBe(true);
+    expect(isInverse("EURUSD", "GBPUSD")).toBe(false);
   });
 });

@@ -35,6 +35,11 @@ automatsko preuzimanje nisam radio jer ne želim zaobilaziti njihovu stranicu). 
 s originalnim imenom (npr. `HISTDATA_COM_ASCII_USDJPY_M12022.zip`). Napomena: **test godina 2025 je potrošena** —
 novi krug traženja treba novu, nikad gledanu test godinu (npr. 2026 kad bude dostupna).
 
+## B4 — DXY za SMT (čeka 4 para s HistData)
+Sintetički DXY (ICE formula) treba M1 za USDJPY, USDCAD, USDSEK, USDCHF (2022–2025) uz postojeće EURUSD/GBPUSD.
+Cloud nema pristup histdata.com — preuzimanje je ručno: histdata.com → Download → Generic ASCII ili MetaTrader → M1
+→ par → godina. ZIP-ove bez raspakiravanja u `data/histdata/`. Do tada replay piše „nema podataka“ s popisom.
+
 ## Alati iz videa (2026-12-02)
 - House Clerk (PTR indeks) i SEC EDGAR su u razvojnom okruženju vraćali 403 (mrežna politika); kod je testiran s lažnim
   HTTP odgovorima. Kod tebe: Kongres radi bez ključa; SEC traži `SEC_USER_AGENT="Ime email"` u `.env`.

@@ -165,6 +165,7 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
       if (body !== undefined) return route.fulfill({ json: body });
       return;
     }
+    if (key.startsWith("/api/strategies/chart/DXY")) return route.fulfill({ json: { status: "no_data", source: "nema podataka: DXY se računa iz 6 parova (ICE formula). Nedostaju HistData M1 datoteke: USDCAD, USDCHF, USDJPY, USDSEK (2022–2025)", candles: [], symbol: "DXY", tf: "M15", is_demo: false } });
     if (key.startsWith("/api/strategies/chart/")) return route.fulfill({ json: { status: "ok", source: "histdata (test)", candles, symbol: "EURUSD", tf: "M15", is_demo: false } });
     if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });
     if (key in ROUTES) return route.fulfill({ json: ROUTES[key] });

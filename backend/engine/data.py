@@ -42,7 +42,27 @@ def histdata_dir() -> Path:
     raise FileNotFoundError("HistData ZIP files not found in data/histdata (see docs/BLOCKERS.md)")
 
 
+# Synthetic US Dollar Index from the ICE formula (six USD pairs). Built only from HistData files the user downloads.
+DXY_CONST = 50.14348112
+DXY_WEIGHTS = {"EURUSD": -0.576, "USDJPY": 0.136, "GBPUSD": -0.119, "USDCAD": 0.091, "USDSEK": 0.042, "USDCHF": 0.036}
+
+
+def dxy_missing(years: range = range(2022, 2026)) -> list[str]:
+    """HistData files still needed for the synthetic DXY (``PAR godina``), empty when every year is complete."""
+    out = []
+    for sym in DXY_WEIGHTS:
+        try:
+            have = set(available_years(sym))
+        except FileNotFoundError:
+            have = set()
+        out += [f"{sym} {y}" for y in years if y not in have]
+    return out
+
+
 def available_years(symbol: str) -> list[int]:
+    if symbol == "DXY":
+        sets = [set(available_years(s)) for s in DXY_WEIGHTS]
+        return sorted(set.intersection(*sets))
     d = histdata_dir()
     out = []
     for fmt in ("ASCII", "MT"):  # HistData "Generic ASCII" or "MetaTrader" download, both fixed EST
@@ -93,6 +113,36 @@ def parse_histdata_csv(raw: bytes | str) -> pd.DataFrame:
     return df[["open", "high", "low", "close"]].astype(float)
 
 
+def dxy_from(parts: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """ICE DXY from M1 bars of the six pairs, aligned on EURUSD minutes (others forward-filled up to 5 minutes).
+
+    Open/close use the components' open/close. High/low are the bound from each component's extreme in the direction
+    of its exponent (EURUSD low -> DXY high, ...); the components move together within a minute, so this is a close
+    upper/lower bound, clamped to contain open and close. Bid prices like every HistData file.
+    """
+    base = parts["EURUSD"].index
+    al = {s: parts[s].reindex(base, method="ffill", limit=5) for s in DXY_WEIGHTS}
+    ok = np.logical_and.reduce([al[s]["close"].notna().to_numpy() for s in DXY_WEIGHTS])
+    idx = base[ok]
+    out = {}
+    for col in ("open", "close"):
+        v = np.full(len(idx), DXY_CONST)
+        for s, w in DXY_WEIGHTS.items():
+            v = v * al[s][col].to_numpy()[ok] ** w
+        out[col] = v
+    hi = np.full(len(idx), DXY_CONST)
+    lo = np.full(len(idx), DXY_CONST)
+    for s, w in DXY_WEIGHTS.items():
+        h, low = al[s]["high"].to_numpy()[ok], al[s]["low"].to_numpy()[ok]
+        hi = hi * (h if w > 0 else low) ** w
+        lo = lo * (low if w > 0 else h) ** w
+    out["high"] = np.maximum.reduce([hi, out["open"], out["close"]])
+    out["low"] = np.minimum.reduce([lo, out["open"], out["close"]])
+    df = pd.DataFrame(out, index=idx)[["open", "high", "low", "close"]]
+    df.index.name = "ts"
+    return df
+
+
 def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True) -> pd.DataFrame:
     years = years or available_years(symbol)
     frames = []
@@ -101,10 +151,13 @@ def load_m1(symbol: str, years: list[int] | None = None, use_cache: bool = True)
         if use_cache and cache.exists():
             frames.append(pd.read_pickle(cache))
             continue
-        zpath = _zip_for(symbol, y)
-        with zipfile.ZipFile(zpath) as z:
-            name = next(n for n in z.namelist() if n.endswith(".csv"))
-            df = parse_histdata_csv(z.read(name))
+        if symbol == "DXY":
+            df = dxy_from({s: load_m1(s, [y], use_cache) for s in DXY_WEIGHTS})
+        else:
+            zpath = _zip_for(symbol, y)
+            with zipfile.ZipFile(zpath) as z:
+                name = next(n for n in z.namelist() if n.endswith(".csv"))
+                df = parse_histdata_csv(z.read(name))
         if use_cache:
             try:
                 CACHE_DIR.mkdir(parents=True, exist_ok=True)
