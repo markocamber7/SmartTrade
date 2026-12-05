@@ -479,3 +479,12 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Kriterij (zapisan prije prvog signala)**: nakon ≥ 100 zatvorenih tradeova Ø neto R > 0 i p < 0,05 → „forward
   prošao“; inače se strategija gasi. Prije 100 nema zaključka. Detalji: `docs/EXPERIMENTS.md`, krug 36.
 - Nakon `git pull`: `docker compose up -d --build`.
+
+## Osamnaesta runda — Backtesting chart: LIMIT nalog i SMT indikator
+- **LIMIT KUPI / LIMIT PRODAJ** (Backtesting → Na suho): klikni cijenu limita (kupnja ispod, prodaja iznad trenutne),
+  pa STOP i CILJ. Nalog čeka (narančasta isprekidana linija). Puni se kad svijeća dotakne limit (nakon gapa po
+  otvaranju); ako cijena dođe do cilja prije limita, nalog se otkazuje. Na svijeći punjenja gleda se samo stop
+  (konzervativno). „Otkaži limit“ ga briše. Spremljeni trade dobiva oznaku `limit`.
+- **SMT**: gumb „SMT · par“ ispod charta (EURUSD↔GBPUSD, US500↔US100, BTC↔ETH). Ljubičasta točka: samo jedno od
+  dvoje probilo je svoj high (SMT↓) ili low (SMT↑) zadnjih 10/20/50 svijeća. Svaka oznaka koristi samo svijeće do
+  sebe (bez gledanja u budućnost). Isto pravilo kao SMT u strategiji v4. Zlato i ostala tržišta nemaju par.

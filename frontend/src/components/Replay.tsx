@@ -5,9 +5,11 @@ import { DrawLayer } from "./DrawLayer";
 import { api, post } from "../lib/api";
 import type { ChartData } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
+import { limitStep, SMT_PEER, smtMarks } from "../lib/replay";
 import { Panel } from "./Shell";
 
-interface Active { dir: 1 | -1; idx: number; time: number; entry: number; sl: number | null; tp: number | null }
+/** kind "limit": entry is the limit price; until `filled` the order rests and idx/time are when it was placed */
+interface Active { dir: 1 | -1; idx: number; time: number; entry: number; sl: number | null; tp: number | null; kind: "market" | "limit"; filled: boolean }
 const TAGS = ["HTF FVG zona", "Sweep likvidnosti", "CISD", "SMT", "Narativ / struktura", "PDH/PDL", "PWH/PWL", "London sesija", "NY sesija"];
 
 export interface MarketInfo { symbol: string; label: string; kind: "fx" | "crypto" | "stock"; source: string; intraday: boolean; tfs: string[]; start: string; end: string; available: boolean; why?: string | null }
@@ -44,10 +46,19 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
   const [auto, setAuto] = useState(false);
+  const [limitDraft, setLimitDraft] = useState<1 | -1 | null>(null); // waiting for the limit-price click
+  const [smt, setSmt] = useState(false);
+  const [smtLb, setSmtLb] = useState(20);
+  const peer = SMT_PEER[symbol];
   const { data } = useQuery({
     queryKey: ["replay", symbol, tf, anchor],
     queryFn: () => api<{ status: string; source: string; candles: ChartData["candles"] }>(`/api/strategies/chart/${symbol}?tf=${tf}&around=${anchor}`),
     enabled: tfs.includes(tf),
+  });
+  const { data: peerData } = useQuery({
+    queryKey: ["replay", peer, tf, anchor],
+    queryFn: () => api<{ status: string; source: string; candles: ChartData["candles"] }>(`/api/strategies/chart/${peer}?tf=${tf}&around=${anchor}`),
+    enabled: smt && !!peer && tfs.includes(tf),
   });
   const { data: saved } = useQuery({ queryKey: ["bt-manual"], queryFn: () => api<{ items: { id: number; symbol: string; time: number; exit_time: number | null; direction: string; outcome: { r?: number | null; status?: string } }[]; n: number; sum_r: number; win: number | null }>("/api/backtest/manual") });
   const save = useMutation({
@@ -65,6 +76,13 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     return out;
   }, [data]);
 
+  // SMT vs the correlated market: computed on all loaded bars, but each mark uses only bars up to its own candle
+  const smtAll = useMemo(() => {
+    if (!smt || !peerData?.candles?.length || !all.length) return [];
+    const b = peerData.candles.filter((c) => [c.time, c.open, c.high, c.low, c.close].every(Number.isFinite));
+    return smtMarks(all, b, smtLb);
+  }, [smt, peerData, all, smtLb]);
+
   // start position, computed once per (market, timeframe, day): the anchor candle, or after a timeframe switch the
   // moment you were looking at. One effect owns the cursor: cached candles arrive in the same render as the switch,
   // and a separate "reset" effect used to wipe the freshly set position → empty black chart.
@@ -79,6 +97,7 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     const keep = pos.current.time;
     pos.current = { key, time: null };
     setActive(null);
+    setLimitDraft(null);
     let k: number;
     if (keep !== null) {
       k = 0;
@@ -153,7 +172,8 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     lines.current.forEach((l) => s.removePriceLine(l));
     lines.current = [];
     if (active) {
-      lines.current.push(s.createPriceLine({ price: active.entry, color: "#E9ECEF", lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: active.dir > 0 ? "ULAZ (kupnja)" : "ULAZ (prodaja)" }));
+      const resting = active.kind === "limit" && !active.filled;
+      lines.current.push(s.createPriceLine({ price: active.entry, color: resting ? "#E9A94A" : "#E9ECEF", lineWidth: 1, lineStyle: resting ? LineStyle.Dashed : LineStyle.Solid, axisLabelVisible: true, title: `${resting ? "LIMIT" : "ULAZ"} (${active.dir > 0 ? "kupnja" : "prodaja"})` }));
       if (active.sl !== null) lines.current.push(s.createPriceLine({ price: active.sl, color: "#FB7185", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "STOP" }));
       if (active.tp !== null) lines.current.push(s.createPriceLine({ price: active.tp, color: "#6EE7A0", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "CILJ" }));
     }
@@ -163,10 +183,14 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
       if (t.symbol !== symbol || t.time > lastT || t.time < (visible[0]?.time ?? 0)) continue;
       marks.push({ time: t.time as UTCTimestamp, position: t.direction === "long" ? "belowBar" : "aboveBar", color: "#E9A94A", shape: t.direction === "long" ? "arrowUp" : "arrowDown", text: `${t.outcome.r != null ? `${t.outcome.r > 0 ? "+" : ""}${t.outcome.r}R` : ""}` });
     }
-    if (active) marks.push({ time: active.time as UTCTimestamp, position: active.dir > 0 ? "belowBar" : "aboveBar", color: "#E9ECEF", shape: active.dir > 0 ? "arrowUp" : "arrowDown", text: "otvoren" });
+    if (active && active.filled) marks.push({ time: active.time as UTCTimestamp, position: active.dir > 0 ? "belowBar" : "aboveBar", color: "#E9ECEF", shape: active.dir > 0 ? "arrowUp" : "arrowDown", text: active.kind === "limit" ? "limit ispunjen" : "otvoren" });
+    for (const m of smtAll) {
+      if (m.time > lastT || m.time < (visible[0]?.time ?? 0)) continue;
+      marks.push({ time: m.time as UTCTimestamp, position: m.side === "bear" ? "aboveBar" : "belowBar", color: "#A78BFA", shape: "circle", text: m.side === "bear" ? "SMT↓" : "SMT↑" });
+    }
     marks.sort((a, b) => (a.time as number) - (b.time as number));
     try { s.setMarkers(marks); } catch { /* a marker outside the loaded window is not worth a crash */ }
-  }, [visible, active, saved, symbol, last]);
+  }, [visible, active, saved, symbol, last, smtAll]);
 
   useEffect(() => {
     if (cursor !== null && chartRef.current && visible.length) {
@@ -179,7 +203,7 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     const c = all[exitIdx];
     save.mutate({
       symbol, timeframe: tf, direction: a.dir > 0 ? "long" : "short", time: a.time, entry: a.entry, stop: a.sl, target: a.tp,
-      exit_time: c?.time ?? null, exit_price: exitPrice, exit_reason: reason, tags: challenge ? [...tags, `izazov:${challenge.id}`] : tags, note: note || null,
+      exit_time: c?.time ?? null, exit_price: exitPrice, exit_reason: reason, tags: [...tags, ...(a.kind === "limit" ? ["limit"] : []), ...(challenge ? [`izazov:${challenge.id}`] : [])], note: note || null,
     });
     if (challenge) qc.invalidateQueries({ queryKey: ["challenge", challenge.id] });
     const r = ((exitPrice - a.entry) * a.dir) / Math.abs(a.entry - (a.sl ?? a.entry));
@@ -203,6 +227,20 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
       }
       cur += 1;
       const c = all[cur];
+      if (active && !active.filled && active.sl !== null && active.tp !== null) {
+        const r = limitStep({ dir: active.dir, entry: active.entry, sl: active.sl, tp: active.tp }, c);
+        if (r.kind === "cancel") { setCursor(cur); setActive(null); setMsg("Cijena je došla do CILJA prije limita: nalog otkazan (ništa se ne sprema)."); setAuto(false); return; }
+        if (r.kind === "fill") {
+          const filled: Active = { ...active, filled: true, entry: r.price, idx: cur, time: c.time };
+          if (r.stopped) { setCursor(cur); finish(filled, cur, active.sl, "stop"); setAuto(false); return; }
+          setActive(filled);
+          setCursor(cur);
+          setMsg(`Limit ispunjen na ${fmtPrice(r.price)}. Trade je otvoren.`);
+          setAuto(false);
+          return;
+        }
+        continue;
+      }
       if (active && active.sl !== null && active.tp !== null) {
         const hitS = active.dir > 0 ? c.low <= active.sl : c.high >= active.sl;
         const hitT = active.dir > 0 ? c.high >= active.tp : c.low <= active.tp;
@@ -220,6 +258,14 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
   }, [auto, step]);
 
   clickRef.current = (price: number) => {
+    if (limitDraft !== null && !active) {
+      if (!last || cursor === null) return;
+      if ((price - last.close) * limitDraft >= 0) { setMsg(limitDraft > 0 ? "LIMIT KUPI mora biti ISPOD trenutne cijene (za iznad koristi KUPI)." : "LIMIT PRODAJ mora biti IZNAD trenutne cijene (za ispod koristi PRODAJ)."); return; }
+      setActive({ dir: limitDraft, idx: cursor, time: last.time, entry: price, sl: null, tp: null, kind: "limit", filled: false });
+      setLimitDraft(null);
+      setMsg(`Limit ${limitDraft > 0 ? "KUPI" : "PRODAJ"} na ${fmtPrice(price)}. Sad klikni STOP.`);
+      return;
+    }
     if (!active) return;
     if (active.sl === null) {
       if ((price - active.entry) * active.dir >= 0) { setMsg("STOP mora biti ispod ulaza za kupnju / iznad za prodaju."); return; }
@@ -228,15 +274,24 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     } else if (active.tp === null) {
       if ((price - active.entry) * active.dir <= 0) { setMsg("CILJ mora biti iznad ulaza za kupnju / ispod za prodaju."); return; }
       setActive({ ...active, tp: price });
-      setMsg("Trade je otvoren. Pomiči svijeće naprijed; zatvara se sam na stopu ili cilju, ili ga zatvori ručno.");
+      setMsg(active.filled ? "Trade je otvoren. Pomiči svijeće naprijed; zatvara se sam na stopu ili cilju, ili ga zatvori ručno." : "Limit čeka. Pomiči svijeće: puni se kad cijena dotakne limit; ako prije dođe do cilja, otkazuje se.");
     }
   };
 
   const enter = (dir: 1 | -1) => {
     if (!last || cursor === null) return;
-    setActive({ dir, idx: cursor, time: last.time, entry: last.close, sl: null, tp: null });
+    setLimitDraft(null);
+    setActive({ dir, idx: cursor, time: last.time, entry: last.close, sl: null, tp: null, kind: "market", filled: true });
     setMsg(`Ulaz ${dir > 0 ? "KUPNJA" : "PRODAJA"} na ${fmtPrice(last.close)}. Sad klikni na chart gdje je STOP.`);
   };
+
+  const enterLimit = (dir: 1 | -1) => {
+    if (!last || cursor === null) return;
+    setLimitDraft(dir);
+    setMsg(`Klikni na chart cijenu limita (${dir > 0 ? "ispod" : "iznad"} trenutne ${fmtPrice(last.close)}).`);
+  };
+  const awaitingClick = limitDraft !== null || (!!active && (active.sl === null || active.tp === null));
+  const lastSmt = [...smtAll].reverse().find((m) => last && m.time <= last.time);
 
   const n = saved?.n ?? 0;
   const rr = active && active.sl !== null && active.tp !== null ? Math.abs(active.tp - active.entry) / Math.abs(active.entry - active.sl) : null;
@@ -265,24 +320,38 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
         </div>
         {data && data.status !== "ok" ? <div className="nodata">nema podataka · {data.source}</div> : null}
         <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
-          <div ref={box} style={{ position: "absolute", inset: 0, cursor: active && (active.sl === null || active.tp === null) ? "crosshair" : "default" }} />
-          <DrawLayer chartRef={chartRef} seriesRef={seriesRef} candles={visible} storeKey={`BT-${challenge?.id ?? symbol}`} passThrough={!!active && (active.sl === null || active.tp === null)} />
+          <div ref={box} style={{ position: "absolute", inset: 0, cursor: awaitingClick ? "crosshair" : "default" }} />
+          <DrawLayer chartRef={chartRef} seriesRef={seriesRef} candles={visible} storeKey={`BT-${challenge?.id ?? symbol}`} passThrough={awaitingClick} />
         </div>
         <div className="small dim" style={{ padding: "4px 10px" }}>Izvor: {data?.source ?? "…"} · stvarne povijesne svijeće, budućnost skrivena</div>
+        {smt && peer ? (
+          <div className="small" style={{ padding: "0 10px 4px" }} data-testid="smt-legend">
+            <span style={{ color: "#A78BFA" }}>● SMT</span> s {peer}: samo jedno od dvoje probije svoj high (SMT↓) ili low (SMT↑) zadnjih {smtLb} svijeća.
+            {peerData && peerData.status !== "ok" ? <span className="dim"> {peer}: nema podataka.</span> : lastSmt ? <span className="dim"> Zadnji: {lastSmt.side === "bear" ? "SMT↓" : "SMT↑"} {blind ? hhmm(lastSmt.time) : new Date(lastSmt.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })} ({lastSmt.broke === "a" ? `${symbol} probio, ${peer} ne` : `${peer} probio, ${symbol} ne`}).</span> : <span className="dim"> Još nema u vidljivom dijelu.</span>}
+          </div>
+        ) : null}
         <div className="row wrap" style={{ gap: 8, padding: 10, borderTop: "1px solid var(--border)" }}>
           <button className="btn" onClick={() => step(1)}>▶ 1 svijeća</button>
           <button className="btn" onClick={() => step(10)}>▶▶ 10</button>
           <button className={`btn ${auto ? "on" : ""}`} onClick={() => setAuto(!auto)}>{auto ? "⏸ Pauza" : "⏵ Auto"}</button>
+          <button className={`btn ${smt ? "on" : ""}`} disabled={!peer} data-testid="smt-toggle" onClick={() => setSmt(!smt)} title={peer ? `SMT divergencija s ${peer}` : "Za ovo tržište nema koreliranog para"}>SMT{peer ? ` · ${peer}` : " (nema para)"}</button>
+          {smt && peer ? (
+            <select value={smtLb} onChange={(e) => setSmtLb(Number(e.target.value))} aria-label="SMT svijeća unatrag" style={{ width: "auto", minHeight: 32 }}>
+              {[10, 20, 50].map((k) => <option key={k} value={k}>{k} svijeća</option>)}
+            </select>
+          ) : null}
           <span className="grow" />
           {!active ? (
             <>
               <button className="btn go" style={{ minWidth: 120 }} onClick={() => enter(1)}>KUPI (long)</button>
               <button className="btn" style={{ minWidth: 120, color: "var(--red)", borderColor: "rgba(251,113,133,.5)" }} onClick={() => enter(-1)}>PRODAJ (short)</button>
+              <button className={`btn ${limitDraft === 1 ? "on" : ""}`} onClick={() => enterLimit(1)} title="Limit nalog za kupnju ispod cijene">LIMIT KUPI</button>
+              <button className={`btn ${limitDraft === -1 ? "on" : ""}`} onClick={() => enterLimit(-1)} title="Limit nalog za prodaju iznad cijene">LIMIT PRODAJ</button>
             </>
           ) : (
             <>
-              {active.sl !== null && active.tp !== null && last ? <button className="btn primary" onClick={() => finish(active, cursor ?? active.idx, last.close, "ručno")}>Zatvori ručno ({fmtPrice(last.close)})</button> : null}
-              <button className="btn" onClick={() => { setActive(null); setMsg("Ulaz otkazan."); }}>Odustani</button>
+              {active.filled && active.sl !== null && active.tp !== null && last ? <button className="btn primary" onClick={() => finish(active, cursor ?? active.idx, last.close, "ručno")}>Zatvori ručno ({fmtPrice(last.close)})</button> : null}
+              <button className="btn" onClick={() => { setActive(null); setMsg(active.filled ? "Ulaz otkazan." : "Limit otkazan."); }}>{active.filled ? "Odustani" : "Otkaži limit"}</button>
             </>
           )}
         </div>
@@ -294,7 +363,8 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
             1. Izaberi tržište (forex, kripto, zlato PAXG, dionice) i dan (ili 🎲). Budućnost je skrivena.<br />
             2. Pomiči svijeće ▶ i analiziraj kao uživo.<br />
             3. <b>KUPI/PRODAJ</b> = ulaz na zatvaranju zadnje svijeće, zatim klikni na chart <b>STOP</b> pa <b>CILJ</b>.<br />
-            4. Označi zašto si ušao (dolje) i nastavi ▶: trade se zatvara sam na stopu/cilju, ili ručno.<br />
+            4. Označi zašto si ušao (dolje) i nastavi ▶: trade se zatvara sam na stopu/cilju, ili ručno.<br />            <b>LIMIT KUPI/PRODAJ</b>: klikni cijenu limita, pa STOP i CILJ. Puni se kad svijeća dotakne limit; ako cijena prije dođe do cilja, nalog se otkazuje. Na svijeći punjenja provjerava se samo stop.<br />
+            <b>SMT</b>: uključi gumb dolje; ljubičasta točka = samo jedan od para (npr. EURUSD/GBPUSD) probio svoj high/low.<br />
             5. Nakon ~10 tradeova: <b>Generiraj strategiju i kod</b>.
           </div>
           {msg ? <div className="summary info" style={{ marginTop: 8, padding: "6px 10px" }}>{msg}</div> : null}
@@ -308,7 +378,7 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
           <textarea rows={2} placeholder="bilješka (npr. D FVG, sweep azijskog lowa, CISD M5)" value={note} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 8 }} />
           {active ? (
             <div className="kv small" style={{ marginTop: 8 }}>
-              <span className="k">Ulaz</span><span className="v">{fmtPrice(active.entry)}</span>
+              <span className="k">{active.kind === "limit" && !active.filled ? "Limit (čeka)" : "Ulaz"}</span><span className="v">{fmtPrice(active.entry)}</span>
               <span className="k">Stop</span><span className="v">{active.sl === null ? "klikni na chart" : fmtPrice(active.sl)}</span>
               <span className="k">Cilj</span><span className="v">{active.tp === null ? "klikni na chart" : fmtPrice(active.tp)}</span>
               <span className="k">R:R</span><span className="v">{rr ? `1 : ${rr.toFixed(2)}` : "—"}</span>

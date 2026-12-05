@@ -245,3 +245,29 @@ test("Backtesting: promjena timeframea naprijed-natrag ne ostavlja prazan chart"
     await expect(page.getByTestId("replay-now")).not.toHaveText(/^…/);
   }
 });
+
+test("Backtesting: limit nalog čeka do dodira, SMT s parom", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByText("Izvor: histdata (test)")).toBeVisible();
+  await page.getByRole("button", { name: "LIMIT KUPI" }).click();
+  await expect(page.getByText(/Klikni na chart cijenu limita/)).toBeVisible();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.05); // above price: refused
+  await expect(page.getByText(/LIMIT KUPI mora biti ISPOD/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.7);
+  await expect(page.getByText(/Sad klikni STOP/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.85);
+  await expect(page.getByText(/Sad klikni CILJ/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08);
+  await expect(page.getByText(/Limit čeka/)).toBeVisible();
+  await expect(page.getByText("Limit (čeka)")).toBeVisible();
+  await page.getByRole("button", { name: "Otkaži limit" }).click();
+  await expect(page.getByText("Limit otkazan.")).toBeVisible();
+  await page.getByTestId("smt-toggle").click();
+  await expect(page.getByTestId("smt-legend")).toContainText("GBPUSD");
+});
