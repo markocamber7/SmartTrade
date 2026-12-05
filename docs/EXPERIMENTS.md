@@ -1,0 +1,976 @@
+# Eksperimenti — predregistracija
+
+Ovaj dokument je napisan **prije** pokretanja svakog kruga na stvarnim podacima. Kriteriji i podjela podataka se ne
+mijenjaju nakon što se vide rezultati. Kod: `backend/engine/` (strategije, simulator), `backend/lab/` (laboratorij).
+Popis konfiguracija u kodu: `backend/lab/experiments.py` (`ROUND1`, `ROUND2`, `ROUND3`).
+
+## Protokol (vrijedi za sve krugove)
+
+| Stavka | Vrijednost |
+|---|---|
+| Instrumenti | EURUSD, GBPUSD (HistData M1, bid). Drugi instrumenti nisu dostupni u repou (vidi BLOCKERS B3). |
+| Vrijeme | HistData EST (UTC−5, bez DST) → UTC (+5 h). Sesije se računaju u Europe/Zagreb i America/New_York s DST-om. Trading dan se mijenja u 17:00 New York. |
+| Timeframeovi | M5 / M15 za ulaz; H1 / H4 / D za kontekst. Viši TF se koristi samo kad je njegova svijeća **zatvorena** u trenutku odluke (`htf_index_for`). |
+| Podjela | train = 2022-01-01 – 2023-12-31; validacija = 2024; test = 2025 (zapečaćen; učitava se samo naredbom `lab.run test`, koja se smije izvršiti jednom). Trade pripada razdoblju u kojem je **signal** nastao. |
+| Troškovi | EURUSD: spread 1,2 pipa + slippage 0,3 pipa po market/stop izvršenju; GBPUSD: 1,6 + 0,4 pipa. Limit i TP izvršenja bez slippagea, ali preko ask/bid strane. |
+| Simulacija | Odluka na zatvaranju svijeće; market ulaz na otvaranju sljedeće; na svijeći ulaza računa se samo stop; ako su stop i cilj u istoj svijeći, stop ima prednost; gap preko stopa = izvršenje na (lošijem) otvaranju; BE/trailing vrijede od sljedeće svijeće; limit nalog se poništava ako cilj dođe prije ulaza, istekom (12 svijeća, Silver Bullet 6) ili krajem dana/prozora; intraday tradeovi se zatvaraju u 17:00 NY; jedan aktivan nalog/trade po instrumentu i strategiji. |
+| Zaštita od mikro-stopova | Stop mora biti ≥ 2 × ukupni round-trip trošak, inače se signal odbacuje (pravilo motora, fiksno). |
+| R | (izlaz − ulaz) × smjer / planirani rizik, gdje je planirani rizik |planirani ulaz − stop| (troškovi smanjuju R). |
+| Brojanje | Svaka kombinacija (strategija, parametri) = 1 konfiguracija, bez obzira na broj instrumenata. Proračun: ≤ ~500 konfiguracija, ≤ 3 kruga. |
+
+### Kriterij prolaza (train + validacija)
+1. Za **svaki** instrument (EURUSD, GBPUSD) i **svako** razdoblje (train, validacija): broj tradeova ≥ 30 i prosjek R > 0 nakon troškova.
+2. Jednostrana p-vrijednost (H0: prosjek R ≤ 0) na spojenim train+val tradeovima oba instrumenta mora proći
+   **Benjamini–Hochberg FDR na q = 0,05** preko **svih** konfiguracija isprobanih do tog trenutka (kumulativno kroz krugove).
+   Bonferroni se također prijavljuje.
+3. Ako je profit factor > 2 ili win rate > 70 %, rezultat se tretira kao greška u testu dok se ne dokaže suprotno.
+
+### Odabir za test i kriterij testa
+- Test godina (2025) otvara se **jednom**, na kraju, za najviše 3 konfiguracije odabrane isključivo na train+val:
+  one koje prolaze kriterij, rangirane po donjoj granici 95 % bootstrap intervala prosjeka R.
+- Ako **nijedna** ne prođe: test se svejedno otvara jednom, ali **samo deskriptivno**, za (a) Markovu ICT konfiguraciju
+  (`ICT_USER`, jer je aplikacija isporučuje kao NEPOTVRĐENO i treba poštenu statistiku izvan uzorka) i (b) do 2 najbolje
+  konfiguracije po donjoj granici CI na train+val. Takav ishod se ne može proglasiti uspjehom.
+- Prolaz testa: za oba instrumenta n ≥ 30 i prosjek R > 0, te p < 0,05 / (broj kandidata) na spojenim test tradeovima.
+
+### Kontrola lažnih otkrića (nasumični podaci)
+Cijeli postupak (iste konfiguracije, isti kriteriji, ista FDR korekcija) pokreće se i na **random walku** generiranom na
+stvarnoj vremenskoj mreži (iste rupe u podacima) s volatilnošću po minuti u tjednu procijenjenom iz stvarnih podataka:
+- `rw`: s istim troškovima — očekivano 0 pobjednika;
+- `rw0`: bez troškova — mjeri "sirovu" stopu lažnih otkrića (koliko konfiguracija prođe samo kriterij 1 i koliko prođe
+  i FDR). Pod nul-hipotezom BH na q = 0,05 očekuje se 0 (vjerojatnost ≥ 1 lažnog prolaza ≤ ~5 %).
+
+### Napomena o razvoju
+Tijekom razvoja (prije ove predregistracije) pokrenuto je 14 konfiguracija na train podacima (2022–2023, samo EURUSD)
+kao smoke test koda. Sve su uključene u `ROUND1` i ubrajaju se u brojanje. Validacija i test nisu gledani.
+
+## Hipoteze i definicije (Krug 1)
+
+ICT/SMC ideje su hipoteze; ovdje su njihove točne, provjerljive definicije.
+
+| Obitelj | Definicija | Mreža parametara | # |
+|---|---|---|---|
+| `fvg_trend` | 3-svijećni FVG na LTF-u u smjeru HTF trenda (zatvaranje HTF iznad/ispod SMA50). Limit na proksimalnom rubu FVG-a, SL iza C1/C2, istek 12 svijeća. | tf {M5,M15} × HTF {H1,H4} × sesija {09–16 Zagreb, cijeli dan} × izlaz {RR 2, najbliža likvidnost RR≥2} × BE {ne, 1R} | 32 |
+| `sweep_cisd` | C1 → sweep: svijeća probije najbliži nepreuzeti potvrđeni swing (fraktal 3) → CISD: zatvaranje iza otvaranja prve svijeće zadnjeg suprotnog niza unutar 6 svijeća. Market ulaz, SL na ekstremu sweepa. U smjeru HTF trenda. | tf × HTF {H1,H4} × sesija × izlaz × BE | 32 |
+| `ict_combo` | Markova ICT strategija: cijena u neiskorištenoj HTF FVG zoni u smjeru HTF trenda (zona dodirnuta) → LTF sweep swing likvidnosti → CISD → nalog. | tf × HTF {H1,H4} × sesija × izlaz × BE | 32 |
+| `asia_sweep` | Asia raspon 19:00–24:00 NY; u prozoru, prvi sweep high/low tog dana pa CISD. | tf × HTF filter {nema, H4} × prozor {London 02–05 NY, 09–16 Zagreb} × izlaz × BE | 32 |
+| `pdhl_sweep` | Sweep PDH/PDL (prethodni trading dan) pa CISD; prvi po smjeru po danu. | tf × HTF filter {nema, H4} × prozor {09–16 Zagreb, NY 07–11} × izlaz × BE | 32 |
+| `smt_sweep` | Probijanje 20-svijećnog ekstrema dok korelacijski par (EURUSD↔GBPUSD) **ne** potvrđuje novi ekstrem (SMT), pa CISD. | tf × HTF H1 × sesija × izlaz × BE | 16 |
+| `silver_bullet` | U prozoru (10–11 NY ili 03–04/10–11/14–15 NY) prvi FVG nakon sweepa dnevnog ekstrema (≤ 12 svijeća ranije). Limit na FVG, istek 6. | M5 × HTF {nema, H1} × prozor × izlaz × BE | 16 |
+| `crt` | Candle Range Theory: HTF svijeća C2 probije high/low od C1 i zatvori unutar raspona C1 → ulaz suprotno, SL na ekstremu C2, cilj druga strana C1 (ili RR 2). | M15 × HTF svijeća {H1,H4,D} × sesija × izlaz {CRT, RR 2} × BE | 24 |
+| `turtle_soup` | Novi 20-svijećni ekstrem (stari star ≥ 4 svijeće) i zatvaranje natrag unutra → suprotni ulaz, SL na novom ekstremu. | tf {M15,H1} × sesija × izlaz × BE | 16 |
+| `donchian` *(moj)* | Zatvaranje iznad/ispod N-svijećnog kanala (trend-following), SL 2×ATR. | tf {H1,H4} × N {20,55} × D-filter {nema, SMA50} × izlaz {RR 3, trailing 3×ATR} | 16 |
+| `bollinger` *(moj)* | Zatvaranje izvan Bollingerovog pojasa (20, z) → povratak sredini (mean reversion), SL 1,5×ATR. | tf {M15,H1} × z {2,0, 2,5} × sesija × izlaz {sredina, RR 1,5} | 16 |
+| `orb` *(moj)* | Raspon prvih 30/60 min od 09:00 po Zagrebu; prvo zatvaranje izvan raspona do 16:00, SL druga strana raspona. | tf × raspon {30,60} × izlaz {RR 2, kraj dana} × BE | 16 |
+| `nr7` *(moj)* | Najuža HTF svijeća od zadnjih 7 (kompresija volatilnosti) → prvo LTF zatvaranje izvan nje. | H1 × HTF svijeća {D,H4} × D-filter × izlaz {RR 2, trailing} × BE | 16 |
+| `tsmom` *(moj)* | Vremenski momentum: smjer = predznak povrata zadnjih L dana, drži H dana, SL 2×ATR(D). | L {20,60,120} × H {3,5} | 6 |
+| **Ukupno krug 1** | | | **302** |
+
+Markove pretpostavke koje se provjeravaju unutar kruga 1: (a) ulaz samo 09–16 po Zagrebu (os `sesija`),
+(b) cilj = najbliži swing s RR ≥ 2 (izlaz `liq`) naspram fiksnog RR 2, (c) break-even (os BE).
+`ICT_USER` = `ict_combo(tf=M5, htf=H1, session=zg, exit=liq, be=False)`.
+
+Krugovi 2 i 3 bit će predregistrirani ovdje prije pokretanja (uključujući parcijalni TP i minimalnu veličinu zone).
+
+## Krug 1 — ishod (train + validacija)
+Pokrenuto 302 konfiguracije. **Osnovni kriterij (oba instrumenta × oba razdoblja pozitivno, n ≥ 30) ne prolazi
+nijedna; nakon BH-FDR također 0.** Markova `ICT_USER`: n = 309, prosjek −0,32 R. Detalji: `backend/lab/output/
+eval_real_through1.json` i `docs/STRATEGY_REPORT.md`.
+
+Napomena o kontroli: prvi generator random walka koristio je 4 pod-koraka po minuti. Na njemu je bez troškova
+prosjek R bio blago pozitivan (+0,01 do +0,04 R na 4 seeda), što je **artefakt diskretizacije**: stop se izvršava
+točno na razini, a diskretni put je "preskoči" (overshoot), pa stopovi ispadaju povoljniji nego u procesu koji
+generira podatke. Kontrolirani test (`tests/test_null_drift.py`): +0,0375 R (5,7 SE) s 4 pod-koraka, +0,008 R
+(1,2 SE) sa 64. Generator je prebačen na 32 pod-koraka (isti strategije/seedovi tada daju −0,0005 i −0,047 R),
+a kontrola je ponovljena. Ovo je promjena **kontrole**, napravljena prije gledanja stvarnih rezultata, i ne mijenja
+kriterije. Na stvarnim podacima ekvivalent overshoota je slippage, koji je modeliran (0,3–0,4 pipa po stop izlazu).
+
+## Krug 2 — predregistracija (80 konfiguracija, kumulativno 382)
+Odabrano isključivo na temelju train+val rezultata kruga 1 (validacija je dopuštena za odabir; test nije gledan).
+Opažanje iz kruga 1: intraday ICT obitelji imaju prosjek −0,1 do −0,3 R; troškovi su velik dio rizika kod M5/M15
+stopova. Bliže nuli su trend-following na H4/D. Zato:
+
+| Blok | Što | Mreža | # |
+|---|---|---|---|
+| A — upravljanje tradeom (Markov zahtjev) | parcijalni TP 50 % na 1R; minimalna veličina FVG zone 0,5 × ATR | `sweep_cisd`, `ict_combo`, `pdhl_sweep`, `fvg_trend` na M15/H4/09–16 × izlaz {RR 2, liq} × BE {ne, da} × parcijalni {da}; `fvg_trend` × min. zona 0,5 × parcijalni {ne, da}; `ICT_USER` + parcijalni × BE | 26 |
+| B — ICT na višem TF-u | ulaz na H1 (ili M15) s D/H4 kontekstom, zadržavanje do 3 dana | `fvg_trend` H1 × HTF {H4, D}; `sweep_cisd` H1 × {H4, D}; `ict_combo` {M15, H1} × D; × izlaz × BE; `crt` H1 × HTF svijeća {H4, D} × {CRT, RR 2} | 28 |
+| C — trend-following | Donchian na D; križanje SMA (novo); tsmom drugi lookback i širi stop | `donchian` D × N {20,55} × {trail, RR 3}; `ma_cross` {H4,D} × brzi {10,20} × spori {50,100} × trail; `tsmom` L {10,40,250} × H {3,5}; `tsmom` L {20,60} × H {3,5} × stop 5×ATR | 22 |
+| D — nova ideja | smjer Asia sesije (19–24 NY) u 09:00 po Zagrebu: prati ili suprotno; SL druga strana Asia raspona; izlaz RR 1,5 ili do 16:00 | `asia_dir` M15 × {follow, fade} × {RR 1,5, vrijeme} | 4 |
+
+Kriteriji, troškovi i FDR (sada preko 382 konfiguracije) ostaju isti.
+
+## Krug 2 — ishod
+80 konfiguracija; kumulativno 382. **0 prolaza** (ni osnovni kriterij). Ispravak greške: 4 konfiguracije
+`tsmom(stop_atr=5)` prvi put su se izvele bez primjene parametra (greška u mom kodu, stop je ostao 2×ATR); kod je
+ispravljen i krug 2 ponovljen s istim, predregistriranim definicijama. Rezultat se nije promijenio (0 prolaza).
+
+## Krug 3 — predregistracija (zadnji krug; 40 konfiguracija, kumulativno 422)
+Na temelju train+val krugova 1–2: najbliže nuli su trend/momentum na H4/D (tsmom ≈ +0,02 R; Donchian H4 i NR7 do
++0,13 R ali s malim n i nekonzistentno po instrumentima), dok intraday ICT gubi ~0,1–0,3 R, velikim dijelom na
+troškovima market ulaza.
+
+| Blok | Što | Mreža | # |
+|---|---|---|---|
+| A — trend/momentum | više tradeova (kraće držanje) i dulji kanali | `tsmom` L {5,10,20} × H {1,2}; `donchian` H4 × N {55,100} × D-filter × RR 4; `donchian` H4 N 100 × {RR 3, trail}; `nr7` M15 (H4 svijeća, D filter) × {trail, RR 3}; `nr7` H1 × RR 3; `ma_cross` H4 × brzi {20,50} × spori 200 | 17 |
+| B — ICT s limit ulazom | umjesto market ulaza nakon CISD-a, limit nalog na CISD razini (bez slippagea, bolji RR) | `sweep_cisd` i `ict_combo` M15/H4, `pdhl_sweep` M15 × sesija {09–16, cijeli dan} × izlaz {RR 2, liq}; `ICT_USER` s limit ulazom | 13 |
+| C — London breakout | prvo zatvaranje izvan Asia raspona 02–05 NY; SL druga strana ili sredina raspona | `asia_breakout` M15 × SL {suprotno, sredina} × izlaz {RR 1, RR 2, kraj dana} | 6 |
+| D — dnevni mean reversion | zatvaranje na novom 5-dnevnom ekstremu → suprotno, s/bez SMA200 filtra, izlaz po vremenu | `daily_mr` × filtar {SMA200, nema} × H {2,5} | 4 |
+
+Prije pokretanja na stvarnim podacima nove obitelji su provjerene samo na random walku (broj signala, tip naloga).
+Tom provjerom nađena je i ispravljena greška simulatora za `max_hold = 0` (H = 1 se ponašao kao H = 2); dodan je test.
+Nakon kruga 3 traženje se završava (proračun: 3 kruga, 422 ≤ ~500 konfiguracija).
+
+## Krug 3 — ishod i odabir za test (prije otvaranja test godine)
+Kumulativno 422 konfiguracije (302 + 80 + 40). Stvarni podaci: **0** prolaza osnovnog kriterija, **0** nakon BH-FDR.
+Random walk s troškovima: 1 / 0; random walk bez troškova: 27 / 0.
+
+Po predregistriranom pravilu ("nijedna ne prođe" → deskriptivni test) test godina 2025 otvara se jednom za:
+1. `ICT_USER` = `ict_combo(be=False, exit=liq, htf=H1, session=zg, tf=M5)` (aplikacija ga isporučuje kao NEPOTVRĐENO),
+2. `tsmom(be=False, exit=time, hold=3, lookback=20, stop_atr=5.0)`,
+3. `tsmom(be=False, exit=time, hold=3, lookback=60, stop_atr=5.0)`
+(2 i 3 = najviša donja granica 95 % bootstrap CI na train+val). Ishod se ne može proglasiti uspjehom jer nijedna
+nije prošla train+val. Kod testa je prije otvaranja isproban na validacijskoj godini (`--dry-run`).
+
+## Krug 4 — Markova strategija iz intervjua (predregistracija, dodano na Markov izričit zahtjev)
+Traženje je završilo nakon kruga 3. Marko je nakon toga opisao svoju strategiju točnije (DA/NE pitanja), pa je dodan
+**jedan mali krug izvan prvobitnog proračuna** (kumulativno 426 konfiguracija). Pravila su preuzeta iz njegovih
+odgovora, ne iz podataka:
+
+1. **Zona**: najnoviji FVG u smjeru trenda na W, D, H4 ili H1 (trend = zatvaranje iznad/ispod SMA50 tog TF-a),
+   formiran na zatvorenim svijećama, nije poništen zatvaranjem iza daljeg ruba.
+2. **Čekanje**: ništa dok LTF svijeća ne uđe u zonu.
+3. **Ulaz (M5 ili M15)**: u zoni sweep najbližeg LTF swinga **i** SMT (korelacijski par ne radi novi 20-svijećni
+   ekstrem) → CISD unutar 6 svijeća → **limit nalog na CISD razini**, SL iza ekstrema sweepa.
+4. **TP**: najbliža HTF likvidnost u smjeru tradea s RR ≥ 2 (nepreuzeti H1/H4 swing, PDH/PDL, high/low prošlog
+   tjedna); ako je nema, nema tradea.
+5. Ulazi samo 09–16 po Zagrebu; trade se drži preko noći (najviše 5 dana); bez BE-a i parcijala.
+
+Mreža: tf {M5, M15} × zone {W/D/H4/H1, samo H4/H1} = 4 konfiguracije. `ICT_MARKO` = M5, sve zone.
+Kriterij isti kao prije (oba para × train/val pozitivno, n ≥ 30, BH-FDR preko 426).
+
+**Važno:** test godina 2025 već je otvorena u krugu 3 (za staru verziju strategije), pa rezultat ovog kruga na
+2025 **nije čisti test izvan uzorka** — prijavljuje se odvojeno i ne može potvrditi strategiju. Čista provjera
+traži podatke koje još nitko nije gledao (npr. 2026).
+
+## Krug 4 — ishod
+0 od 4 prolazi (kumulativno 426, 0 prolaza). `ICT_MARKO` (M5, sve zone): train −0,04 R (n = 242), val −0,19 R (n = 115),
+2025 (već viđena) −0,29 R (n = 127); win ~18 %, planirani RR ~1 : 4,7; bruto +0,006 R. Uzročnost provjerena testom
+`tests/test_marko_causal.py` (signal se reproducira iz podataka zatvorenih do trenutka odluke). Aplikacija isporučuje
+`ICT_MARKO` kao NEPOTVRĐENO (`python -m lab.ship ict_marko-a09ab598`).
+
+---
+
+# Trend modul — predregistracija (prije preuzimanja podataka)
+
+Na Markov zahtjev ("nađi dokazano profitabilnu strategiju") odabrana je strategija s najjačim javnim dokazima:
+**time-series momentum** (Moskowitz, Ooi & Pedersen, *Journal of Financial Economics* 2012; Hurst, Ooi & Pedersen 2017,
+67 tržišta od 1880.). Implementiraju se **pravila iz rada, bez ikakvog podešavanja** — zato nema traženja ni korekcije
+za višestruko testiranje (testira se točno 1 konfiguracija).
+
+**Pravila (MOP 2012):**
+- Svaki mjesec, za svako tržište: signal = predznak povrata zadnjih 12 mjeseci (long ako > 0, short ako < 0).
+- Veličina pozicije = 40 % / σ, gdje je σ ex-ante godišnja volatilnost (EWMA dnevnih povrata, centar mase 60 dana,
+  ×√261), poznata na kraju mjeseca. Portfelj = prosjek preko dostupnih tržišta (jednak rizik).
+- Rebalans na zadnji trgovinski dan u mjesecu; povrat se računa od sljedećeg dana (bez gledanja u budućnost).
+
+**Podaci (besplatni, javni):** FRED (St. Louis Fed) dnevne cijene — 9 valuta prema USD, Nasdaq Composite, Nikkei 225,
+WTI, Brent, prirodni plin, sintetički povrat 10-g. i 2-g. US obveznice iz prinosa (trajanje 8 / 1,9); Binance BTC i ETH.
+Ograničenje: spot/indeks cijene, ne futuresi — nema carryja ni dividendi (to strategiji uglavnom šteti, ne pomaže).
+
+**Troškovi** na promet |Δpozicija|: valute 2 bp, indeksi 5 bp, obveznice 3 bp, energija 10 bp, kripto 15 bp.
+
+**Test:** in-sample (replikacija razdoblja iz rada) do 2011-12-31; **izvan uzorka = 2012-01 do zadnjeg podatka**
+(nakon objave rada; nitko ga nije koristio za odabir pravila). Kriterij prolaza (unaprijed): prosječni mjesečni povrat
+portfelja nakon troškova u razdoblju 2012+ > 0 s jednostranim p < 0,05. Prijavljuje se: godišnji prinos i volatilnost,
+Sharpe (95 % bootstrap CI), najveći pad, udio pozitivnih mjeseci, i za usporedbu kupi-i-drži istih tržišta.
+Rezultat se prijavljuje kakav god bio.
+
+---
+
+# Noćno traženje (Markov zahtjev: "radi cijelu večer, nađi profitabilnu strategiju")
+
+Pravila ostaju ista: predregistracija prije pokretanja, kumulativni BH-FDR, test se otvara jednom, ne mijenjaju se
+kriteriji. FX test godina 2025 je potrošena, zato je **završni čisti test** u ovoj noći na **kripto podacima**
+(Binance, sa stvarnim taker-buy volumenom = orderflow), s test razdobljem 2025-01-01 → 2026-11 koje se ne gleda do kraja.
+
+## Krug 5 — preformulacije Markove strategije na FX-u (16 konfiguracija, kumulativno 442)
+Svaka varijanta mijenja jednu stvar u `ICT_MARKO` (M5, sve zone, 09–16, limit na CISD, SL iza sweepa, TP HTF
+likvidnost RR ≥ 2): zone samo D/W, samo H4, samo H1; konfluencija ≥ 2 zone; market ulaz; SL iza cijele zone;
+RR ≥ 3; minimalni stop 6× trošak; sesija 09–12 ili 14–17; jedan trade dnevno; bez SMT-a; te M15 s D/W zonama,
+konfluencijom, SL iza zone, i SL iza zone + RR ≥ 3. Kriterij: isti (oba para × train 2022–23 / val 2024, n ≥ 30,
+BH-FDR preko svih konfiguracija). Rezultat na 2025 se ne gleda (ionako nije čist).
+
+## Krug 5 — ishod
+0 prolaza (kumulativno 442). Na train+val pozitivan prosjek imaju samo varijante s **D/W zonama** (+0,22 R, n = 100) i
+**minimalnim stopom 6× trošak** (+0,18 R, n = 94), ali s n < 30 po ćeliji — premalo da išta znači. Market ulaz
+(−0,68 R) i bez SMT-a (−0,21 R) su lošiji od v2 → SMT i limit ulaz pomažu. Smjer "manje, veći tradeovi s višeg TF-a"
+prenosi se u krug 6 (blok C), gdje ima više podataka.
+
+## Krug 6 — kripto + orderflow (predregistracija; 24 konfiguracije, kumulativno 466)
+**Podaci:** Binance spot M5 BTCUSDT i ETHUSDT od 2019-09, s volumenom i *taker-buy* volumenom (stvarni orderflow:
+delta = 2·taker-buy − volumen; CVD = kumulativna delta). Simulacija na log-cijenama (troškovi proporcionalni cijeni).
+**Troškovi (konzervativno, Binance USD-M futures VIP0):** taker naknada 0,05 % na obje strane i kod limit ulaza +
+0,02 % spread + 0,03 % slippage po market/stop izvršenju ≈ 0,18 % po tradeu.
+**Podjela:** train 2020–2023, validacija 2024, **test 2025-01-01 → 2026-11 zapečaćen** (`lab/crypto.py` ga ne učitava
+bez `test` naredbe, koja se izvršava jednom). SMT par = BTC ↔ ETH. Sesija 09–16 Zagreb (i vikendom).
+
+| Blok | Što | # |
+|---|---|---|
+| A | `ICT_MARKO` prenesen na kripto: tf {M5, M15} × zone {sve, D/W} | 4 |
+| B | + orderflow potvrda: `delta_cisd` (CISD svijeća ima deltu u smjeru tradea) ili `delta_div` (pri sweepu cijena radi novi 20-svijećni ekstrem, CVD ne) — M5/M15 sve zone, M15 D/W | 6 |
+| C | D/W zone + min. stop 6× trošak, tf {M5, M15} × orderflow {nema, delta_div} | 4 |
+| D1 | `cvd_div`: novi 20-svijećni ekstrem bez potvrde CVD-a + odbijanje (zatvaranje u gornjoj/donjoj polovici) → suprotno; SL ekstrem; tf {M5, M15} × izlaz {RR 2, HTF likvidnost} | 4 |
+| D2 | `delta_climax`: delta svijeće > 3σ (100 svijeća) koju cijena odbije (apsorpcija) → suprotno; tf {M5, M15} × {RR 1,5, RR 2} | 4 |
+| D3 | `cvd_trend`: trend cijene i CVD-a (30 svijeća) se poklope → prati, SL 2×ATR, trailing; tf {H1, H4} | 2 |
+
+**Kriterij:** BTC i ETH × train i val: n ≥ 30 i Ø R > 0; BH-FDR q = 0,05 preko **svih 466** konfiguracija.
+**Test:** do 3 kandidata koja prođu (rangirano po donjoj granici CI); ako nijedna ne prođe, deskriptivno
+`ICT_MARKO` na kripto + 2 najbolje po donjoj granici CI. Prolaz testa: oba coina n ≥ 30, Ø R > 0, p < 0,05/k.
+
+## Krug 6 — ishod
+0 prolaza (kumulativno 466). Ispravak greške: `cvd_div` s izlazom na HTF likvidnost dijelio je predmemoriranu
+detekciju s RR-2 varijantom pa cilj nije bio postavljen (0 tradeova); cilj se sada računa u završnom koraku, krug je
+ponovljen s istim definicijama, rezultat isti (0 prolaza). Na train+val najbliže nuli: `cvd_trend` H4 (+0,09 R,
+n = 615, p = 0,08; BTC train −0,01) i `ICT_MARKO` M15 + `delta_cisd` (−0,01 R; ETH train +0,26, BTC −0,14).
+Čisti orderflow fade-ovi (`cvd_div`, `delta_climax`) gube ~0,25–0,35 R.
+
+## Krug 7 — zadnji (predregistracija; 16 konfiguracija, kumulativno 482)
+- `cvd_trend` na H4 i D × lookback {15, 30, 60} × {s CVD potvrdom, samo cijena} — provjerava donosi li orderflow išta
+  preko običnog trenda (konfiguracija H4/30/CVD je ista pravila kao u krugu 6 i broji se ponovo, konzervativno). 12
+- `ICT_MARKO` M15 + `delta_cisd` na kripto: samo H4/H1 zone; konfluencija ≥ 2; jedan trade dnevno; bez SMT-a. 4
+
+Nakon kruga 7 traženje se zatvara i kripto test (2025-01 → 2026-11) otvara se jednom po pravilu iz kruga 6.
+
+## Krug 7 — ishod i odabir za kripto test (prije otvaranja)
+0 prolaza; ukupno **482 konfiguracije, 0 prolaza** (ni osnovni kriterij ni FDR). Orderflow (CVD) nije pomogao: trend
+same cijene na D svijećama bio je bolji od iste verzije s CVD potvrdom.
+
+Po pravilu "nijedna ne prođe → deskriptivno" kripto test (2025-01-01 → 2026-11) otvara se **jednom** za:
+1. `ict_marko(…, market=crypto, tf=M5, zones=all)` — Markova v2 prenesena na kripto,
+2. `cvd_trend(cvd=False, n=60, tf=D)` i 3. `cvd_trend(cvd=False, n=30, tf=D)` — najviša donja granica 95 % CI na
+   train+val (n po ćeliji < 30, dakle ni oni nisu kandidati koji prolaze).
+Ishod ne može potvrditi strategiju; prijavljuje se kao opis.
+
+## Krug 8 — fiksni TP 1:2 (Markov zahtjev; 2 konfiguracije, kumulativno 484)
+`ICT_MARKO` s istim ulazom i SL-om, ali TP = ulaz ± 2R umjesto sljedeće HTF likvidnosti; M5 i M15.
+Rezultat (troškovi uključeni; 2025 već viđena):
+- M5: win 30 %, Ø −0,13 R (train −0,13 / val −0,19 / 2025 −0,09), bruto +0,04 R.
+- M15: win 31 %, Ø −0,10 R (train −0,14 / val −0,13 / 2025 +0,01), bruto +0,03 R.
+Za RR 1:2 uz troškove treba ~34 % pogođenih; ima ~30 %. 0 prolaza.
+
+## Krug 9 — pravila "sweep ili proboj" (predregistracija; 16 konfiguracija, kumulativno 500 = kraj proračuna)
+Analiza tradeova v2 pokazala je da nakon probijenog stopa cijena češće nastavi protiv tradea (74 %) nego do TP-a
+(57 %), tj. dio "sweepova" su zapravo proboji. Testira se 8 pravila (sve kauzalno, do CISD svijeće):
+`close_back` (sweep svijeća zatvori natrag preko razine), `reject_wick` (+ wick ≥ 50 % svijeće), `shallow`
+(prodor iza razine ≤ 0,5×ATR), `fast` (CISD ≤ 3 svijeće nakon sweepa), `displacement` (tijelo CISD svijeće ≥ 1×ATR),
+`no_close_beyond` (nijedna svijeća od sweepa do CISD-a ne zatvori iza razine), `close_shallow` (close_back + shallow),
+`strict` (no_close_beyond + displacement) — svako na **M5 + HTF cilj** i **M15 + TP 1:2**.
+Kriterij isti (oba para × train/val, n ≥ 30, BH-FDR preko 500). 2025 se prijavljuje odvojeno (već viđena).
+
+## Krug 9 — ishod (proračun od 500 konfiguracija iskorišten; traženje zatvoreno)
+0 prolaza. Pravila "sweep ili proboj" malo popravljaju v2 na train+val (`close_back`, `shallow`, `no_close_beyond`:
+Ø ≈ +0,02 R umjesto −0,08 R; `strict` +0,24 R uz n = 77), ali ćelije su miješane, a na 2025 (već viđena) **sva su
+negativna** (−0,15 do −0,45 R). Poboljšanje na train podacima ne prenosi se na novu godinu → nema stabilnog ruba.
+
+---
+
+# Forward test (zaključano 2026-12-01)
+
+Jedini preostali pošten dokaz: strategije se **od 2026-12-01** prate na podacima koje nitko još nije vidio, istim kodom
+kao backtest (`backend/lab/forward.py`). Pravila i parametri su zaključani u kodu (`STRATEGIES`) i ne mijenjaju se.
+
+| Ključ | Strategija | Backtest Ø R (train+val) |
+|---|---|---|
+| `v2_m5` | Markova v2 (M5, limit na CISD, SL na wick, TP HTF likvidnost RR ≥ 2) | −0,08 |
+| `v2_m5_close_back` | isto + sweep svijeća zatvori natrag preko razine | +0,02 |
+| `v2_m15_rr2` | Markova v2 na M15 s TP 1:2 | −0,14 |
+| `crypto_trend_d` | Kripto dnevni trend BTC/ETH (60 d, SL 2×ATR, trailing 3×ATR) | +0,70 (2020–26) |
+
+**Kriterij (unaprijed):** strategija se smatra potvrđenom tek kad ima **≥ 100 zatvorenih tradeova** i prosjek R nakon
+troškova > 0 s jednostranim p < 0,05/4 (Bonferroni za 4 strategije). Prije toga — NEPOTVRĐENO, bez obzira na brojke.
+Pokreće se svaku noć (GitHub Actions `forward-test.yml` i worker u aplikaciji); dnevnik: `forward/journal.json`,
+`forward/REPORT.md`.
+
+
+## Forward test — proširenje na sve kombinacije (zaključano 2026-12-01, prije ikakvih FX forward podataka)
+Na Markov zahtjev forward test prati **sve kombinacije** njegove strategije: ulazni TF {M5, M15, H1} × TP
+{fiksno 1:2, fiksno 1:3, sljedeća HTF likvidnost} × sweep {samo wick, sweep svijeća zatvori natrag} = 18 + kripto
+dnevni trend = **19 strategija**. Prijašnje tri (`v2_m5`, `v2_m5_close_back`, `v2_m15_rr2`) su sada `fx_m5_liq`,
+`fx_m5_liq_cb`, `fx_m15_rr2`. Kriterij potvrde se zato strože korigira: ≥ 100 zatvorenih tradeova i p < 0,05/19.
+
+Backtest reference (EURUSD + GBPUSD, 2022–2024, s troškovima):
+
+| Ključ | Ulaz | TP | Sweep | n | Win | Ø R |
+|---|---|---|---|---|---|---|
+| `fx_m5_rr2` | M5 | 1:2 | wick | 417 | 29 % | -0.147 |
+| `fx_m5_rr2_cb` | M5 | 1:2 | zatvori natrag | 243 | 31 % | -0.104 |
+| `fx_m5_rr3` | M5 | 1:3 | wick | 415 | 22 % | -0.144 |
+| `fx_m5_rr3_cb` | M5 | 1:3 | zatvori natrag | 245 | 23 % | -0.102 |
+| `fx_m5_liq` | M5 | HTF likvidnost | wick | 357 | 19 % | -0.084 |
+| `fx_m5_liq_cb` | M5 | HTF likvidnost | zatvori natrag | 214 | 20 % | +0.020 |
+| `fx_m15_rr2` | M15 | 1:2 | wick | 251 | 30 % | -0.140 |
+| `fx_m15_rr2_cb` | M15 | 1:2 | zatvori natrag | 159 | 32 % | -0.064 |
+| `fx_m15_rr3` | M15 | 1:3 | wick | 251 | 22 % | -0.185 |
+| `fx_m15_rr3_cb` | M15 | 1:3 | zatvori natrag | 160 | 21 % | -0.195 |
+| `fx_m15_liq` | M15 | HTF likvidnost | wick | 209 | 21 % | -0.152 |
+| `fx_m15_liq_cb` | M15 | HTF likvidnost | zatvori natrag | 134 | 19 % | -0.219 |
+| `fx_h1_rr2` | H1 | 1:2 | wick | 87 | 25 % | -0.263 |
+| `fx_h1_rr2_cb` | H1 | 1:2 | zatvori natrag | 59 | 32 % | -0.058 |
+| `fx_h1_rr3` | H1 | 1:3 | wick | 86 | 24 % | -0.098 |
+| `fx_h1_rr3_cb` | H1 | 1:3 | zatvori natrag | 58 | 31 % | +0.168 |
+| `fx_h1_liq` | H1 | HTF likvidnost | wick | 71 | 23 % | -0.208 |
+| `fx_h1_liq_cb` | H1 | HTF likvidnost | zatvori natrag | 48 | 29 % | +0.059 |
+
+## Krug 10 — Markova v3 iz pregleda tradeova (predregistracija, 2026-12-01; 6 konfiguracija, kumulativno 506)
+Nakon što je Marko pregledao video zadnjih 10 tradeova (trade 1: kod je uzeo H4 FVG širok 0,2 pipa, a ispod je bio
+aktivan D FVG), pravila su dopunjena (`ict_marko_v3`):
+1. **Prioritet:** vrijedi FVG najvećeg TF-a (W > D > H4 > H1) u smjeru trenda tog TF-a (SMA50). Ako u smjeru tradea
+   postoji neispunjen FVG većeg TF-a do kojeg cijena još nije došla → nema tradea (čeka se).
+2. **Narativ / entry:** W → H4 / M15; D → H1 / M5; H4 → M15 / M15; H1 → M5 / M5.
+3. **Narativ:** nakon ulaska u zonu, na narativ TF-u CISD ili proboj strukture (zatvaranje kroz zadnji potvrđeni swing),
+   što prvo; vrijedi 24 svijeće narativ TF-a. Ako su narativ i entry isti TF, ulogu preuzima entry CISD.
+4. **Entry (na entry TF-u):** sweep + SMT (EURUSD↔GBPUSD na entry TF-u) + CISD → limit na CISD, SL na wick sweepa.
+5. TP ∈ {1:2, 1:3, HTF likvidnost}; 09–16 Zagreb; drži preko noći.
+Mreža: entry TF {M5 (D i H1 zone), M15 (W i H4 zone)} × TP = 6. Prijava: train 2022–23, val 2024; 2025 već viđena.
+Nakon toga v3 ulazi u forward test (zaključano prije prvih FX forward podataka).
+
+## Krug 10 — ishod (train+val) i pregled Markovog tradea
+6 konfiguracija, ~25 tradeova godišnje, sve negativne (−0,11 do −0,39 R). Markov primjer (EURUSD long 09.12.2025.)
+v3 nije uzeo: zona D, H1 narativ, M5 sweep i SMT su se poklopili, ali kod računa CISD kao otvaranje **prve** svijeće
+silaznog niza (1,16423), a Marko ~1,16395, pa je RR do prvog liquidityja (1,16572) bio 1,67 < 2 i trade je preskočen.
+Marko je potvrdio: TP = **prvi liquidity bez obzira na RR**; točno CISD pravilo šalje naknadno (v3.1 čeka to pravilo).
+
+## Krug 11 — Markova v3.1 (predregistracija; 6 konfiguracija, kumulativno 512)
+v3 + **Markov CISD** (iz njegovog crteža): bearish — svijeća fitiljem (ne tijelom) prođe high prethodne svijeće A,
+zatim neka kasnija svijeća zatvori tijelom ispod A.low → CISD razina = A.low (bullish zrcalno, razina = A.high);
+traži se unutar 12 svijeća nakon sweepa likvidnosti. Ulaz limit na CISD razini, SL na ekstrem od sweepa do CISD-a.
+**TP = prvi liquidity bez minimalnog RR-a** (nepreuzeti H1/H4 swing, PDH/PDL, high/low prošlog tjedna), ili fiksno 1:2 / 1:3.
+Mreža: entry TF {M5, M15} × TP {prvi liquidity, 1:2, 1:3}.
+Napomena: Markov primjer (EURUSD long 09.12.2025.) na HistData feedu ne daje CISD jer svijeća 09:10 ima low 0,4 pipa
+iznad prethodne (na FXCM-u je ispod) — pravilo je osjetljivo na razlike između brokera.
+
+## Krug 11 — ishod
+Sve negativno (train+val, s troškovima): M5 prvi liquidity −0,31 R (win 21 %), M5 1:2 −0,30, M5 1:3 −0,21;
+M15 prvi liquidity −0,22 (win 26 %), M15 1:2 −0,20, M15 1:3 −0,19. Video zadnjih 10 tradeova v3.1:
+`scripts/explain_trades_video_v31.py`.
+
+## Krug 12 — Markova v3.2 "čisti trade" (predregistracija; 6 konfiguracija, kumulativno 518)
+Marko je za trade 1 iz videa v3.1 (GBPUSD short 28.11.2025., ulaz 2 dana nakon ulaska u W FVG) rekao da nije čist;
+trade 5 (GBPUSD short 08.12.2025.) je uzor. Dodano (`clean=True`): (1) svježa zona — samo **prvi** ulazak cijene u FVG
+od njegovog nastanka, cijena ne smije izaći iz zone između prvog dodira i sweepa; (2) sweep mora biti u **prvoj sesiji
+09–16** nakon prvog dodira (ista sesija ako je dodir u sesiji, inače sljedeća); (3) jedan trade po zoni.
+Provjera: trade 1 se više ne uzima, trade 5 ostaje. Mreža i TP kao krug 11.
+
+## Krug 12 — ishod
+v3.2 ("čisti trade") na train+val: ~22 tradea godišnje (oba para), sve negativno: M5 prvi liquidity −0,26 R,
+M5 1:2 −0,18, M5 1:3 −0,12; M15 −0,28 do −0,50 R.
+
+## Krug 13 — noćna mreža Markove strategije (predregistracija; 128 konfiguracija, kumulativno 646)
+Marko traži "najbolju varijantu svoje strategije" s ciljem **≥ 20 tradeova tjedno, win ≥ 60 %, RR ≥ 1:2**.
+Napomena unaprijed: to znači očekivanje ≥ +0,8 R po tradeu i ≥ +16 R tjedno — daleko iznad svega izmjerenog
+(najbolje ~+0,1 R uz ~2 tradea tjedno), pa se ishod "nijedna ne zadovoljava" očekuje i prijavit će se kao takav.
+Mreža `ict_marko_v31`: entry {M5, M15} × čisti trade {ne, da} × TP {prvi liquidity, 1:2} × CISD prozor {6, 24 svijeće}
+× sesija {09–16 Zagreb, cijeli dan} × SMT {da, ne} × narativ {da, ne} = 128.
+Prijava: (a) službeni kriterij (oba para × train/val pozitivno, n ≥ 30, BH-FDR preko 646); (b) Markovi ciljevi na
+train+val (tradeova/tjedan, win %, RR); (c) "granica mogućeg": najveći win % pri RR ≥ 2 i najviše tradeova tjedno.
+
+## Krug 13 — ishod
+128 varijanti: 0 prolaza. Najviše 6 tradeova tjedno, najveći win 46 % (n = 13), uz RR ≥ 2 najviše 39 %;
+0 varijanti zadovoljava "≥ 20/tj, win ≥ 60 %, RR ≥ 2". 14 je pozitivno na train+val ali s 0,1–0,4 tradea tjedno.
+Dvije najbolje dodane su u forward test (zaključane 2026-12-01, prije FX forward podataka).
+Preko svih 642 testirane konfiguracije: 179 ima ≥ 5 tradeova tjedno — **nijedna nije pozitivna, nijedna nema win ≥ 60 %**.
+
+## Krug 14 — kripto dnevni trend na NOVIM coinovima (predregistracija, 2026-12-01)
+Pravilo je **zaključano** iz kruga 7 (cijena vs. prije 60 dana, SL 2×ATR, trailing 3×ATR, troškovi 0,18 %/trade) i
+primjenjuje se **bez ikakve promjene** na 20 likvidnih Binance USDT parova koji u ovom radu nikad nisu gledani:
+BNB, SOL, XRP, ADA, DOGE, TRX, LINK, AVAX, DOT, LTC, BCH, XLM, ATOM, ETC, FIL, NEAR, UNI, AAVE, ICP, HBAR —
+cijela dostupna povijest (od listanja do 2026-11). To je čist test izvan uzorka (novi instrumenti), jedna konfiguracija.
+**Kriterij prolaza:** n ≥ 200, Ø R > 0, jednostrani p < 0,05; uz to se prijavljuje broj tradeova tjedno (cilj ≥ 5),
+win %, Ø dobitak/gubitak, rezultat po coinu i po godini, te koliko je coinova pozitivno.
+
+## Krug 14 — ishod: **PROLAZ** (prvi u cijelom radu)
+Zaključano pravilo kripto dnevnog trenda na 20 nikad gledanih coinova (2018–2026): n = 1158, win 43 %,
+Ø dobitak +1,34 R / Ø gubitak −0,80 R, **Ø +0,122 R po tradeu, 95 % CI [+0,04; +0,20], p = 0,0012**; 15/20 coinova
+pozitivno; ~2,5 tradea tjedno. Po godinama: 2018 +0,16 · 2019 +0,07 · 2020 +0,48 · 2021 +0,16 · 2022 +0,04 ·
+2023 +0,19 · **2024 −0,28** · 2025 −0,01 · 2026 +0,49. Ograničenja: preživljavanje (odabrani su današnji likvidni
+coinovi, propali nisu u uzorku → rezultat je vjerojatno precijenjen), jedan tip tržišta (kripto), ovisnost o
+trending godinama. Rezultati: `backend/lab/output/round14_crypto_universe.json`.
+
+## Krug 15 — v3.3: značajna likvidnost (predregistracija; 32 konfiguracije × 3 tržišta)
+Iz Markovog pregleda tradea 4 (EURUSD short 29.10.2025.): kod je ušao nakon sweepa najbližeg sitnog fraktala, a pravi
+sweep je bio kasnije, kad je cijena uzela značajne highove. Promjene (`ict_marko_v31`): `liq=H1` — sweep mora uzeti
+**nepreuzeti potvrđeni H1 swing** (ispravljen i off-by-one: razina se čita sa stanja prije svijeće koja sweepa);
+`zone_mode=recent` — sweep smije probiti zonu ako je zona dodirnuta u zadnjih 24 svijeće. S tim pravilima kod uzima
+Markov trade (2): ulaz 1,16563 (Marko ~1,1658), SL 1,1666, TP 1,16255 — samo uz sesiju "cijeli dan" (CISD u 18:30).
+Mreža: tf {M5, M15} × čisti {ne, da} × TP {prvi liquidity, 1:2} × sesija {09–16, cijeli dan} × zona {unutra, nedavno}
+= 32, na **FX** (EURUSD/GBPUSD, train 2022–23, val 2024), **kripto** (BTC/ETH, train 2020–23, val 2024) i **zlato**
+(Binance PAXGUSDT, token pokriven zlatom, train 2020–23, val 2024, bez SMT-a jer nema para). Kumulativno 646 + 96.
+
+## Krug 15/16 — ishod
+H1-likvidnost drastično smanjuje broj tradeova: FX 0,04–0,3 tradea tjedno (6/32 pozitivno, nijedna s dovoljno
+tradeova), kripto BTC/ETH 0/32 pozitivno, zlato (PAXG) 0/28 pozitivno. (Ispravak: `ict_marko_v31` se gasio bez
+SMT para i kad je SMT isključen — popravljeno, zlato ponovljeno.)
+
+## Krug 17 — zaključano pravilo kripto dnevnog trenda na zlatu i forexu (predregistracija, 1 pravilo)
+Isto pravilo iz kruga 7/14 bez promjene, na dnevnim svijećama: zlato (PAXGUSDT, 2019–2026) i EURUSD/GBPUSD (HistData
+2022–2025). Troškovi: zlato kao kripto (0,18 %), FX standardni (spread + slippage). Deskriptivno: prijavljuje se
+broj tradeova, win %, Ø R i p.
+
+## Krug 18 — pretraga po Markovim ciljevima (predregistracija)
+Marko traži strategiju s **≥ 5 tradeova tjedno, win ≥ 60 %, RR ≥ 1:2** ("sve iskombiniraj"). Nasumičnih 600
+kombinacija iz prostora 10 obitelji (Markova v2/v3.1 sa svim pravilima, sweep/CISD, FVG, PDH/PDL, Asia, Silver Bullet,
+Turtle Soup, ORB, Bollinger) s izlazima RR 2 / 2,5 / 3 (fiksno, seed 2026). Faza 1 (train 2022–23): pogodak = svi ciljevi
++ Ø R > 0. Faza 2: pogodak mora ponoviti ciljeve na validaciji 2024. **Kontrola:** isti 600 kombinacija na random walku
+bez troškova (`rw0`) — broj pogodaka tamo = pogodci iz čiste slučajnosti. Kriteriji se ne mijenjaju.
+
+## Krug 18 — ishod
+| | Stvarni podaci (FX, s troškovima) | Random walk (bez troškova) |
+|---|---|---|
+| Kombinacija | 600 | 600 |
+| Pogodaka Markovih ciljeva na train (≥ 5/tj, win ≥ 60 %, RR ≥ 2, Ø R > 0) | **0** | **0** |
+| Ponovljeno na val 2024 | 0 | 0 |
+| Najveći win % uz RR ≥ 2 (n ≥ 100) | 39 % (Ø −0,04 R) | 43 % |
+| "Pozitivnih" na train (n ≥ 30) | 30 | 241 (čista slučajnost) |
+Zaključak: uz RR ≥ 1:2 win rate od 60 % ne pojavljuje se nigdje — ni na stvarnim podacima ni na šumu. Na RR 1:2
+slučajni ulaz pogađa ~33 %; 60 % bi značilo predvidjeti smjer daleko bolje od svega izmjerenog.
+
+## Krug 19 — kripto dnevni trend na DRUGOM skupu novih coinova (predregistracija, 2026-12-02)
+Isto zaključano pravilo (krug 7/14, bez promjene) na sljedećih likvidnih Binance USDT parovima koji nisu korišteni ni u
+jednom prijašnjem krugu: ALGO, VET, EGLD, THETA, XTZ, EOS, NEO, IOTA, ZEC, DASH, KAVA, RUNE, LDO, IMX, GRT, SAND, MANA,
+AXS, CRV, COMP, SNX, INJ, OP, ARB, APT (oni koje Binance više ne nudi se preskaču; prvih 20 dostupnih se koristi).
+**Kriterij (isti kao krug 14):** n ≥ 200, Ø R > 0, jednostrani p < 0,05. Uz to: portfelj svih coinova (BTC, ETH + 20 iz
+kruga 14 + 20 novih) uz 1 % rizika po tradeu — tradeova tjedno, win %, Ø R, krivulja kapitala, najveći pad.
+
+## Krug 19 — ishod: **PROLAZ (replikacija)**
+Drugi neovisni skup od 20 coinova (EOS preskočen jer se više ne trguje): n = 981, win 43,2 %, **Ø +0,118 R**,
+95 % CI [+0,03; +0,21], **p = 0,004**, 15/20 coinova pozitivno — gotovo identično krugu 14 (+0,122 R).
+Portfelj 42 coina (2020–2026): 2076 tradeova, **~5,8 tradeova tjedno**, win 43 %, Ø dobitak +1,35 R / gubitak −0,78 R,
+Ø +0,15 R. Rizik: do 41 istovremeno otvorenih, jako koreliranih pozicija. Po riziku po tradeu (2020–2026):
+1 % → ~52 %/god., pad −68 %; 0,5 % → 24 %, −43 %; **0,25 % → ~12 %/god., najveći pad −24 %, 2024. ≈ −21 %**;
+0,1 % → 5 %, −11 %. Godine (Σ R): 2020 +68, 2021 +34, 2022 −5, 2023 +107, **2024 −84**, 2025 +23, 2026 +166.
+
+## Krug 20/21 — Quarterly Theory (predregistracija, 2026-12-02)
+Marko traži forex, indekse i zlato te "Orderflow, ICT ili Quarterly Theory". Quarterly Theory (Daye; izvori:
+luxalgo.com/library/concept/quarterly-theory, arongroups.co, quantum-algo.com, TradingView skripte "Quarterly Theory
+Q1–Q4") dijeli vrijeme po NY satu na četvrtine; **nijedan izvor ne donosi empirijski test**, a konvencije se razlikuju,
+pa je pravilo zaključano ovako (`detect_quarterly`):
+- **Ciklus** (NY sat): `ny_am` 06:00–12:00 u 4 × 90 min; `london` 00:00–06:00 u 4 × 90 min; `daily` 18:00–18:00 u 4 × 6 h.
+- **Q1** = akumulacija → raspon (high/low). **True open** = otvaranje Q2.
+- **Q2** = manipulacija: cijena probije Q1 low (za long) ili Q1 high (za short).
+- **Ulaz** u Q2 ili Q3: `true_open` — prva svijeća koja zatvori natrag preko true opena (tržišni ulaz na zatvaranju);
+  `cisd` — Markov wick-CISD nakon sweepa (limit na razini CISD-a).
+- **SL** na ekstremu manipulacije. **TP**: `range` = suprotna strana Q1 (samo ako je ≥ 1 R), `rr2`, `rr3`.
+  Izlaz najkasnije na kraju ciklusa (Q4). Bez break-evena.
+- Krug 20: tf {M5, M15} × ciklus 3 × ulaz 2 × TP 3 = **36** na FX (EURUSD/GBPUSD, train 2022–23, val 2024),
+  zlatu (PAXGUSDT, train 2020–23, val 2024) i BTC/ETH (isti split).
+- Krug 21 (orderflow): isti M5 grid uz uvjet da je delta (2·taker-buy − volumen) svijeće ulaza u smjeru tradea = **18**,
+  samo zlato i kripto (FX nema volumen).
+**Kriteriji (nepromijenjeni):** prolaz = svaki simbol na train i val n ≥ 30 i Ø R > 0, te BH-FDR p < 0,05 preko svih
+konfiguracija ikad testiranih. Test razdoblje (2025+) otvara se samo za prolaznike. Indeksi: nema intraday podataka u
+repou — potrebni HistData ZIP-ovi (SPXUSD, NSXUSD) u `data/histdata/`.
+
+## Krug 20/21 — ishod: **0 prolaza od 144**
+| Tržište | Konfiguracija | Osnovni prolaz | Ukupno pozitivnih (train+val) | Najbolja (Ø R train+val) |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 36 | 0 | 0 | London, true open, TP = Q1 raspon, M15: −0,004 R (n = 169) |
+| Zlato PAXG | 36 | 0 | 0 | London, CISD, TP raspon, M5: −0,09 R (n = 23) |
+| Zlato PAXG + delta | 18 | 0 | 1 | +0,01 R, ali n = 21 (train +0,27 → val −0,82) |
+| BTC/ETH | 36 | 0 | 0 | daily ciklus, true open, RR 2: −0,11 R (n = 1615) |
+| BTC/ETH + delta | 18 | 0 | 0 | −0,12 R |
+Win rate uz RR 1:2 je 26–41 %, uz TP na Q1 rasponu 27–49 %. Delta potvrda (orderflow) ne mijenja ništa bitno.
+Zaključak: Quarterly Theory u ovoj (izvorima vjernoj) mehaničkoj formi nema mjerljivu prednost ni na jednom tržištu.
+Test razdoblje se ne otvara (nema kandidata). Kumulativno ~1450 konfiguracija.
+
+## Krug 22 — Opening Range Breakout (predregistracija, 2026-12-02)
+Izvor: Zarattini & Aziz (2023), "Can Day Trading Really Be Profitable?" (SSRN 4416622) — 5-min ORB na QQQ: smjer prve
+5-min svijeće, ulaz na otvaranju druge, SL na suprotnom ekstremu prve svijeće, TP 10 R ili zatvaranje na kraju dana,
+doji se preskače. Rad pretpostavlja nula slippagea; replikacije (QuantInsti; MQL5 blog na 5 indeksa) javljaju da
+rezultat ovisi o par dana ili nestaje nakon troškova. Pravilo `orb2`:
+- Sesije (NY sat): `ny_open` 09:30–16:00, `ny_fx` 08:00–16:00, `london` 03:00–11:30. Izlaz najkasnije na zatvaranju sesije.
+- Raspon: prvih {5, 15, 30} min.
+- `first_candle` (Zarattini): smjer raspona (zatvaranje vs otvaranje), ulaz na zatvaranju raspona, SL suprotni ekstrem,
+  preskače se ako je tijelo < 10 % raspona.
+- `breakout`: prvo zatvaranje M5 izvan raspona do najviše 3 h nakon otvaranja; SL suprotna strana raspona ili sredina.
+- TP: 10 R, 2 R, 3 R ili samo izlaz na kraju sesije. Jedan trade dnevno, bez BE.
+- 36 + 72 = **108** konfiguracija na FX (EURUSD/GBPUSD), zlatu (PAXG) i BTC/ETH, isti split i troškovi kao prije.
+**Kriteriji nepromijenjeni** (svaki simbol train i val n ≥ 30 i Ø R > 0, BH-FDR p < 0,05 preko svih konfiguracija).
+Indeksi (QQQ/NQ, za koje je rad napisan): nema podataka u repou.
+
+## Krug 22 — ishod: **0 prolaza od 324** (108 × 3 tržišta)
+| Tržište | Pozitivnih (train+val) | Najbolja | Ø R | n |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 0/108 | London, prva 5-min svijeća, izlaz na kraju sesije | −0,05 | 822 |
+| FX | | NY 09:30, proboj 30-min raspona, RR 2 (train EUR +0,05 → val −0,24) | −0,09 | 1376 |
+| Zlato PAXG | 0/108 | NY 09:30, prva 5-min svijeća, RR 3 (samo 27 tradeova: PAXG svijeće su često doji) | −0,15 | 27 |
+| BTC/ETH | 0/108 | NY 09:30, proboj 30-min raspona | −0,09 | 3041 |
+Zarattinijevo pravilo prve svijeće s TP 10 R na FX-u: win 11–15 %, uz troškove negativno. Klasični proboj daje 30–46 %
+win uz RR 2, ispod praga isplativosti (~36–40 % s troškovima). Ništa ne prelazi kriterije; test se ne otvara.
+Kumulativno ~1770 konfiguracija.
+
+## Krug 23 — modeli mentora (predregistracija, 2026-12-02)
+Zahtjev: laboratorij uči iz videa trejdera (ICT, ApolloMMXM, MMXM Trader, Sir Pickle, TTrades, Smart Money Balkan).
+Transkripti nisu automatski skinuti (uvjeti YouTubea/X-a to zabranjuju). Testiraju se **javno opisani** modeli kao
+eksplicitna pravila (`engine/strategies/mentors.py`). To je naše tumačenje pojmova, a ne privatna pravila autora:
+- `ict2022` — sweep likvidnosti (swing na ulaznom TF-u / PDH-PDL / azijski raspon / H1-H4 swing) → pomak koji zatvori
+  iza zadnjeg potvrđenog suprotnog swinga (MSS) i ostavi FVG, sve unutar 12 svijeća istog dana → limit ulaz na rubu FVG-a,
+  na CE ili na OTE 70,5 % pomaka; SL na ekstremu sweepa. Jedan trade dnevno po smjeru.
+- `ict2022 target=origin` — aproksimacija MMXM-a: cilj je ishodište niza prema sweepu (najviši high / najniži low
+  48 svijeća prije sweepa), najmanje 1:2.
+- `judas` — Judas swing / Power of 3: azijski raspon 19–24 NY; u prozoru (London 02–05, NY 07–11 ili oba) cijena uzme
+  azijski high/low i ode iza ponoćnog opena, prva svijeća koja zatvori natrag preko ponoćnog opena → ulaz suprotno, SL
+  na ekstremu. Bias: bez / D trend / prethodni dan. Po3 varijanta: cilj high/low prethodnog dana.
+- `crt_cisd` — fraktalni CRT u stilu TTrades: C2 (H1/H4 u nastanku) probije C1, cijena se vrati u C1 i niži TF napravi
+  CISD → ulaz prema drugoj strani C1, SL ekstrem C2.
+- Kombinacije: iste ideje + filtar dnevnog biasa (`f_dbias`).
+- 48 + 8 + 27 + 6 + 16 + 8 = **113** konfiguracija × FX, BTC/ETH, zlato (PAXG) + kontrola na slučajnom hodu.
+**Kriteriji nepromijenjeni** (svaki simbol train i val n ≥ 30 i Ø R > 0, BH-FDR p < 0,05 preko svih konfiguracija).
+
+## Krug 23 — ishod: **0 prolaza od 339** (113 × 3 tržišta)
+| Tržište | Pozitivno u svim ćelijama | Najbolja | Ø R | n |
+|---|---|---|---|---|
+| FX EURUSD/GBPUSD | 3/113 (sve s n < 30 po ćeliji) | ICT 2022: sweep PDH/PDL, H4 trend, London, ulaz rub FVG-a, RR 2 | +0,55 | 39 |
+| FX | | ICT 2022 + dnevni bias, PDH/PDL, NY jutro, RR 2 (GBP train −0,03) | +0,25 | 96 |
+| BTC/ETH | 2/113 (n ≤ 9) | ICT 2022 OTE, azijski raspon, London | +0,36 | 53 (val n=3) |
+| Zlato PAXG | 0 s n ≥ 30 | ICT 2022 daje 1–6 tradeova (PAXG M5 svijeće) | — | ≤ 6 |
+| Slučajni hod (kontrola) | 0/113 | MMXM varijanta | **+0,51** | 61 |
+Najbolja FX varijanta (+0,55 R, 39 tradeova kroz 3 godine) izgleda dobro, ali slučajni hod bez ikakvog ruba daje
++0,51 R s 61 tradeom → razlika je u razini šuma. Kriteriji se ne mijenjaju; test godina 2025 se ne otvara.
+Kandidat za praćenje unaprijed (paper, NEPOTVRĐENO): `ict2022` London + PDH/PDL + H4 — treba ~2 godine signala za n ≥ 30.
+Kumulativno ~2110 konfiguracija, 0 intradnevnih prolaza.
+
+## Krug 24 — Fundamentalna analiza: reakcija cijene na US makro objave (predregistracija, 2026-12-03)
+Izvor: slajdovi „CPI kvantitativni model“ i „Market spike“ (Broker Hunt). Autorov vlastiti OOS test CPI modela:
+točnost smjera 49,19 %, AUC 0,482, dakle bez ruba. Ovdje se provjerava na našim podacima. Sve je zapisano prije pokretanja.
+- **Događaji**: FRED kalendar objava (`data/fundamental/release_dates.json`, CT → UTC): CPI (+ temeljni), PPI, NFP,
+  maloprodaja, BDP, PCE, JOLTS, tjedni zahtjevi za naknadu, FOMC (sastanci s projekcijama). Kalendar postoji tek od 2025.,
+  pa je uzorak 2025. (EURUSD/GBPUSD M1, do 31. 12. 2025.) i 2025.–2026. (PAXG M5 kao zlato, do 1. 12. 2026.).
+  Ista minuta s više objava = jedan događaj (prioritet: FOMC > NFP > CPI > PCE > PPI > maloprodaja > BDP > JOLTS > zahtjevi).
+- **Mjere** (log povrati r = 100·ln(Pt/Pt−1), P0 = zadnja cijena prije t0):
+  CAR(0,k) za k = 1, 5, 15, 30, 60 min; RV prije/poslije = Σr² 30 min prije i 30 min poslije, VR = RV_poslije/RV_prije.
+- **Uzorak spikea**: impuls = ekstrem u 0–5 min, smjer d = predznak (ekstrem − P0); P30 = cijena u 30. minuti.
+  Reversal Ratio RR = (ekstrem − P30)·d / |ekstrem − P0|.
+  **A/B (preokret)**: RR > 1 (P30 se vratio preko P0; A = bikovski spike pa medvjeđi preokret, B obrnuto);
+  **C (nastavak)**: (P30 − P0)·d ≥ |ekstrem − P0|; inače **djelomičan povrat**.
+- **Pravila za trgovanje** (4): prati (ulaz u smjeru d na zatvaranju 5. minute) ili blijedi (suprotno), izlaz u 30. ili
+  60. minuti. Trošak = 3 × normalni round-trip (širi spread oko vijesti); PAXG 2 × kripto trošak.
+  Prolaz: n ≥ 30 po instrumentu, Ø neto > 0 na svakom instrumentu **i** u obje kronološke polovice, BH-FDR p < 0,05
+  preko svih 4 × instrumenata. PF > 2 ili win > 70 % = sumnja na grešku.
+- **CPI model iznenađenja** (Model 1): CAR(0,30) = a + b·Z, Z = iznenađenje / σ, σ = proširujući std prethodnih
+  iznenađenja (min 12, shift 1), HC3 greške, kronološki 70/30 → OOS R² i točnost smjera. Konsenzus prognoze nemamo
+  besplatno, pa je **PROXY** iznenađenje = stvarni m/m − prethodni m/m (FRED revidirane vrijednosti, ne prvo
+  objavljivanje). Prava prognoza ulazi samo kroz upload CSV-a (`datum, stvarno, prognoza`) ili ubuduće iz kalendara.
+  Model 2 iz slajdova (ΔDXY, ΔUS2Y) se ne radi: nema minutnih podataka DXY i US2Y (piše „nema podataka“).
+
+## Krug 25 — Kvantitativne financije (predregistracija, 2026-12-03)
+Izvori: slajdovi „Tests to determine if a pair is worth trading“, „Quantitative Finance Essentials 01–04“
+(Gatev i sur. 2006, Andersen i sur. 2003, Lo i MacKinlay 1988, Jegadeesh i Titman 1993) i „4 projects in QF“
+(Deflated Sharpe, Kelly, Hawkes, gustoća iz opcija, predikcijska tržišta). Plus footprint/order flow.
+- **Isplativost parova** (`engine/pairs.py`), dnevne log cijene, kronološki 70/30. Na treningu: OLS hedge omjer,
+  Engle-Granger ADF (AIC lagovi, MacKinnon kritične vrijednosti −3,90/−3,34/−3,04), poluvrijeme −ln2/β.
+  Pravilo: ulaz |z| ≥ 2, izlaz z = 0, stop |z| ≥ 4, vremenski stop 3 × poluvrijeme. Trošak po nozi (FX 2 bp, kripto 18 bp).
+  **ISPLATIVO (NEPOTVRĐENO)** samo ako EG p < 5 % na treningu, poluvrijeme 1–60 dana, ≥ 5 OOS tradeova i Ø OOS > 0.
+  Lab svemir: 9 FX tečajeva (FRED dnevno, svi parovi = 36) i 20 kripto valuta (svi parovi = 190), BH-FDR preko svih
+  parova na t-testu OOS tradeova. Kontrola: 200 parova neovisnih slučajnih hodova (očekujemo ~5 % lažnih „kointegracija“).
+- **Mean reversion** (jedan instrument): Lo-MacKinlay omjer varijance VR(q), q = 2, 5, 10 (heteroskedastično robusni z*);
+  pravilo z = (P − SMA20)/σ20, ulaz |z| > 2 suprotno, izlaz z = 0; 70/30; trošak.
+- **Momentum**: vremenski (12-1 mj., mjesečno, long/flat i long/short) i presječni (kripto, 126 dana, top/bottom 20 %,
+  tjedni rebalans); 70/30, trošak; usporedba s kupi-i-drži.
+- **Realizirana volatilnost**: RV iz 1-min, 5-min i dnevnih povrata (učinak frekvencije); HAR-RV prognoza
+  (Corsi 2009) OOS R² protiv naivne (jučerašnji RV).
+- **Deflated Sharpe** (Bailey i López de Prado 2014) na najboljoj od svih ~2110 testiranih konfiguracija laba:
+  E[max SR] ≈ σ_SR·((1−γ)Z⁻¹(1−1/N) + γZ⁻¹(1−1/(Ne))) i DSR = Φ((SR−SR0)√(T−1)/√(1−skew·SR+(kurt−1)/4·SR²)).
+- **Kelly** f* = (bp − q)/b iz statistike strategija laba (pri negativnom rubu f* = 0, ne ulaže se).
+- **Hawkes** (eksponencijalna jezgra, MLE): vremena 5-min povrata |r| > 4σ (BTC, ETH, PAXG); omjer grananja n = α/β,
+  OOS log-vjerodostojnost protiv Poissona. Opisno (grupiranje šokova), nije signal.
+- **Order flow** (Binance M5 s taker buy volumenom, BTC/ETH): delta = kupnja − prodaja, delta_z (288 svijeća, shift 1).
+  Pravila: (a) nastavak: |delta_z| > 2 → 12 svijeća u smjeru delte; (b) apsorpcija: |delta_z| > 2 i |povrat| < 0,25·ATR
+  → suprotno od delte 12 svijeća; (c) CVD divergencija: novi 48-svijećni high/low cijene bez novog CVD ekstrema → suprotno,
+  12 svijeća. Kripto trošak. Kripto split: train 2020–23, val 2024 (2025+ je već otvoren, samo informativno).
+  Prolaz: n ≥ 30 po simbolu i periodu, Ø > 0 svugdje, BH-FDR p < 0,05.
+- **Footprint** (živo, Binance aggTrades): volumen po cijeni kupnja × prodaja, delta, POC, VAH/VAL, dijagonalne
+  neravnoteže ≥ 300 %. Alat za gledanje, ne strategija. FX iz HistData nema volumena → za FX „nema podataka“.
+- **Ne radi se**: gustoća vjerojatnosti iz opcija (nema besplatnog izvora opcijskih lanaca s dopuštenim uvjetima),
+  arbitraža Kalshi/Polymarket (predikcijska tržišta, geo-ograničenja, nisu ulaganja).
+**Kriteriji nepromijenjeni**; negativni rezultati se objavljuju.
+
+## Krug 24 — ishod: **0 od 4 pravila prolazi**
+| Instrument | Događaja | Ø pomak 30 min | Preokret A/B | VR poslije/prije | Najbolje pravilo (neto) |
+|---|---|---|---|---|---|
+| EURUSD M1 2025 | 102 | 0,088 % | 38 % | 1,78× | blijedi 30 min −0,029 %/trade |
+| GBPUSD M1 2025 | 102 | 0,080 % | 39 % | 1,52× | blijedi 30 min −0,038 % |
+| PAXG M5 2025–26 | 208 | 0,274 % | 30 % | 1,92× (NFP 11×, FOMC 19×) | blijedi 60 min −0,337 % |
+- Volatilnost nakon objave jasno raste (NFP, CPI, FOMC najviše), dakle reakcija postoji. Smjer nakon prvih 5 minuta ipak
+  nije predvidljiv: bruto rezultat praćenja i blijeđenja je oko 0, a nakon širih troškova oko vijesti sva su pravila negativna.
+- CPI model iznenađenja (PROXY): EURUSD n = 10, OOS točnost 33 % (3 test točke); PAXG n = 20, OOS točnost 50 %, R² 0,08.
+  To se slaže s autorovim OOS rezultatom (49 %, AUC 0,48): nema ruba. Pravi konsenzus može se učitati CSV-om.
+- Stalni rad: radnik svakih 15 min mjeri svaku novu objavu na PAXG i BTC (Binance 1-min), jednom tjedno osvježava kalendar i lab.
+
+## Krug 25 — ishod: **ništa ne prolazi nakon korekcije za višestruko testiranje**
+- **Parovi**: FX 10/36 kointegrirano na treningu, 2 zadovoljavaju pravilo para (AUDUSD/USDNOK, USDCAD/USDNOK). Kripto 76/780
+  kointegrirano, 7 zadovoljava pravilo para (n OOS 5–15; dio s PF > 2 označen kao sumnja). **BH-FDR: 0 prolaza.**
+  Kod gotovo svih kointegracija se na zadnjih 30 % raspala. Kontrola: neovisni slučajni hodovi daju 3 % lažnih kointegracija i 0 % lažnih prolaza.
+- **Omjer varijance**: FX, kripto i nafta su blizu VR = 1 (slučajni hod). NASDAQ ima značajan kratkoročni povrat na sredinu
+  (VR(2) = 0,90, z −3,5), ali pravilo z ± 2 nakon FDR-a ne prolazi ni na jednom od 16 instrumenata.
+- **Momentum**: vremenski 12-1 bolji od kupi-i-drži izvan uzorka na 3/16 instrumenata. Presječni kripto (40 valuta) daje
+  na treningu Sharpe 0,31, a izvan uzorka −0,01.
+- **Realizirana volatilnost**: EURUSD 7,6 % (1 min) prema 7,1 % (dnevno), dakle mikrostruktura malo napuhuje RV.
+  HAR-RV prognoza ima 17–36 % manju grešku od naivne (OOS R² 0,13–0,57). Korisno za veličinu pozicije i rizik, ne za smjer.
+- **Hawkes**: omjer grananja 0,41–0,48 (BTC, ETH, PAXG), poluživot 26–46 min, izvan uzorka bolji od Poissona. Šokovi se grupiraju.
+- **Order flow** (nastavak, apsorpcija, CVD divergencija): bruto ±0,02 % po tradeu na 2–10 tisuća tradeova, dakle nema ruba
+  ispred troška 0,18 %. Svako pravilo neto −0,16 do −0,23 %.
+- **Deflated Sharpe** najbolje od 2110 konfiguracija (ict2022 London): SR/trade 0,355, a granica sreće SR0 je 0,317.
+  DSR 0,59 < 0,95, pa nije dokazano i Kelly = 0.
+
+## Krug 26 — pred-registracija: strategije korisnika (više korisnika, sva tržišta) i forward test
+Zapisano **prije** prvog uključivanja signala; kriteriji se kasnije ne mijenjaju.
+- **Izvor strategije**: ~10 tradeova na suho na replay chartu (forex HistData 2022–2025, kripto i zlato PAXG s Binance
+  javnih podataka od 2021, dionice/ETF dnevno samo iz izvora koji nije DEMO). Kod traži postavke postojećih obitelji
+  (ICT/sesijske samo unutardnevno; RSI, MACD, MA presjek, Donchian, Bollinger na svim tržištima) koje ponavljaju najviše
+  tradeova (isti smjer, ±2 h unutardnevno, ±1,5 svijeće dnevno). Izbor postavki = in-sample.
+- **Backtest spremljene strategije**: cijela povijest tržišta (FX 2022–2025, kripto zadnje 2 godine, dnevno sve dostupno),
+  kronološki **70/30** (prvih 70 % vremena in-sample, zadnjih 30 % out-of-sample), s troškovima (FX pipovi, kripto 0,18 %,
+  dionice ≈ 0,1 % po krugu). OOS prolaz: **n ≥ 30, Ø R > 0, jednostrani p < 0,05**. PF > 2 ili win > 70 % = sumnja na bug.
+- **Forward test** (uživo, signali samo vlasniku): broje se samo signali nastali **nakon prvog uključivanja**, na zatvorenim
+  svijećama (svijeća u nastajanju se odbacuje), s istim kodom kao backtest. DEMO izvor ne daje signale.
+- **Kriterij za fazu 4 (izvršavanje naloga)**: forward **n ≥ 30 zatvorenih signala, Ø R > 0, p < 0,05**. Ispunjen kriterij
+  **ne otključava ništa sam**: faza 4 traži izričito odobrenje vlasnika aplikacije i poseban kod koji ne postoji. Do tada
+  aplikacija šalje samo signale. Sve strategije ostaju NEPOTVRĐENO dok forward test ne prođe.
+- Provjera alata (ne rezultat): Donchian H4 na BTC+ETH (2024-12 – 2026-12) daje IS Ø R −0,02 (n 203), OOS Ø R −0,07
+  (n 94, p 0,64), dakle **ne prolazi**. To pokazuje da alat ne „uljepšava“ rezultat.
+
+### Krug 26 — dodatak (3. 12. 2026.): kontrole uz rezultat (kriteriji se NE mijenjaju)
+Zapisano prije nego što ijedna korisnička strategija ima forward rezultat. Kriteriji iznad ostaju isti; ovo su samo
+dodatni podaci koji se uvijek prikazuju uz njih:
+- **Kontrola suprotnog smjera**: za svaki OOS trade (i svaki forward signal) isti ulaz, isti stop i cilj u obrnutom smjeru.
+  Uparena razlika, jednostrani p (strategija > kontrola).
+- **Kontrola nasumičnog vremena**: isti broj OOS tradeova, isti smjer i rizik, ulaz u nasumičnoj svijeći istog razdoblja,
+  30 ponavljanja; permutacijski p. „Bolje od slučaja" = obje kontrole p < 0,05.
+- **Pojas backtesta**: forward Σ R uspoređuje se s 95 % pojasom iz OOS (Ø R · k ± 1,96 · sd · √k).
+- **Kvaliteta izvršenja**: kašnjenje od zatvaranja svijeće do signala i slippage u R (tržišni ulazi viđeni unutar 15 min).
+- **Stabilnost izbora** (graditelj): bootstrap 300× tradeova na suho — koliko često pobijedi ista postavka; Wilson CI za
+  udio pogođenih tradeova.
+
+## Krug 27 — intraday na zlatu, nafti i US indeksima (predregistracija, 3. 12. 2026., PRIJE ikakvih podataka)
+Povod: korisnik želi „bot“ poput Hermesa (zatvoreni, plaćeni intraday bot za funded račune na metalima, nafti i US
+indeksima; pravila nisu javna, provjerljivih rezultata nema). Ne kopiramo ga; testiramo **naša već definirana pravila**
+na tim tržištima. Napisano dok u repou nema nijedne datoteke za ova tržišta.
+- **Tržišta i podaci**: XAUUSD, USOIL (HistData `WTIUSD`), US500 (`SPXUSD`), US100 (`NSXUSD`) — HistData M1, besplatno
+  preuzimanje, isto vrijeme (EST → UTC) kao FX. PAXG se **ne** koristi kao zamjena za XAUUSD (M5 svijeće su mu često doji).
+- **Pravila (bez novog podešavanja)**: istih 221 konfiguracija kao krug 22 (ORB, 108) + krug 23 (modeli mentora, 113),
+  nepromijenjene. Nijedan parametar se ne bira prema ovim tržištima.
+- **Podjela**: train 2022–2023, validacija 2024; test 2025 zapečaćen (otvara se jednom, za najviše 3 kandidata koji prođu,
+  zasebna oznaka; ako nitko ne prođe — ne otvara se).
+- **Troškovi** (retail CFD, namjerno skuplje): XAUUSD spread 0,35 $ + slippage 0,10 $; USOIL 0,04 $ + 0,01 $;
+  US500 0,6 boda + 0,25; US100 2,0 boda + 0,5. Pravilo motora o minimalnom stopu (≥ 2 × round-trip) vrijedi.
+- **Kriterij prolaza, za svako tržište zasebno** (red = konfiguracija × tržište, 884 reda):
+  1. train i validacija: svaki n ≥ 30 i Ø R > 0 nakon troškova;
+  2. jednostrani p (H0: Ø R ≤ 0) na spojenim train+val tradeovima prolazi **BH-FDR q = 0,05** preko svih 884 redova
+     **plus 2110 ranijih konfiguracija računatih kao p = 1** (kumulativno, strože);
+  3. PF > 2 ili win > 70 % = sumnja na grešku, ne prolaz.
+- **Kontrola**: isti postupak na slučajnom hodu po tržištu (`--dataset rw`); očekivano 0 prolaza.
+- **Ishod**: i ako nešto prođe, strategija ostaje **NEPOTVRĐENO** dok forward test (krug 26: n ≥ 30, Ø R > 0, p < 0,05)
+  ne prođe. Aplikacija šalje samo signale; prop-firm zaštita (dnevni/ukupni gubitak, broj tradeova, gubici zaredom,
+  vijesti) je filtar signala i **ne mijenja** ove kriterije ni statistiku (blokirani signali se i dalje bilježe).
+- Kod: `backend/lab/cfd.py` (`python -m lab.cfd status`, `python -m lab.cfd search`, `--dataset rw`).
+
+## Krug 27 — ishod: **0 prolaza od 663** (221 × XAUUSD, US500, US100; nafta: nema podataka)
+Podaci: HistData MetaTrader M1 2022–2024 (korisnik ih je dodao 4. 12. 2026.); 2025 ostaje zapečaćena.
+| Tržište | Train i val n ≥ 30, Ø R > 0 | Prolaz (BH-FDR) | Slučajni hod: isto mjerilo |
+|---|---|---|---|
+| US100 (Nasdaq 100) | 14 / 221 | 0 | **15 / 221** |
+| US500 (S&P 500) | 6 / 221 | 0 | 1 / 221 |
+| XAUUSD (zlato) | 0 / 221 | 0 | 0 / 221 |
+Najzanimljiviji red: US100, ORB proboj 15-min raspona na otvaranju New Yorka, izlaz na kraju dana — train +0,35 R (n 445),
+val +0,18 R (n 252), spojeno +0,29 R, p = 0,019, ali **p nakon BH = 1,0**. Slučajni hod s istom volatilnošću na US100
+daje jednako mnogo „pozitivnih“ pravila (15 naprema 14), pa razlika nije iznad šuma. Kriteriji se ne mijenjaju; test
+godina 2025 se ne otvara. Kumulativno ~2770 konfiguracija, 0 intradnevnih prolaza. ORB US100 se može pratiti kao
+paper/forward NEPOTVRĐENO ako korisnik to izričito želi; ne šalje se kao potvrđen signal.
+
+## Krug 28 — agentski stol (predregistracija, 4. 12. 2026., PRIJE prve presude)
+Povod: korisnik pita za „trading agente“ (TradingAgents, ai-hedge-fund…). Ne koristimo plaćeni LLM; preuzimamo samo
+strukturu rasprave: **Bik**, **Medvjed**, **Risk manager**, **Sudac** — sve po fiksnim pravilima nad dubinskom analizom.
+- **Argumenti (fiksne težine)**: svaki faktor sinteze s smjerom ±1 daje 1 bod svojoj strani; *Order flow (5D profil)*
+  i *Makro (FRED)* daju 2; opcijski stup 1; „prvo gore/dolje“ ≥ 60 % daje 1. Bik = zbroj za rast, Medvjed = za pad.
+- **Sudac**: neto = Bik − Medvjed. |neto| ≥ 4 → smjer (KUPI/PRODAJ), inače BEZ POZICIJE. Cilj i poništenje = plan iz
+  dubinske analize (5 dana, razine ≥ ½ dnevne σ od cijene); bez razine → granica 1σ.
+- **Risk manager (veto)**: DEMO podaci; važna objava za valute elementa u idućih 24 h; omjer nagrada/rizik < 1;
+  prop-firm zaštita korisnika blokira. Vetirana presuda je BEZ POZICIJE, ali se njezin smjer prati zasebno.
+- **Mjerenje**: primarni skup = dnevni rad radnika (21:43 UTC) nad 8 elemenata stola (EURUSD, GBPUSD, XAUUSD, BTCUSDT,
+  ETHUSDT, SPY, VWCE, AAPL), najviše jedna presuda po elementu dnevno. Ishod na satnim svijećama najviše 7 kalendarskih
+  dana: cilj prvi → +nagrada/rizik R; poništenje prvo (ili oboje u istoj svijeći) → −1 R; istek → R po zadnjoj cijeni.
+  Trošak −0,05 R po presudi. Kontrola: isti ulaz i iste udaljenosti, smjer bacanjem novčića (fiksno po id-u).
+- **Kriterij uspjeha (ne mijenja se)**: tek nakon ≥ 100 zatvorenih ne-vetiranih presuda iz primarnog skupa:
+  Ø R > 0 uz jednostrani t-test p < 0,05 **i** Ø R veći od kontrole (Welch, p < 0,05). Prije toga piše „premalo“.
+  PF > 2 ili pogodak > 70 % tretira se kao greška u mjerenju. Promjena bilo koje težine ili praga = novi krug, brojač od 0.
+- Do prolaza sve je **NEPOTVRĐENO**; nema izvršavanja naloga.
+
+## Krug 29 — Markova v4: H4 bias IRL → ERL, CISD + SMT na M15 / M30 / M5 (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik je opisao kako stvarno trguje. Jedna konfiguracija, **bez pretrage parametara**; sve odluke ispod
+napisane su prije prvog pokretanja koda i ne mijenjaju se nakon rezultata (promjena = novi krug, brojač od 0).
+- **Bias (H4)**: najnoviji H4 FVG (bilo kojeg smjera) na zatvorenim H4 svijećama određuje smjer (bullish → long,
+  bearish → short). Novi H4 FVG zamjenjuje stari.
+- **ERL**: prva vanjska likvidnost u smjeru biasa = najbliži nepokupljeni potvrđeni H4 swing (k = 3, najviše 120 H4 svijeća
+  unatrag) poznat na zatvaranju svijeće koja je stvorila FVG. Nema ERL-a → nema biasa.
+- **Bias vrijedi samo IRL → ERL**: od nastanka FVG-a dok cijena ne dotakne ERL, dok H4 svijeća ne zatvori tijelom kroz
+  drugu stranu FVG-a, ili dok ne nastane noviji H4 FVG.
+- **Dodir**: traži se samo **prvi** dodir FVG-a (M5 svijeća ulazi u zonu). Po jednom FVG-u najviše jedan trade.
+- **Ulaz**: od prvog dodira traži se Markov CISD (svijeća fitiljem pokupi prethodnu svijeću, tijelo ostane unutra; zatim
+  zatvaranje tijelom iza te prethodne svijeće) uz SMT, na M15, M30 i M5 (svijeće složene iz M5, samo zatvorene), u
+  prozoru od **3 sata od dodira**. Uzima se prvi CISD koji se potvrdi; ako se dva potvrde u istoj M5 svijeći, prednost
+  M15 > M30 > M5. Nakon dodira i 3 sata bez CISD-a + SMT-a: nema tradea.
+- **SMT**: na istom TF-u kao CISD, od dodira do CISD-a: jedan instrument probije ekstrem zadnjih 20 svijeća prije dodira,
+  a par ne (u bilo kojem redoslijedu). Parovi: EURUSD ↔ GBPUSD, US500 ↔ US100, BTCUSDT ↔ ETHUSDT. DXY (korisnik ga je
+  naveo kao alternativu za EURUSD) nema besplatnih M1 podataka u repou → u backtestu se ne koristi. XAUUSD: nema
+  podataka za srebro → nema SMT-a → ne trguje se.
+- **Nalog**: limit na CISD razini; SL iza ekstrema od dodira do CISD-a; TP = ERL. Nema tradea ako je R:R < 1 ili je
+  stop manji od 2 × trošak. Bez break-evena. Limit vrijedi 12 M5 svijeća (1 h), otkazuje se ako cilj dođe prije ulaza.
+  Najdulje držanje 5 dana. Cijeli dan, bez filtra sesije.
+- **Podaci i troškovi**: HistData M1 2022–2025 (EURUSD, GBPUSD, US500, US100), troškovi kao u krugu 27 i za FX kao u
+  laboratoriju.
+- **Kriterij (krug 26, strategije korisnika; ne mijenja se)**: kronološki 70/30 po tržištu; OOS (zadnjih 30 %):
+  **n ≥ 30, Ø R > 0, jednostrani p < 0,05**, za svako tržište zasebno, i spojeno FX (EURUSD + GBPUSD) te indeksi.
+  PF > 2 ili win > 70 % = sumnja na grešku. Uz to se prikazuju kontrole kruga 26 (suprotni smjer, nasumično vrijeme) i
+  isti kod na slučajnom hodu (očekivano: ništa).
+- **Ishod**: i ako prođe, ostaje **NEPOTVRĐENO** dok forward test (n ≥ 30, Ø R > 0, p < 0,05) ne prođe. Samo signali;
+  faza 4 (nalozi) zaključana bez izričitog odobrenja.
+- Kod: `engine/strategies/families.py` `detect_marko_v4`, `backend/lab/marko_v4.py`.
+
+## Krug 29 — ishod: **ne prolazi ni na jednom tržištu**
+Isti dan, kod pokrenut jednom (`python -m lab.marko_v4`, pa `--dataset rw`). HistData 2022–2025, 70/30 po tržištu.
+| Tržište | In-sample n / Ø R | OOS n | OOS Ø R | p | Win | PF | Prolaz |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 89 / −0,33 | 43 | +0,50 | 0,26 | 19 % | 1,59 | ne |
+| GBPUSD | 78 / −0,21 | 32 | −0,43 | 0,91 | 13 % | 0,53 | ne |
+| US500 | 34 / −0,47 | 17 | −0,62 | 0,98 | 12 % | 0,32 | ne (n < 30) |
+| US100 | 50 / −0,32 | 22 | −0,60 | 0,97 | 9 % | 0,35 | ne (n < 30) |
+| FX spojeno | | 75 | +0,11 | 0,41 | 16 % | 1,12 | ne |
+| Indeksi spojeno | | 39 | −0,61 | 0,996 | 10 % | 0,34 | ne |
+Ukupno 365 tradeova u 4 godine (≈ 1,8 tjedno na 4 tržišta); izlazi: 314 SL, 48 TP, 3 istek. Dobitni trade u medijanu
+≈ +3,3 R, ali pogađa samo ~1 od 7. Kontrole (EURUSD OOS): suprotni smjer p = 0,38, nasumično vrijeme p = 0,03 → ne
+„bolje od slučaja“ (traže se obje). **Slučajni hod** s istom volatilnošću daje isti oblik (win 13–18 %, FX OOS Ø R +0,37,
+p = 0,12), dakle ni pozitivni EURUSD OOS nije iznad šuma. Kriteriji se ne mijenjaju. Strategija je u aplikaciji
+(Backtesting → „Markova v4“) da korisnik na chartu provjeri vidi li kod iste setupove kao on; svaka izmjena pravila
+(npr. drugačiji SL ili CISD samo na M15) = novi krug s novom predregistracijom.
+
+## Krug 30 — Markova v4 + killzone (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik je pogledao setupove kruga 29 i rekao da su ulazi bili u „neprofitabilnom vremenu“. Odgovori korisnika
+(zapisani doslovno): killzone **po zagrebačkom vremenu London 08–11, New York 13–16**; QT „samo kao dodatna potvrda“;
+u killzoni mora biti **ulaz**. Sve ostalo je **identično krugu 29** (isti kod, isti 3-satni prozor od dodira).
+- **Jedina promjena**: CISD + SMT mora se potvrditi zatvaranjem svijeće unutar killzone (08:00 < zatvaranje ≤ 11:00 ili
+  13:00 < zatvaranje ≤ 16:00, Zagreb), a limit vrijedi najdulje do kraja te iste killzone (inače i dalje najviše 1 h).
+  Ako je prvi CISD izvan killzone, traži se sljedeći unutar istog 3-satnog prozora. Dodir FVG-a može biti bilo kada.
+- **QT**: ne filtrira. Uz svaki trade bilježi se dnevni kvartal (ciklus od 18:00 NY, kvartali po 6 h) i 90-minutni
+  kvartal — samo za prikaz. Uspješnost po kvartalu se **ne** gleda u ovom krugu (bilo bi naknadno biranje).
+- **Kriterij, podaci, troškovi, kontrole i slučajni hod**: isto kao krug 29 (70/30 po tržištu, OOS n ≥ 30, Ø R > 0,
+  p < 0,05; PF > 2 ili win > 70 % = sumnja na grešku). Napomena: krug 30 je drugi pokušaj na istim podacima; i prolaz
+  bi se morao potvrditi forward testom prije bilo kakve tvrdnje.
+
+## Krug 30 — ishod: **ne prolazi; premalo tradeova**
+| Tržište | In-sample n / Ø R | OOS n | OOS Ø R | p |
+|---|---|---|---|---|
+| EURUSD | 31 / −0,66 | 14 | +1,97 | 0,19 |
+| GBPUSD | 22 / +0,53 | 12 | −0,32 | 0,73 |
+| US500 | 10 / −0,78 | 6 | +0,14 | 0,43 |
+| US100 | 9 / +0,75 | 5 | −1,02 | 1,0 |
+| FX spojeno | | 26 | +0,91 | 0,23 |
+Ukupno 124 tradea u 4 godine na 4 tržišta; nijedan OOS red nema n ≥ 30. Slučajni hod s istim pravilima: FX OOS Ø R +0,57
+(n 79, p 0,10) — isti red veličine, dakle bez dokaza. Kriteriji se ne mijenjaju.
+
+## Krug 31 — Markova v4 + killzone na ≥ 400 tradeova (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži test na najmanje 400 tradeova. Pravila su **točno krug 30** (killzone London 08–11, NY 13–16
+Zagreb; sve ostalo krug 29), bez ikakve promjene. Povećava se samo uzorak:
+- **Tržišta**: EURUSD, GBPUSD, US500, US100 (HistData 2022–2025) + **BTCUSDT ↔ ETHUSDT** (Binance M5, 2019-09 –
+  2026-11, troškovi 0,18 % po krugu; SMT jedan s drugim). Više nema besplatnih podataka u repou.
+- **Primarni kriterij (spojeno svih 6 tržišta)**: 70/30 kronološki po tržištu; spojeni OOS **n ≥ 30, Ø R > 0, p < 0,05**,
+  i spojeni in-sample Ø R > 0. Uz to po tržištu (informativno) i kontrole kruga 26 te slučajni hod.
+- **Ako ukupno bude < 400 tradeova**, to se piše kao rezultat; tada se (unaprijed određeno, kao drugi red, ne kao
+  zamjena) prikazuju i pravila kruga 29 (cijeli dan) na istih 6 tržišta s istim kriterijem.
+- Kod: `python -m lab.marko_v4 --round 31` (i `--dataset rw`).
+
+## Krug 31 — ishod: **ne prolazi ni na 670 tradeova**
+| Pravila | Tržišta | Ukupno n | In-sample Ø R | OOS n | OOS Ø R | OOS p | Win |
+|---|---|---|---|---|---|---|---|
+| Krug 30 (killzone) | 6 | 190 | −0,37 | 58 | +0,20 | 0,37 | 16 % |
+| Krug 29 (cijeli dan), drugi red | 6 | **670** | **−0,34** | 194 | **−0,17** | 0,79 | 15 % |
+S killzonama ni 6 tržišta ne daje 400 tradeova (190), pa je, kako je zapisano, prikazan drugi red: 670 tradeova,
+in-sample −0,34 R po tradeu (p za > 0: 0,9996), OOS −0,17 R. Kripto sama: 305 tradeova, IS −0,37 R, OOS −0,20 R.
+Slučajni hod (cijeli dan, 6 tržišta, 1735 tradeova): IS −0,17 R, OOS +0,08 R — stvarni rezultat nije bolji od slučaja.
+Zaključak: pravila kakva su zapisana gube nakon troškova; kriteriji se ne mijenjaju. Ostaje: provjera na chartu s
+korisnikom (vidi li kod iste setupove), pa eventualno nova, unaprijed zapisana pravila.
+
+## Krug 32 — konfluencija svih strategija (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži da se sve isprobane strategije spoje u jednu koja ih kombinira. Pravilo spajanja je jedno i
+zapisano je prije podataka (korisnik ga je potvrdio: „Backtestiraj mi to“).
+- **Modeli (12, fiksno)**: sve obitelji iz Backtestinga u aplikaciji s **zadanim postavkama** (prva opcija svakog
+  parametra, `backtest_lab.to_config(obitelj, {})`), bez ikakvog biranja prema rezultatu: marko_v4 (s killzonom),
+  ict_marko_v31, orb2, quarterly, ict2022, judas, crt_cisd, rsi_rev, macd_cross, ma_cross, donchian, bollinger.
+- **Signal modela**: kao u pojedinačnom backtestu (isti simulator, isti troškovi); vrijeme = zatvaranje svijeće odluke.
+- **Konfluencijski trade**: kad model A da signal u smjeru d, a **barem jedan drugi model** dao je signal u istom smjeru
+  u zadnjih **60 minuta** (uključivo), i svijeća odluke se zatvara **u killzoni** (Zagreb 08–11 ili 13–16) → uzima se
+  trade modela A (njegov ulaz, SL, TP i ishod iz simulatora; neispunjen limit = nema tradea). Najviše jedan
+  konfluencijski trade po tržištu po satu (prvi).
+- **Tržišta**: EURUSD, GBPUSD, US500, US100 (HistData 2022–2025), BTCUSDT, ETHUSDT (Binance M5 2019-09 – 2026-11).
+- **Kriterij (ne mijenja se)**: 70/30 kronološki po tržištu, spojeno svih 6: in-sample Ø R > 0 **i** OOS **n ≥ 30,
+  Ø R > 0, p < 0,05**. PF > 2 ili win > 70 % = sumnja na grešku. Uz to: svaki od 12 modela sam za sebe na istim
+  podacima (usporedba) i isti postupak na slučajnom hodu (kontrola).
+- Kod: `python -m lab.confluence` (i `--dataset rw`).
+
+## Krug 32 — ishod: **ne prolazi (3968 tradeova)**
+| Tržište | In-sample n / Ø R | OOS n / Ø R | OOS p |
+|---|---|---|---|
+| EURUSD | 450 / −0,12 | 181 / −0,09 | 0,81 |
+| GBPUSD | 420 / −0,16 | 176 / −0,01 | 0,55 |
+| US500 | 384 / −0,21 | 181 / +0,02 | 0,42 |
+| US100 | 417 / −0,06 | 157 / +0,02 | 0,41 |
+| BTCUSDT | 524 / −0,17 | 198 / −0,17 | 0,96 |
+| ETHUSDT | 601 / −0,15 | 279 / −0,04 | 0,69 |
+| **Spojeno** | **2796 / −0,15** | **1172 / −0,05** | 0,88 |
+Win 34–37 %. Slučajni hod s istim postupkom: IS −0,14 R (n 3164), OOS −0,14 R (n 1446) — stvarni rezultat je u istoj
+zoni; konfluencija je nešto manje loša od većine pojedinačnih modela (OOS −0,12 do −0,29 R kod onih s n > 400), ali
+ostaje negativna nakon troškova. Pojedinačni modeli s malim n (ma_cross 56, marko_v4 58, donchian 115) nisu dokaz.
+Kriteriji se ne mijenjaju. Konfluencija se može koristiti samo kao alat za analizu na chartu (NEPOTVRĐENO).
+
+## Krug 33 — zaključani kripto dnevni trend na 14 novih tržišta s dugom poviješću (predregistracija, 4. 12. 2026., PRIJE pokretanja)
+Povod: korisnik traži strategiju koja radi; jedino pravilo koje je dvaput prošlo je kripto dnevni trend (krug 14 i 19).
+Test širenja na nova tržišta, **pravilo potpuno nepromijenjeno**: `cvd_trend(cvd=False, n=60, tf=D, exit=trail)` —
+long ako je zatvaranje više nego prije 60 dana, short ako je niže; SL 2 × ATR, zatim trailing 3 × ATR; jedan trade po
+tržištu istovremeno. Isti kod motora (`engine`).
+- **Tržišta (14, nijedno nije korišteno za izbor pravila)**: FRED dnevna zatvaranja: EUR, GBP, JPY, CAD, CHF, AUD, NZD,
+  NOK, SEK prema USD (DEX*), WTI i Brent nafta, prirodni plin (Henry Hub), Nasdaq Composite, Nikkei 225. Cijela
+  dostupna povijest svake serije (od 1971. do 1999., ovisno o seriji, do 11/2026). Kamate (DGS*, DTB3) se ne koriste
+  (prinosi, ne cijene); BTC i ETH se ne broje (na njima je pravilo nađeno).
+- **Ograničenje podataka**: samo zatvaranja → svijeća je O = H = L = C, ATR = prosjek |ΔC|, a stop se provjerava samo
+  na zatvaranju (malo optimistično za stop; zato su troškovi namjerno visoki). Simulacija na log-cijenama.
+- **Troškovi po tradeu (krug, proporcionalno)**: valute 0,04 %, indeksi 0,09 %, nafta i plin 0,20 %.
+- **Kriterij (ne mijenja se)**: spojeno svih 14: **n ≥ 100, Ø R > 0, jednostrani p < 0,05**, **i** spojeno od 2012-01-01
+  (nakon objave rada o vremenskom momentumu) Ø R > 0. PF > 2 ili win > 70 % = sumnja na grešku. Informativno: po
+  tržištu, po desetljeću, i isto na slučajnom hodu (ista volatilnost, bez trenda → očekivano ≤ 0).
+- Kod: `python -m lab.trend_d` (i `--dataset rw`).
+
+## Krug 33 — ishod: **ne prolazi (drugi uvjet: od 2012. Ø R < 0)**
+| | n | Win | Ø R | p (Ø R > 0) |
+|---|---|---|---|---|
+| Cijela povijest, 14 tržišta | 4522 | 32 % | **+0,11** | **0,005** |
+| Od 2012. | 1580 | 31 % | **−0,06** | 0,89 |
+| Slučajni hod (permutirani povrati), cijela povijest | 4883 | 32 % | −0,01 | 0,61 |
+Po desetljećima: 1970-e +0,58 R, 1980-e +0,40, 1990-e +0,17, 2000-e −0,01, 2010-e −0,06, 2020-e −0,10. Pravilo je
+na dugoj povijesti stvarno bolje od slučaja (slučajni hod ≈ 0), ali prednost je **nestala nakon ~2000.** — poznato
+slabljenje trend-followinga na valutama. Od 2012. u plusu samo Nasdaq (+0,49, n 81), Nikkei (+0,35, n 120), WTI (+0,25,
+n 100) i NZD (+0,22) — pojedinačno premalo i izabrano naknadno, dakle nije dokaz. Kriteriji se ne mijenjaju. Kripto
+dnevni trend ostaje jedini prolaz (njegov uzorak je 2018+, tj. „mlado“ tržište — moguće da i tamo prednost s
+vremenom oslabi; forward test to mjeri).
+
+## Krug 34 — slijepi test korisnika (predregistracija, 4. 12. 2026., PRIJE prvog tradea)
+Pitanje: ima li korisnik (Marko) prednost kad tradea „na oko“, neovisno o tome možemo li je prepisati u pravila.
+- **Postupak**: Backtesting → „Slijepi test“: aplikacija (server) izabere nasumično tržište s unutardnevnim podacima i
+  nasumični radni dan; datum je skriven (vidi se samo sat po Zagrebu), budućnost se otkriva svijeću po svijeću. Trade
+  se broji kao slijep samo ako nosi potpisanu oznaku te sesije (HMAC na serveru) i ulaz je unutar 4 dana od početka.
+- **R po tradeu**: izlaz koji odredi korisnik ili SL/TP, **minus trošak** (spread + slippage tržišta iz laboratorija,
+  podijeljeno s rizikom tradea; kripto 0,18 % cijene).
+- **Kriterij (ne mijenja se)**: nakon **≥ 50 zatvorenih slijepih tradeova**: Ø neto R > 0 i jednostrani t-test p < 0,05
+  → „prednost izmjerena“ (i dalje NEPOTVRĐENO dok se ne ponovi na idućih 50). Prije 50 piše „premalo“. Win > 70 % uz
+  PF > 2 se prijavljuje kao sumnja (npr. ponavljanje istog dana).
+- Tek **nakon** prolaza traže se zajednička obilježja dobitnih tradeova (oznake, sat, tržište) — za novi, zasebno
+  predregistrirani krug.
+
+## Krug 35 — pet strategija po preciznoj specifikaciji (predregistracija, 5. 12. 2026., PRIJE prvog backtesta)
+Specifikaciju je napisao korisnik (A Donchian, B ORB, C intraday momentum, D Bollinger+RSI+ADX, E cross-sectional
+momentum). Kod: `backend/lab/spec5/`, svi parametri u `backend/lab/spec5/config.toml`. Pravila strategija se **ne
+mijenjaju** bez upisa ovdje. Profitabilnost je hipoteza; sve je NEPOTVRĐENO dok ne prođe kriterij ispod.
+
+**Podaci (stvarno dostupni, ništa se ne izmišlja)**
+- HistData M1 2022–2025, samo bid, **bez volumena i bez tick-volumena**: EURUSD, GBPUSD, XAUUSD, US500, US100.
+- Binance M5 BTCUSDT, ETHUSDT 2019-09 → 2026-11, **pravi volumen**.
+- **Nije testirano**: E (cross-sectional) — nema point-in-time univerzuma od ≥ 30 instrumenata s delistanim
+  instrumentima; dnevni kripto u `data/raw/crypto_d*` je *današnji* sastav (pristranost preživjelih), što
+  specifikacija izričito zabranjuje. Modul E je napisan i testiran na sintetičkim podacima, bez backtesta.
+  Dionice, nafta, FX prije 2022. i volumenski filtar na HistData tržištima također nisu testirani.
+
+**Tumačenja nejasnih mjesta (odluka prije podataka)**
+1. Ulaz: otvaranje sljedeće svijeće (nema tick podataka). SL i TP računaju se od stvarne cijene ulaza.
+2. Troškovi: spread + 2 × slippage (provizija uključena u spread) iz `engine/costs.py`; kripto 0,18 % cijene po
+   krugu. Neto R = (bruto pomak − trošak) / početni rizik. Test „udvostručeni troškovi“ = ×2.
+3. Ako ista svijeća dotakne i SL i TP → računa se SL (konzervativno). Gap preko SL-a → izlaz na otvaranju.
+4. EMA: α = 2/(n+1), početna vrijednost = prvo zatvaranje, prvih n−1 vrijednosti se ne koristi. ATR, RSI, ADX: Wilder (14).
+   Bollinger σ = populacijska (ddof 0). SMA volumena uključuje trenutnu svijeću.
+5. A: „Highest(High[t−20 … t−1])“ = 20 svijeća bez trenutne. Trailing se računa na zatvaranju svake svijeće (od
+   svijeće ulaza), vrijedi od sljedeće; nema TP-a. Jedna pozicija po instrumentu i strategiji.
+6. Sesije (vremenska zona burze, DST automatski): US500/US100 09:30–16:00 New York. FX i zlato nemaju službenu
+   sesiju → **pretpostavka**: EURUSD/GBPUSD 08:00–17:00 London, XAUUSD 08:20–13:30 New York (COMEX dnevna sesija).
+   Kripto nema sesiju → **pretpostavka**: 00:00–24:00 UTC.
+7. B/C: volumenski filtar samo gdje postoji pravi volumen (kripto); na HistData tržištima isključen jer volumena
+   nema. Na kriptu se dodatno prijavljuje i varijanta bez filtra. Signal mora biti na svijeći koja se zatvara
+   prije kraja sesije (C: najkasnije 30 min prije), a ulazna svijeća mora biti u sesiji. „Jedna transakcija
+   dnevno“ broji ispunjene ulaze. B: ako je |ulaz − SL| > 2 × ATR(14) u trenutku ulaza → signal se preskače.
+8. D: TP = srednja traka na signalnoj svijeći; preskače se ako je TP već dosegnut ili je |TP − ulaz| ≤ trošak.
+   Vremenski izlaz: nakon 32 držane M15 svijeće, na otvaranju 33. Bez sesije (cijeli dan).
+9. E (samo kod): „preskočiti zadnjih 21 dan“ = svi povrati mjere se do t−21 (R3 = C[t−21]/C[t−84] − 1 itd.).
+10. Režim: ADX(14) na timeframeu strategije, na signalnoj svijeći. Varijanta s filtrom: A/B/C samo trending +
+    transition, D samo ranging + transition. Visoka/niska volatilnost: ATR/cijena iznad/ispod medijana dotadašnjih
+    vrijednosti tog instrumenta (bez gledanja u budućnost).
+11. Veličina pozicije: formula iz specifikacije s veličinom ugovora, vrijednošću ticka, minimalnim lotom i
+    korakom (pretpostavljene tipične CFD specifikacije u configu). Backtest se izražava u R i krivulji kapitala uz
+    1 % rizika po tradeu (idealno frakcijsko, bez zaokruživanja lota) jer veličina računa nije zadana.
+12. Prioritet izvršavanja (više strategija na istom instrumentu): modul `portfolio.py` (postojeća pozicija →
+    korelacija → ukupni rizik → duplikat → odbij). Rezultati se **ne kombiniraju** u ovom krugu.
+
+**Testovi**: osnovna konfiguracija; svaki numerički parametar ×0,8 i ×1,2; dodatna mreža za A (Donchian 20/55,
+EMA 20/50 i 50/200, ATR × 1,5/2/3); B s OR 15 i 30 min; po tržištu; po godini; visoka/niska volatilnost;
+udvostručeni troškovi; walk-forward (svaki kvartal se bira varijanta s najboljim Ø R na prethodnih 12 mjeseci,
+n ≥ 10, inače osnovna); OOS = zadnjih 30 % vremena svakog tržišta; kontrola na slučajnom hodu (osnovna konfiguracija).
+
+**Kriterij prolaza (ne mijenja se)** — 6 primarnih konfiguracija: A-H1, A-H4, A-D1, B (OR 30), C, D, osnovni
+parametri, sva tržišta spojeno. Strategija prolazi ako **sve** vrijedi:
+- OOS: n ≥ 30, Ø neto R > 0, jednostrani p < **0,05 / 6 = 0,0083** (Bonferroni za 6 primarnih testova);
+- OOS s udvostručenim troškovima: Ø R > 0;
+- walk-forward OOS: Ø R > 0;
+- ±20 %: barem 2/3 varijanti ima Ø neto R > 0 na cijelom uzorku;
+- PF > 2 ili win > 70 % = sumnja na grešku, ne prolaz.
+Sve ostalo (po tržištu, režimu, godini, volatilnosti, mreža za A) je informativno i ne može naknadno „spasiti“ strategiju.
+
+## Krug 35 — ishod: **ni jedna strategija ne prolazi**; A-H4 je jedini blizak promašaj (p 0,0097 > 0,0083)
+Pokrenuto `python -m lab.spec5.run` (917 backtestova) i `--dataset rw` (kontrola). Izlazi: `backend/lab/output/spec5/`.
+Osnovne konfiguracije, 7 tržišta spojeno, neto nakon troškova, 1 % rizika po tradeu za krivulju kapitala:
+
+| Strategija | n | Trejdovi/mj. | PF | Sharpe | Max DD | Ø neto R | OOS n | OOS Ø R | OOS p | Slučajni hod Ø R |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A Donchian H1 | 5807 | 66,8 | 0,90 | −1,07 | 95,0 % | −0,04 | 1785 | −0,05 | 0,98 | −0,03 |
+| A Donchian H4 | 1504 | 17,3 | 1,29 | 1,05 | 28,9 % | **+0,10** | 466 | **+0,13** | **0,0097** | −0,02 |
+| A Donchian D1 | 212 | 2,4 | 1,98 | 1,15 | 7,1 % | +0,31 | 73 | +0,25 | 0,061 | −0,02 |
+| B ORB (OR 30) M5 | 2338 | 26,9 | 0,63 | −3,85 | 99,9 % | −0,30 | 789 | −0,31 | 1,00 | −0,26 |
+| C Intraday momentum M15 | 8803 | 101,2 | 0,66 | −6,20 | 100 % | −0,29 | 2652 | −0,33 | 1,00 | −0,17 |
+| D Mean reversion M15 | 3328 | 38,3 | 0,67 | −3,79 | 100 % | −0,28 | 979 | −0,38 | 1,00 | −0,18 |
+| E Cross-sectional | — | — | — | — | — | — | — | — | — | nije testirano |
+
+Kriteriji po strategiji (✗ = nije ispunjen):
+- **A-H4**: OOS n ✓, OOS Ø > 0 ✓, **p < 0,0083 ✗ (0,0097)**, troškovi ×2 OOS +0,09 ✓, walk-forward +0,12 (n 1156) ✓,
+  ±20 % 10/10 pozitivno ✓, PF/win normalni ✓. Svih 7 tržišta pozitivno (+0,06 do +0,14 R), mreža 12/12 pozitivna
+  (+0,01 do +0,14). **Ne prolazi** — kriterij se ne mijenja naknadno.
+- **A-D1**: sve osim p (0,061); PF 1,98 tik ispod granice sumnje, n po tržištu 19–51 → premalo.
+- **A-H1, B, C, D**: padaju na svim kriterijima. Unutardnevne strategije plaćaju ~21 % rizika po tradeu u troškovima
+  (medijan trošak/rizik; Donchian 6 %) i na slučajnom hodu daju sličan gubitak → nema prednosti prije troškova.
+- B: pravilo „SL > 2 × ATR(14) → preskoči“ odbacuje 92 % proboja na US500 (2790 od 3035 signala). OR 15 min: −0,41 R.
+- B, C na kriptu bez volumenskog filtra: −0,35 i −0,31 R (s filtrom −0,30 i −0,29) — filtar ne spašava.
+- Režimski filtar ne pomaže: A-H4 u „trending“ (ADX ≥ 25) +0,06 R, a u „ranging“ +0,15 R — suprotno pretpostavci.
+- Visoka/niska volatilnost: ni u jednoj grupi B, C, D nisu pozitivne.
+- **Nije testirano**: E (nema point-in-time univerzuma), volumenski filtar na HistData tržištima (nema volumena),
+  FX/indeksi/zlato izvan 2022–2025, dionice, nafta.
+
+**Zaključak**: A-H4 (Donchian 20, EMA 50/200, 2 × ATR, trailing) je jedini kandidat vrijedan forward testa: pozitivan
+na svim tržištima, varijantama, walk-forwardu i s duplim troškovima, a slučajni hod daje ~0. Ali p 0,0097 ne prolazi
+Bonferroni prag zapisan unaprijed → ostaje **NEPOTVRĐENO**. Sljedeći korak, ako ga korisnik želi: novi krug s
+kriterijem zapisanim prije podataka (forward/papirnato praćenje A-H4 bez ikakve promjene parametara).
+
+## Krug 36 — papirnato praćenje A Donchian H4 uživo (predregistracija, 5. 12. 2026., PRIJE prvog forward signala)
+Korisnik je odobrio forward test jedinog kandidata iz kruga 35. **Ništa se ne trguje**: samo signali, push i dnevnik.
+- **Pravilo zaključano**: `backend/lab/spec5/donchian.py` + `[donchian]` i `[common]` iz `config.toml` točno kakvi su u
+  commitu ovog kruga (Donchian 20, EMA 50/200, ATR 14, 2 × ATR početni i trailing stop, bez TP-a, bez režimskog
+  filtra). Isti kod kao backtest; promjena bilo čega = novi krug, a ovaj se zatvara.
+- **Tržišta**: BTCUSDT, ETHUSDT (Binance javni H1), EURUSD, GBPUSD, XAUUSD, US500, US100 (OANDA H1 bid; samo ako
+  postoji `OANDA_API_KEY` — inače se ta tržišta ne prate i to piše u aplikaciji). H4 se slaže iz H1 jednako kao u
+  backtestu (poravnanje na 17:00 New York). Zagrijavanje od 2025-12-05 (fiksno, da je izračun determinističan).
+- **Broji se**: samo signali čija se svijeća zatvorila **od 2026-12-05 00:00 UTC**; R neto nakon istih troškova kao u
+  backtestu. Svaki sat se cijeli forward period ponovno izračuna iz podataka (nema ručnih izmjena).
+- **Kriterij (ne mijenja se)**: nakon **≥ 100 zatvorenih tradeova** (≈ 6 mjeseci uz ~17/mj.): Ø neto R > 0 **i**
+  jednostrani p < 0,05 → „forward prošao“ (i dalje bez automatskog izvršavanja). Ako je nakon 100 tradeova Ø R ≤ 0 →
+  strategija se gasi. Prije 100: prikazuje se samo stanje, bez zaključka. Usporedba: backtest Ø +0,10 R, OOS +0,13 R.

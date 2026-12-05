@@ -1,0 +1,166 @@
+"""Single entry point for every push notification: dedup, quiet hours, hourly cap, Web Push (VAPID)."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.models import NotificationLog, PushSubscription, User
+
+Sender = Callable[[PushSubscription, dict], None]
+
+# shared strategies whose signal pushes each user can switch on or off (Signali → Tehnika)
+SIGNAL_SOURCES: dict[str, dict[str, str]] = {
+    "TRADING": {
+        "name": "Markova strategija (zajednička, intraday)",
+        "desc": "W/D/H4/H1 FVG → sweep + SMT + CISD → limit. FX i zlato, M5. Faze: zona, sweep, nalog spreman.",
+        "status": "NEPOTVRĐENO",
+    },
+    "CRYPTO_TREND": {
+        "name": "Kripto dnevni trend",
+        "desc": "Dnevni trend na kripto coinovima. Prošao backtest (krug 14, replikacija 19); papirnato u tijeku.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
+    "TREND_H4": {
+        "name": "Trend Following H4 (Donchian, krug 36)",
+        "desc": "EMA 50/200 + Donchian 20 proboj na H4, SL i trailing 2×ATR. BTC, ETH (+ FX, zlato, US500, US100 "
+        "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
+        "status": "NEPOTVRĐENO",
+    },
+    "TREND": {
+        "name": "Trend 12 mjeseci (ulaganja)",
+        "desc": "Mjesečni trend po tržištima za dugoročna ulaganja; push kad se smjer promijeni.",
+        "status": "NEPOTVRĐENO",
+    },
+}
+
+
+def source_enabled(user: User, category: str) -> bool:
+    if category not in SIGNAL_SOURCES:
+        return True
+    return bool((user.signal_sources or {}).get(category, True))
+
+
+class SubscriptionGone(Exception):
+    pass
+
+
+def webpush_sender(sub: PushSubscription, payload: dict) -> None:
+    from pywebpush import WebPushException, webpush
+
+    s = get_settings()
+    try:
+        webpush(
+            subscription_info={"endpoint": sub.endpoint, "keys": {"p256dh": sub.p256dh, "auth": sub.auth}},
+            data=json.dumps(payload),
+            vapid_private_key=s.vapid_private_key,
+            vapid_claims={"sub": s.vapid_subject},
+            ttl=3600,
+        )
+    except WebPushException as exc:
+        code = getattr(exc.response, "status_code", None)
+        if code in (404, 410):
+            raise SubscriptionGone() from exc
+        raise
+
+
+_sender: Sender = webpush_sender
+
+
+def set_sender(sender: Sender) -> None:
+    """Tests swap the transport."""
+    global _sender
+    _sender = sender
+
+
+def in_quiet_hours(user: User, now: datetime) -> bool:
+    local = now.astimezone(ZoneInfo(user.timezone)).hour
+    start, end = user.quiet_start, user.quiet_end
+    if start == end:
+        return False
+    return start <= local or local < end if start > end else start <= local < end
+
+
+def sent_last_hour(db: Session, user: User, now: datetime) -> int:
+    return (
+        db.scalar(
+            select(func.count(NotificationLog.id)).where(
+                NotificationLog.user_id == user.id,
+                NotificationLog.status == "sent",
+                NotificationLog.created_at >= now - timedelta(hours=1),
+            )
+        )
+        or 0
+    )
+
+
+def notify(
+    db: Session,
+    user: User,
+    category: str,
+    title: str,
+    body: str,
+    url: str = "/",
+    dedup_key: str = "",
+    now: datetime | None = None,
+) -> str:
+    now = now or datetime.now(UTC)
+    dedup_key = dedup_key or f"{category}:{title}"
+    seen = db.scalar(
+        select(NotificationLog.id).where(NotificationLog.user_id == user.id, NotificationLog.dedup_key == dedup_key)
+    )
+    if seen is not None:
+        return "duplicate"
+
+    def log(status: str, reason: str | None = None) -> str:
+        db.add(
+            NotificationLog(
+                user_id=user.id,
+                dedup_key=dedup_key,
+                category=category,
+                title=title[:300],
+                body=body[:1000],
+                status=status,
+                reason=reason,
+                created_at=now,
+            )
+        )
+        db.commit()
+        return status
+
+    if not source_enabled(user, category):
+        return log("suppressed", "strategija isključena u Signali → Tehnika")
+    if in_quiet_hours(user, now):
+        return log("suppressed", "tihi sati")
+    if sent_last_hour(db, user, now) >= user.push_max_per_hour:
+        return log("suppressed", f"limit {user.push_max_per_hour}/h")
+    s = get_settings()
+    if not (s.vapid_public_key and s.vapid_private_key):
+        return log("suppressed", "nema VAPID ključeva (vidi BLOCKERS.md)")
+    subs = list(db.scalars(select(PushSubscription).where(PushSubscription.user_id == user.id)))
+    if not subs:
+        return log("suppressed", "nema pretplaćenog uređaja")
+    payload = {
+        "title": title,
+        "body": f"{body}\nInformativno, nije financijski savjet.",
+        "url": url,
+        "tag": dedup_key[:64],
+    }
+    delivered = 0
+    for sub in subs:
+        try:
+            _sender(sub, payload)
+            delivered += 1
+        except SubscriptionGone:
+            db.delete(sub)
+        except Exception as exc:  # network error etc.
+            print(f"[push] failed: {exc!r}")
+    if delivered:
+        return log("sent")
+    return log("failed", "slanje nije uspjelo")

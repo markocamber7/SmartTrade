@@ -1,0 +1,5 @@
+# HTTPS certifikat (Let's Encrypt) dobiva se automatski za {$DOMAIN}.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy web:8080
+}

@@ -1,0 +1,277 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { PageHead, Panel, Unverified } from "../components/Shell";
+import { api } from "../lib/api";
+
+interface MacroRow { id: string; label: string; unit: string; value: number | null; change: number | null; change_label: string; date: string | null; meaning: string; url: string }
+interface Macro { at: string | null; via: string | null; error: string | null; series: MacroRow[]; note: string }
+
+export function MacroScreen({ embedded = false }: { embedded?: boolean }) {
+  const { data: m } = useQuery({ queryKey: ["desk", "macro"], queryFn: () => api<Macro>("/api/desk/macro"), refetchInterval: 300_000 });
+  return (
+    <>
+      {embedded ? null : <PageHead eyebrow="MAKRO · FRED · KAMATE · INFLACIJA · DOLAR · STRAH" title="Makro"
+        lead="Glavni makro pokazatelji koji pokreću valute, zlato, indekse i dionice. Svaki redak kaže što znači za tržište." />}
+      <Panel title="Pokazatelji" sub={m?.via === "api" ? "FRED službeni API (ključ)" : "FRED javni CSV"} right={m?.at ? `osvježeno ${new Date(m.at).toLocaleString("hr-HR")}` : "još nije pročitano"}>
+        {m?.error && !m.series.some((r) => r.value !== null) ? <div className="summary bad" style={{ marginBottom: 10 }}>FRED: {m.error}</div> : null}
+        <table className="t">
+          <thead><tr><th>Pokazatelj</th><th className="n">Vrijednost</th><th className="n">Promjena</th><th>Datum</th><th>Što znači</th></tr></thead>
+          <tbody>
+            {(m?.series ?? []).map((r) => (
+              <tr key={r.id}>
+                <td><a href={r.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{r.label}</a> <span className="dim mono small">{r.id}</span></td>
+                <td className="n">{r.value === null ? <span className="dim">nema podataka</span> : `${r.value.toLocaleString("hr-HR", { maximumFractionDigits: 2 })} ${r.unit}`}</td>
+                <td className={`n ${(r.change ?? 0) > 0 ? "up" : (r.change ?? 0) < 0 ? "down" : ""}`} title={r.change_label}>{r.change === null ? "—" : `${r.change > 0 ? "+" : ""}${r.change.toLocaleString("hr-HR", { maximumFractionDigits: 2 })}`}</td>
+                <td className="mono small dim">{r.date ?? "—"}</td>
+                <td className="small muted" style={{ whiteSpace: "normal" }}>{r.meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="dim small" style={{ marginTop: 8 }}>{m?.note} Promjena: 20 trgovačkih dana (dnevne serije) ili zadnji mjesec (CPI, nezaposlenost).</div>
+      </Panel>
+    </>
+  );
+}
+
+interface DQ {
+  at: string; counts: Record<string, number>;
+  instruments: { symbol: string; name: string; asset_class: string; provider: string; demo: boolean; candles: number; age_h: number | null; gaps: number; jumps: number; news_7d: number; grade: string }[];
+  news_sources: { name: string; status: string }[];
+  sources: { key: string; label: string; status: string; detail: string }[];
+  macro: Macro;
+}
+const GRADE: Record<string, string> = { pouzdano: "green", provjeri: "amber", DEMO: "demo", "nema podataka": "red" };
+
+export function DataQualityScreen() {
+  const { data: d, isLoading } = useQuery({ queryKey: ["desk", "dq"], queryFn: () => api<DQ>("/api/desk/data-quality") });
+  const macroOk = d?.macro.series.filter((s) => s.value !== null).length ?? 0;
+  return (
+    <>
+      <PageHead eyebrow="SUSTAV · POUZDANOST PODATAKA" title="Pouzdanost podataka"
+        lead="Za svaki instrument: odakle dolazi cijena, koliko je svježa, ima li rupa ili sumnjivih skokova i koliko vijesti je povezano. Bez ovoga nijedna preporuka ne vrijedi." />
+      {isLoading ? <div className="nodata">Provjeravam…</div> : null}
+      {d ? (
+        <>
+          <section className="panel">
+            <div className="kpis">
+              <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Pouzdano</div><div className="v">{d.counts["pouzdano"] ?? 0}</div><div className="s">stvarne, svježe cijene</div></div>
+              <div className="kpi"><div className="l" style={{ color: "var(--amber)" }}>Provjeri</div><div className="v">{d.counts["provjeri"] ?? 0}</div><div className="s">staro ili sumnjiv skok</div></div>
+              <div className="kpi"><div className="l">DEMO</div><div className="v">{d.counts["DEMO"] ?? 0}</div><div className="s">nema ključa za izvor</div></div>
+              <div className="kpi"><div className="l" style={{ color: "var(--red)" }}>Nema podataka</div><div className="v">{d.counts["nema podataka"] ?? 0}</div><div className="s">dohvaća se ili izvor ne radi</div></div>
+              <div className="kpi"><div className="l">Makro (FRED)</div><div className="v">{macroOk}/{d.macro.series.length}</div><div className="s">serija pročitano</div></div>
+            </div>
+          </section>
+          <div className="grid g2" style={{ marginTop: 16 }}>
+            <Panel title="Izvori">
+              <table className="t"><tbody>
+                {d.sources.map((s) => <tr key={s.key}><td>{s.label}</td><td><span className={`tag ${s.status === "radi" ? "green" : s.status === "greška" ? "red" : "amber"}`}>{s.status}</span></td><td className="small muted" style={{ whiteSpace: "normal" }}>{s.detail}</td></tr>)}
+              </tbody></table>
+            </Panel>
+            <Panel title="Izvori vijesti" sub="zadnje čitanje">
+              {d.news_sources.length ? (
+                <table className="t"><tbody>
+                  {d.news_sources.map((s) => <tr key={s.name}><td>{s.name}</td><td className="small" style={{ whiteSpace: "normal" }}><span className={s.status.startsWith("ok") ? "up" : "down"}>{s.status}</span></td></tr>)}
+                </tbody></table>
+              ) : <div className="nodata">vijesti još nisu pročitane (radnik ih čita svakih 10 min)</div>}
+            </Panel>
+          </div>
+          <Panel title="Instrumenti" style={{ marginTop: 16 }}>
+            <table className="t">
+              <thead><tr><th>Instrument</th><th>Izvor cijene</th><th className="n">Dnevnih svijeća</th><th className="n">Zadnja (sati)</th><th className="n">Rupe</th><th className="n">Skokovi</th><th className="n">Vijesti 7 d</th><th>Ocjena</th></tr></thead>
+              <tbody>
+                {d.instruments.map((r) => (
+                  <tr key={r.symbol}>
+                    <td><Link to={`/trzista/${r.symbol}`} style={{ color: "var(--text)" }}><b>{r.symbol}</b></Link> <span className="dim small">{r.name}</span></td>
+                    <td className="small">{r.provider}</td><td className="n">{r.candles || "—"}</td><td className="n">{r.age_h ?? "—"}</td>
+                    <td className={`n ${r.gaps ? "warn" : ""}`}>{r.gaps}</td><td className={`n ${r.jumps ? "down" : ""}`}>{r.jumps}</td>
+                    <td className={`n ${r.news_7d ? "" : "dim"}`}>{r.news_7d}</td>
+                    <td><span className={`tag ${GRADE[r.grade] ?? ""}`}>{r.grade}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="dim small" style={{ marginTop: 8 }}>Rupe = dani bez svijeće (za kripto) ili praznine dulje od vikenda. Skokovi = dnevna promjena veća od 12 % (25 % za kripto), često znak loših podataka.</div>
+          </Panel>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+interface Ev {
+  n_recs: number; n_demo?: number; days_tracked?: number; verdict: string; edge: boolean | null;
+  horizons: Record<string, { n: number; hit_rate?: number; mean_excess?: number; n_direction?: number; hit_direction?: number; mean_direction?: number }>;
+}
+interface Mine { id: number; name: string; status: string; closed: number; mean_r: number | null; win: number | null; p: number; criteria_met: boolean; expected_mean_r: number | null }
+interface Lean { n: number; horizons: Record<string, { n: number; hit?: number; mean?: number }> }
+interface Col { total: number; real: number; demo: number; by_rec: Record<string, number>; symbols: string[]; first: string | null; first_1d: string | null; first_20d: string | null; measured_1d: number; pending: number }
+interface Acc {
+  lean?: Lean; collection?: Col;
+  puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; mine: Mine[]; why_empty: string[]; bench_real: boolean;
+  forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
+  trend_h4?: TrendH4;
+}
+interface TH4Market {
+  symbol: string; status: string; price?: number | null; last_bar_close?: string | null;
+  open?: { direction: string; entry: number; sl: number; entry_time: number } | null;
+  pending?: { direction: string; signal_time: number; entry_est: number; sl_est: number } | null;
+  closed?: { net_r: number }[];
+}
+interface TrendH4 {
+  status: string; message?: string; name?: string; rule?: string; criteria?: string; updated_at?: string; forward_start?: string;
+  summary: { n?: number; mean_r?: number | null; sum_r?: number; win?: number | null; p?: number | null; state?: string; text?: string };
+  backtest?: { mean_r: number; oos_mean_r: number }; markets: TH4Market[];
+}
+const px = (v: number | null | undefined) => (v == null ? "—" : Math.abs(v) >= 100 ? v.toLocaleString("hr-HR", { maximumFractionDigits: 2 }) : v.toFixed(5));
+
+/** Round 36: paper tracking of A Donchian H4 — per market position, pending signal or the missing-data reason. */
+function TrendH4Panel({ t }: { t: TrendH4 | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="Trend Following H4 · papirnato (krug 36)" sub={t.forward_start ? `od ${t.forward_start.slice(0, 10)} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="th4-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO.</div>
+          <table className="t" data-testid="th4-table"><thead><tr><th>Tržište</th><th>Stanje</th><th className="n">Ulaz</th><th className="n">SL sada</th><th className="n">Cijena</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}</td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span>
+                  : m.open ? <span className={`tag ${m.open.direction === "long" ? "green" : "red"}`}>{m.open.direction.toUpperCase()}</span>
+                  : m.pending ? <span className="tag amber">signal {m.pending.direction.toUpperCase()} · ulaz na otvaranju</span>
+                  : <span className="dim">bez pozicije</span>}</td>
+                <td className="n">{px(m.open?.entry ?? m.pending?.entry_est)}</td>
+                <td className="n">{px(m.open?.sl ?? m.pending?.sl_est)}</td>
+                <td className="n">{px(m.price)}</td>
+                <td className="n">{m.closed?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto R</span><span className="v">{sg(s.mean_r ?? null)} (backtest {sg(t.backtest?.mean_r ?? null)}, OOS {sg(t.backtest?.oos_mean_r ?? null)})</span>
+            <span className="k">Σ R</span><span className="v">{sg(s.sum_r ?? 0)}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
+const pc = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)} %`);
+const sg = (v: number | null | undefined, d = 2) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}`);
+
+function EvTable({ e, bench }: { e: Ev; bench: boolean }) {
+  if (!e.n_recs) {
+    return <div className="nodata" style={{ textAlign: "left" }}>Još nema preporuka sa stvarnom cijenom{e.n_demo ? ` (${e.n_demo} DEMO preporuka se ne broji)` : ""}.</div>;
+  }
+  return (
+    <>
+      <table className="t">
+        <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Smjer točan</th><th className="n">Ø prinos u smjeru</th>{bench ? <th className="n">Ø bolje od S&P 500</th> : null}</tr></thead>
+        <tbody>
+          {["1", "5", "20"].map((h) => {
+            const x = e.horizons[h] ?? { n: 0 };
+            return (
+              <tr key={h}>
+                <td>{h} {h === "1" ? "dan" : "dana"}</td>
+                <td className="n">{x.n_direction ?? 0}</td>
+                <td className="n">{pc(x.hit_direction)}</td>
+                <td className={`n ${(x.mean_direction ?? 0) >= 0 ? "up" : "down"}`}>{x.mean_direction == null ? "—" : `${sg(x.mean_direction * 100, 2)} %`}</td>
+                {bench ? <td className="n">{x.mean_excess == null ? "—" : `${sg(x.mean_excess * 100, 2)} %`}</td> : null}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="small muted" style={{ marginTop: 6 }}>{e.n_recs} preporuka praćeno {e.days_tracked ?? 0} dana. {e.verdict}</div>
+    </>
+  );
+}
+
+export function AccuracyScreen() {
+  const { data: a, isLoading, error, refetch } = useQuery({ queryKey: ["desk", "accuracy"], queryFn: () => api<Acc>("/api/desk/accuracy"), refetchInterval: 600_000, retry: 2 });
+  const col = a?.collection;
+  const day = (v: string | null | undefined) => (v ? new Date(v).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+  const fw = Object.entries(a?.forward.summary ?? {});
+  return (
+    <>
+      <PageHead eyebrow="STRATEGIJE · TOČNOST · BEZ ULJEPŠAVANJA" title="Točnost"
+        lead="Je li aplikacija bila u pravu? Svaka preporuka i svaki signal bilježe se s cijenom tog trenutka i mjere kasnije na stvarnim cijenama." />
+      {isLoading ? <div className="nodata">Učitavam…</div> : null}
+      {error ? (
+        <div className="summary down" style={{ display: "block", marginBottom: 16 }} data-testid="acc-error">
+          <b>Točnost se nije učitala:</b> {error instanceof Error ? error.message : "greška"}. Provjeri radi li API (Zdravlje sustava). <button className="btn" onClick={() => refetch()}>Pokušaj ponovno</button>
+        </div>
+      ) : null}
+      {col ? (
+        <Panel title="Prikupljeno do sada" sub="svaka preporuka se sprema s cijenom; ishod se mjeri kasnije" style={{ marginBottom: 16 }}>
+          <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }} data-testid="collection">
+            <div className="kpi"><div className="l">Zabilježeno</div><div className="v">{col.real}</div><div className="s">stvarne cijene · {col.demo} DEMO se ne broji</div></div>
+            <div className="kpi"><div className="l">Po preporuci</div><div className="v small" style={{ fontSize: 14 }}>{Object.entries(col.by_rec).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}</div><div className="s">{col.symbols.length} elemenata</div></div>
+            <div className="kpi"><div className="l">Izmjereno (1 dan)</div><div className="v">{col.measured_1d}</div><div className="s">čeka ishod: {col.pending}</div></div>
+            <div className="kpi"><div className="l">Prvi rezultati</div><div className="v small" style={{ fontSize: 14 }}>{col.first ? `1 d: ${day(col.first_1d)}` : "čeka prvu preporuku"}</div><div className="s">{col.first ? `20 d: ${day(col.first_20d)}` : "radnik bilježi svaki sat"}</div></div>
+          </div>
+        </Panel>
+      ) : null}
+      {a?.why_empty.length ? (
+        <div className="summary info" style={{ display: "block", marginBottom: 16 }} data-testid="why-empty">
+          <b>Zašto je nešto prazno:</b>
+          <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>{a.why_empty.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      ) : null}
+      <Panel title="Moje strategije · forward test" sub="signali uživo, samo tvoji" right={<Link to="/moje-strategije" className="small">otvori →</Link>}>
+        {a?.mine.length ? (
+          <table className="t" data-testid="mine">
+            <thead><tr><th>Strategija</th><th>Status</th><th className="n">Zatvoreno</th><th className="n">Win</th><th className="n">Ø R</th><th className="n">Backtest očekuje Ø R</th><th className="n">p</th><th>Kriterij</th></tr></thead>
+            <tbody>{a.mine.map((m) => (
+              <tr key={m.id}>
+                <td>{m.name}</td><td className="small">{m.status === "active" ? "signali uključeni" : m.status === "paused" ? "pauzirano" : "skica"}</td>
+                <td className="n">{m.closed}/30</td><td className="n">{pc(m.win)}</td><td className={`n ${(m.mean_r ?? 0) >= 0 ? "up" : "down"}`}>{sg(m.mean_r, 3)}</td>
+                <td className="n">{sg(m.expected_mean_r, 3)}</td><td className="n">{m.closed >= 2 ? m.p.toFixed(3) : "—"}</td>
+                <td>{m.criteria_met ? <span className="tag green">ispunjen</span> : <span className="tag">još ne</span>}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
+      </Panel>
+      <TrendH4Panel t={a?.trend_h4} />
+      <div className="grid g2" style={{ marginTop: 16 }}>
+        <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>
+          {a?.lean && Object.values(a.lean.horizons).some((h) => h.n) ? (
+            <table className="t" data-testid="lean">
+              <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Smjer točan</th><th className="n">Ø prinos u smjeru</th></tr></thead>
+              <tbody>{["1", "5", "20"].map((h) => { const x = a.lean!.horizons[h] ?? { n: 0 }; return (
+                <tr key={h}><td>{h} {h === "1" ? "dan" : "dana"}</td><td className="n">{x.n}</td><td className="n">{pc(x.hit)}</td><td className={`n ${(x.mean ?? 0) >= 0 ? "up" : "down"}`}>{x.mean == null ? "—" : `${sg(x.mean * 100, 2)} %`}</td></tr>
+              ); })}</tbody>
+            </table>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Još nema izmjerenog ishoda{a?.lean?.n ? ` (${a.lean.n} ocjena čeka 1 dan)` : ""}. Slabiji pokazatelj od KUPI / PRODAJ, ali stiže brže.</div>}
+          <div className="dim small" style={{ marginTop: 6 }}>Ispod ~30 izmjerenih ishoda rezultat je slučajnost, ne dokaz.</div>
+        </Panel>
+        <Panel title="Prilike za ulaganje" sub="kupnja" right={<Unverified />}>{a ? <EvTable e={a.prilike} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Zajednička strategija" sub="zatvoreni signali, stvarne cijene">
+          {a?.signals.n ? (
+            <div className="kv">
+              <span className="k">Zatvoreno</span><span className="v">{a.signals.n}</span>
+              <span className="k">Win</span><span className="v">{pc(a.signals.win)}</span>
+              <span className="k">Ø R po tradeu</span><span className="v">{a.signals.avg_r == null ? "—" : a.signals.avg_r.toFixed(2)}</span>
+            </div>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Još nema zatvorenih signala na stvarnim cijenama. Forex signali trebaju stvarne M5 cijene (OANDA ili Twelve Data ključ).</div>}
+        </Panel>
+        <Panel title="Lab strategije · papirnato" sub={a?.forward.meta.forward_start ? `od ${a.forward.meta.forward_start.slice(0, 10)}` : "forward test"}>
+          {fw.length ? (
+            <table className="t"><thead><tr><th>Strategija</th><th className="n">Zatvoreno</th><th className="n">Win</th><th className="n">Ø R</th></tr></thead>
+              <tbody>{fw.slice(0, 10).map(([k, v]) => <tr key={k}><td className="small">{v.name ?? k}</td><td className="n">{v.closed?.n ?? 0}</td><td className="n">{pc(v.closed?.win)}</td><td className="n">{sg(v.closed?.mean_r ?? null, 2)}</td></tr>)}</tbody>
+            </table>
+          ) : <div className="nodata" style={{ textAlign: "left" }}>Forward test lab strategija još nema zapisa (worker ga radi jednom dnevno).</div>}
+        </Panel>
+      </div>
+      <div className="footnote">{a?.note} Informativno, nije financijski savjet.</div>
+    </>
+  );
+}

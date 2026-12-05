@@ -1,0 +1,35 @@
+name: Forward test
+# Runs the locked strategies on fresh data every night and commits the journal to the `forward-test` branch.
+# Scheduled workflows only run from the default branch (after this PR is merged into main).
+on:
+  schedule:
+    - cron: "23 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: forward-test
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e backend
+      - name: Run forward test
+        env:
+          OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
+        run: cd backend && python -m lab.forward --out "$RUNNER_TEMP/forward"
+      - name: Commit journal to the forward-test branch
+        run: |
+          git config user.name "smarttrade-forward-test"
+          git config user.email "forward-test@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin forward-test >/dev/null; then
+            git fetch origin forward-test && git checkout forward-test
+          else
+            git checkout --orphan forward-test && git rm -rf --quiet .
+          fi
+          mkdir -p forward && cp "$RUNNER_TEMP/forward/"* forward/
+          git add forward
+          git commit -m "forward test $(date -u +%F)" || echo "no changes"
+          git push origin forward-test

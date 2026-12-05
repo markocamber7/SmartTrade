@@ -1,0 +1,175 @@
+import type { Page, Route } from "@playwright/test";
+
+/** Mocked API: every /api call is answered in the browser. Unknown paths get 404 (screens must show "nema podataka").
+ *  All values below are fixtures for the tests, not market data. */
+export type Handler = (route: Route, url: URL) => unknown;
+
+const H = 3600;
+const now = Math.floor(Date.now() / 1000);
+
+export const ME = { id: 1, name: "Marko", is_admin: true };
+
+const candles = Array.from({ length: 400 }, (_, i) => {
+  const t = 1736146800 + i * 900; // fixed fixture series, 15 min apart
+  const c = 1.03 + Math.sin(i / 12) * 0.002 + i * 0.00001;
+  return { time: t, open: c - 0.0002, high: c + 0.0006, low: c - 0.0007, close: c };
+});
+
+export const STRATEGY = {
+  id: 7, name: "Donchian BTC", family: "donchian", family_name: "Donchian proboj", params: { n: 20 }, ui_params: {}, symbols: ["BTCUSDT"],
+  market: "crypto", tf: "H4", status: "active", source: "manual", rules: ["Ulaz na proboj 20-svijećnog kanala."], created_at: "2026-11-01T10:00:00Z",
+  activated_at: "2026-11-01T10:00:00Z", backtest_status: "ok", oos: { n: 41, win: 0.39, mean_r: 0.04, sum_r: 1.6, pf: 1.07, max_dd_r: 6.2, p: 0.38 },
+  oos_pass: false, suspicious: [], job: null, validated: false,
+  forward: {
+    signals: 6, open: 1, closed: 5, mean_r: -0.1, sum_r: -0.5, win: 0.4, p: 0.62, equity: [1, 0, -1, 0.5, -0.5], since: "2026-11-01T10:00:00Z",
+    criteria: { n: { need: "≥ 30", have: 5, ok: false }, mean_r: { need: "> 0", have: -0.1, ok: false }, p: { need: "< 0.05", have: 0.62, ok: false } },
+    criteria_met: false, execution: { locked: true, status: "zaključano: forward test još nema 30 zatvorenih signala" },
+    control_mirror: { n: 5, mean_real: -0.1, mean_control: 0.05, diff: -0.15, p: 0.7 },
+    execution_quality: { market_signals: 4, median_lag_s: 42, median_slip_r: 0.012, fresh: 4, note: "Kašnjenje = od zatvaranja svijeće do signala." },
+    expected: { mean_r: 0.04, sd_r: 1.3, n_oos: 41 },
+  },
+  backtest: {
+    status: "ok", period: [1640995200, 1764547200], cut: 1735689600, verdict: "Out-of-sample ne prolazi kriterij (p 0,38).",
+    in_sample: { n: 96, win: 0.41, mean_r: 0.09, sum_r: 8.6, pf: 1.16, max_dd_r: 7.1, p: 0.21 },
+    out_of_sample: { n: 41, win: 0.39, mean_r: 0.04, sum_r: 1.6, pf: 1.07, max_dd_r: 6.2, p: 0.38 },
+    equity: [{ t: 1641000000, r: 1 }, { t: 1700000000, r: 6 }, { t: 1735689600, r: 8.6 }, { t: 1764547200, r: 10.2 }],
+    trades_per_week: 0.6, sources: { BTCUSDT: "binance" }, suspicious: [],
+    controls: {
+      mirror: { n: 41, mean_real: 0.04, mean_control: -0.02, diff: 0.06, p: 0.4 },
+      random_time: { runs: 30, p: 0.55, mean_real: 0.04, mean_random: 0.05, random_p5: -0.2, random_p95: 0.25 },
+      beats_chance: false, note: "Suprotni smjer i nasumično vrijeme.",
+    },
+  },
+  signals: [{ id: 1, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1, time: now - 50 * H, created_at: new Date((now - 50 * H) * 1000).toISOString() }],
+};
+
+const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
+  job, label: ["Moje strategije (signali korisnika)", "Cijene", "Backup baze"][k], status: ["radi", "kasni", "greška"][k], expect_s: [1200, 1200, 93600][k],
+  last_run: now - 300, last_ok: [now - 300, now - 7200, now - 200000][k], duration: 1.4, runs: 120, fails: [0, 1, 4][k], streak_fail: [0, 0, 3][k],
+  last_error: k === 2 ? "PermissionError: lab/output/backups" : null,
+}));
+
+export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
+
+const ROUTES: Record<string, unknown> = {
+  "/api/trading/signals": { items: [
+    { id: 11, decision: { decision: "usao", reason: null, tags: [], result_r: null }, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
+    { id: 12, decision: null, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },
+  ] },
+  "/api/trading/prop": {
+    enabled: true, allowed: false, reasons: [{ code: "news", text: "važna vijest za 10 min: USD: CPI m/m" }],
+    rules: { enabled: true, daily_loss_pct: 4, max_loss_pct: 8, max_trades_day: 3, max_losses_row: 3, news_min: 15, risk_pct: 0.5, start: null },
+    today_pnl_pct: -1, total_pnl_pct: -1, open_risk_pct: 0.5, day_used_pct: 1.5, day_left_pct: 2.5, total_used_pct: 1.5,
+    total_left_pct: 6.5, trades_today: 2, losses_row: 1, source: "tradeovi upisani u Portfelj i dnevnik",
+  },
+  "/api/trading/discipline": {
+    signals: 2, decided: 1, undecided: 1, counts: { usao: 1, preskocio: 0, propustio: 0 }, follow_rate: 1, closed: 1, mean_r_all: 1.8, mean_r_taken: 1.8, mean_r_skipped: null,
+    sum_r_taken: 1.8, sum_r_all: 1.8, n_taken: 1, n_skipped: 0, top_reasons: [], verdict: "Premalo zabilježenih zatvorenih signala za zaključak (1/10).", note: "Informativno.",
+  },
+  "/api/trading/weekly": { title: "Tjedni izvještaj: 2 signala, 1 zatvoreno, Σ +1.80 R", body: "Strategija Donchian BTC: forward 5/30. Sljedeće: čekaj signale.", from: "2026-11-26", to: "2026-12-03" },
+  "/api/trading/calendar/next": { items: [{ title: "USD CPI m/m", summary: null, at: new Date(Date.now() + 42 * 60000).toISOString(), in_min: 42, pushed: true, is_demo: false }] },
+  "/api/search": { items: [{ symbol: "US500", name: "S&P 500", asset_class: "index", in_watchlist: true }, { symbol: "SPY", name: "SPDR S&P 500 ETF", asset_class: "etf", in_watchlist: false }] },
+  "/api/desk/accuracy": {
+    puls: { n_recs: 0, n_demo: 12, verdict: "", edge: null, horizons: {} }, prilike: { n_recs: 0, n_demo: 4, verdict: "", edge: null, horizons: {} },
+    signals: { n: 0, win: null, avg_r: null }, bench_real: false,
+    mine: [{ id: 7, name: "Donchian BTC", status: "active", closed: 5, mean_r: -0.1, win: 0.4, p: 0.62, criteria_met: false, expected_mean_r: 0.04 }],
+    why_empty: ["Nema TWELVEDATA_API_KEY: dionice i ETF-ovi su DEMO i ne broje se."], forward: { meta: {}, summary: {} }, note: "",
+    trend_h4: {
+      status: "ok", name: "A Trend Following · Donchian H4 (krug 36)", rule: "H4 Donchian 20 + EMA 50/200.", criteria: "≥ 100 zatvorenih tradeova",
+      forward_start: "2026-12-05T00:00:00+00:00", updated_at: "2026-12-05T11:07:00+00:00", backtest: { mean_r: 0.104, oos_mean_r: 0.132 },
+      summary: { n: 0, mean_r: null, sum_r: 0, win: null, p: null, state: "premalo", text: "0/100 zatvorenih tradeova — prije 100 nema zaključka." },
+      markets: [
+        { symbol: "ETHUSDT", status: "ok", price: 1390.96, open: { direction: "short", entry: 1364.48, sl: 1483.45, entry_time: 1796436000 }, pending: null, closed: [] },
+        { symbol: "EURUSD", status: "nema podataka: čeka OANDA_API_KEY", closed: [] },
+      ],
+    },
+  },
+  "/api/me": ME,
+  "/api/strategies": { items: [STRATEGY], max_active: 5, unlock: { n: 30, mean_r: 0, p: 0.05 }, disclaimer: "Informativno, nije financijski savjet." },
+  "/api/strategies/7": STRATEGY,
+  "/api/strategies/markets": {
+    markets: [
+      { symbol: "EURUSD", label: "EUR/USD", kind: "fx", source: "histdata", intraday: true, tfs: ["M5", "M15", "H1", "H4", "D"], start: "2022-01-03", end: "2025-12-31", available: true },
+      { symbol: "BTCUSDT", label: "Bitcoin", kind: "crypto", source: "binance", intraday: true, tfs: ["M5", "M15", "H1", "H4", "D"], start: "2020-01-01", end: "", available: true },
+    ],
+    families: { donchian: { name: "Donchian proboj", params: { n: [20, 55] }, intraday_only: false } }, note: "",
+  },
+  "/api/backtest/families": { families: { donchian: { name: "Donchian proboj", params: { n: [20, 55] } } }, symbols: ["EURUSD"], years: [2024], active: null },
+  "/api/backtest/manual": { items: [], n: 0, sum_r: 0, win: null },
+  "/api/challenges": { items: [{ ...CHALLENGE, participants: 2, mine: null }], is_admin: true },
+  [`/api/challenges/${CHALLENGE.id}`]: { ...CHALLENGE, tag: `izazov:${CHALLENGE.id}`, results: [{ user: "Ana", user_id: 2, n: 3, sum_r: 2.5, mean_r: 0.83, win: 0.67 }, { user: "Marko", user_id: 1, n: 2, sum_r: -1, mean_r: -0.5, win: 0 }] },
+  "/api/system": {
+    jobs: JOBS, summary: { radi: 1, kasni: 1, "greška": 1, "čeka prvo pokretanje": 0 }, worker_started: now - 86400,
+    signals_per_day: Array.from({ length: 15 }, (_, i) => ({ day: new Date((now - (14 - i) * 86400) * 1000).toISOString().slice(0, 10), shared: i % 3, users: i % 2 })),
+    users: 3, active_strategies: 2, backups: [{ file: "smarttrade_2026-12-02_0219.json.gz", bytes: 52000, at: "2026-12-02T02:19:00Z" }], note: "Upozorenja idu adminu.", is_admin: true,
+  },
+  "/api/fundamental/deep/US500": {
+    symbol: "US500", name: "S&P 500", asset_class: "index", price: 6000, is_demo: false, validated: false,
+    note: "Informativno, nije financijski savjet. NEPOTVRĐENO: pravila nisu prošla testiranje na podacima.",
+    agreement: { all: false, dir: 0, n: 2, text: "Usklađenost 2/3" },
+    pillars: {
+      macro: { dir: -1, score: -0.6, why: ["FRED DGS2 (2-g. prinos SAD) 4.10 %, promjena 20 dana +15 bp"], how: ["Kako: viši kratkoročni prinosi znače skuplji novac → pritisak na dionice."], cot: [], news_score: null, calendar: [{ time: "2026-12-05T13:30:00Z", title: "USD Non-Farm Payrolls", ccy: ["USD"], is_demo: false }], status: "ok" },
+      options: { available: false, ok: false, dir: null, why: "Opcijski podaci (OI, GEX, skew) za ovaj element nisu javno dostupni. Pokrivenost: BTC i ETH (Deribit)." },
+      orderflow: { dir: -1, text: "Cijena je ISPOD područja vrijednosti (VAL): prodavači prihvaćaju niže cijene.", profile_5d: { poc: 6050, vah: 6080, val: 6020, kind: "volumen", bars: 120 }, profile_60d: { poc: 5900, vah: 6100, val: 5800, kind: "volumen", bars: 60 }, text_60d: "", dir_60d: 0, footprint: false },
+    },
+    stats: {
+      source: "twelvedata", demo: false, n: 400, sigma_d_pct: 1.0, sigma_y_pct: 16, atr_d: 60,
+      ranges: [{ label: "1 tjedan", days: 5, s1_lo: 5867, s1_hi: 6136, s2_lo: 5737, s2_hi: 6275, move_pct: 2.26 }],
+      drift_20: { ret_pct: -1.2, t: -0.8 }, drift_250: { ret_pct: 12, t: 1.4 },
+      reaction: { ok: true, window: 20, fwd: 5, base_up: 0.56, low: { n: 40, up: 0.6, mean_pct: 0.4, p: 0.62, significant: false }, high: { n: 50, up: 0.58, mean_pct: 0.2, p: 0.88, significant: false } },
+      updown: { up: { name: "VAL 5D", price: 6020, src: "volumen" }, down: { name: "PWL", price: 5900, src: "dnevne svijeće" }, p_up_first: 0.83 },
+    },
+    levels: [
+      { name: "VAL 5D", price: 6020, src: "volumen", dist_pct: 0.33, side: "iznad", touch_5d: 0.8, touch_21d: 0.9 },
+      { name: "PWL", price: 5900, src: "dnevne svijeće", dist_pct: -1.67, side: "ispod", touch_5d: 0.3, touch_21d: 0.6 },
+    ],
+    synthesis: {
+      short: { dir: -1, word: "DOLJE", horizon: "dani do tjedan", factors: [{ name: "Order flow (5D profil)", dir: -1, text: "položaj prema VAH/VAL" }, { name: "Dnevni bias (D)", dir: -1, text: "" }], plan: { target: 5900, invalidation: 6080, p_target_first: 0.6, days: 5 } },
+      long: { dir: 0, word: "NEUTRALNO", horizon: "mjeseci", factors: [{ name: "Makro (FRED)", dir: -1, text: "ocjena -0.6" }], plan: null },
+    },
+  },
+  "/api/agents/EURUSD": {
+    symbol: "EURUSD", name: "EUR/USD", asset_class: "fx", price: 1.1, is_demo: false, round: 28,
+    note: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    bull: { score: 6, args: [{ name: "Order flow (5D profil)", w: 2, text: "položaj prema VAH/VAL", horizon: "short" }, { name: "Makro (FRED)", w: 2, text: "ocjena +0.80", horizon: "long" }, { name: "H4 bias", w: 1, text: "", horizon: "short" }, { name: "Tjedni bias (W)", w: 1, text: "", horizon: "long" }] },
+    bear: { score: 1, args: [{ name: "Moment 20D", w: 1, text: "-0.40 %, t=-1.2", horizon: "short" }] },
+    risk: { veto: [], notes: ["Omjer nagrada/rizik 1.60.", "Veličina pozicije: ~0.5 lot (rizik 0,5 % = 50 EUR)"] },
+    judge: { direction: 1, verdict: "KUPI", net: 5, threshold: 4, why: "Bik 6 : Medvjed 1 → neto +5 ≥ 4: KUPI.", plan: { target: 1.108, invalidation: 1.095, p_target_first: 0.38, days: 5 }, rr: 1.6 },
+    agreement: { text: "Usklađenost 2/3" },
+  },
+  "/api/agents": {
+    round: 28, state: "premalo", text: "3/100 zatvorenih presuda — prerano za zaključak.", primary: { n: 3, mean_r: 0.2, win_rate: 0.33, control_mean_r: -0.1 }, vetoed: { n: 0 },
+    counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],
+    recent: [{ id: 1, time: "2026-12-03T21:43:00Z", symbol: "XAUUSD", verdict: "PRODAJ", direction: -1, vetoed: false, bull: 1, bear: 6, price: 2140, target: 2110, invalidation: 2160, status: "closed", outcome: "cilj", r: 1.45, is_demo: false }],
+  },
+  "/api/trading/signal-sources": { items: [
+    { key: "TRADING", name: "Markova strategija (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
+    { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
+    { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "NEPOTVRĐENO", enabled: false },
+  ] },
+  "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
+  "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
+};
+
+export async function mockApi(page: Page, extra: Record<string, Handler | unknown> = {}): Promise<string[]> {
+  const posts: string[] = [];
+  await page.addInitScript(() => localStorage.setItem("smarttrade_token", "e2e-token"));
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    if (method !== "GET") posts.push(`${method} ${url.pathname} ${route.request().postData() ?? ""}`);
+    const key = url.pathname;
+    if (key in extra) {
+      const h = extra[key];
+      const body = typeof h === "function" ? await (h as Handler)(route, url) : h;
+      if (body !== undefined) return route.fulfill({ json: body });
+      return;
+    }
+    if (key.startsWith("/api/strategies/chart/DXY")) return route.fulfill({ json: { status: "no_data", source: "nema podataka: DXY se računa iz 6 parova (ICE formula). Nedostaju HistData M1 datoteke: USDCAD, USDCHF, USDJPY, USDSEK (2022–2025)", candles: [], symbol: "DXY", tf: "M15", is_demo: false } });
+    if (key.startsWith("/api/strategies/chart/")) return route.fulfill({ json: { status: "ok", source: "histdata (test)", candles, symbol: "EURUSD", tf: "M15", is_demo: false } });
+    if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });
+    if (key in ROUTES) return route.fulfill({ json: ROUTES[key] });
+    return route.fulfill({ status: 404, json: { detail: "nema podataka (mock)" } });
+  });
+  return posts;
+}

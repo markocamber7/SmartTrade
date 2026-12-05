@@ -1,0 +1,251 @@
+"""arq worker: periodic jobs (quotes, news, trading engine, scanner, DCA reminders)."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any
+
+from arq import cron
+from arq.connections import RedisSettings
+
+from app.core.config import get_settings
+from app.core.db import session_factory
+
+
+def _run_sync(fn_path: str) -> Any:
+    module_name, fn_name = fn_path.rsplit(".", 1)
+    import importlib
+
+    fn = getattr(importlib.import_module(module_name), fn_name)
+    with session_factory()() as db:
+        return fn(db)
+
+
+async def _job(fn_path: str) -> Any:
+    from app.services import ops
+
+    name = next((k for k, v in JOBS.items() if v == fn_path), fn_path)
+    t0 = time.monotonic()
+    try:
+        res = await asyncio.to_thread(_run_sync, fn_path)
+    except Exception as exc:  # keep the worker alive; errors are logged and shown on /sustav
+        print(f"[worker] {fn_path} failed: {exc!r}")
+        _safe(ops.record, name, False, time.monotonic() - t0, repr(exc))
+        return None
+    _safe(ops.record, name, True, time.monotonic() - t0)
+    return res
+
+
+def _safe(fn, *args) -> None:
+    try:
+        fn(*args)
+    except Exception as exc:  # health bookkeeping must never break a job
+        print(f"[worker] health record failed: {exc!r}")
+
+
+async def startup(ctx: dict) -> None:
+    from app.services import ops
+
+    _safe(ops.mark_started)
+
+
+JOBS: dict[str, str] = {}
+
+
+def register(name: str, fn_path: str) -> None:
+    JOBS[name] = fn_path
+
+
+register("refresh_quotes", "app.services.market.refresh_watchlist_candles")
+register("refresh_news", "app.services.news.refresh_news_and_notify")
+register("run_trading_engine", "app.services.trading.run_live_engine")
+register("run_scanner", "app.services.scanner.run_scanner_and_notify")
+register("dca_reminders", "app.services.portfolio.send_dca_reminders")
+register("trend_refresh", "app.services.trend.refresh_and_notify")
+register("crypto_trend", "app.services.crypto_trend.run_and_notify")
+register("forward_test", "app.services.forward.run_daily")
+register("trend_h4", "app.services.trend_h4.run_and_notify")
+register("news_desk", "app.services.news_desk.run")
+register("price_alerts", "app.services.tools.run_alerts")
+register("congress", "app.services.congress.refresh")
+register("opportunities", "app.services.opportunities.run")
+register("warm_queue", "app.services.market.process_warm_queue")
+register("kb_nightly", "app.services.knowledge.nightly")
+register("kb_queue", "app.services.knowledge.process_queue")
+register("kb_report", "app.services.knowledge.morning_report")
+register("fa_live", "app.services.fundamental.job_live")
+register("fa_weekly", "app.services.fundamental.job_weekly")
+register("user_strategies", "app.services.user_signals.run_all")
+register("ops_check", "app.services.ops.check")
+register("backup", "app.services.ops.job_backup")
+register("agent_desk", "app.services.agents.run")
+register("agent_eval", "app.services.agents.job_evaluate")
+register("weekly_report", "app.services.weekly.job")
+
+
+async def refresh_quotes(ctx: dict) -> Any:
+    return await _job(JOBS["refresh_quotes"])
+
+
+async def refresh_news(ctx: dict) -> Any:
+    return await _job(JOBS["refresh_news"])
+
+
+async def run_trading_engine(ctx: dict) -> Any:
+    return await _job(JOBS["run_trading_engine"])
+
+
+async def run_scanner(ctx: dict) -> Any:
+    return await _job(JOBS["run_scanner"])
+
+
+async def trend_refresh(ctx: dict) -> Any:
+    return await _job(JOBS["trend_refresh"])
+
+
+async def crypto_trend(ctx: dict) -> Any:
+    return await _job(JOBS["crypto_trend"])
+
+
+async def forward_test(ctx: dict) -> Any:
+    return await _job(JOBS["forward_test"])
+
+
+async def trend_h4(ctx: dict) -> Any:
+    return await _job(JOBS["trend_h4"])
+
+
+async def agent_desk(ctx: dict) -> Any:
+    return await _job(JOBS["agent_desk"])
+
+
+async def agent_eval(ctx: dict) -> Any:
+    return await _job(JOBS["agent_eval"])
+
+
+async def news_desk(ctx: dict) -> Any:
+    return await _job(JOBS["news_desk"])
+
+
+async def price_alerts(ctx: dict) -> Any:
+    return await _job(JOBS["price_alerts"])
+
+
+async def congress(ctx: dict) -> Any:
+    return await _job(JOBS["congress"])
+
+
+async def opportunities(ctx: dict) -> Any:
+    return await _job(JOBS["opportunities"])
+
+
+async def warm_queue(ctx: dict) -> Any:
+    return await _job(JOBS["warm_queue"])
+
+
+async def kb_nightly(ctx: dict) -> Any:
+    return await _job(JOBS["kb_nightly"])
+
+
+async def kb_queue(ctx: dict) -> Any:
+    return await _job(JOBS["kb_queue"])
+
+
+async def kb_report(ctx: dict) -> Any:
+    return await _job(JOBS["kb_report"])
+
+
+async def fa_live(ctx: dict) -> Any:
+    return await _job(JOBS["fa_live"])
+
+
+async def fa_weekly(ctx: dict) -> Any:
+    return await _job(JOBS["fa_weekly"])
+
+
+async def user_strategies(ctx: dict) -> Any:
+    return await _job(JOBS["user_strategies"])
+
+
+async def ops_check(ctx: dict) -> Any:
+    return await _job(JOBS["ops_check"])
+
+
+async def backup(ctx: dict) -> Any:
+    return await _job(JOBS["backup"])
+
+
+async def weekly_report(ctx: dict) -> Any:
+    return await _job(JOBS["weekly_report"])
+
+
+async def dca_reminders(ctx: dict) -> Any:
+    return await _job(JOBS["dca_reminders"])
+
+
+class WorkerSettings:
+    redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
+    job_timeout = 1800  # first fill of a rate-limited source (Twelve Data, 8 calls/min) can take several minutes
+    max_jobs = 6
+    functions = [
+        refresh_quotes,
+        refresh_news,
+        run_trading_engine,
+        run_scanner,
+        dca_reminders,
+        trend_refresh,
+        crypto_trend,
+        trend_h4,
+        news_desk,
+        price_alerts,
+        congress,
+        opportunities,
+        warm_queue,
+        kb_nightly,
+        kb_queue,
+        kb_report,
+        fa_live,
+        fa_weekly,
+        user_strategies,
+        ops_check,
+        backup,
+        weekly_report,
+        agent_desk,
+        agent_eval,
+    ]
+    on_startup = startup
+    cron_jobs = [
+        cron(refresh_quotes, minute=set(range(0, 60, 5)), run_at_startup=True),
+        cron(refresh_news, minute=set(range(2, 60, 10)), run_at_startup=True),
+        cron(run_trading_engine, minute=set(range(1, 60, 5))),
+        cron(run_scanner, minute={17}, run_at_startup=True),
+        cron(dca_reminders, hour={8}, minute={5}),
+        cron(news_desk, minute={27}, run_at_startup=True),
+        cron(price_alerts, minute=set(range(3, 60, 5))),
+        cron(congress, hour={6}, minute={41}, run_at_startup=True),
+        cron(opportunities, hour={0, 14}, minute={37}, run_at_startup=True),
+        cron(warm_queue, minute=set(range(1, 60, 2)), run_at_startup=True),
+        cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
+        cron(crypto_trend, hour={0}, minute={11}),
+        cron(forward_test, hour={0}, minute={23}, run_at_startup=True),
+        # round 36: paper tracking of strategy A on H4 (signals + push, never orders), hourly after the H1 close
+        cron(trend_h4, minute={7}, run_at_startup=True),
+        # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
+        cron(kb_nightly, hour={22}, minute={13}),
+        cron(kb_queue, minute={49}),
+        cron(kb_report, hour={6}, minute={5}),
+        # fundamental analysis: measure each release ~1 h after it (every 15 min), weekly calendar + lab refresh
+        cron(fa_live, minute={8, 23, 38, 53}, run_at_startup=True),
+        cron(fa_weekly, weekday={6}, hour={21}, minute={47}),
+        # every user's own active strategies: signals (push) only to the owner, forward test; never orders
+        cron(user_strategies, minute=set(range(2, 60, 5))),
+        # operations: health check (push to admins when a job is late/failing), daily backup 02:19 UTC
+        cron(ops_check, minute={4, 19, 34, 49}),
+        cron(backup, hour={2}, minute={19}),
+        # weekly report push, Sunday 17:53 UTC (~19 h Zagreb)
+        cron(weekly_report, weekday={6}, hour={17}, minute={53}),
+        # agentski stol (krug 28): daily verdicts on the desk elements, hourly paper outcomes
+        cron(agent_desk, hour={21}, minute={43}),
+        cron(agent_eval, minute={31}),
+    ]

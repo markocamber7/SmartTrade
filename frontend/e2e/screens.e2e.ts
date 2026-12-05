@@ -1,0 +1,276 @@
+import { expect, test, type Route } from "@playwright/test";
+import { CHALLENGE, mockApi } from "./mock";
+
+test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/moje-strategije?id=7");
+  await expect(page.getByRole("heading", { name: "Moje strategije" })).toBeVisible();
+  await expect(page.getByText("Faza 4 · izvršavanje naloga: ZAKLJUČANO.")).toBeVisible();
+  await expect(page.getByTestId("controls")).toContainText("Nije bolje od slučaja");
+  await expect(page.getByTestId("forward-band")).toContainText("pojas");
+  await expect(page.getByTestId("exec-quality")).toContainText("42 s");
+  await expect(page.getByText("NEPOTVRĐENO").first()).toBeVisible();
+  await expect(page.getByText("nije financijski savjet").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Poglavlje „Rezultati“ (.md)" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Zdravlje sustava: statusi poslova i ručni backup", async ({ page }) => {
+  const posts = await mockApi(page, { "/api/system/backup": { file: "smarttrade_test.json.gz", bytes: 2048, rows: {} } });
+  await page.goto("/sustav");
+  const jobs = page.getByTestId("jobs");
+  await expect(jobs).toContainText("radi");
+  await expect(jobs).toContainText("kasni");
+  await expect(jobs).toContainText("PermissionError");
+  await page.getByRole("button", { name: "Napravi backup sada" }).click();
+  await expect(page.getByText("Spremljeno: smarttrade_test.json.gz")).toBeVisible();
+  expect(posts.some((p) => p.startsWith("POST /api/system/backup"))).toBe(true);
+});
+
+test("Postavke: token novog korisnika prikazuje se jednom, dnevnik radnji", async ({ page }) => {
+  await mockApi(page, { "/api/admin/users": (route) => (route.request().method() === "POST"
+    ? { user: { id: 2, name: "Ana", is_admin: false, active: true, created_at: "2026-12-03T00:00:00Z" }, token: "st_jednokratni_test_token" }
+    : { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z" }] }) });
+  await page.goto("/postavke");
+  await expect(page.getByTestId("audit")).toContainText("prijava blokirana");
+  await page.getByPlaceholder("Ime nove osobe").fill("Ana");
+  await page.getByRole("button", { name: "Dodaj korisnika" }).click();
+  await expect(page.getByText("st_jednokratni_test_token")).toBeVisible();
+  await expect(page.getByText("prikazuje se samo sada")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("st_jednokratni_test_token")).toHaveCount(0);
+});
+
+test("Replay: ulaz, stop, cilj, trade se sprema", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  const posts = await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByText("Izvor: histdata (test)")).toBeVisible();
+  await page.getByRole("button", { name: "KUPI (long)" }).click();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.8); // stop: low on the chart
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08); // target: high on the chart
+  await expect(page.getByText("Trade je otvoren")).toBeVisible();
+  await page.getByRole("button", { name: /Zatvori ručno/ }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("POST /api/backtest/manual"))).toBeTruthy();
+});
+
+test("Slijepi izazov: datum skriven, oznaka izazova, ljestvica", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  const posts = await mockApi(page);
+  await page.goto(`/backtesting?izazov=${CHALLENGE.id}`);
+  await expect(page.getByTestId("challenge-mode")).toContainText("datum skriven");
+  await expect(page.getByLabel("Početni dan")).toHaveCount(0);
+  await expect(page.getByTestId("leaderboard")).toContainText("Ana");
+  await page.getByRole("button", { name: "KUPI (long)" }).click();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.8);
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08);
+  await page.getByRole("button", { name: /Zatvori ručno/ }).click();
+  await expect.poll(() => posts.find((p) => p.includes(`izazov:${CHALLENGE.id}`))).toBeTruthy();
+});
+
+test("Signali: tražilica elemenata (SP500 → US500)", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/signali");
+  await page.getByLabel("Traži element").fill("sp500");
+  await page.getByRole("option", { name: /US500/ }).click();
+  await expect(page).toHaveURL(/s=US500/);
+  await expect(page.getByTestId("signal-summary")).toBeVisible();
+});
+
+test("Stari URL-ovi vode na nove ekrane", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/puls");
+  await expect(page).toHaveURL(/\/signali\?v=puls/);
+  await page.goto("/krivulje");
+  await expect(page).toHaveURL(/\/laboratorij/);
+  await page.goto("/makro");
+  await expect(page).toHaveURL(/\/obavijesti\?tab=makro/);
+});
+
+test("Moj laboratorij: stanice iz baze i sljedeći korak", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/laboratorij");
+  await expect(page.getByRole("heading", { name: "Moj laboratorij" })).toBeVisible();
+  await expect(page.getByTestId("next-step")).toContainText("Odradi još 10 tradeova");
+  await expect(page.getByTestId("stations")).toContainText("Donchian BTC");
+  await expect(page.getByTestId("stations")).toContainText("zaključano");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/tocnost");
+  await expect(page.getByTestId("why-empty")).toContainText("TWELVEDATA_API_KEY");
+  await expect(page.getByTestId("mine")).toContainText("Donchian BTC");
+  await expect(page.getByText("12 DEMO preporuka se ne broji")).toBeVisible();
+  // round 36: paper tracking of A Donchian H4 — open position and the missing-key reason, no verdict before 100
+  await expect(page.getByTestId("th4-state")).toContainText("0/100");
+  await expect(page.getByTestId("th4-table")).toContainText("SHORT");
+  await expect(page.getByTestId("th4-table")).toContainText("čeka OANDA_API_KEY");
+});
+
+test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("current-strategy")).toContainText("Donchian BTC");
+  await expect(page.getByTestId("current-strategy")).toContainText("5/30");
+  const h = page.getByTestId("signal-history");
+  await expect(h).toContainText("+1.80 R");
+  await page.getByRole("button", { name: "Moji", exact: true }).click();
+  await expect(h).not.toContainText("EURUSD");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page }) => {
+  const posts = await mockApi(page, { "/api/trading/signals/12/decision": { ok: true } });
+  await page.goto("/");
+  await expect(page.getByTestId("first-steps")).toContainText("Odradi 10 tradeova");
+  await expect(page.getByTestId("upcoming")).toContainText(/USD CPI m\/m.*za 4\d min/);
+  await expect(page.getByTestId("weekly")).toContainText("1 zatvoreno");
+  await expect(page.getByTestId("discipline")).toContainText("Premalo");
+  await expect(page.getByTestId("decide-11")).toHaveText("ušao");
+  await page.getByTestId("decide-12").click();
+  await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "strah" }).click();
+  await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "preskočio" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signals/12/decision"))).toContain('"tags":["strah"]');
+  await page.getByRole("button", { name: "Sakrij" }).click();
+  await expect(page.getByTestId("first-steps")).toHaveCount(0);
+});
+
+test("Pregled: prop-firm zaštita pokazuje granice i sprema pravila", async ({ page }) => {
+  const posts = await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("prop-state")).toHaveText("signali pauzirani");
+  await expect(page.getByTestId("prop-reasons")).toContainText("važna vijest");
+  await expect(page.getByTestId("prop")).toContainText("1,5 % / 4 %");
+  await page.getByRole("button", { name: "Pravila" }).click();
+  await page.getByLabel("Dnevni gubitak (%)").fill("3");
+  await page.getByRole("button", { name: "Spremi pravila" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/prop"))).toContain('"daily_loss_pct":3');
+});
+
+test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnostima", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/fundamentalna?s=US500");
+  await expect(page.getByTestId("deep-agree")).toContainText("Usklađenost 2/3");
+  await expect(page.getByTestId("deep-macro")).toContainText("Non-Farm Payrolls");
+  await expect(page.getByTestId("deep-options")).toContainText("nisu javno dostupni");
+  await expect(page.getByTestId("deep-orderflow")).toContainText("POC");
+  await expect(page.getByTestId("deep-synth")).toContainText("DOLJE");
+  await expect(page.getByTestId("deep-updown")).toContainText("83 %");
+  await expect(page.getByTestId("deep-reaction")).toContainText("nije značajno");
+  await expect(page.getByTestId("deep")).toContainText("NEPOTVRĐENO");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/agenti?s=EURUSD");
+  await expect(page.getByTestId("agents-verdict")).toContainText("KUPI");
+  await expect(page.getByTestId("agents-verdict")).toContainText("NEPOTVRĐENO");
+  await expect(page.getByTestId("agent-bull")).toContainText("Order flow (5D profil)");
+  await expect(page.getByTestId("agent-bear")).toContainText("Moment 20D");
+  await expect(page.getByTestId("agent-risk")).toContainText("Veličina pozicije");
+  await expect(page.getByTestId("agent-judge")).toContainText("+5");
+  await expect(page.getByTestId("agents-state")).toHaveText("3/100");
+  await expect(page.getByTestId("agents-rows")).toContainText("XAUUSD");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async ({ page }) => {
+  let fail = true;
+  const base = Array.from({ length: 200 }, (_, i) => ({ time: 1736146800 + i * 900, open: 1.03, high: 1.031, low: 1.029, close: 1.0305 }));
+  await mockApi(page, {
+    "/api/desk/chart/EURUSD": async (route: Route) => {
+      if (fail) { await route.fulfill({ status: 500, json: { detail: "izvor nedostupan" } }); return undefined; }
+      const bad = [...base, { time: 1736146800 + 200 * 900, open: null, high: 1.03, low: 1.02, close: 1.025 }, { ...base[3] }];
+      return { symbol: "EURUSD", tf: "M15", status: "ok", is_demo: false, source: "test", candles: bad, levels: { PDH: 1.04, PDL: null }, fvgs: [], sessions: [], marks: [], lines: [], histdata_available: false };
+    },
+  });
+  await page.goto("/chart?s=EURUSD&tf=M15");
+  await expect(page.getByTestId("chart-error")).toContainText("Podaci nisu stigli", { timeout: 15000 });
+  fail = false;
+  await page.getByTestId("chart-error").getByRole("button", { name: "Pokušaj ponovno" }).click();
+  await expect(page.getByTestId("chart-error")).toHaveCount(0);
+  const bright = await page.evaluate(() => {
+    let best = 0;
+    for (const c of document.querySelectorAll("canvas")) {
+      if (c.width * c.height < 50000) continue;
+      const d = c.getContext("2d")?.getImageData(0, 0, c.width, c.height).data; if (!d) continue; let n = 0;
+      for (let i = 0; i < d.length; i += 64) if (d[i + 3] > 0 && d[i] + d[i + 1] + d[i + 2] > 150) n++;
+      best = Math.max(best, n);
+    }
+    return best;
+  });
+  expect(bright).toBeGreaterThan(50);
+});
+
+test("Signali → Tehnika: biram koje strategije mi šalju signale", async ({ page }) => {
+  const posts = await mockApi(page);
+  await page.goto("/signali?s=EURUSD&v=tech");
+  const box = page.getByTestId("signal-sources");
+  await expect(box).toContainText("Kripto dnevni trend");
+  await expect(box.getByLabel("Trend 12 mjeseci (ulaganja)")).not.toBeChecked();
+  await box.getByLabel("Markova strategija (zajednička, intraday)").click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signal-sources"))).toContain('"TRADING":false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Slijepi test (krug 34): novi dan, datum skriven, statistika", async ({ page }) => {
+  const sig = "slijepo:GBPUSD:2024-03-12T06:00:00Z:abc123";
+  const posts = await mockApi(page, {
+    "/api/backtest/blind": (route) => (route.request().method() === "POST"
+      ? { status: "ok", id: sig, title: "Slijepi test", symbol: "GBPUSD", tf: "M15", around: "2024-03-12T06:00:00Z" }
+      : { n: 7, min_n: 50, mean_r: 0.12, sum_r: 0.8, win: 0.43, pf: 1.2, p: null, state: "premalo", text: "Još 43 slijepa tradea do presude.", criteria: "≥ 50 slijepih tradeova, Ø neto R > 0, p < 0,05", suspicious: false, equity: [] }),
+  });
+  await page.goto("/backtesting?tab=slijepo");
+  await expect(page.getByTestId("blind-state")).toContainText("7/50");
+  await expect(page.getByText("Još 43 slijepa tradea")).toBeVisible();
+  await page.getByTestId("blind-new").click();
+  await expect.poll(() => posts.find((p) => p.startsWith("POST /api/backtest/blind"))).toBeTruthy();
+  await expect(page.getByTestId("challenge-mode")).toContainText("datum skriven");
+  await expect(page.getByLabel("Početni dan")).toHaveCount(0);
+});
+
+test("Backtesting: promjena timeframea naprijed-natrag ne ostavlja prazan chart", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByTestId("replay-now")).not.toHaveText(/^…/);
+  for (const t of ["H1", "M15", "H1", "M15", "M5", "M15"]) {
+    await page.locator(".seg button", { hasText: new RegExp(`^${t}$`) }).first().click();
+    await expect(page.getByTestId("replay-now")).not.toHaveText(/^…/);
+  }
+});
+
+test("Backtesting: limit nalog čeka do dodira, SMT s parom", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "klikovi na chart se testiraju na desktopu");
+  await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByText("Izvor: histdata (test)")).toBeVisible();
+  await page.getByRole("button", { name: "LIMIT KUPI" }).click();
+  await expect(page.getByText(/Klikni na chart cijenu limita/)).toBeVisible();
+  const box = (await page.locator(".tv-lightweight-charts").first().boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.05); // above price: refused
+  await expect(page.getByText(/LIMIT KUPI mora biti ISPOD/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.7);
+  await expect(page.getByText(/Sad klikni STOP/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.85);
+  await expect(page.getByText(/Sad klikni CILJ/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.08);
+  await expect(page.getByText(/Limit čeka/)).toBeVisible();
+  await expect(page.getByText("Limit (čeka)")).toBeVisible();
+  await page.getByRole("button", { name: "Otkaži limit" }).click();
+  await expect(page.getByText("Limit otkazan.")).toBeVisible();
+  await page.getByTestId("smt-toggle").click();
+  await expect(page.getByTestId("smt-legend")).toContainText("GBPUSD");
+  await page.getByTestId("smt-peer").selectOption("DXY");
+  await expect(page.getByTestId("smt-legend")).toContainText("obrnuta korelacija");
+  await expect(page.getByTestId("smt-nodata")).toContainText("USDJPY");
+});

@@ -1,0 +1,78 @@
+import { FundamentalScreen } from "./screens/Fundamental";
+import { AgentsScreen } from "./screens/Agents";
+import { KnowledgeScreen } from "./screens/Knowledge";
+import { QuantScreen } from "./screens/Quant";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { MobileNav, SideNav, Ticker, TopBar } from "./components/Shell";
+import Overview from "./screens/Overview";
+import Markets from "./screens/Markets";
+import ChartScreen from "./screens/ChartScreen";
+import Signals from "./screens/Signals";
+import Investments from "./screens/Investments";
+import MyLab from "./screens/MyLab";
+import Backtest from "./screens/Backtest";
+import MyStrategies from "./screens/MyStrategies";
+import { SystemScreen } from "./screens/System";
+import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
+import Notifications from "./screens/Notifications";
+import JournalScreen from "./screens/Journal";
+import Settings from "./screens/Settings";
+
+/** Puls tržišta now lives inside Signali (keeps the chosen element). */
+function PulsRedirect() {
+  const s = new URLSearchParams(useLocation().search).get("s");
+  return <Navigate to={`/signali?v=puls${s ? `&s=${s}` : ""}`} replace />;
+}
+
+function OldInstrument() {
+  const { symbol } = useParams();
+  return <Navigate to={`/trzista/${symbol ?? ""}`} replace />;
+}
+
+const Legacy = ({ children }: { children: React.ReactNode }) => <div className="legacy">{children}</div>;
+
+export default function App() {
+  const loc = useLocation();
+  return (
+    <div className="shell">
+      <TopBar />
+      <Ticker />
+      <SideNav />
+      <main className="main">
+        <ErrorBoundary key={loc.pathname} name={loc.pathname}>
+        <Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/trzista" element={<Markets />} />
+          <Route path="/trzista/:symbol" element={<Markets />} />
+          <Route path="/instrument/:symbol" element={<OldInstrument />} />
+          <Route path="/chart" element={<ChartScreen />} />
+          <Route path="/signali" element={<Signals />} />
+          <Route path="/puls" element={<PulsRedirect />} />
+          <Route path="/vijesti-desk" element={<PulsRedirect />} />
+          <Route path="/ulaganja" element={<Investments />} />
+          <Route path="/obavijesti" element={<Notifications />} />
+          <Route path="/laboratorij" element={<MyLab />} />
+          <Route path="/krivulje" element={<Navigate to="/laboratorij" replace />} />
+          <Route path="/backtesting" element={<Backtest />} />
+          <Route path="/moje-strategije" element={<MyStrategies />} />
+          <Route path="/znanje" element={<KnowledgeScreen />} />
+          <Route path="/fundamentalna" element={<FundamentalScreen />} />
+          <Route path="/agenti" element={<AgentsScreen />} />
+          <Route path="/kvant" element={<QuantScreen />} />
+          <Route path="/tocnost" element={<AccuracyScreen />} />
+          <Route path="/makro" element={<Navigate to="/obavijesti?tab=makro" replace />} />
+          <Route path="/pouzdanost" element={<DataQualityScreen />} />
+          <Route path="/sustav" element={<SystemScreen />} />
+          <Route path="/strategije" element={<Navigate to="/moje-strategije" replace />} />
+          <Route path="/trading" element={<Navigate to="/moje-strategije" replace />} />
+          <Route path="/portfelj" element={<JournalScreen />} />
+          <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        </ErrorBoundary>
+      </main>
+      <MobileNav />
+    </div>
+  );
+}

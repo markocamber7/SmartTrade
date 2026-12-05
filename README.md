@@ -1,0 +1,31 @@
+# SmartTrade
+
+Mobilna web aplikacija (PWA) za praćenje tržišta, push obavijesti i trading signale — završni rad, FESB.
+**Informativno, nije financijski savjet.** Aplikacija nikad ne šalje naloge.
+
+## Pokretanje u 5 koraka
+1. Instaliraj Docker (s Compose pluginom) i kloniraj repo: `git clone … && cd SmartTrade`
+2. `cp .env.example .env` i postavi barem `API_TOKEN` (npr. `python3 -c "import secrets;print(secrets.token_urlsafe(32))"`).
+   Ključevi izvora su opcionalni — bez njih aplikacija radi s oznakom **DEMO PODACI**.
+3. `make up` — diže db (TimescaleDB), redis, api, worker i web.
+4. Otvori <http://localhost:8080>, idi na ⚙︎ Postavke i upiši token.
+5. (opcionalno) `bash scripts/demo.sh` napuni primjer portfelja i jednom pokrene sve poslove.
+
+Push na telefonu: `make vapid`, HTTPS adresa i instalacija na početni zaslon — vidi `docs/BLOCKERS.md` (B2).
+
+## Razvoj
+```bash
+cd backend && uv venv -p 3.12 .venv && uv pip install -p .venv -e ".[dev]"
+```
+```bash
+make test        # pytest + ESLint + tsc + vitest
+```
+```bash
+make lint        # ruff, ruff format, mypy, eslint, tsc
+```
+Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `docs/EXPERIMENTS.md`).
+
+## Dokumentacija
+- `docs/README_ZA_MARKA.md` — sažetak za povratak (počni ovdje)
+- `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
+- `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)

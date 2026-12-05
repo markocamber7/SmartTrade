@@ -1,0 +1,28 @@
+/* SmartTrade design tokens — "control room" (docs/design/PROMPT_REDIZAJN_ZA_CLAUDE_CODE.md §2) */
+:root {
+  --bg: #090b0e;
+  --panel: #0d1014;
+  --panel-2: #10141a;
+  --border: #1a1f26;
+  --border-2: #232a33;
+  --hover: #12161b;
+  --text: #e9ecef;
+  --muted: #8a93a1;
+  --text-2: #b4bcc8;
+  --dim: #566070;
+  --amber: #e9a94a;
+  --green: #6ee7a0;
+  --red: #fb7185;
+  --blue: #4f8fd6;
+  --amber-soft: rgba(233, 169, 74, 0.12);
+  --green-soft: rgba(110, 231, 160, 0.1);
+  --red-soft: rgba(251, 113, 133, 0.1);
+  --blue-soft: rgba(79, 143, 214, 0.12);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 4px;
+  --topbar-h: 36px;
+  --ticker-h: 26px;
+  --nav-w: 232px;
+  color-scheme: dark;
+}

@@ -1,0 +1,51 @@
+wf_window,donchian|D,donchian|H1,donchian|H4,meanrev|M15,momentum|M15,orb|M5
+2020-10,ema_slow=160,,,,,
+2021-01,grid dc20 ema50/200 atr×3.0,,,,,
+2021-04,atr_period=11,,,,,
+2021-07,atr_period=11,,,,,
+2021-10,atr_period=17,,,,,
+2022-01,ema_slow=240,,,,,
+2022-04,ema_slow=240,,,,,
+2022-07,ema_slow=240,,,,,
+2022-10,ema_slow=240,,,,,
+2023-01,ema_slow=240,,,,,
+2023-04,grid dc20 ema50/200 atr×3.0,,,,,
+2023-07,grid dc20 ema20/50 atr×3.0,,,,,
+2023-10,grid dc20 ema20/50 atr×3.0,,,,,
+2024-01,grid dc20 ema50/200 atr×3.0,,,,,
+2024-04,atr_mult=2.4,,,,,
+2024-07,donchian=16,,,,,
+2024-10,donchian=16,,,,,
+2025-01,grid dc55 ema50/200 atr×2.0,,,,,
+2025-04,grid dc55 ema20/50 atr×1.5,,,,,
+2025-07,grid dc55 ema20/50 atr×2.0,,,,,
+2025-10,grid dc55 ema20/50 atr×3.0,,,,,
+2026-01,grid dc55 ema20/50 atr×3.0,,,,,
+2026-04,grid dc55 ema50/200 atr×2.0,,,,,
+2026-07,atr_period=11,,,,,
+2026-10,atr_period=11,,,,,
+2020-09,,grid dc55 ema50/200 atr×3.0,grid dc20 ema50/200 atr×3.0,sl_atr=1.8,sl_atr=1.8,vol_sma=16
+2020-12,,grid dc55 ema50/200 atr×3.0,grid dc20 ema50/200 atr×3.0,rsi_high=84.0,sl_atr=1.8,max_sl_atr=2.4
+2021-03,,grid dc55 ema50/200 atr×3.0,grid dc20 ema50/200 atr×3.0,adx_max=16.0,sl_atr=1.8,max_sl_atr=1.6
+2021-06,,grid dc55 ema50/200 atr×3.0,grid dc20 ema50/200 atr×3.0,adx_max=16.0,atr_period=17,max_sl_atr=2.4
+2021-09,,grid dc55 ema50/200 atr×3.0,donchian=16,adx_max=16.0,atr_period=17,max_sl_atr=2.4
+2021-12,,ema_slow=240,grid dc20 ema20/50 atr×3.0,adx_period=11,sl_atr=1.8,or_minutes=25
+2022-03,,atr_mult=2.4,grid dc55 ema20/50 atr×3.0,sl_atr=1.8,sl_atr=1.8,or_minutes=35
+2022-06,,grid dc20 ema50/200 atr×3.0,grid dc55 ema50/200 atr×3.0,adx_period=11,sl_atr=1.8,max_sl_atr=2.4
+2022-09,,grid dc20 ema50/200 atr×3.0,grid dc55 ema50/200 atr×3.0,adx_period=11,sl_atr=1.8,max_sl_atr=2.4
+2022-12,,atr_mult=2.4,grid dc55 ema50/200 atr×3.0,sl_atr=1.8,rr=1.6,max_sl_atr=2.4
+2023-03,,grid dc20 ema50/200 atr×3.0,grid dc55 ema50/200 atr×1.5,adx_period=11,sl_atr=1.8,max_sl_atr=2.4
+2023-06,,grid dc20 ema20/50 atr×3.0,atr_mult=1.6,sl_atr=1.8,sl_atr=1.8,rr=1.6
+2023-09,,grid dc20 ema20/50 atr×3.0,grid dc55 ema20/50 atr×3.0,adx_period=11,sl_atr=1.8,rr=2.4
+2023-12,,grid dc55 ema50/200 atr×3.0,grid dc55 ema20/50 atr×3.0,adx_max=16.0,sl_atr=1.8,atr_period=11
+2024-03,,grid dc55 ema50/200 atr×3.0,grid dc55 ema50/200 atr×2.0,rsi_high=84.0,sl_atr=1.8,atr_period=11
+2024-06,,grid dc55 ema50/200 atr×3.0,grid dc55 ema50/200 atr×2.0,rsi_high=84.0,sl_atr=1.8,atr_period=11
+2024-09,,grid dc55 ema50/200 atr×3.0,grid dc55 ema50/200 atr×2.0,rsi_high=84.0,sl_atr=1.8,max_sl_atr=2.4
+2024-12,,grid dc20 ema20/50 atr×3.0,donchian=24,rsi_high=84.0,sl_atr=1.8,or_minutes=35
+2025-03,,grid dc20 ema20/50 atr×3.0,ema_slow=160,rsi_high=84.0,sl_atr=1.8,or_minutes=35
+2025-06,,grid dc55 ema50/200 atr×3.0,ema_slow=240,adx_max=16.0,sl_atr=1.8,or_minutes=35
+2025-09,,grid dc55 ema20/50 atr×3.0,ema_fast=60,rsi_high=84.0,sl_atr=1.8,or_minutes=35
+2025-12,,grid dc55 ema50/200 atr×3.0,ema_fast=60,adx_max=16.0,sl_atr=1.8,or_minutes=35
+2026-03,,grid dc55 ema50/200 atr×3.0,ema_fast=60,adx_max=16.0,sl_atr=1.8,or_minutes=35
+2026-06,,grid dc20 ema20/50 atr×3.0,grid dc20 ema50/200 atr×3.0,adx_max=16.0,sl_atr=1.8,or_minutes=35
+2026-09,,atr_mult=2.4,grid dc55 ema50/200 atr×3.0,rsi_high=56.0,sl_atr=1.8,or_minutes=35
