@@ -65,16 +65,35 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
     return out;
   }, [data]);
 
-  // start position: the anchor candle (history before it is visible, the future after it hidden)
+  // start position, computed once per (market, timeframe, day): the anchor candle, or after a timeframe switch the
+  // moment you were looking at. One effect owns the cursor: cached candles arrive in the same render as the switch,
+  // and a separate "reset" effect used to wipe the freshly set position → empty black chart.
+  const pos = useRef<{ key: string; time: number | null }>({ key: "", time: null });
   useEffect(() => {
     if (!all.length) return;
-    setCursor((cur) => {
-      if (cur !== null && cur < all.length) return cur;
-      const k = all.findIndex((c) => c.time >= anchor);
-      return Math.max(30, k < 0 ? all.length - 100 : k);
-    });
-  }, [all, anchor]);
-  useEffect(() => { setCursor(null); setActive(null); }, [symbol, tf]);
+    const key = `${symbol}|${tf}|${anchor}`;
+    if (pos.current.key === key) {
+      setCursor((cur) => (cur !== null && cur < all.length ? cur : Math.max(30, all.length - 100)));
+      return;
+    }
+    const keep = pos.current.time;
+    pos.current = { key, time: null };
+    setActive(null);
+    let k: number;
+    if (keep !== null) {
+      k = 0;
+      while (k + 1 < all.length && all[k + 1].time <= keep) k++;
+    } else {
+      k = all.findIndex((c) => c.time >= anchor);
+      if (k < 0) k = all.length - 100;
+    }
+    setCursor(Math.min(all.length - 1, Math.max(30, k)));
+  }, [all, anchor, symbol, tf]);
+  const pickTf = (t: string) => {
+    if (t === tf) return;
+    pos.current.time = last?.time ?? null; // same moment on the new timeframe, the future stays hidden
+    setTf(t);
+  };
   // a market without intraday data (stocks/ETF daily) → switch to D; a new market → a random day inside its range
   useEffect(() => { if (market && !tfs.includes(tf)) setTf(tfs.includes("H1") ? "H1" : tfs[0]); }, [market, tfs, tf]);
   const pickMarket = (sym: string) => {
@@ -235,14 +254,14 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
               </optgroup>
             )) : <option>{symbol}</option>}
           </select>
-          <div className="seg">{tfs.map((t) => <button key={t} className={t === tf ? "on" : ""} onClick={() => setTf(t)}>{t}</button>)}</div>
+          <div className="seg">{tfs.map((t) => <button key={t} className={t === tf ? "on" : ""} onClick={() => pickTf(t)}>{t}</button>)}</div>
           <input type="date" min={market?.start ?? "2022-01-10"} max={market?.end ?? "2025-12-12"} aria-label="Početni dan" style={{ width: 150, minHeight: 32 }}
             value={new Date(anchor * 1000).toISOString().slice(0, 10)}
             onChange={(e) => { if (e.target.value) { setAnchor(Math.floor(new Date(`${e.target.value}T06:00:00Z`).getTime() / 1000)); setCursor(null); setActive(null); } }} />
           <button className="btn" onClick={() => { setAnchor(randomDay(market)); setCursor(null); setActive(null); }} title="Nasumičan dan: ne znaš što slijedi">🎲 Nasumičan dan</button>
           </>}
           <span className="grow" />
-          <span className="mono small dim">{last ? (blind ? `${hhmm(last.time)} (Zagreb)` : new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
+          <span className="mono small dim" data-testid="replay-now">{last ? (blind ? `${hhmm(last.time)} (Zagreb)` : new Date(last.time * 1000).toLocaleString("hr-HR", { timeZone: "Europe/Zagreb" })) : "…"} · {last ? fmtPrice(last.close) : ""}</span>
         </div>
         {data && data.status !== "ok" ? <div className="nodata">nema podataka · {data.source}</div> : null}
         <div style={{ position: "relative", flex: 1, minHeight: 0 }}>

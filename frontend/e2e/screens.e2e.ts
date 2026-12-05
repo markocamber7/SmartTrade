@@ -231,3 +231,13 @@ test("Slijepi test (krug 34): novi dan, datum skriven, statistika", async ({ pag
   await expect(page.getByTestId("challenge-mode")).toContainText("datum skriven");
   await expect(page.getByLabel("Početni dan")).toHaveCount(0);
 });
+
+test("Backtesting: promjena timeframea naprijed-natrag ne ostavlja prazan chart", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/backtesting");
+  await expect(page.getByTestId("replay-now")).not.toHaveText(/^…/);
+  for (const t of ["H1", "M15", "H1", "M15", "M5", "M15"]) {
+    await page.locator(".seg button", { hasText: new RegExp(`^${t}$`) }).first().click();
+    await expect(page.getByTestId("replay-now")).not.toHaveText(/^…/);
+  }
+});
