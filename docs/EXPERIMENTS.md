@@ -872,3 +872,58 @@ Pitanje: ima li korisnik (Marko) prednost kad tradea „na oko“, neovisno o to
   PF > 2 se prijavljuje kao sumnja (npr. ponavljanje istog dana).
 - Tek **nakon** prolaza traže se zajednička obilježja dobitnih tradeova (oznake, sat, tržište) — za novi, zasebno
   predregistrirani krug.
+
+## Krug 35 — pet strategija po preciznoj specifikaciji (predregistracija, 5. 12. 2026., PRIJE prvog backtesta)
+Specifikaciju je napisao korisnik (A Donchian, B ORB, C intraday momentum, D Bollinger+RSI+ADX, E cross-sectional
+momentum). Kod: `backend/lab/spec5/`, svi parametri u `backend/lab/spec5/config.toml`. Pravila strategija se **ne
+mijenjaju** bez upisa ovdje. Profitabilnost je hipoteza; sve je NEPOTVRĐENO dok ne prođe kriterij ispod.
+
+**Podaci (stvarno dostupni, ništa se ne izmišlja)**
+- HistData M1 2022–2025, samo bid, **bez volumena i bez tick-volumena**: EURUSD, GBPUSD, XAUUSD, US500, US100.
+- Binance M5 BTCUSDT, ETHUSDT 2019-09 → 2026-11, **pravi volumen**.
+- **Nije testirano**: E (cross-sectional) — nema point-in-time univerzuma od ≥ 30 instrumenata s delistanim
+  instrumentima; dnevni kripto u `data/raw/crypto_d*` je *današnji* sastav (pristranost preživjelih), što
+  specifikacija izričito zabranjuje. Modul E je napisan i testiran na sintetičkim podacima, bez backtesta.
+  Dionice, nafta, FX prije 2022. i volumenski filtar na HistData tržištima također nisu testirani.
+
+**Tumačenja nejasnih mjesta (odluka prije podataka)**
+1. Ulaz: otvaranje sljedeće svijeće (nema tick podataka). SL i TP računaju se od stvarne cijene ulaza.
+2. Troškovi: spread + 2 × slippage (provizija uključena u spread) iz `engine/costs.py`; kripto 0,18 % cijene po
+   krugu. Neto R = (bruto pomak − trošak) / početni rizik. Test „udvostručeni troškovi“ = ×2.
+3. Ako ista svijeća dotakne i SL i TP → računa se SL (konzervativno). Gap preko SL-a → izlaz na otvaranju.
+4. EMA: α = 2/(n+1), početna vrijednost = prvo zatvaranje, prvih n−1 vrijednosti se ne koristi. ATR, RSI, ADX: Wilder (14).
+   Bollinger σ = populacijska (ddof 0). SMA volumena uključuje trenutnu svijeću.
+5. A: „Highest(High[t−20 … t−1])“ = 20 svijeća bez trenutne. Trailing se računa na zatvaranju svake svijeće (od
+   svijeće ulaza), vrijedi od sljedeće; nema TP-a. Jedna pozicija po instrumentu i strategiji.
+6. Sesije (vremenska zona burze, DST automatski): US500/US100 09:30–16:00 New York. FX i zlato nemaju službenu
+   sesiju → **pretpostavka**: EURUSD/GBPUSD 08:00–17:00 London, XAUUSD 08:20–13:30 New York (COMEX dnevna sesija).
+   Kripto nema sesiju → **pretpostavka**: 00:00–24:00 UTC.
+7. B/C: volumenski filtar samo gdje postoji pravi volumen (kripto); na HistData tržištima isključen jer volumena
+   nema. Na kriptu se dodatno prijavljuje i varijanta bez filtra. Signal mora biti na svijeći koja se zatvara
+   prije kraja sesije (C: najkasnije 30 min prije), a ulazna svijeća mora biti u sesiji. „Jedna transakcija
+   dnevno“ broji ispunjene ulaze. B: ako je |ulaz − SL| > 2 × ATR(14) u trenutku ulaza → signal se preskače.
+8. D: TP = srednja traka na signalnoj svijeći; preskače se ako je TP već dosegnut ili je |TP − ulaz| ≤ trošak.
+   Vremenski izlaz: nakon 32 držane M15 svijeće, na otvaranju 33. Bez sesije (cijeli dan).
+9. E (samo kod): „preskočiti zadnjih 21 dan“ = svi povrati mjere se do t−21 (R3 = C[t−21]/C[t−84] − 1 itd.).
+10. Režim: ADX(14) na timeframeu strategije, na signalnoj svijeći. Varijanta s filtrom: A/B/C samo trending +
+    transition, D samo ranging + transition. Visoka/niska volatilnost: ATR/cijena iznad/ispod medijana dotadašnjih
+    vrijednosti tog instrumenta (bez gledanja u budućnost).
+11. Veličina pozicije: formula iz specifikacije s veličinom ugovora, vrijednošću ticka, minimalnim lotom i
+    korakom (pretpostavljene tipične CFD specifikacije u configu). Backtest se izražava u R i krivulji kapitala uz
+    1 % rizika po tradeu (idealno frakcijsko, bez zaokruživanja lota) jer veličina računa nije zadana.
+12. Prioritet izvršavanja (više strategija na istom instrumentu): modul `portfolio.py` (postojeća pozicija →
+    korelacija → ukupni rizik → duplikat → odbij). Rezultati se **ne kombiniraju** u ovom krugu.
+
+**Testovi**: osnovna konfiguracija; svaki numerički parametar ×0,8 i ×1,2; dodatna mreža za A (Donchian 20/55,
+EMA 20/50 i 50/200, ATR × 1,5/2/3); B s OR 15 i 30 min; po tržištu; po godini; visoka/niska volatilnost;
+udvostručeni troškovi; walk-forward (svaki kvartal se bira varijanta s najboljim Ø R na prethodnih 12 mjeseci,
+n ≥ 10, inače osnovna); OOS = zadnjih 30 % vremena svakog tržišta; kontrola na slučajnom hodu (osnovna konfiguracija).
+
+**Kriterij prolaza (ne mijenja se)** — 6 primarnih konfiguracija: A-H1, A-H4, A-D1, B (OR 30), C, D, osnovni
+parametri, sva tržišta spojeno. Strategija prolazi ako **sve** vrijedi:
+- OOS: n ≥ 30, Ø neto R > 0, jednostrani p < **0,05 / 6 = 0,0083** (Bonferroni za 6 primarnih testova);
+- OOS s udvostručenim troškovima: Ø R > 0;
+- walk-forward OOS: Ø R > 0;
+- ±20 %: barem 2/3 varijanti ima Ø neto R > 0 na cijelom uzorku;
+- PF > 2 ili win > 70 % = sumnja na grešku, ne prolaz.
+Sve ostalo (po tržištu, režimu, godini, volatilnosti, mreža za A) je informativno i ne može naknadno „spasiti“ strategiju.
