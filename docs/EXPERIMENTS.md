@@ -927,3 +927,36 @@ parametri, sva tržišta spojeno. Strategija prolazi ako **sve** vrijedi:
 - ±20 %: barem 2/3 varijanti ima Ø neto R > 0 na cijelom uzorku;
 - PF > 2 ili win > 70 % = sumnja na grešku, ne prolaz.
 Sve ostalo (po tržištu, režimu, godini, volatilnosti, mreža za A) je informativno i ne može naknadno „spasiti“ strategiju.
+
+## Krug 35 — ishod: **ni jedna strategija ne prolazi**; A-H4 je jedini blizak promašaj (p 0,0097 > 0,0083)
+Pokrenuto `python -m lab.spec5.run` (917 backtestova) i `--dataset rw` (kontrola). Izlazi: `backend/lab/output/spec5/`.
+Osnovne konfiguracije, 7 tržišta spojeno, neto nakon troškova, 1 % rizika po tradeu za krivulju kapitala:
+
+| Strategija | n | Trejdovi/mj. | PF | Sharpe | Max DD | Ø neto R | OOS n | OOS Ø R | OOS p | Slučajni hod Ø R |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A Donchian H1 | 5807 | 66,8 | 0,90 | −1,07 | 95,0 % | −0,04 | 1785 | −0,05 | 0,98 | −0,03 |
+| A Donchian H4 | 1504 | 17,3 | 1,29 | 1,05 | 28,9 % | **+0,10** | 466 | **+0,13** | **0,0097** | −0,02 |
+| A Donchian D1 | 212 | 2,4 | 1,98 | 1,15 | 7,1 % | +0,31 | 73 | +0,25 | 0,061 | −0,02 |
+| B ORB (OR 30) M5 | 2338 | 26,9 | 0,63 | −3,85 | 99,9 % | −0,30 | 789 | −0,31 | 1,00 | −0,26 |
+| C Intraday momentum M15 | 8803 | 101,2 | 0,66 | −6,20 | 100 % | −0,29 | 2652 | −0,33 | 1,00 | −0,17 |
+| D Mean reversion M15 | 3328 | 38,3 | 0,67 | −3,79 | 100 % | −0,28 | 979 | −0,38 | 1,00 | −0,18 |
+| E Cross-sectional | — | — | — | — | — | — | — | — | — | nije testirano |
+
+Kriteriji po strategiji (✗ = nije ispunjen):
+- **A-H4**: OOS n ✓, OOS Ø > 0 ✓, **p < 0,0083 ✗ (0,0097)**, troškovi ×2 OOS +0,09 ✓, walk-forward +0,12 (n 1156) ✓,
+  ±20 % 10/10 pozitivno ✓, PF/win normalni ✓. Svih 7 tržišta pozitivno (+0,06 do +0,14 R), mreža 12/12 pozitivna
+  (+0,01 do +0,14). **Ne prolazi** — kriterij se ne mijenja naknadno.
+- **A-D1**: sve osim p (0,061); PF 1,98 tik ispod granice sumnje, n po tržištu 19–51 → premalo.
+- **A-H1, B, C, D**: padaju na svim kriterijima. Unutardnevne strategije plaćaju ~21 % rizika po tradeu u troškovima
+  (medijan trošak/rizik; Donchian 6 %) i na slučajnom hodu daju sličan gubitak → nema prednosti prije troškova.
+- B: pravilo „SL > 2 × ATR(14) → preskoči“ odbacuje 92 % proboja na US500 (2790 od 3035 signala). OR 15 min: −0,41 R.
+- B, C na kriptu bez volumenskog filtra: −0,35 i −0,31 R (s filtrom −0,30 i −0,29) — filtar ne spašava.
+- Režimski filtar ne pomaže: A-H4 u „trending“ (ADX ≥ 25) +0,06 R, a u „ranging“ +0,15 R — suprotno pretpostavci.
+- Visoka/niska volatilnost: ni u jednoj grupi B, C, D nisu pozitivne.
+- **Nije testirano**: E (nema point-in-time univerzuma), volumenski filtar na HistData tržištima (nema volumena),
+  FX/indeksi/zlato izvan 2022–2025, dionice, nafta.
+
+**Zaključak**: A-H4 (Donchian 20, EMA 50/200, 2 × ATR, trailing) je jedini kandidat vrijedan forward testa: pozitivan
+na svim tržištima, varijantama, walk-forwardu i s duplim troškovima, a slučajni hod daje ~0. Ali p 0,0097 ne prolazi
+Bonferroni prag zapisan unaprijed → ostaje **NEPOTVRĐENO**. Sljedeći korak, ako ga korisnik želi: novi krug s
+kriterijem zapisanim prije podataka (forward/papirnato praćenje A-H4 bez ikakve promjene parametara).

@@ -449,3 +449,20 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Kriterij zapisan prije prvog tradea**: barem 50 slijepih tradeova, Ø neto R > 0 i p < 0,05. Ako prođe, tvoje oko ima
   prednost i ima smisla to pretvarati u pravila. Ako ne prođe, problem nije u kodu nego u samoj metodi.
 - Preporuka: 2–5 tradeova po danu, pa „Novi slijepi dan“. Informativno, nije financijski savjet.
+
+## Šesnaesta runda — pet strategija po tvojoj preciznoj specifikaciji (krug 35)
+- **Kod**: `backend/lab/spec5/` — svaka strategija svoj modul (`donchian.py` A, `orb.py` B, `momentum.py` C,
+  `meanrev.py` D, `xsec.py` E) s funkcijama `calculate_indicators`, `generate_signal`, `calculate_position_size`,
+  `calculate_stop_loss`, `calculate_take_profit`, `manage_open_position`, `backtest`. Zajednička pravila u `common.py`,
+  prioritet izvršavanja u `portfolio.py`. **Svi parametri** u `backend/lab/spec5/config.toml`. 30 unit testova
+  (`tests/test_spec5.py`), po jedan za svako pravilo. Live trading nije razvijan.
+- **Pokretanje**: `cd backend && python -m lab.spec5.run` (≈ 2 min) i `python -m lab.spec5.run --dataset rw` (kontrola).
+- **Izlazi** (`backend/lab/output/spec5/`): `trades.csv.gz` (svaka transakcija: ulaz/izlaz, bruto/neto, troškovi,
+  trajanje, MFE/MAE, razlog izlaza), `signals.csv.gz` (svaki signal s vrijednostima indikatora i razlogom),
+  `comparison.csv`, `variants.csv` (±20 %, mreža, troškovi ×2, režim), `walk_forward.csv`, `monthly.csv`,
+  `by_instrument.csv`, `by_regime.csv`, `by_volatility.csv`, `by_year.csv`, `equity.png`, `drawdown.png`.
+- **Rezultat**: ni jedna ne prolazi kriterij zapisan prije testa. Najbliže je **A Donchian H4** (+0,10 R po tradeu,
+  OOS +0,13 R, pozitivan na svih 7 tržišta i u svim varijantama, ali p 0,0097 umjesto < 0,0083) → NEPOTVRĐENO.
+  B, C i D gube ~0,3 R po tradeu: troškovi su ~21 % rizika po tradeu, a prednosti prije troškova nema.
+  E nije testiran (nema podataka bez pristranosti preživjelih). Detalji: `docs/EXPERIMENTS.md`, krug 35.
+- Informativno, nije financijski savjet.
