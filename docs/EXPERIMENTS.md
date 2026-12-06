@@ -1110,3 +1110,33 @@ bot: ulaz na zatvaranju dnevne svijeće (00:00 UTC), dakle nakon prve reakcije, 
   - PF > 2 ili win > 70 % = sumnja na grešku.
 - **Uživo:** sva pravila daju papirnate signale. Push "NEPOTVRĐENO · Vijesti" šalje se po zadanom samo za pravila
   koja prođu. Za ostala ga korisnik može uključiti sam, uz oznaku "NIJE PROŠLO TEST". Nalog se nikad ne šalje.
+
+## Krug 41 — Lov ICT/SMC/QT na satnim svijećama, puno trejdova (predregistracija, 6. 12. 2026., PRIJE pokretanja)
+
+Na zahtjev korisnika: bot koji neprestano testira ICT, SMC i Quarterly Theory ideje i traži strategiju s **puno
+trejdova**. Prethodni testovi (krugovi 9–13, 20–23, 27, 29–32, 37D) testirali su fiksne modele mentora; nijedan nije
+prošao. Ovdje bot slaže **kombinacije** pojmova u gramatici i testira ih istim sitom kao krug 38.
+- **Gramatika (H1, 1–3 uvjeta, long ili zrcalno short):** svi uvjeti iz kruga 38, plus:
+  - `fvg_retest` (cijena se vratila u bikovski FVG nastao u zadnjih k svijeća);
+  - `sweep` (low ispod najnižeg low-a zadnjih N, zatvaranje natrag iznad);
+  - `asia_sweep` (sweep azijskog raspona 00–06 UTC, ulaz 07–16 UTC);
+  - `bos` (zatvaranje iznad zadnjeg potvrđenog fraktalnog swing high-a);
+  - `killzone` (London 07–10 ili New York 13–16 UTC);
+  - `qt_quarter` (dnevni kvartal po Quarterly Theory, 6 h od 22:00 UTC, mora biti Q1–Q4);
+  - `true_open` (zatvaranje ispod "true opena": otvaranje 2. dnevnog kvartala, 04:00 UTC; za short iznad);
+  - `discount` (zatvaranje u donjih p % raspona prethodnog dana);
+  - `hour` i `weekday` (sezonalnost iz literature: sat ili dan u tjednu).
+- **Izlaz:** stop k×ATR14 (H1), cilj u R ili bez cilja, najviše N svijeća (3–48).
+- **Tržišta i podaci:**
+  - BTCUSDT, ETHUSDT, SOLUSDT: Binance H1 2021–2026-11.
+  - EURUSD, GBPUSD, XAUUSD: HistData M1 → H1 2022–2025.
+  - Trošak: kripto 0,18 %, FX i zlato po `engine.costs`.
+- **Podjela:** trening do 31. 12. 2023., validacija 2024., test 2025-01-01 – 2026-11-30 (FX do kraja 2025.).
+- **Sito:**
+  - trening: n ≥ 200 i Ø neto R > 0;
+  - validacija: n ≥ 100 i Ø > 0;
+  - test: n ≥ **200**, Ø > 0 i p < 0,05 / (broj svih ideja kruga 41, ova uključena);
+  - PF > 2 ili win > 70 % = sumnja na grešku.
+- **Budžet:** zaseban registar od kruga 38. Odmah se pokreće 300 ideja (50 rundi × 6), a radnik dalje 6 dnevno. Prag
+  se stalno pooštrava.
+- Pobjednici idu u papirnato praćenje, s pushom "NEPOTVRĐENO · Lov ICT". Nalog se nikad ne šalje.
