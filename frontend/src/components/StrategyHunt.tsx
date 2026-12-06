@@ -15,7 +15,7 @@ export interface HuntRes {
   periods: { train: string; valid: string; test: string }; disclaimer: string;
 }
 
-const VCLS: Record<string, string> = { "prošao": "green", "pao na testu": "amber", "pao na validaciji": "red", "pao na treningu": "red" };
+const VCLS: Record<string, string> = { "prošao": "green", "pao na testu": "amber", "pao na validaciji": "red", "pao na treningu": "red", "pao na stabilnosti": "red", "nije bolje od sreće": "red" };
 const r2 = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)} R`);
 const stage = (s?: St | null) => (s ? `${s.n} · ${r2(s.mean_r)}` : "—");
 
@@ -58,7 +58,9 @@ export function StrategyHunt({ family = "base" }: { family?: "base" | "ict" }) {
           {err && <div className="nodata" style={{ marginTop: 6 }} data-testid="hunt-err">{err}</div>}
           <div className="dim small" style={{ marginTop: 6 }}>
             Trening {data.periods.train} → validacija {data.periods.valid} → jedan pogled na test {data.periods.test}. Prag p se
-            dijeli s brojem svih ideja ikad isprobanih (Bonferroni), pa svaka nova ideja diže letvicu.
+            dijeli s brojem svih ideja ikad isprobanih (Bonferroni), pa svaka nova ideja diže letvicu. Prije testa
+            još dva sita (krug 43): ideja mora ostati u plusu kad joj se parametri pomaknu ±20 % i mora biti bolja od
+            istih signala nasumično razbacanih (200 puta).
             {!data.llm_available && " Claude kao predlagač je isključen (treba ANTHROPIC_API_KEY i HUNT_LLM=1 u .env, plaća se)."}
           </div>
           {data.status !== "ok" && <div className="nodata" style={{ marginTop: 10 }}>{data.message}</div>}

@@ -372,12 +372,15 @@ def cost_frac(sym: str, price: float) -> float:
     return cost_price(sym, price) / price
 
 
-def backtest(df: pd.DataFrame, idea: dict[str, Any], sym: str = "BTCUSDT") -> list[dict[str, Any]]:
-    """Trades (net R after cost). Entry at the next open; SL first when SL and TP share a bar; gaps fill at the open."""
+def backtest(
+    df: pd.DataFrame, idea: dict[str, Any], sym: str = "BTCUSDT", sig: np.ndarray | None = None
+) -> list[dict[str, Any]]:
+    """Trades (net R after cost). Entry at the next open; SL first when SL and TP share a bar; gaps fill at the open.
+    `sig` overrides the idea's signals (round 43 luck test: shuffled signals, same exits)."""
     o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
     cf = cost_frac(sym, float(np.nanmedian(c))) if len(c) else COST
     a = atr(h, lo, c)
-    sig = signals(df, idea)
+    sig = signals(df, idea) if sig is None else sig
     idx = df.index
     trades, t = [], 0
     n = len(df)
@@ -448,8 +451,80 @@ def split_r(trades_by_sym: dict[str, list[dict[str, Any]]]) -> dict[str, list[fl
     return out
 
 
+# ------------------------------------------------------------------ round 43 sieves
+CATEGORICAL = {"h", "d", "q", "z"}  # hour, weekday, quarter, killzone (taker_delta z is a threshold, see below)
+NEIGHBOUR_MIN = 2 / 3
+LUCK_DRAWS, LUCK_SEED, LUCK_ALPHA = 200, 43, 0.05
+
+
+def neighbours(idea: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each numeric parameter moved x0.8 and x1.2 on its own, clamped by the grammar (round 43)."""
+    out: list[dict[str, Any]] = []
+    for f in (0.8, 1.2):
+        for i, c in enumerate(idea["entry"]):
+            for p, v in c.items():
+                if p == "kind" or (p in CATEGORICAL and not (p == "z" and c["kind"] == "taker_delta")):
+                    continue
+                nb = {**idea, "entry": [dict(x) for x in idea["entry"]]}
+                nb["entry"][i][p] = v * f
+                out.append(validate(nb))
+        for p in ("stop_atr", "target_r", "max_bars"):
+            if p == "target_r" and not idea["target_r"]:
+                continue
+            out.append(validate({**idea, p: idea[p] * f}))
+    uniq, seen = [], {json.dumps(idea, sort_keys=True)}
+    for nb in out:
+        k = json.dumps(nb, sort_keys=True)
+        if k not in seen:
+            seen.add(k)
+            uniq.append(nb)
+    return uniq
+
+
+def stability(idea: dict[str, Any], data: dict[str, pd.DataFrame]) -> dict[str, Any]:
+    """Share of neighbours with mean net R > 0 on train + validation together."""
+    nbs = neighbours(idea)
+    good = 0
+    for nb in nbs:
+        parts = split_r({s: backtest(df, nb, s) for s, df in data.items()})
+        r = parts["train"] + parts["valid"]
+        good += bool(r) and float(np.mean(r)) > 0
+    share = good / len(nbs) if nbs else 0.0
+    return {"neighbours": len(nbs), "positive": good, "share": share, "passes": bool(nbs) and share >= NEIGHBOUR_MIN}
+
+
+def luck(idea: dict[str, Any], data: dict[str, pd.DataFrame], valid_mean: float) -> dict[str, Any]:
+    """Shuffle the idea's validation-period signals across that period's bars (same count and directions, same
+    exits), LUCK_DRAWS times; p = share of shuffles whose mean net R is at least the idea's (round 43)."""
+    rng = np.random.default_rng(LUCK_SEED)
+    segs = []
+    for s, df in data.items():
+        lo = int(np.searchsorted(df.index, TRAIN_END)) - 30
+        hi = int(np.searchsorted(df.index, VALID_END))
+        lo = max(0, lo)
+        seg = df.iloc[lo:hi]
+        sig = signals(df, idea)[lo:hi].copy()
+        sig[:30] = 0  # warm-up bars belong to training
+        segs.append((s, seg, sig))
+    worse = 0
+    for _ in range(LUCK_DRAWS):
+        r: list[float] = []
+        for s, seg, sig in segs:
+            body = sig[30:]
+            shuffled = np.r_[sig[:30], rng.permutation(body)]
+            r += [t["net_r"] for t in backtest(seg, idea, s, shuffled)]
+        if r and float(np.mean(r)) >= valid_mean:
+            worse += 1
+    p = (worse + 1) / (LUCK_DRAWS + 1)
+    return {"draws": LUCK_DRAWS, "p": p, "passes": p < LUCK_ALPHA}
+
+
 def evaluate(
-    idea: dict[str, Any], data: dict[str, pd.DataFrame], budget: int, mins: tuple[int, int, int] = (30, 15, 30)
+    idea: dict[str, Any],
+    data: dict[str, pd.DataFrame],
+    budget: int,
+    mins: tuple[int, int, int] = (30, 15, 30),
+    sieves43: bool = True,
 ) -> dict[str, Any]:
     """Pre-registered sieve. `budget` = number of ideas evaluated in this round so far, this one included.
     `mins` = minimum trades on train / validation / test (round 38: 30/15/30, round 41: 200/100/200)."""
@@ -464,6 +539,17 @@ def evaluate(
     if not (va["n"] >= mins[1] and (va["mean_r"] or 0) > 0):
         res["verdict"] = "pao na validaciji"
         return res
+    if sieves43:
+        st = stability(idea, data)
+        res["stability"] = st
+        if not st["passes"]:
+            res["verdict"] = "pao na stabilnosti"
+            return res
+        lk = luck(idea, data, float(va["mean_r"]))
+        res["luck"] = lk
+        if not lk["passes"]:
+            res["verdict"] = "nije bolje od sreće"
+            return res
     te = stats(parts["test"])
     res["test"], res["stage"] = te, "test"
     alpha = 0.05 / max(1, budget)

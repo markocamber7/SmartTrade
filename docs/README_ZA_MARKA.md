@@ -585,3 +585,8 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
 - **Vijeće 7 agenata**: ugašeno i maknuto iz izbornika (odlučivalo je o signalima koji ni sami nisu prošli test).
   Agentski stol ostaje.
 - Ako si neki push ranije sam uključio, tvoj izbor ostaje. Iz laboratorija se ništa ne briše.
+
+## Dvadeset peta runda — dva nova sita u Lovu na strategije (krug 43, s TikToka „AI research lab“)
+- Prije jedinog pogleda na test ideja sad mora proći još dva sita: **stabilnost** (ostaje u plusu kad joj se
+  parametri pomaknu ±20 %) i **bolje od sreće** (bolja od istih signala nasumično razbacanih, 200 puta).
+- Njihovih „6 od 2101 pobjednika“ bez korekcije je upravo ono što sreća daje: uz p < 0,05 očekuje se ~105 lažnih.
