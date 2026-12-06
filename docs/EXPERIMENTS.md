@@ -1078,3 +1078,35 @@ PRESKOČI. Uloge:
 - Dok prolaz nije postignut, vijeće je NEPOTVRĐENO.
 - Promjena pravila znači novi krug; brojanje kreće od nule.
 - Push i dalje šalje svaki signal kao i prije. Vijeće samo dodaje svoju preporuku.
+
+## Krug 40 — Bot za vijesti (predregistracija, 6. 12. 2026., PRIJE ikakvog izračuna)
+
+Na zahtjev korisnika. Krug 24 testirao je trgovanje u prvih 30–60 min nakon objave (0/4). Ovdje se testira **sporiji**
+bot: ulaz na zatvaranju dnevne svijeće (00:00 UTC), dakle nakon prve reakcije, i držanje 1 ili 5 dana.
+- **Tržišta:** BTCUSDT, ETHUSDT, PAXGUSDT (Binance dnevno); EURUSD, GBPUSD, XAUUSD (HistData M1 → dnevno, do 31. 12. 2025.).
+- **Objave:** FRED kalendar 2025-01 – 2026-11: CPI (+ temeljni), PPI, NFP, maloprodaja, PCE, JOLTS, BDP, FOMC.
+  Tjedni zahtjevi se ne koriste (sporedni). Više objava istog dana je jedan događaj.
+- **Pravila (6):**
+  - **A1/A5 — iznenađenje (PROXY):**
+    - Vrijednost objave je m/m za CPI, PPI, maloprodaju i PCE, a promjena za NFP i JOLTS. Referentni mjesec je
+      mjesec prije objave; za JOLTS dva mjeseca prije.
+    - Iznenađenje = vrijednost − prosjek prethodne tri, podijeljeno s std-om prethodnih 12. Uzimaju se vrijednosti
+      iz FRED-a. To je **PROXY**: besplatnog konsenzusa nema, a FRED vrijednosti su revidirane.
+    - Zbroj iznenađenja dana > 0 znači jači USD (vruća inflacija, jak rad, jaka potrošnja). Tada su sva tržišta
+      SHORT; ako je zbroj < 0, LONG. BDP i FOMC ovdje nemaju broj, pa ih pravilo ne koristi.
+  - **B1/B5 — smjer reakcije:** na dan objave smjer = predznak (zatvaranje dana − zatvaranje dana prije), za svako
+    tržište posebno. Ulaz u tom smjeru.
+  - **C1/C5 — ton vijesti (GDELT):**
+    - Ulaz: dnevni prosječni ton članaka za upite "bitcoin" (BTC), "ethereum" (ETH) i "gold price" (PAXG, XAUUSD).
+    - z = (ton dana − prosjek 30 prethodnih dana) / std istih 30 dana.
+    - z > 1,5 → LONG; z < −1,5 → SHORT.
+    - Podaci 2017–2026-11, gdje tržište postoji.
+  - Ulaz je na zatvaranju dana signala, izlaz na zatvaranju 1. ili 5. sljedećeg dana. Jedna pozicija po tržištu i pravilu.
+- **Trošak:** kripto i PAXG 0,18 % round trip; FX i zlato po `engine.costs` (normalni, jer se ne ulazi u minuti objave).
+- **Prolaz (po pravilu, spojeno preko tržišta):**
+  - n ≥ 30;
+  - Ø neto povrat > 0, i to u obje kronološke polovice;
+  - jednostrani p < 0,05 / 6.
+  - PF > 2 ili win > 70 % = sumnja na grešku.
+- **Uživo:** sva pravila daju papirnate signale. Push "NEPOTVRĐENO · Vijesti" šalje se po zadanom samo za pravila
+  koja prođu. Za ostala ga korisnik može uključiti sam, uz oznaku "NIJE PROŠLO TEST". Nalog se nikad ne šalje.
