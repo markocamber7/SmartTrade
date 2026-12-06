@@ -31,6 +31,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
       { to: "/backtesting", label: "Backtesting" },
       { to: "/moje-strategije", label: "Moje strategije" },
       { to: "/donchian", label: "Donchian trend (krug 45)" },
+      { to: "/orderflow", label: "Order flow istraživanje (krug 44)" },
       { to: "/tocnost", label: "Točnost" },
     ],
   },

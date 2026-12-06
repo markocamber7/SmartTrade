@@ -184,6 +184,16 @@ const ROUTES: Record<string, unknown> = {
       EURUSD: { as_is_h4: { n: 148, mean_r: -0.12, pf: 0.8, max_dd: -0.26, years: { "2025": { n: 43, r: -10.5 } } }, walk_forward: { picks: [{ train_end: "2024-01-01", tf: "H4", cfg: { entry_period: 55, stop_mult: 3, trail_mult: 3, regime: 100, allow_short: true } }], oos: { n: 25, mean_r: -0.27, p: 0.94, pf: 0.48 } }, passes: false, suspicious: false } } },
     vwap_video: { video_claim: { n: 396, win: 0.566, pf: 1.92 }, no_volume: "FX nema volumen.", variants: { EMA9: { train: { n: 9000, mean_r: -0.9 }, test: { n: 8000, mean_r: -0.95, gross_mean_r: -0.05, cost_in_r_median: 0.9 }, passes: false } } },
   },
+  "/api/orderflow": {
+    rules_e: "Model E (samo uživo): order book + sweep.", descr: {}, disclaimer: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    report: { no_data: { US30: "nema besplatnih podataka" }, alpha: 0.0029, k_tests: 17, news_events: 120, passed: [],
+      sources: { "BTCUSDT, ETHUSDT": "Binance taker buy volumen." },
+      groups: { crypto: { A: { text: "CVD divergencija + sweep", tp_r: 2, in_sample: { n: 300, mean_r: -0.1 }, validation: { n: 80, mean_r: -0.05 },
+        oos: { n: 400, mean_r: -0.12, p: 0.99, pf: 0.8, win: 0.3, max_dd: -0.2, months_positive: 0.4 }, oos_gross_mean_r: 0.02, median_stop_pct: 0.6,
+        regimes_oos: { sesija: { London: { n: 100, mean_r: -0.1 } } }, oos_by_quarter: { "2025Q1": { n: 50, mean_r: -0.2 } }, passes: false, suspicious: false } } } },
+    live_e: { since: "2026-12-07T00:00:00Z", updated_at: "2026-12-07T00:05:00Z", open: [], closed: [], paper: { n: 0, mean_r: null, win: null },
+      markets: { BTCUSDT: { status: "ok", imbalance: 0.05, price: 60000 }, ETHUSDT: { status: "nema podataka" } } },
+  },
   "/api/news-bot": {
     round: 40, status: "ok", passed: [], updated_at: "2026-12-06T00:29:00Z", missing: [], tone_ok: ["bitcoin"], note: "Signali su papirnati. Informativno, nije financijski savjet.",
     backtest: { alpha: 0.0083, tone_queries: ["bitcoin"], rules: {

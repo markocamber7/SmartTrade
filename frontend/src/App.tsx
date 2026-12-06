@@ -3,6 +3,7 @@ import { AgentsScreen } from "./screens/Agents";
 import { CouncilScreen } from "./screens/Council";
 import { QuarterlyTheoryScreen } from "./screens/QuarterlyTheory";
 import { DonchianScreen } from "./screens/Donchian";
+import { OrderFlowScreen } from "./screens/OrderFlow";
 import { KnowledgeScreen } from "./screens/Knowledge";
 import { QuantScreen } from "./screens/Quant";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/vijece" element={<CouncilScreen />} />
           <Route path="/qt" element={<QuarterlyTheoryScreen />} />
           <Route path="/donchian" element={<DonchianScreen />} />
+          <Route path="/orderflow" element={<OrderFlowScreen />} />
           <Route path="/kvant" element={<QuantScreen />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />
           <Route path="/makro" element={<Navigate to="/obavijesti?tab=makro" replace />} />

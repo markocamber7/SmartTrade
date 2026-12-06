@@ -35,3 +35,4 @@ backend/lab/output/news_bot/*.pkl
 backend/lab/output/news_bot/tone.json
 backend/lab/output/donchian_ref/*.pkl
 backend/lab/output/vwap_ema/*.pkl
+backend/lab/output/orderflow44/*.pkl

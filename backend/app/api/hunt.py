@@ -15,6 +15,15 @@ router = APIRouter(prefix="/api/hunt")
 news_router = APIRouter(prefix="/api/news-bot")
 qt_router = APIRouter(prefix="/api/qt")
 donchian_router = APIRouter(prefix="/api/donchian")
+orderflow_router = APIRouter(prefix="/api/orderflow")
+
+
+@orderflow_router.get("")
+def orderflow_view(_: User = Depends(current_user)) -> dict:
+    """Round 44: order flow research report and the live-only paper model E."""
+    from app.services import orderflow44
+
+    return orderflow44.view()
 
 
 @donchian_router.get("")

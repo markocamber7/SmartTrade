@@ -321,3 +321,11 @@ test("Donchian: reprodukcija, tvoji instrumenti i papirnati signali", async ({ p
   await expect(page.getByTestId("donchian-mine")).toContainText("US30");
   await expect(page.getByTestId("donchian-vwap")).toContainText("EMA9");
 });
+
+test("order flow research shows the verdict, models and live model E", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/orderflow");
+  await expect(page.getByTestId("of-verdict")).toContainText("Nijedan model nije prošao");
+  await expect(page.getByTestId("of-crypto")).toContainText("CVD divergencija");
+  await expect(page.getByTestId("of-live")).toContainText("nema podataka");
+});
