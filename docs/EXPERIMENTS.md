@@ -1242,3 +1242,43 @@ Trening 2023–2024, test 2025-01 → 2026-11. Varijanta EMA 20 prijavljuje se u
 - **Zaključak**: rub je stvaran na kripto H4 (široki stopovi, troškovi ~0,02 R), ali se **ne prenosi** na FX i
   indekse; zlato je jedini zanimljiv slučaj, i to samo long u jednom režimu. Signali: papirnato praćenje
   referentnih pravila na 10 kripto tržišta (ekran /donchian, push kategorija DONCHIAN), NEPOTVRĐENO.
+
+## Krug 44 — order flow istraživanje (predregistracija, 7. 12. 2026., prije preuzimanja podataka)
+Korisnikov zahtjev („QUANTITATIVE ORDER FLOW TRADING SYSTEM“) uz dogovoreno ograničenje: pravi order flow samo gdje
+postoji besplatno.
+**Izvori i ograničenja (dokumentirano po instrumentu)**:
+- BTCUSDT, ETHUSDT: Binance javne 1-min svijeće s **taker buy volumenom** (stvarni agresivni kupci; prodavači =
+  volumen − taker buy). Delta, CVD, VWAP i volume profile su stvarni. **Footprint je procjena**: volumen svake 1-min
+  svijeće pripisan je cijeni njenog zatvaranja (razlučivost 1 min, ne tick). Order book povijest: nema (samo uživo).
+  Open interest: Binance futures daje samo zadnjih 30 dana → **nema podataka** za backtest.
+- EURUSD, GBPUSD, XAUUSD, NAS100 (NSXUSD), US500 (SPXUSD): HistData M1 **bez volumena** → delta, CVD, footprint,
+  apsorpcija, VWAP i volume profile **ne postoje**; testiraju se samo cjenovni modeli (sweep, MSS/BOS, FVG).
+  USDJPY i US30: nema podataka.
+**Značajke** (M15 iz 1-min, sve kauzalne): delta, CVD (od 00:00 UTC), apsorpcija (|delta| z > 2 na 96 svijeća, a
+svijeća zatvori suprotno od delte), sweep (low ispod najnižeg low-a prethodnih 24 svijeće pa zatvaranje iznad),
+MSS/BOS (zatvaranje iznad zadnjeg fraktalnog swing high-a potvrđenog s 3 svijeće sa svake strane), FVG (3-svijećni
+jaz u zadnjih 8 svijeća, cijena se vrati u njega), footprint imbalance (cjenovni koraci 0,05 %; ≥ 2 složena koraka
+s kupnjom ≥ 3 × prodaja), VWAP dnevni, prethodnodnevni POC/VAH/VAL (70 %), delta divergencija (niži low cijene,
+viši CVD nego na prethodnom low-u u 24 svijeće).
+**Modeli** (long; short zrcalno; ulaz na otvaranju sljedeće svijeće, najviše 32 svijeće):
+- **A** CVD divergencija + sweep. SL ispod sweep low-a − 0,1 ATR.
+- **B** Apsorpcija (u zadnje 4 svijeće) + MSS. SL ispod low-a apsorpcijske svijeće.
+- **C** Footprint imbalance + FVG retest, delta > 0. SL ispod dna FVG-a.
+- **D** VWAP + volume profile + delta: zatvaranje prijeđe iznad dnevnog VWAP-a, iznad je prethodnodnevnog POC-a,
+  delta z > 1. SL 1,5 ATR.
+- **E** Order book imbalance + preokret likvidnosti: povijest ne postoji → **samo papirnato uživo** od danas.
+- **Kombinacije**: A+B, A+C, B+D (oba modela isti smjer unutar 4 svijeće).
+- Bez volumena (FX, zlato, indeksi): **A′** sweep + MSS, **C′** FVG retest + BOS.
+- Parametar koji se bira: cilj TP ∈ {1,5; 2; 3} R (jedini), na in-sampleu; validacija mora biti Ø R > 0.
+**Rizik u simulaciji**: 0,5 % po tradeu, najviše 2 tradea dnevno po tržištu, dnevni limit −2 R (dan staje), zaštita
+DD (nakon −10 % od vrha pauza do kraja mjeseca), korelacijski filtar (BTC i ETH isti smjer unutar 1 h → samo prvi),
+filtar sesija za FX/zlato/indekse (London + New York, 07–20 UTC), filtar vijesti (±30 min oko jakih US objava iz
+`lab.fundamental` kalendara, kad postoji).
+**Troškovi**: kripto 0,18 % po krugu (spec5); ostalo `cost_price` + swap kao krug 45.
+**Podjela**: kripto IS 2023-01 → 2024-06, validacija 2024-07 → 2024-12, OOS 2025-01 → 2026-11; ostalo IS 2022–2023,
+validacija 2024, OOS 2025. Uz to rolajući walk-forward po kvartalima (prikaz).
+**Prolaz** (svaki model × grupa tržišta; Bonferroni K = 7 kripto + 2 × 5 bez volumena = 17 → α = 0,0029): OOS n ≥ 100
+(kripto skupno) ili ≥ 50, Ø neto R > 0, p < α, bez 5 najboljih > 0, Monte Carlo 5. percentil ukupnog R > 0, ≥ 55 %
+mjeseci pozitivno, PF ≤ 2 i win ≤ 70 % (inače sumnja na grešku). Režimi (volatilnost tercili, ADX trend/raspon) i
+sesije se prikazuju. Confidence score samo za model koji prođe, kalibriran na IS + validaciji; inače „nema podataka“.
+Signali tek nakon prolaza i papirnatog testa. Pravo trgovanje isključeno.
