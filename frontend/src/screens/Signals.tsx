@@ -171,7 +171,7 @@ function SharedSignals({ symbol }: { symbol: string }) {
   const { data } = useQuery({ queryKey: ["trading-signals"], queryFn: () => api<{ items: SharedSignal[] }>("/api/trading/signals?limit=50"), refetchInterval: 60_000 });
   const rows = (data?.items ?? []).filter((x) => x.symbol === symbol).slice(0, 10);
   return (
-    <Panel title="Zadnji signali" sub={`${symbol} · zajednička strategija i tvoje strategije`} style={{ marginTop: 16 }} className="qf-scroll">
+    <Panel title="Zadnji signali" sub={`${symbol} · zajednička strategija (NIJE PROŠLA TEST, push isključen) i tvoje strategije`} style={{ marginTop: 16 }} className="qf-scroll">
       {rows.length ? (
         <table className="t">
           <thead><tr><th>Vrijeme</th><th>Smjer</th><th className="n">Ulaz</th><th className="n">Stop</th><th className="n">Cilj</th><th>Faza</th><th className="n">R</th></tr></thead>

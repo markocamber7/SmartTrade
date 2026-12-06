@@ -576,3 +576,12 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
 - **Server:** radnikova mapa (registri, papirnato praćenje) sada je na trajnom volumenu `cache`, pa se više ne briše
   kod `docker compose up -d --build`.
 - Informativno, nije financijski savjet.
+
+## 24. Čišćenje: push samo za ono što ima smisla (6. 12. 2026.)
+- **Ostaje uključeno**: kripto dnevni trend (prošao test), Trend H4 (papirnato), lov na strategije, bot za vijesti
+  (samo pravila koja prođu), trend za ulaganja, alarmi, kalendar, tvoje strategije (sada vlastita kategorija push-a).
+- **Push po zadanom isključen** (ekran i dalje radi, uključuješ u Signali → Tehnika): Markova zajednička strategija
+  (pala na testovima), Quarterly Theory signali (`/qt` ostaje kao karta tržišta), preporuke Pulsa tržišta iz vijesti.
+- **Vijeće 7 agenata**: ugašeno i maknuto iz izbornika (odlučivalo je o signalima koji ni sami nisu prošli test).
+  Agentski stol ostaje.
+- Ako si neki push ranije sam uključio, tvoj izbor ostaje. Iz laboratorija se ništa ne briše.

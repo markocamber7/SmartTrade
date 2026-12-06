@@ -19,8 +19,10 @@ Sender = Callable[[PushSubscription, dict], None]
 SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "TRADING": {
         "name": "Markova strategija (zajednička, intraday)",
-        "desc": "W/D/H4/H1 FVG → sweep + SMT + CISD → limit. FX i zlato, M5. Faze: zona, sweep, nalog spreman.",
-        "status": "NEPOTVRĐENO",
+        "desc": "W/D/H4/H1 FVG → sweep + SMT + CISD → limit. FX i zlato, M5. Faze: zona, sweep, nalog spreman. "
+        "Pala na testovima (krugovi 10–13, 29–32), pa je push po zadanom isključen; signali i dalje na ekranu.",
+        "status": "NIJE PROŠLO TEST",
+        "default": "off",
     },
     "CRYPTO_TREND": {
         "name": "Kripto dnevni trend",
@@ -36,14 +38,18 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "
-        "Hephaestus (plan), Mnemosyne (dnevnik), Hermes (konačna odluka). Jedan push: UZMI ili PRESKOČI. Bez naloga.",
-        "status": "NEPOTVRĐENO",
+        "Hephaestus (plan), Mnemosyne (dnevnik), Hermes (konačna odluka). Jedan push: UZMI ili PRESKOČI. Bez naloga. "
+        "Ugašeno: odlučuje o signalima koji ni sami nisu prošli test.",
+        "status": "UGAŠENO",
+        "default": "off",
     },
     "QT": {
         "name": "Quarterly Theory bot",
         "desc": "Stanje po QT ciklusima (godina, mjesec, tjedan, dan, sesija) na početku svakog dnevnog kvartala, "
-        "i signal kad London uzme stranu azijskog raspona i cijena se vrati preko true opena. Krug 20/21: nije prošao.",
-        "status": "NEPOTVRĐENO",
+        "i signal kad London uzme stranu azijskog raspona i cijena se vrati preko true opena. Krug 20/21 i 41: nije "
+        "prošao, pa je push po zadanom isključen. Ekran /qt ostaje kao karta tržišta.",
+        "status": "NIJE PROŠLO TEST",
+        "default": "off",
     },
     "NEWS": {
         "name": "Bot za vijesti (krug 40)",
@@ -53,6 +59,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "NEWS_ALL": {
         "name": "Bot za vijesti: sva pravila (i ona koja NISU prošla test)",
         "desc": "Isti bot, ali i signali pravila koja su pala na backtestu. Samo za praćenje; po zadanom isključeno.",
+        "status": "NIJE PROŠLO TEST",
+        "default": "off",
+    },
+    "news_desk": {
+        "name": "Puls tržišta: preporuke iz vijesti i fundamenata",
+        "desc": "Promjena preporuke po elementu iz vijesti i fundamenata. Pravila vijesti nisu prošla (krug 24), "
+        "pa je push po zadanom isključen; Puls tržišta i dalje na ekranu.",
         "status": "NIJE PROŠLO TEST",
         "default": "off",
     },

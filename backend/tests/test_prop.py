@@ -130,18 +130,21 @@ def test_signal_sources_switch_off_shared_strategy_pushes(client, db):
     d = client.get("/api/trading/signal-sources").json()
     keys = {x["key"]: x["enabled"] for x in d["items"]}
     assert keys == {
-        "TRADING": True,
+        "TRADING": False,
         "CRYPTO_TREND": True,
         "TREND_H4": True,
-        "COUNCIL": True,
-        "QT": True,
+        "COUNCIL": False,
+        "QT": False,
         "NEWS": True,
         "NEWS_ALL": False,
+        "news_desk": False,
         "HUNT": True,
         "TREND": True,
     }
-    r = client.put("/api/trading/signal-sources", json={"sources": {"TRADING": False}})
+    r = client.put("/api/trading/signal-sources", json={"sources": {"TRADING": True}})
     assert r.status_code == 200
+    assert {x["key"]: x["enabled"] for x in r.json()["items"]}["TRADING"] is True
+    r = client.put("/api/trading/signal-sources", json={"sources": {"TRADING": False}})
     assert {x["key"]: x["enabled"] for x in r.json()["items"]}["TRADING"] is False
     assert client.put("/api/trading/signal-sources", json={"sources": {"NEPOSTOJI": True}}).status_code == 422
     db.expire_all()

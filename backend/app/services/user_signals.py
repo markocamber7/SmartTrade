@@ -229,7 +229,7 @@ def run_strategy(db: Session, st: UserStrategy, ctx_cache: dict, user: User) -> 
                 notify(
                     db,
                     user,
-                    "TRADING",
+                    "MY_STRATEGY",
                     f"NEPOTVRĐENO · {st.name}: {symbol} {arrow}",
                     f"{body} · forward test, samo signal (bez naloga)",
                     url=f"/moje-strategije?id={st.id}",

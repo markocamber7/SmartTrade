@@ -271,8 +271,7 @@ class WorkerSettings:
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),
         cron(hunt_track, hour={0, 4, 8, 12, 16, 20}, minute={9}),
-        # round 39: the seven-agent council on every new signal (one recommendation push, never orders)
-        cron(council, minute=set(range(3, 60, 5))),
+        # round 39 council: switched off (it ranked signals that themselves never passed a test); run on demand only
         # round 40: news bot, daily paper signals after the 00:00 UTC close (never orders)
         cron(news_bot, hour={0}, minute={29}),
         # Quarterly Theory bot: state, signals and a summary push at each daily quarter (never orders)
