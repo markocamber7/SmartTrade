@@ -1032,3 +1032,23 @@ Sve ostalo ostaje isto. Težine se preuzimaju s Hugging Face (`HF_HUB_DISABLE_XE
   EURUSD +0,11 R (7), GBPUSD −0,11 R (2), BTC +0,33 R (9), ETH −0,07 R (7).
 - **37E market making**: ne prolazi analitički (naknada 7,5–10 bp > uhvaćenih 1,7 bp po punjenju).
 - **37A Kronos**: u tijeku (8 putanja, ~4 h CPU). Ishod se upisuje ispod čim završi, bez promjene kriterija.
+
+## Krug 38 — „Lov na strategije“ po uzoru na RD-Agent + freqtrade (predregistracija, 6. 12. 2026., PRIJE prve ideje)
+Korisnik želi petlju sa slike: *izmisli ideje → kodiraj → testiraj na neviđenim podacima → zadrži što zarađuje nakon
+troškova → prati papirnato*. Napravljeno tako da se ne može prevariti samo sebe.
+- **Ideje** su u fiksnoj gramatici (JSON): 1–3 uvjeta ulaza (proboj N, EMA trend, RSI ispod/iznad, momentum N,
+  stisnuta volatilnost, povlačenje do EMA, taker delta z) + smjer + stop k × ATR(14) + cilj u R ili bez cilja +
+  najviše svijeća. Predlaže ih **slučajni generator** (besplatno, zadano) ili **Claude** (samo ako je u `.env`
+  `ANTHROPIC_API_KEY` i `HUNT_LLM=1`; plaćeno po pozivu). Claude vidi samo rezultate na **treningu**, nikad validaciju
+  ni test. Ideja se ne izvršava kao kod — samo se tumači gramatika.
+- **Podaci**: Binance javni H4 (i D) BTCUSDT, ETHUSDT, SOLUSDT, 2021-01-01 → 2026-11-30. **Trening** 2021–2023,
+  **validacija** 2024, **test** 2025-01-01 → 2026-11-30 (neviđeno). Signal na zatvaranju svijeće, ulaz na otvaranju
+  sljedeće, SL prvi kad su SL i TP u istoj svijeći, gap puni po otvaranju, trošak 0,18 % po krugu (kao spec5), jedna
+  pozicija po tržištu.
+- **Sito**: trening skupno n ≥ 30 i Ø neto R > 0 → validacija n ≥ 15 i Ø > 0 → tek tada **jedan** pogled na test.
+- **Prolaz na testu**: n ≥ 30, Ø neto R > 0, jednostrani p < **0,05 / (broj svih ideja ikad ocijenjenih u ovom krugu,
+  uključujući tu)** — Bonferroni na cijeli „budžet“ pokušaja, jer 150 ideja daje sretne pobjednike. Dodatno PF > 2 ili
+  win rate > 70 % = sumnja na grešku (ne prolazi dok se ne provjeri).
+- **Prolaznik** ide u papirnato praćenje od dana prolaza (push „NEPOTVRĐENO · Lov“), bez naloga. Izvoz u freqtrade
+  strategiju je moguć, ali isključivo za **dry-run** (papir); pravo trgovanje traži posebno izričito odobrenje (faza 4).
+- Ritam: jedna runda od 6 ideja dnevno (radnik) + gumb „Pokreni rundu“. Pravila se ne mijenjaju; promjena = krug 39.
