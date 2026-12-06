@@ -64,6 +64,11 @@ def footprint(
     return QS.footprint(_check(symbol), minutes, bar)
 
 
+@router.get("/walls/{symbol}")
+def walls(symbol: str, _: User = Depends(current_user)) -> dict:
+    return QS.walls(_check(symbol))
+
+
 @fa_router.get("")
 def fa_report(_: User = Depends(current_user)) -> dict:
     return FA.report()

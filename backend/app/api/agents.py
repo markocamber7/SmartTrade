@@ -21,6 +21,14 @@ def agents_report(user: User = Depends(current_user), db: Session = Depends(get_
     return AG.report(db, user)
 
 
+@router.get("/tools")
+def agents_tools(_: User = Depends(current_user)) -> dict:
+    """Round 37: the 16 GitHub projects from the user's screenshots — what was tested and what it showed."""
+    from app.services import ai_tools
+
+    return ai_tools.view()
+
+
 @router.get("/{symbol}")
 def agents_symbol(symbol: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     if not SYM.match(symbol):

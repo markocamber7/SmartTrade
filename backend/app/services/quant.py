@@ -11,6 +11,7 @@ Everything is "Informativno, nije financijski savjet"; estimates are historical,
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 from datetime import UTC, datetime, timedelta
@@ -386,3 +387,52 @@ def lab_report() -> dict:
     if not p.exists():
         return {"ok": False, "error": "Lab još nije pokrenut (python -m lab.quant)"}
     return {"ok": True, **json.loads(p.read_text())}
+
+
+# ------------------------------------------------------------------ order book walls (round 37: ccxt/flowsurface idea)
+def group_walls(
+    levels: list[list[str]], price: float, bin_pct: float = 0.1, span_pct: float = 3.0, top: int = 5
+) -> list:
+    """Order book levels grouped into `bin_pct` % price buckets within ±`span_pct` %; the `top` largest buckets."""
+    step = price * bin_pct / 100
+    buckets: dict[float, float] = {}
+    for p_s, q_s in levels:
+        p, q = float(p_s), float(q_s)
+        if abs(p / price - 1) * 100 > span_pct:
+            continue
+        b = round(math.floor(p / step) * step, 8)
+        buckets[b] = buckets.get(b, 0.0) + q
+    rows = sorted(buckets.items(), key=lambda kv: -kv[1])[:top]
+    return [
+        {"price": b + step / 2, "qty": q, "usd": q * (b + step / 2), "dist_pct": ((b + step / 2) / price - 1) * 100}
+        for b, q in rows
+    ]
+
+
+def walls(symbol: str) -> dict:
+    """Biggest resting bid/ask clusters from Binance's public order book (snapshot, read-only, no history)."""
+    try:
+        with _client() as c:
+            r = c.get(f"{BINANCE}/api/v3/depth", params={"symbol": symbol, "limit": 5000})
+            r.raise_for_status()
+            d = r.json()
+    except httpx.HTTPError as exc:
+        return {"ok": False, "symbol": symbol, "message": f"nema podataka: {exc}"[:160]}
+    bids, asks = d.get("bids", []), d.get("asks", [])
+    if not bids or not asks:
+        return {"ok": False, "symbol": symbol, "message": "nema podataka: prazna knjiga naloga"}
+    mid = (float(bids[0][0]) + float(asks[0][0])) / 2
+    return {
+        "ok": True,
+        "symbol": symbol,
+        "mid": mid,
+        "time": datetime.now(UTC).isoformat(),
+        "bids": group_walls(bids, mid),
+        "asks": group_walls(asks, mid),
+        "bid_total": sum(float(q) for p, q in bids if float(p) >= mid * 0.97),
+        "ask_total": sum(float(q) for p, q in asks if float(p) <= mid * 1.03),
+        "source": "Binance spot knjiga naloga (javno, 5000 razina)",
+        "note": "Zidovi se mogu povući u sekundi (spoofing). Povijest knjige nije besplatno dostupna, pa ovo nije "
+        "testirano kao signal (krug 37) — samo prikaz.",
+        "disclaimer": DISCLAIMER,
+    }

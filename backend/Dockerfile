@@ -7,6 +7,14 @@ COPY pyproject.toml ./
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \
     mkdir -p app engine lab && pip install --no-cache-dir -e .
+# Optional ML extras for the TimesFM volatility forecast (round 37). Off by default: torch CPU + timesfm add ~1 GB.
+ARG WITH_ML=0
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -s /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \
+    if [ "$WITH_ML" = "1" ]; then \
+      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
+      && pip install --no-cache-dir "timesfm[torch]==3.0.2"; \
+    fi
 COPY . .
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then export PIP_CERT=/run/secrets/extra_ca; fi; \

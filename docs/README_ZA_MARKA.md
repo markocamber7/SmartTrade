@@ -499,3 +499,23 @@ zatvoren, plaćen je, a sam izvršava naloge (kod nas je to zaključano). Umjest
 - **Dok nema podataka** chart piše „nema podataka“ i popis datoteka koje fale. Preuzmi ručno s histdata.com
   (Generic ASCII ili MetaTrader, M1, cijele godine 2022, 2023, 2024, 2025): **USDJPY, USDCAD, USDSEK, USDCHF**
   (16 ZIP-ova), stavi ih u `data/histdata/` uz EURUSD/GBPUSD i pushaj (ili kopiraj na server). Ništa se ne izmišlja.
+
+## Dvadeseta runda — AI alati sa slika (krug 37)
+Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i provjerljivo, kriteriji su zapisani prije testa.
+- **TimesFM (Google) — smjer**: 1002 prognoze BTC/ETH/SOL za 24 h u 2026. Pogađa **48 %**, lošije od bacanja novčića;
+  tradeovi gube 0,31 % po tradeu. **Ne prolazi.**
+- **TimesFM — volatilnost**: bolje od standardne metode procjenjuje *koliko* će se cijena maknuti (ne *kamo*).
+  **Prolazi** → Agentski stol → Risk manager za BTC/ETH/SOL piše „TimesFM očekivani 24 h pomak ±x %“. Traži veći
+  Docker image: na serveru u `.env` stavi `WITH_ML=1` pa `docker compose up -d --build` (~1 GB više). Bez toga piše
+  „nema podataka“.
+- **Kronos**: test u tijeku (oko 4 h računanja); rezultat stiže u Agentski stol → „AI alati sa slika“.
+- **smart-money-concepts (CHoCH)**: biblioteka „vidi budućnost“ ako se pusti na cijelu povijest; pošteno testirana
+  daje premalo tradeova (25 izvan uzorka, Ø +0,12 R, p 0,25). **Ne prolazi.**
+- **hummingbot / „Jane Street bot“**: market making gubi na naknadama prije ikakvog rizika (slika piše „no fees“).
+- **ccxt / flowsurface**: delta i CVD smo testirali u krugu 25 — nema ruba. **Novo**: Kvant → (BTC/ETH…) → Order flow
+  uživo → **Zidovi u knjizi naloga** (najveći nalozi ±3 %, osvježava se 15 s, bilježi povučene zidove dok je ekran
+  otvoren). Samo prikaz — zidovi se povlače u sekundi i povijest im nije besplatna, pa nisu testirani kao signal.
+- **RD-Agent, Gemini-TradingAgents, day-trader-skill, AI Chart Trader**: trebaju plaćeni LLM API; isto već radi
+  Agentski stol. **freqtrade/hummingbot** šalju naloge (zabranjeno). **OpenBB/textual/lightweight-charts**: prikaz/
+  podaci, lightweight-charts već koristimo.
+- Sve u tablici: **Agentski stol → AI alati sa slika (krug 37)**. Informativno, nije financijski savjet.

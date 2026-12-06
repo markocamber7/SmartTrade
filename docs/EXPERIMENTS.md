@@ -1019,3 +1019,16 @@ točki bez gledanja ishoda)**: Kronos s 32 putanje traje ~75 s po točki na 4 CP
 Smanjeno na **8 putanja** (~15 s po točki): P(gore) u koracima od 1/8, pa prag 0,6 znači ≥ 5/8, a 0,4 znači ≤ 3/8.
 Sve ostalo ostaje isto. Težine se preuzimaju s Hugging Face (`HF_HUB_DISABLE_XET=1`).
 
+
+## Krug 37 — ishod (6. 12. 2026.): **smjer ne prolazi ni jedan alat; TimesFM volatilnost prolazi**
+- **37B TimesFM smjer 24 h** (1002 prognoze, BTC/ETH/SOL, 2026.): pogodak **48,1 %** (p 0,89), lošije od bacanja
+  novčića i od naivnog momentuma (49,3 %). Brier 0,273 > 0,25 (lošije od „50 : 50“). 422 tradea, Ø neto **−0,31 %**
+  po tradeu. **Ne prolazi.**
+- **37C TimesFM volatilnost**: Spearman s budućom 24 h volatilnošću **0,587** naspram EWMA **0,519**, bootstrap p < 0,001.
+  **Prolazi.** Isto kao HAR-RV u krugu 25: volatilnost se dade prognozirati, smjer ne. Uključeno samo kao informacija
+  Risk manageru (Agentski stol) za BTC/ETH/SOL, uz opcijski Docker build `WITH_ML=1`.
+- **37D smart-money-concepts (CHoCH)**: biblioteka pušta svinge iz budućnosti ako se pozove na cijeloj povijesti; bez
+  toga daje malo signala. Izvan uzorka **25 tradeova** (< 30), Ø **+0,12 R**, p 0,25. **Ne prolazi.** Po tržištu OOS:
+  EURUSD +0,11 R (7), GBPUSD −0,11 R (2), BTC +0,33 R (9), ETH −0,07 R (7).
+- **37E market making**: ne prolazi analitički (naknada 7,5–10 bp > uhvaćenih 1,7 bp po punjenju).
+- **37A Kronos**: u tijeku (8 putanja, ~4 h CPU). Ishod se upisuje ispod čim završi, bez promjene kriterija.

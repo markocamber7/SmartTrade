@@ -137,6 +137,17 @@ const ROUTES: Record<string, unknown> = {
     judge: { direction: 1, verdict: "KUPI", net: 5, threshold: 4, why: "Bik 6 : Medvjed 1 → neto +5 ≥ 4: KUPI.", plan: { target: 1.108, invalidation: 1.095, p_target_first: 0.38, days: 5 }, rr: 1.6 },
     agreement: { text: "Usklađenost 2/3" },
   },
+  "/api/agents/tools": {
+    round: 37, n_origins: 999, note: "Kriteriji su zapisani prije testa.", disclaimer: "Informativno, nije financijski savjet.",
+    projects: [
+      { name: "Kronos", claim: "AI model treniran na svijećama", status: "ne prolazi", why: "Pogodak smjera 24 h: 50.4 %" },
+      { name: "hummingbot / JaneStreetETC22", claim: "market making", status: "ne prolazi analitički", why: "naknada > spread" },
+    ],
+  },
+  "/api/quant/walls/BTCUSDT": {
+    ok: true, symbol: "BTCUSDT", mid: 60000, bid_total: 400, ask_total: 380, source: "Binance spot knjiga naloga", note: "Samo prikaz.",
+    bids: [{ price: 59030, qty: 120, usd: 7_100_000, dist_pct: -1.62 }], asks: [{ price: 61010, qty: 90, usd: 5_500_000, dist_pct: 1.68 }],
+  },
   "/api/agents": {
     round: 28, state: "premalo", text: "3/100 zatvorenih presuda — prerano za zaključak.", primary: { n: 3, mean_r: 0.2, win_rate: 0.33, control_mean_r: -0.1 }, vetoed: { n: 0 },
     counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],

@@ -178,6 +178,8 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   await expect(page.getByTestId("agent-judge")).toContainText("+5");
   await expect(page.getByTestId("agents-state")).toHaveText("3/100");
   await expect(page.getByTestId("agents-rows")).toContainText("XAUUSD");
+  await expect(page.getByTestId("ai-tools")).toContainText("Kronos");
+  await expect(page.getByTestId("ai-tools")).toContainText("ne prolazi analitički");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
@@ -273,4 +275,12 @@ test("Backtesting: limit nalog čeka do dodira, SMT s parom", async ({ page }, i
   await page.getByTestId("smt-peer").selectOption("DXY");
   await expect(page.getByTestId("smt-legend")).toContainText("obrnuta korelacija");
   await expect(page.getByTestId("smt-nodata")).toContainText("USDJPY");
+});
+
+test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/kvant?s=BTCUSDT&v=flow");
+  await expect(page.getByTestId("walls")).toContainText("59");
+  await expect(page.getByTestId("walls")).toContainText("7,1 M$");
+  await expect(page.getByTestId("walls-pulled")).toContainText("još nijedan");
 });

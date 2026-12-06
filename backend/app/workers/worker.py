@@ -66,6 +66,7 @@ register("trend_refresh", "app.services.trend.refresh_and_notify")
 register("crypto_trend", "app.services.crypto_trend.run_and_notify")
 register("forward_test", "app.services.forward.run_daily")
 register("trend_h4", "app.services.trend_h4.run_and_notify")
+register("vol_forecast", "app.services.vol_forecast.run")
 register("news_desk", "app.services.news_desk.run")
 register("price_alerts", "app.services.tools.run_alerts")
 register("congress", "app.services.congress.refresh")
@@ -114,6 +115,10 @@ async def forward_test(ctx: dict) -> Any:
 
 async def trend_h4(ctx: dict) -> Any:
     return await _job(JOBS["trend_h4"])
+
+
+async def vol_forecast(ctx: dict) -> Any:
+    return await _job(JOBS["vol_forecast"])
 
 
 async def agent_desk(ctx: dict) -> Any:
@@ -197,6 +202,7 @@ class WorkerSettings:
         trend_refresh,
         crypto_trend,
         trend_h4,
+        vol_forecast,
         news_desk,
         price_alerts,
         congress,
@@ -231,6 +237,7 @@ class WorkerSettings:
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),
         # round 36: paper tracking of strategy A on H4 (signals + push, never orders), hourly after the H1 close
         cron(trend_h4, minute={7}, run_at_startup=True),
+        cron(vol_forecast, minute={23}, run_at_startup=True),
         # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),

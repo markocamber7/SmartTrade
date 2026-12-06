@@ -39,6 +39,8 @@ services:
     build:
       context: ./backend
       secrets: [extra_ca]
+      args:
+        WITH_ML: ${WITH_ML:-0}  # 1 = TimesFM volatility forecast (round 37), ~1 GB extra
     command: ["arq", "app.workers.worker.WorkerSettings"]
     env_file: [.env]
     environment:

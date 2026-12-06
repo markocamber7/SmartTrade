@@ -105,6 +105,11 @@ def risk_manager(
     sd = d["stats"].get("sigma_d_pct")
     if sd:
         notes.append(f"Dnevna volatilnost {sd:.2f} % — poništenje dalje od pola dnevnog pomaka.")
+    from app.services.vol_forecast import risk_note
+
+    vn = risk_note(d["symbol"])
+    if vn:
+        notes.append(vn)
     return veto, notes
 
 

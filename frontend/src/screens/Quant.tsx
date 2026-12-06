@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { PageHead, Panel, Unverified } from "../components/Shell";
@@ -163,6 +163,7 @@ function FlowPanel({ symbol: sym }: { symbol: string }) {
       </Panel>
       {data && !data.ok ? <div className="nodata">{data.error}</div> : null}
       {data?.ok && data.bars.length ? <Footprint d={data} /> : data?.ok ? <div className="nodata">nema tradeova u razdoblju</div> : null}
+      <WallsPanel symbol={sym} />
       <Panel title="Kako čitati">
         <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
           <li><b>Ćelija „bid × ask“</b>: lijevo volumen prodavača koji su udarili bid, desno kupaca koji su podigli ask na toj cijeni.</li>
@@ -174,6 +175,62 @@ function FlowPanel({ symbol: sym }: { symbol: string }) {
         </ul>
       </Panel>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ order book walls (round 37) */
+interface Wall { price: number; qty: number; usd: number; dist_pct: number }
+interface WRes { ok: boolean; symbol: string; message?: string; mid?: number; time?: string; bids?: Wall[]; asks?: Wall[]; bid_total?: number; ask_total?: number; source?: string; note?: string }
+
+/** A wall counts as pulled when it is gone from the next snapshot (< 30 % of its size left in its bucket) while the
+ *  price did not reach it. Compared only between this screen's own refreshes; nothing is stored. */
+export function pulledWalls(prev: Wall[], next: Wall[], mid: number, side: "bid" | "ask"): Wall[] {
+  return prev.filter((w) => {
+    const reached = side === "bid" ? mid <= w.price : mid >= w.price;
+    if (reached) return false;
+    const now = next.find((x) => Math.abs(x.price - w.price) / w.price < 1e-6);
+    return !now || now.qty < 0.3 * w.qty;
+  });
+}
+
+function WallsPanel({ symbol }: { symbol: string }) {
+  const { data } = useQuery({ queryKey: ["walls", symbol], queryFn: () => api<WRes>(`/api/quant/walls/${symbol}`), refetchInterval: 15_000 });
+  const prev = useRef<WRes | null>(null);
+  const [pulled, setPulled] = useState<{ side: string; w: Wall; at: string }[]>([]);
+  useEffect(() => {
+    if (!data?.ok || !data.mid) return;
+    const p = prev.current;
+    if (p?.ok && p.symbol === data.symbol) {
+      const now = new Date().toLocaleTimeString("hr-HR");
+      const gone = [
+        ...pulledWalls(p.bids ?? [], data.bids ?? [], data.mid, "bid").filter((w) => w.usd > 0.5 * (p.bids?.[0]?.usd ?? 0)).map((w) => ({ side: "bid", w, at: now })),
+        ...pulledWalls(p.asks ?? [], data.asks ?? [], data.mid, "ask").filter((w) => w.usd > 0.5 * (p.asks?.[0]?.usd ?? 0)).map((w) => ({ side: "ask", w, at: now })),
+      ];
+      if (gone.length) setPulled((x) => [...gone, ...x].slice(0, 8));
+    }
+    prev.current = data;
+  }, [data]);
+  const usd = (v: number) => `${(v / 1e6).toLocaleString("hr-HR", { maximumFractionDigits: 2 })} M$`;
+  const table = (rows: Wall[], cls: string) => (
+    <table className="table small"><thead><tr><th>Cijena</th><th>Količina</th><th>Vrijednost</th><th>Udaljenost</th></tr></thead>
+      <tbody>{rows.map((w) => <tr key={w.price}><td className={`mono ${cls}`}>{w.price.toLocaleString("hr-HR", { maximumFractionDigits: 2 })}</td><td className="mono">{w.qty.toLocaleString("hr-HR", { maximumFractionDigits: 2 })}</td><td className="mono">{usd(w.usd)}</td><td className="mono">{w.dist_pct >= 0 ? "+" : ""}{w.dist_pct.toFixed(2)} %</td></tr>)}</tbody></table>
+  );
+  return (
+    <Panel title="Zidovi u knjizi naloga (uživo)" sub="najveće nakupine naloga ±3 % od cijene, grupirano po 0,1 % · osvježava se svakih 15 s">
+      {!data ? <div className="nodata">učitavam…</div> : !data.ok ? <div className="nodata" data-testid="walls-nodata">{data.message}</div> : (
+        <div data-testid="walls">
+          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12 }}>
+            <div><div className="small"><b className="green">Kupci (bid)</b> · ukupno {data.bid_total?.toLocaleString("hr-HR", { maximumFractionDigits: 1 })}</div>{table(data.bids ?? [], "green")}</div>
+            <div><div className="small"><b className="red">Prodavači (ask)</b> · ukupno {data.ask_total?.toLocaleString("hr-HR", { maximumFractionDigits: 1 })}</div>{table(data.asks ?? [], "red")}</div>
+          </div>
+          <div className="small" style={{ marginTop: 8 }} data-testid="walls-pulled">
+            <b>Povučeni zidovi</b> (nestali prije nego što je cijena došla do njih, dok je ovaj ekran otvoren):{" "}
+            {pulled.length ? pulled.map((x, i) => <span key={i} className="tag amber" style={{ marginRight: 6 }}>{x.at} {x.side === "bid" ? "bid" : "ask"} {x.w.price.toLocaleString("hr-HR", { maximumFractionDigits: 2 })} ({usd(x.w.usd)})</span>) : <span className="dim">još nijedan</span>}
+          </div>
+          <div className="dim small" style={{ marginTop: 6 }}>{data.source}. {data.note} Informativno, nije financijski savjet.</div>
+        </div>
+      )}
+    </Panel>
   );
 }
 

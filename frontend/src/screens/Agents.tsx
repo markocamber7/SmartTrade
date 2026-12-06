@@ -142,6 +142,29 @@ export function AgentsScreen() {
       </section>
       <DebateView key={symbol} symbol={symbol} />
       <Tracking />
+      <ToolsFromImages />
     </div>
+  );
+}
+
+interface ToolRow { name: string; claim: string; status: string; why?: string }
+interface ToolsRes { round: number; projects: ToolRow[]; note: string; disclaimer: string; n_origins: number | null }
+const TOOL_CLS: Record<string, string> = { prolazi: "green", "ne prolazi": "red", "ne prolazi analitički": "red", "u aplikaciji": "blue", "ne testira se": "amber", "čeka": "blue" };
+
+/** Round 37: the GitHub projects from the user's screenshots and what the lab found. */
+function ToolsFromImages() {
+  const { data } = useQuery({ queryKey: ["agents-tools"], queryFn: () => api<ToolsRes>("/api/agents/tools"), refetchInterval: 600_000 });
+  return (
+    <Panel title="AI alati sa slika (krug 37)" sub="Kronos, TimesFM, SMC, market making, AI agenti — što je testirano i što je pokazalo">
+      {!data ? <div className="nodata">učitavam…</div> : (
+        <div data-testid="ai-tools">
+          <table className="table small"><thead><tr><th>Projekt</th><th>Tvrdnja</th><th>Ishod</th><th>Zašto</th></tr></thead>
+            <tbody>{data.projects.map((p) => (
+              <tr key={p.name}><td><b>{p.name}</b></td><td>{p.claim}</td><td><span className={`tag ${TOOL_CLS[p.status] ?? ""}`}>{p.status}</span></td><td>{p.why}</td></tr>
+            ))}</tbody></table>
+          <div className="dim small" style={{ marginTop: 6 }}>{data.note} {data.disclaimer}</div>
+        </div>
+      )}
+    </Panel>
   );
 }
