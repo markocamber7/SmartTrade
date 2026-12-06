@@ -145,6 +145,7 @@ export function AgentsScreen() {
       <DebateView key={symbol} symbol={symbol} />
       <Tracking />
       <StrategyHunt />
+      <StrategyHunt family="ict" />
       <NewsBot />
       <ToolsFromImages />
     </div>

@@ -19,8 +19,8 @@ const VCLS: Record<string, string> = { "prošao": "green", "pao na testu": "ambe
 const r2 = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)} R`);
 const stage = (s?: St | null) => (s ? `${s.n} · ${r2(s.mean_r)}` : "—");
 
-async function download(id: number) {
-  const res = await fetch(`${import.meta.env.VITE_API_BASE ?? ""}/api/hunt/export/${id}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+async function download(id: number, family: string) {
+  const res = await fetch(`${import.meta.env.VITE_API_BASE ?? ""}/api/hunt/export/${id}?family=${family}`, { headers: { Authorization: `Bearer ${getToken()}` } });
   if (!res.ok) return;
   const url = URL.createObjectURL(new Blob([await res.text()], { type: "text/x-python" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: `smarttrade_hunt_${id}.py` });
@@ -29,19 +29,21 @@ async function download(id: number) {
 }
 
 /** Round 38: idea → backtest on unseen data → keep only winners after fees → paper. Never orders. */
-export function StrategyHunt() {
+export function StrategyHunt({ family = "base" }: { family?: "base" | "ict" }) {
   const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
-  const { data } = useQuery({ queryKey: ["hunt"], queryFn: () => api<HuntRes>("/api/hunt"), refetchInterval: 600_000 });
+  const ict = family === "ict";
+  const { data } = useQuery({ queryKey: ["hunt", family], queryFn: () => api<HuntRes>(`/api/hunt?family=${family}`), refetchInterval: 600_000 });
   const run = useMutation({
-    mutationFn: () => post<{ round: number; passed: number[] }>("/api/hunt/run"),
-    onSuccess: () => { setErr(null); qc.invalidateQueries({ queryKey: ["hunt"] }); },
+    mutationFn: () => post<{ round: number; passed: number[] }>(`/api/hunt/run?family=${family}`),
+    onSuccess: () => { setErr(null); qc.invalidateQueries({ queryKey: ["hunt", family] }); },
     onError: (e: Error) => setErr(e.message),
   });
   return (
-    <Panel title="Lov na strategije (krug 38)" sub="Ideja → backtest na neviđenim podacima → samo pobjednici nakon troškova → papirnato. Bez naloga.">
+    <Panel title={ict ? "Lov ICT / SMC / QT (krug 41)" : "Lov na strategije (krug 38)"}
+      sub={ict ? "Satne svijeće: FVG, sweep, azijski sweep, BOS, killzone, QT kvartali, true open, discount, sat i dan. Pobjednik mora imati ≥ 200 trejdova na testu." : "Ideja → backtest na neviđenim podacima → samo pobjednici nakon troškova → papirnato. Bez naloga."}>
       {!data ? <div className="nodata">učitavam…</div> : (
-        <div data-testid="hunt">
+        <div data-testid={ict ? "hunt-ict" : "hunt"}>
           <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <span className="tag">runde {data.rounds}</span>
             <span className="tag">ideja ukupno {data.ideas_total}</span>
@@ -62,20 +64,20 @@ export function StrategyHunt() {
           {data.status !== "ok" && <div className="nodata" style={{ marginTop: 10 }}>{data.message}</div>}
           <h4 style={{ margin: "12px 0 4px" }}>Pobjednici (papirnato od dana prolaza)</h4>
           {data.winners.length === 0 ? (
-            <div className="nodata" data-testid="hunt-nowin">Još nijedna ideja nije prošla sva tri sita. To je normalan ishod.</div>
+            <div className="nodata" data-testid={ict ? "hunt-ict-nowin" : "hunt-nowin"}>Još nijedna ideja nije prošla sva tri sita. To je normalan ishod.</div>
           ) : (
             <table className="table small" data-testid="hunt-winners"><thead><tr><th>#</th><th>Ideja</th><th>Test</th><th>Papirnato</th><th>Signal sada</th><th /></tr></thead>
               <tbody>{data.winners.map((w) => (
                 <tr key={w.id}><td>{w.id}</td><td>{w.text} <span className="tag amber">{w.status}</span></td><td>{stage(w.test)}</td>
                   <td>{w.paper.n ? stage(w.paper) : "nema trgovina"}</td>
                   <td>{w.pending.length ? w.pending.map((p) => `${p.symbol} ${p.dir > 0 ? "LONG" : "SHORT"}`).join(", ") : "—"}</td>
-                  <td><button className="btn ghost" onClick={() => download(w.id)}>freqtrade .py</button></td></tr>
+                  <td><button className="btn ghost" onClick={() => download(w.id, family)}>freqtrade .py</button></td></tr>
               ))}</tbody></table>
           )}
           <h4 style={{ margin: "12px 0 4px" }}>Zadnje ideje</h4>
           {data.recent.length === 0 ? <div className="nodata">Još nema ideja.</div> : (
             <div style={{ overflowX: "auto" }}>
-              <table className="table small" data-testid="hunt-ideas"><thead><tr><th>#</th><th>Ideja</th><th>TF</th><th>Trening n · R</th><th>Validacija</th><th>Test</th><th>Ishod</th></tr></thead>
+              <table className="table small" data-testid={ict ? "hunt-ict-ideas" : "hunt-ideas"}><thead><tr><th>#</th><th>Ideja</th><th>TF</th><th>Trening n · R</th><th>Validacija</th><th>Test</th><th>Ishod</th></tr></thead>
                 <tbody>{data.recent.map((r) => (
                   <tr key={r.id}><td>{r.id}</td><td>{r.text}{r.why ? <div className="dim">{r.proposer}: {r.why}</div> : null}</td><td>{r.timeframe}</td>
                     <td>{stage(r.train)}</td><td>{stage(r.valid)}</td>
