@@ -1157,3 +1157,18 @@ prošao. Ovdje bot slaže **kombinacije** pojmova u gramatici i testira ih istim
   troškove. Mali pozitivni rezultati na treningu i validaciji nestanu na testu, što je tipičan znak slučajnosti.
 - **Registar** (`lab/output/strategy_hunt/registry_ict.json`) je početna točka radnika. Budžet se nastavlja od 300,
   pa je prag za sljedeću ideju p < 0,05/301.
+
+## Krug 43 — dva nova sita u Lovu na strategije (predregistracija, 7. 12. 2026., prije ikakve nove ideje)
+Izvor: TikTok „AI research lab“ (jessepbuilds): *tested → unseen data → survive costs → stable when tweaked → beat
+pure luck*. Prva tri sita već imamo (krug 38/41). Dodaju se zadnja dva, **između validacije i testa**, za sve nove
+ideje u obje familije (base i ict). Ideje već ocijenjene se ne diraju. Bonferroni brojač ideja se nastavlja.
+- **Stabilnost**: svaki brojčani parametar ideje (n, fast, slow, level, pct, pctile, k, z-prag, p, stop_atr,
+  target_r > 0, max_bars; **ne** sat, dan, kvartal ni killzona jer su kategorije) pomakne se ×0,8 i ×1,2, svaki
+  posebno, kroz istu gramatiku. Prolaz: **barem 2/3 susjeda** ima Ø neto R > 0 na treningu + validaciji zajedno.
+- **Bolje od sreće**: signali ideje na validaciji se nasumično premiješaju po svijećama (isti broj i isti smjerovi,
+  isti stop, cilj i vrijeme držanja), 200 puta, sjeme 43. Prolaz: Ø neto R ideje na validaciji veći od Ø R
+  premiješanih u **≥ 95 %** slučajeva (p_sreća < 0,05).
+- Tek tada jedan pogled na test, s istim pravilom kao prije (n, Ø R > 0, p < 0,05 / broj ideja; PF > 2 ili win
+  > 70 % = sumnja na grešku).
+- Napomena unaprijed: TikTok brojke (2101 testirano → 6 „pobjednika“) bez korekcije za višestruko testiranje
+  su upravo ono što bi čista sreća dala: uz p < 0,05 na 2101 ideju očekuje se ~105 lažnih prolaza.
