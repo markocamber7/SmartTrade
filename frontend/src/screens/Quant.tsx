@@ -164,6 +164,7 @@ function FlowPanel({ symbol: sym }: { symbol: string }) {
       {data && !data.ok ? <div className="nodata">{data.error}</div> : null}
       {data?.ok && data.bars.length ? <Footprint d={data} /> : data?.ok ? <div className="nodata">nema tradeova u razdoblju</div> : null}
       <WallsPanel symbol={sym} />
+      {["BTC", "ETH"].includes(sym.slice(0, 3)) ? <OptionsIvPanel currency={sym.slice(0, 3)} /> : null}
       <Panel title="Kako čitati">
         <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
           <li><b>Ćelija „bid × ask“</b>: lijevo volumen prodavača koji su udarili bid, desno kupaca koji su podigli ask na toj cijeni.</li>
@@ -226,6 +227,44 @@ function WallsPanel({ symbol }: { symbol: string }) {
           <div className="small" style={{ marginTop: 8 }} data-testid="walls-pulled">
             <b>Povučeni zidovi</b> (nestali prije nego što je cijena došla do njih, dok je ovaj ekran otvoren):{" "}
             {pulled.length ? pulled.map((x, i) => <span key={i} className="tag amber" style={{ marginRight: 6 }}>{x.at} {x.side === "bid" ? "bid" : "ask"} {x.w.price.toLocaleString("hr-HR", { maximumFractionDigits: 2 })} ({usd(x.w.usd)})</span>) : <span className="dim">još nijedan</span>}
+          </div>
+          <div className="dim small" style={{ marginTop: 6 }}>{data.source}. {data.note} Informativno, nije financijski savjet.</div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------------ options implied volatility (Deribit) */
+interface IvRow { expiry: string; days: number; forward: number; iv: (number | null)[] }
+interface IvRes { ok: boolean; currency: string; message?: string; index?: number; moneyness?: number[]; grid?: IvRow[]; atm_30d?: number | null; daily_move_pct?: number | null; skew_30d?: number | null; source?: string; note?: string }
+
+/** Heat colour for an IV cell relative to the table's own range (low = blue, high = red). */
+export function ivColor(v: number, lo: number, hi: number): string {
+  const t = hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0.5;
+  return `hsla(${Math.round(220 - 220 * t)}, 70%, 50%, 0.28)`;
+}
+
+function OptionsIvPanel({ currency }: { currency: string }) {
+  const { data } = useQuery({ queryKey: ["iv", currency], queryFn: () => api<IvRes>(`/api/quant/options/${currency}`), refetchInterval: 300_000 });
+  const all = (data?.grid ?? []).flatMap((r) => r.iv.filter((x): x is number => x != null));
+  const lo = Math.min(...all), hi = Math.max(...all);
+  return (
+    <Panel title={`Opcije ${currency}: implicirana volatilnost (Deribit)`} sub="koliko tržište opcija očekuje da će se cijena micati · po isteku i strikeu (% forwarda)">
+      {!data ? <div className="nodata">učitavam…</div> : !data.ok ? <div className="nodata" data-testid="iv-nodata">{data.message}</div> : (
+        <div data-testid="iv">
+          <div className="row wrap small" style={{ gap: 14, marginBottom: 8 }}>
+            <span>Indeks <b className="mono">{data.index?.toLocaleString("hr-HR", { maximumFractionDigits: 0 })}</b></span>
+            <span>ATM ~30 dana <b className="mono">{data.atm_30d != null ? `${data.atm_30d.toFixed(1)} %` : "—"}</b></span>
+            <span>Očekivani dnevni pomak <b className="mono">{data.daily_move_pct != null ? `±${data.daily_move_pct.toFixed(2)} %` : "—"}</b></span>
+            <span>Skew 90/110 <b className="mono">{data.skew_30d != null ? `${data.skew_30d > 0 ? "+" : ""}${data.skew_30d.toFixed(1)}` : "—"}</b></span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table className="table small"><thead><tr><th>Istek</th><th>Dana</th>{(data.moneyness ?? []).map((m) => <th key={m}>{m === 1 ? "ATM" : `${Math.round(m * 100)} %`}</th>)}</tr></thead>
+              <tbody>{(data.grid ?? []).map((r) => (
+                <tr key={r.expiry}><td className="mono">{r.expiry}</td><td className="mono">{r.days}</td>
+                  {r.iv.map((v, i) => <td key={i} className="mono" style={{ background: v != null ? ivColor(v, lo, hi) : undefined }}>{v != null ? v.toFixed(1) : "—"}</td>)}</tr>
+              ))}</tbody></table>
           </div>
           <div className="dim small" style={{ marginTop: 6 }}>{data.source}. {data.note} Informativno, nije financijski savjet.</div>
         </div>

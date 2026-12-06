@@ -92,3 +92,25 @@ def test_vol_forecast_note_and_sigma(monkeypatch, tmp_path):
     V._file().write_text(json.dumps({"markets": {"BTCUSDT": {"sigma_24h": 0.021, "ewma_24h": 0.018, "price": 1}}}))
     note = V.risk_note("BTCUSDT")
     assert note and "±2.1 %" in note and "smjer ne zna" in note
+
+
+def test_iv_grid_uses_otm_options_and_never_extrapolates():
+    from datetime import UTC, datetime
+
+    rows = [
+        {"instrument_name": "BTC-25DEC26-54000-P", "underlying_price": 60000, "mark_iv": 60},
+        {"instrument_name": "BTC-25DEC26-57000-P", "underlying_price": 60000, "mark_iv": 55},
+        {"instrument_name": "BTC-25DEC26-57000-C", "underlying_price": 60000, "mark_iv": 99},  # ITM call: ignored
+        {"instrument_name": "BTC-25DEC26-60000-C", "underlying_price": 60000, "mark_iv": 50},
+        {"instrument_name": "BTC-25DEC26-63000-C", "underlying_price": 60000, "mark_iv": 48},
+        {"instrument_name": "BTC-1DEC26-60000-C", "underlying_price": 60000, "mark_iv": 40},  # expired
+    ]
+    g = quant.iv_grid(rows, datetime(2026, 12, 6, tzinfo=UTC))
+    assert len(g) == 1 and g[0]["expiry"] == "2026-12-25"
+    iv = g[0]["iv"]
+    assert iv[0] == pytest.approx(60) and iv[1] == pytest.approx(55) and iv[2] == pytest.approx(50)
+    assert iv[3] == pytest.approx(48) and iv[4] is None  # 110 % is outside the quoted strikes
+
+
+def test_options_iv_rejects_other_currencies():
+    assert quant.options_iv("XRP")["ok"] is False

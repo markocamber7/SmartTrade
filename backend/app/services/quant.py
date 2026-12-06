@@ -16,6 +16,7 @@ import threading
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 import numpy as np
@@ -436,3 +437,83 @@ def walls(symbol: str) -> dict:
         "testirano kao signal (krug 37) — samo prikaz.",
         "disclaimer": DISCLAIMER,
     }
+
+
+# ------------------------------------------------------------------ options implied volatility (Deribit, public)
+DERIBIT = "https://www.deribit.com/api/v2/public"
+MONEYNESS = [0.9, 0.95, 1.0, 1.05, 1.1]
+_IV_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def iv_grid(rows: list[dict], now: datetime, max_expiries: int = 10) -> list[dict]:
+    """Per expiry: IV (%) at 90–110 % of the forward from OTM options (puts below, calls above the forward),
+    linear in strike/forward; None outside the quoted range (never extrapolated)."""
+    by_exp: dict[str, list[tuple[float, float]]] = {}
+    fwd: dict[str, float] = {}
+    for r in rows:
+        try:
+            _, exp, k_s, cp = r["instrument_name"].split("-")
+            k, f, iv = float(k_s), float(r["underlying_price"]), float(r["mark_iv"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if iv <= 0 or f <= 0 or (cp == "P") != (k < f):
+            continue
+        by_exp.setdefault(exp, []).append((k / f, iv))
+        fwd[exp] = f
+    out: list[dict[str, Any]] = []
+    for exp, pts in by_exp.items():
+        try:
+            t = datetime.strptime(exp, "%d%b%y").replace(hour=8, tzinfo=UTC)
+        except ValueError:
+            continue
+        days = (t - now).total_seconds() / 86400
+        if days <= 0 or len(pts) < 3:
+            continue
+        pts.sort()
+        m = np.array([p[0] for p in pts])
+        v = np.array([p[1] for p in pts])
+        ivs = [float(np.interp(x, m, v)) if m[0] <= x <= m[-1] else None for x in MONEYNESS]
+        out.append({"expiry": t.date().isoformat(), "days": round(days, 1), "forward": fwd[exp], "iv": ivs})
+    out.sort(key=lambda e: e["days"])
+    return out[:max_expiries]
+
+
+def options_iv(currency: str) -> dict:
+    """Implied volatility surface (table) and ATM term structure for BTC/ETH options. Read-only, 5 min cache."""
+    cur = currency.upper()
+    if cur not in ("BTC", "ETH"):
+        return {"ok": False, "currency": cur, "message": "nema podataka: Deribit opcije postoje samo za BTC i ETH"}
+    hit = _IV_CACHE.get(cur)
+    if hit and time.time() - hit[0] < 300:
+        return hit[1]
+    try:
+        with _client() as c:
+            r = c.get(f"{DERIBIT}/get_book_summary_by_currency", params={"currency": cur, "kind": "option"})
+            r.raise_for_status()
+            rows = r.json()["result"]
+            ix = c.get(f"{DERIBIT}/get_index_price", params={"index_name": f"{cur.lower()}_usd"})
+            ix.raise_for_status()
+            index = float(ix.json()["result"]["index_price"])
+    except (httpx.HTTPError, KeyError, ValueError) as exc:
+        return {"ok": False, "currency": cur, "message": f"nema podataka: {exc}"[:160]}
+    grid = iv_grid(rows, datetime.now(UTC))
+    if not grid:
+        return {"ok": False, "currency": cur, "message": "nema podataka: nema kotiranih opcija"}
+    atm30 = next((e for e in grid if e["days"] >= 25 and e["iv"][2] is not None), None)
+    res = {
+        "ok": True,
+        "currency": cur,
+        "index": index,
+        "time": datetime.now(UTC).isoformat(),
+        "moneyness": MONEYNESS,
+        "grid": grid,
+        "atm_30d": atm30["iv"][2] if atm30 else None,
+        "daily_move_pct": atm30["iv"][2] / math.sqrt(365) if atm30 else None,
+        "skew_30d": (atm30["iv"][0] - atm30["iv"][4]) if atm30 and atm30["iv"][0] and atm30["iv"][4] else None,
+        "source": "Deribit javni API (mark IV, OTM opcije)",
+        "note": "Implicirana volatilnost = koliko tržište opcija očekuje da će se cijena micati (godišnje, %). "
+        "Ne govori smjer. Pozitivan skew (put 90 % skuplji od call 110 %) = tržište plaća zaštitu od pada.",
+        "disclaimer": DISCLAIMER,
+    }
+    _IV_CACHE[cur] = (time.time(), res)
+    return res

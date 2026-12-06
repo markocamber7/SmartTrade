@@ -69,6 +69,11 @@ def walls(symbol: str, _: User = Depends(current_user)) -> dict:
     return QS.walls(_check(symbol))
 
 
+@router.get("/options/{currency}")
+def options(currency: str, _: User = Depends(current_user)) -> dict:
+    return QS.options_iv(currency[:3])
+
+
 @fa_router.get("")
 def fa_report(_: User = Depends(current_user)) -> dict:
     return FA.report()

@@ -283,4 +283,6 @@ test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) =
   await expect(page.getByTestId("walls")).toContainText("59");
   await expect(page.getByTestId("walls")).toContainText("7,1 M$");
   await expect(page.getByTestId("walls-pulled")).toContainText("još nijedan");
+  await expect(page.getByTestId("iv")).toContainText("±2.36 %");
+  await expect(page.getByTestId("iv")).toContainText("2027-01-29");
 });

@@ -148,6 +148,11 @@ const ROUTES: Record<string, unknown> = {
     ok: true, symbol: "BTCUSDT", mid: 60000, bid_total: 400, ask_total: 380, source: "Binance spot knjiga naloga", note: "Samo prikaz.",
     bids: [{ price: 59030, qty: 120, usd: 7_100_000, dist_pct: -1.62 }], asks: [{ price: 61010, qty: 90, usd: 5_500_000, dist_pct: 1.68 }],
   },
+  "/api/quant/options/BTC": {
+    ok: true, currency: "BTC", index: 60000, moneyness: [0.9, 0.95, 1, 1.05, 1.1], atm_30d: 45.1, daily_move_pct: 2.36, skew_30d: 7.6,
+    source: "Deribit javni API", note: "Ne govori smjer.",
+    grid: [{ expiry: "2026-12-11", days: 4.6, forward: 60100, iv: [60.8, 53.3, 49.0, 47.9, 48.8] }, { expiry: "2027-01-29", days: 53.6, forward: 60400, iv: [48.8, 46.2, 44.2, 42.7, null] }],
+  },
   "/api/agents": {
     round: 28, state: "premalo", text: "3/100 zatvorenih presuda — prerano za zaključak.", primary: { n: 3, mean_r: 0.2, win_rate: 0.33, control_mean_r: -0.1 }, vetoed: { n: 0 },
     counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],
