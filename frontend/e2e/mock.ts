@@ -168,6 +168,22 @@ const ROUTES: Record<string, unknown> = {
       { cycle: "year", quarter: 4, phase: "X · preokret ili nastavak", true_open: 1.08, vs_true_open: "iznad", bias: 0, happened: "Q2 je ostao unutar Q1 raspona.", expect: "Manipulacije još nema." } ] },
       { symbol: "US500", status: "nema podataka", cycles: [] }],
   },
+  "/api/donchian": {
+    rules: "Donchian 20, SMA 100, SL 2×ATR, trailing 3×ATR.", source: "github.com/Tttiiimmm-code/trading-bot", disclaimer: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    live: { since: "2026-12-07T00:00:00Z", paper: { n: 0, mean_r: null }, markets: [
+      { market: "BTC", status: "ok", last: { time: "2026-12-07T00:00:00Z", close: 60000, atr: 900, upper: 61000, lower: 57000, regime: 58000 }, pending: null,
+        position: { side: "long", entry: 59000, stop: 58100, trail: 2700, atr: 900, signal: "2026-12-06T16:00:00Z", open: "2026-12-06T20:00:00Z", initial_stop: 57200, size: { risk_pct: 0.5, risk_usd: 50, units: 0.0556, notional: 3280, account: 10000 } },
+        backtest: { n: 420, mean_r: 0.2, win: 0.36, pf: 1.3, since: "2017-08-20" }, forward: [] },
+      { market: "AVAX", status: "nema podataka" }] },
+    reproduction: { published: { n: 4053, mean_r: 0.169, t: 5.68, cagr: 0.345, max_dd: -0.351, sharpe: 1.29 }, reference_r: { n: 4062, mean_r: 0.148, t: 5.0 },
+      metrics_1pct: { n: 4062, mean_r: 0.15, p: 0.0001, pf: 1.27, win: 0.35, avg_rr: 2.3, max_dd: -0.7, sharpe: 1.0, months_positive: 0.65, without_top5_mean_r: 0.13, mc_total_r_p05: 400,
+        years: { "2024": { n: 511, r: 120 } }, months: { "2024-01": 0.05, "2024-02": -0.02 }, long: { n: 2209, mean_r: 0.19 }, short: { n: 1853, mean_r: 0.1 } },
+      portfolio_05pct_max5: { cagr: 0.21, max_dd: -0.32, sharpe: 0.96, years: { "2024": 0.49 }, trades_taken: 2794, note: "kapital na zatvorenim tradeovima" }, after_publication: { n: 112, mean_r: 0.05 } },
+    verify: { reference: 4062, mine: 4062, same: 4062, share: 1 },
+    mine: { no_data: { US30: "nema besplatnih podataka" }, instruments: {
+      EURUSD: { as_is_h4: { n: 148, mean_r: -0.12, pf: 0.8, max_dd: -0.26, years: { "2025": { n: 43, r: -10.5 } } }, walk_forward: { picks: [{ train_end: "2024-01-01", tf: "H4", cfg: { entry_period: 55, stop_mult: 3, trail_mult: 3, regime: 100, allow_short: true } }], oos: { n: 25, mean_r: -0.27, p: 0.94, pf: 0.48 } }, passes: false, suspicious: false } } },
+    vwap_video: { video_claim: { n: 396, win: 0.566, pf: 1.92 }, no_volume: "FX nema volumen.", variants: { EMA9: { train: { n: 9000, mean_r: -0.9 }, test: { n: 8000, mean_r: -0.95, gross_mean_r: -0.05, cost_in_r_median: 0.9 }, passes: false } } },
+  },
   "/api/news-bot": {
     round: 40, status: "ok", passed: [], updated_at: "2026-12-06T00:29:00Z", missing: [], tone_ok: ["bitcoin"], note: "Signali su papirnati. Informativno, nije financijski savjet.",
     backtest: { alpha: 0.0083, tone_queries: ["bitcoin"], rules: {

@@ -1218,3 +1218,27 @@ zatvaranju; stop = high te svijeće; izlaz kad svijeća zatvori iznad EMA. Long 
 indeksi iz HistData nemaju volumen, pa VWAP ne postoji → nema testa). Trošak 0,18 % po krugu (kao spec5 kripto).
 Trening 2023–2024, test 2025-01 → 2026-11. Varijanta EMA 20 prijavljuje se uz osnovnu (2 testa, α = 0,025).
 **Prolaz**: test n ≥ 100, Ø neto R > 0, p < 0,025; PF > 2 ili win > 70 % = sumnja na grešku.
+
+## Krug 45 — ishod (7. 12. 2026.): **reproducirano na kriptu po tradeu; na mojim instrumentima ne prolazi**
+- **45A/B reprodukcija**: njegov kod i moj neovisni motor (`lab/donchian_ref.py`) daju **identičnih 4062/4062
+  tradeova** (100 %), Ø **+0,148 R**, t 5,0 (objavljeno 4053, +0,169 R, t 5,68; razlika je u podacima: moji
+  završavaju 30. 11. 2026., BCH tek od 2019.). Long +0,19 R (2209), short +0,10 R (1853). PF 1,27, win 35 %,
+  Ø RR 2,3, bez 5 najboljih +0,13 R, Monte Carlo 5. percentil ukupno +408 R, 65 % mjeseci pozitivno.
+- **45C portfelj (0,5 %, max 5 otvorenih)**: CAGR **21,2 %** (objavljeno 34,5 %), max DD −31,8 % (−35,1 %), Sharpe
+  0,96 (1,29). CAGR izvan ±25 % → **portfelj nije reproduciran**. Njegova skripta za portfelj nije u repou; moj je
+  izračun na zatvorenim tradeovima. Godine portfelja: 2021 −8 %, 2023 +1 %, 2026 −7 %.
+- **45D nakon objave repoa** (od 18. 9. 2026.): 112 tradeova, Ø +0,05 R (premalo za odluku).
+- **45E moji instrumenti (2022–2025)**:
+
+| Instrument | Bez promjene H4 (n, Ø R) | WF-OOS 2024–25 (n, Ø R, p) | Ishod |
+|---|---|---|---|
+| EURUSD | 148, −0,12 | 25, −0,27, 0,94 | ne prolazi |
+| GBPUSD | 147, −0,12 | 18, −0,00, 0,51 | ne prolazi |
+| XAUUSD | 159, +0,01 | 63, +0,50, 0,004, PF 2,84 | **PF > 2 → ne prolazi** (samo long u rekordnom rastu zlata 2024–25; nije pronađena greška) |
+| NAS100 | 151, −0,03 | 119, +0,02, 0,43 | ne prolazi |
+| US500 | 155, −0,13 | 287, −0,04, 0,76 | ne prolazi |
+| USDJPY, US30 | nema podataka | | |
+
+- **Zaključak**: rub je stvaran na kripto H4 (široki stopovi, troškovi ~0,02 R), ali se **ne prenosi** na FX i
+  indekse; zlato je jedini zanimljiv slučaj, i to samo long u jednom režimu. Signali: papirnato praćenje
+  referentnih pravila na 10 kripto tržišta (ekran /donchian, push kategorija DONCHIAN), NEPOTVRĐENO.

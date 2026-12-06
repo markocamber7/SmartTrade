@@ -33,3 +33,5 @@ backend/lab/output/ai_tools/*.pkl
 # round 40 news bot: price caches; tone.json is committed once the GDELT download finishes
 backend/lab/output/news_bot/*.pkl
 backend/lab/output/news_bot/tone.json
+backend/lab/output/donchian_ref/*.pkl
+backend/lab/output/vwap_ema/*.pkl

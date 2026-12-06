@@ -310,3 +310,14 @@ test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) =
   await expect(page.getByTestId("iv")).toContainText("±2.36 %");
   await expect(page.getByTestId("iv")).toContainText("2027-01-29");
 });
+
+test("Donchian: reprodukcija, tvoji instrumenti i papirnati signali", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/donchian");
+  await expect(page.getByTestId("donchian-live")).toContainText("LONG otvoreno");
+  await expect(page.getByTestId("donchian-live")).toContainText("nema podataka");
+  await expect(page.getByTestId("donchian-repro")).toContainText("4053");
+  await expect(page.getByTestId("donchian-mine")).toContainText("ne prolazi");
+  await expect(page.getByTestId("donchian-mine")).toContainText("US30");
+  await expect(page.getByTestId("donchian-vwap")).toContainText("EMA9");
+});

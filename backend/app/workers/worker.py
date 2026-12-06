@@ -72,6 +72,7 @@ register("hunt_track", "app.services.hunt.track_only")
 register("council", "app.services.council.run")
 register("news_bot", "app.services.news_bot.run")
 register("qt_bot", "app.services.qt_bot.run")
+register("donchian_ref", "app.services.donchian_ref.run_and_notify")
 register("news_desk", "app.services.news_desk.run")
 register("price_alerts", "app.services.tools.run_alerts")
 register("congress", "app.services.congress.refresh")
@@ -136,6 +137,10 @@ async def hunt_track(ctx: dict) -> Any:
 
 async def qt_bot(ctx: dict) -> Any:
     return await _job(JOBS["qt_bot"])
+
+
+async def donchian_ref(ctx: dict) -> Any:
+    return await _job(JOBS["donchian_ref"])
 
 
 async def news_bot(ctx: dict) -> Any:
@@ -233,6 +238,7 @@ class WorkerSettings:
         council,
         news_bot,
         qt_bot,
+        donchian_ref,
         news_desk,
         price_alerts,
         congress,
@@ -276,6 +282,8 @@ class WorkerSettings:
         cron(news_bot, hour={0}, minute={29}),
         # Quarterly Theory bot: state, signals and a summary push at each daily quarter (never orders)
         cron(qt_bot, minute={1, 16, 31, 46}),
+        # round 45: reproduced Donchian trend rules on 10 crypto markets, paper signals after each H4 close
+        cron(donchian_ref, hour={0, 4, 8, 12, 16, 20}, minute={4}, run_at_startup=True),
         # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),

@@ -14,6 +14,15 @@ from app.services import hunt as HU
 router = APIRouter(prefix="/api/hunt")
 news_router = APIRouter(prefix="/api/news-bot")
 qt_router = APIRouter(prefix="/api/qt")
+donchian_router = APIRouter(prefix="/api/donchian")
+
+
+@donchian_router.get("")
+def donchian_view(_: User = Depends(current_user)) -> dict:
+    """Round 45: reproduced Donchian trend rules: reproduction, my instruments, paper signals (NEPOTVRĐENO)."""
+    from app.services import donchian_ref
+
+    return donchian_ref.view()
 
 
 @qt_router.get("")

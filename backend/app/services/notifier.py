@@ -69,6 +69,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "status": "NIJE PROŠLO TEST",
         "default": "off",
     },
+    "DONCHIAN": {
+        "name": "Donchian trend H4 (krug 45, repo Tttiiimmm-code)",
+        "desc": "Donchian 20 proboj, SMA 100 filtar, SL 2×ATR, trailing 3×ATR, bez TP-a, 10 kripto tržišta. "
+        "Backtest reproduciran (4062 tradea, +0,15 R nakon troškova); papirnato od uključivanja.",
+        "status": "reproducirano · papirnato u tijeku",
+    },
     "HUNT": {
         "name": "Lov na strategije (krug 38)",
         "desc": "Ideje koje su prošle trening, validaciju i jedan pogled na test (uz Bonferroni). Papirnato praćenje "

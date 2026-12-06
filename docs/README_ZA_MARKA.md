@@ -590,3 +590,11 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
 - Prije jedinog pogleda na test ideja sad mora proći još dva sita: **stabilnost** (ostaje u plusu kad joj se
   parametri pomaknu ±20 %) i **bolje od sreće** (bolja od istih signala nasumično razbacanih, 200 puta).
 - Njihovih „6 od 2101 pobjednika“ bez korekcije je upravo ono što sreća daje: uz p < 0,05 očekuje se ~105 lažnih.
+
+## Dvadeset šesta runda — Donchian trend iz javnog GitHub repoa (krug 45), ekran „Donchian trend (krug 45)“
+- **Reprodukcija**: njegov kod i moj neovisni kod daju istih 4062 tradea na 10 kripto tržišta (2017–2026), u
+  prosjeku **+0,15 R po tradeu nakon troškova** (on je objavio +0,17 R). Portfelj: CAGR 21 % (on 34,5 %), DD −32 %.
+- **Tvoji instrumenti**: EURUSD, GBPUSD, NAS100 i US500 **ne prolaze**; zlato je dobro samo long u 2024–25 (PF 2,8,
+  pravilo kaže da je to sumnjivo pa ne prolazi). USDJPY i US30 nemaju podataka.
+- **Signali**: 10 kripto tržišta, papirnato: ulaz, SL, ATR, trenutni trailing stop, veličina uz 0,5 % rizika,
+  statistika po tržištu. Short traži futures račun. Push kategorija „Donchian trend H4“.
