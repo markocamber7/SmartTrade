@@ -1052,3 +1052,29 @@ troškova → prati papirnato*. Napravljeno tako da se ne može prevariti samo s
 - **Prolaznik** ide u papirnato praćenje od dana prolaza (push „NEPOTVRĐENO · Lov“), bez naloga. Izvoz u freqtrade
   strategiju je moguć, ali isključivo za **dry-run** (papir); pravo trgovanje traži posebno izričito odobrenje (faza 4).
 - Ritam: jedna runda od 6 ideja dnevno (radnik) + gumb „Pokreni rundu“. Pravila se ne mijenjaju; promjena = krug 39.
+
+## Krug 39 — Vijeće 7 agenata (Atlas, Lumen, Hydra, Sentinel, Hephaestus, Mnemosyne, Hermes)
+
+Zapisano 2026-12-06, prije ikakvog podatka. Izvor ideje: TikTok objava "7 AI agents, Claude is the CEO" (tvrdnja
+"svaki dan zelen na Topstep 50K mjesec dana" nije dokaz: 20-ak dana, nepoznat broj računa, bez troškova).
+
+**Što radi.** Za svaki novi signal s ulazom i stopom (`TradeSignal`, nije DEMO) vijeće daje jednu odluku UZMI ili
+PRESKOČI. Uloge:
+- Atlas (makro): makro stup dubinske analize za, protiv ili neutralno prema smjeru signala. Nema veta.
+- Lumen (vijesti): veto ako je važna vijest za valute elementa unutar ±15 min.
+- Hydra (ocjena prema pravilima): bodovi RR ≥ 1,5, Agentski stol (neto Bik−Medvjed) u smjeru signala, strategija
+  prošla backtest. A = 3, B = 2, C ≤ 1. C je veto.
+- Sentinel (rizik): prop pravila korisnika (rizik po trgovini, dnevni i ukupni gubitak, broj trgovina, gubici
+  zaredom). Uvijek uključen za vijeće. Veto je po korisniku i ne ulazi u mjerenje.
+- Hephaestus (nalog): ulaz, stop, cilj, RR i veličina. Samo plan, nalog se ne šalje.
+- Mnemosyne (dnevnik): sprema svaku odluku i razlog. Korisnik odobrava ili preskače u dnevniku.
+- Hermes (Claude): konačna odluka kad nema veta. Bez ključa (ili bez `COUNCIL_LLM=1`) koristi fiksno pravilo:
+  UZMI ako je Hydra A, ili B kad Atlas nije protiv. Hermes ne može poništiti veto.
+
+**Mjerenje (jedno, unaprijed).** Zatvoreni signali (`result_r` poznat) s odlukom vijeća prije Sentinela.
+- Prolaz: n(UZMI) ≥ 50 i n(PRESKOČI) ≥ 20.
+- Prosjek R(UZMI) > 0.
+- Welchov test, jednostrano, za R(UZMI) > R(PRESKOČI) daje p < 0,05.
+- Dok prolaz nije postignut, vijeće je NEPOTVRĐENO.
+- Promjena pravila znači novi krug; brojanje kreće od nule.
+- Push i dalje šalje svaki signal kao i prije. Vijeće samo dodaje svoju preporuku.
