@@ -12,6 +12,15 @@ from app.models import User
 from app.services import hunt as HU
 
 router = APIRouter(prefix="/api/hunt")
+news_router = APIRouter(prefix="/api/news-bot")
+
+
+@news_router.get("")
+def news_bot_view(_: User = Depends(current_user)) -> dict:
+    """Round 40: news bot (backtest of the 6 pre-registered rules, live paper signals)."""
+    from app.services import news_bot
+
+    return news_bot.view()
 
 
 @router.get("")

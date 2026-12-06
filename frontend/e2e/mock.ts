@@ -159,6 +159,14 @@ const ROUTES: Record<string, unknown> = {
         { agent: "Hermes", role: "odluka", decision: "UZMI", by: "pravilo", text: "Ocjena B, makro za." },
       ] }],
   },
+  "/api/news-bot": {
+    round: 40, status: "ok", passed: [], updated_at: "2026-12-06T00:29:00Z", missing: [], tone_ok: ["bitcoin"], note: "Signali su papirnati. Informativno, nije financijski savjet.",
+    backtest: { alpha: 0.0083, tone_queries: ["bitcoin"], rules: {
+      A1: { text: "Iznenađenje u objavi (PROXY), drži 1 d", pooled: { n: 516, mean_pct: -0.22, half1_pct: -0.23, half2_pct: -0.22, p: 0.99 }, passes: false, suspicious: false },
+      B5: { text: "Smjer reakcije na dan objave → nastavak, drži 5 d", pooled: { n: 311, mean_pct: 0.08, half1_pct: 0.11, half2_pct: 0.06, p: 0.37 }, passes: false, suspicious: false } } },
+    paper: { A1: { n: 0, mean_pct: null, open: 1 } },
+    recent: [{ id: "A1:BTCUSDT:2026-12-05", rule: "A1", symbol: "BTCUSDT", day: "2026-12-05", dir: -1, entry: 60000, hold: 1, net_pct: null }],
+  },
   "/api/hunt": {
     status: "ok", message: null, rounds: 3, ideas_total: 18, alpha_next: 0.0026, reached: { trening: 15, validacija: 1, test: 2 },
     winners: [], proposer: "nasumični generator", llm_available: false, disclaimer: "Informativno, nije financijski savjet.",

@@ -193,6 +193,8 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   await expect(page.getByTestId("ai-tools")).toContainText("ne prolazi analitički");
   await expect(page.getByTestId("hunt-ideas")).toContainText("pao na testu");
   await expect(page.getByTestId("hunt-nowin")).toBeVisible();
+  await expect(page.getByTestId("news-bot-rules")).toContainText("nije prošlo");
+  await expect(page.getByTestId("news-bot")).toContainText("BTCUSDT");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 

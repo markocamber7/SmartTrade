@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PageHead, Panel } from "../components/Shell";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { StrategyHunt } from "../components/StrategyHunt";
+import { NewsBot } from "../components/NewsBot";
 import { api } from "../lib/api";
 
 interface Arg { name: string; w: number; text: string; horizon: string }
@@ -144,6 +145,7 @@ export function AgentsScreen() {
       <DebateView key={symbol} symbol={symbol} />
       <Tracking />
       <StrategyHunt />
+      <NewsBot />
       <ToolsFromImages />
     </div>
   );

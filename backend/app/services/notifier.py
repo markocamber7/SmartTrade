@@ -39,6 +39,17 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "Hephaestus (plan), Mnemosyne (dnevnik), Hermes (konačna odluka). Jedan push: UZMI ili PRESKOČI. Bez naloga.",
         "status": "NEPOTVRĐENO",
     },
+    "NEWS": {
+        "name": "Bot za vijesti (krug 40)",
+        "desc": "Dnevni papirnati signali nakon US objava i iz tona vijesti, samo za pravila koja su prošla backtest.",
+        "status": "NEPOTVRĐENO",
+    },
+    "NEWS_ALL": {
+        "name": "Bot za vijesti: sva pravila (i ona koja NISU prošla test)",
+        "desc": "Isti bot, ali i signali pravila koja su pala na backtestu. Samo za praćenje; po zadanom isključeno.",
+        "status": "NIJE PROŠLO TEST",
+        "default": "off",
+    },
     "HUNT": {
         "name": "Lov na strategije (krug 38)",
         "desc": "Ideje koje su prošle trening, validaciju i jedan pogled na test (uz Bonferroni). Papirnato praćenje "
@@ -56,7 +67,8 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
 def source_enabled(user: User, category: str) -> bool:
     if category not in SIGNAL_SOURCES:
         return True
-    return bool((user.signal_sources or {}).get(category, True))
+    default = SIGNAL_SOURCES[category].get("default", "on") == "on"
+    return bool((user.signal_sources or {}).get(category, default))
 
 
 class SubscriptionGone(Exception):

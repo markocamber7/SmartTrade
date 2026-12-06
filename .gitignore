@@ -30,3 +30,7 @@ backend/lab/output/backups/
 backend/lab/output/ai_tools/*.pkl
 # Kronos run in progress (round 37A): added with git add -f when it finishes
 backend/lab/output/ai_tools/forecasts_kronos.json
+
+# round 40 news bot: price caches; tone.json is committed once the GDELT download finishes
+backend/lab/output/news_bot/*.pkl
+backend/lab/output/news_bot/tone.json
