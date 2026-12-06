@@ -551,3 +551,28 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
 - **"Ja samo kliknem approve":** gumb "zabilježi → ušao/preskočio" na svakoj odluci. To je zapis u dnevniku. **Nalog se ne šalje**; trgovinu otvaraš sam kod brokera.
 - Ako želiš točno kao na slici (0,75 % rizika, 2 gubitka = kraj, 2 trgovine dnevno), upiši to u **Prop-firm zaštita → Pravila**. Sentinel čita ta pravila.
 - **Tvrdnja sa slike** ("svaki dan zelen mjesec dana na Topstep 50K") nije dokaz: ~20 dana, nepoznato koliko je računa bilo, i sam piše "not a promise". Zato vijeće mjerimo unaprijed zapisanim kriterijem: UZMI mora biti bolji od PRESKOČI (≥ 50 i ≥ 20 zatvorenih signala, Welch p < 0,05). Do tada je **NEPOTVRĐENO**. Informativno, nije financijski savjet.
+
+## Dvadeset treća runda — bot za vijesti, Lov ICT/SMC/QT i Quarterly Theory bot
+
+- **Bot za vijesti (krug 40)** na Agentskom stolu → "Bot za vijesti". Tri spora pravila, ulaz na dnevnom
+  zatvaranju, drže se 1 ili 5 dana:
+  - A: iznenađenje u US objavi (PROXY);
+  - B: nastavak smjera reakcije na dan objave;
+  - C: ton vijesti (GDELT).
+  - A i B **nisu prošli** (n 290–591, Ø od −0,22 % do +0,08 %). C se računa kad stignu povijesni podaci o tonu.
+  - Push: "NEPOTVRĐENO · Vijesti" šalje se samo za pravila koja prođu. "NIJE PROŠLO TEST" možeš uključiti u
+    Signali → Tehnika.
+- **Lov ICT/SMC/QT (krug 41):** isti Lov, ali na satnim svijećama.
+  - Kombinira FVG, sweep, azijski sweep, BOS, killzone, QT kvartale, true open, discount i sezonalnost po satu i danu.
+  - Tržišta: BTC, ETH, SOL, EURUSD, GBPUSD, zlato.
+  - Pobjednik mora imati **≥ 200 trejdova na testu**.
+  - Radnik testira 6 novih ideja dnevno.
+- **Quarterly Theory bot:** izbornik **Analiza → Quarterly Theory bot** (`/qt`).
+  - Za svako tržište i svaki ciklus (godina, mjesec, tjedan, dan, sesija) pokazuje kvartal (A, M, D, X), true open,
+    što se dogodilo i što QT očekuje.
+  - Push na početku svakog dnevnog kvartala, i kad London uzme stranu azijskog raspona pa se cijena vrati preko true
+    opena.
+  - **NEPOTVRĐENO:** QT je u krugu 20/21 pao na 144 varijante.
+- **Server:** radnikova mapa (registri, papirnato praćenje) sada je na trajnom volumenu `cache`, pa se više ne briše
+  kod `docker compose up -d --build`.
+- Informativno, nije financijski savjet.

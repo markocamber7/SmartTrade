@@ -13,6 +13,15 @@ from app.services import hunt as HU
 
 router = APIRouter(prefix="/api/hunt")
 news_router = APIRouter(prefix="/api/news-bot")
+qt_router = APIRouter(prefix="/api/qt")
+
+
+@qt_router.get("")
+def qt_view(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Quarterly Theory bot: state per cycle, what happened, what QT expects, signals (NEPOTVRĐENO)."""
+    from app.services import qt_bot
+
+    return qt_bot.view(db)
 
 
 @news_router.get("")
@@ -23,24 +32,33 @@ def news_bot_view(_: User = Depends(current_user)) -> dict:
     return news_bot.view()
 
 
+FAMILIES = ("base", "ict")
+
+
+def _fam(family: str) -> str:
+    if family not in FAMILIES:
+        raise HTTPException(404, "Nepoznata obitelj")
+    return family
+
+
 @router.get("")
-def hunt_view(_: User = Depends(current_user)) -> dict:
-    return HU.view()
+def hunt_view(family: str = "base", _: User = Depends(current_user)) -> dict:
+    return HU.view(_fam(family))
 
 
 @router.post("/run")
-def hunt_run(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+def hunt_run(family: str = "base", user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     if not user.is_admin:
         raise HTTPException(403, "Rundu pokreće samo admin (svaka ideja troši dio statističkog budžeta).")
     try:
-        return HU.run_round(db)
+        return HU.run_round(db, family=_fam(family))
     except OSError as exc:
         raise HTTPException(503, f"nema podataka: Binance nedostupan ({exc.__class__.__name__})") from None
 
 
 @router.get("/export/{iid}", response_class=PlainTextResponse)
-def hunt_export(iid: int, _: User = Depends(current_user)) -> str:
-    code = HU.export(iid)
+def hunt_export(iid: int, family: str = "base", _: User = Depends(current_user)) -> str:
+    code = HU.export(iid, _fam(family))
     if code is None:
         raise HTTPException(404, "Nema te ideje")
     return code

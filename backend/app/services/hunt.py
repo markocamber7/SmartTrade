@@ -10,6 +10,7 @@ import json
 import os
 import random
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -25,6 +26,8 @@ CATEGORY = "HUNT"
 URL = "/moj-lab"
 PER_ROUND = 6
 TIMEFRAMES = ("H4", "D")
+FX = ["EURUSD", "GBPUSD", "XAUUSD"]
+FAMILY_NAME = {"base": "Lov", "ict": "Lov ICT"}
 DISCLAIMER = "Informativno, nije financijski savjet."
 
 
@@ -32,30 +35,64 @@ def _dir():  # noqa: ANN202
     return out_dir() / "strategy_hunt"
 
 
-def _file():  # noqa: ANN202
-    return _dir() / "registry.json"
+def _file(family: str = "base"):  # noqa: ANN202
+    return _dir() / ("registry.json" if family == "base" else f"registry_{family}.json")
 
 
-def load_registry() -> dict[str, Any]:
-    f = _file()
+SEED = Path(__file__).resolve().parents[2] / "lab" / "output" / "strategy_hunt"
+
+
+def load_registry(family: str = "base") -> dict[str, Any]:
+    """The worker's registry; on a fresh server the committed seed (ideas already tested here) is the start."""
+    f = _file(family)
     if f.exists():
         return json.loads(f.read_text())
+    seed = SEED / f.name
+    if family != "base" and seed.exists():
+        return json.loads(seed.read_text())
     return {"rounds": [], "ideas": [], "paper": {}}
 
 
-def save_registry(reg: dict[str, Any]) -> None:
-    f = _file()
+def save_registry(reg: dict[str, Any], family: str = "base") -> None:
+    f = _file(family)
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(reg, indent=1, default=str))
     tmp.replace(f)
 
 
-def data(refresh: bool = True) -> dict[str, dict[str, pd.DataFrame]]:
+def data(refresh: bool = True, family: str = "base") -> dict[str, dict[str, pd.DataFrame]]:
     from lab import hunt as H
 
     cache = _dir() / "cache"
-    return {tf: {s: H.load(s, tf, cache, refresh) for s in H.SYMBOLS} for tf in TIMEFRAMES}
+    if family == "base":
+        return {tf: {s: H.load(s, tf, cache, refresh) for s in H.SYMBOLS} for tf in TIMEFRAMES}
+    out = {s: H.load(s, "H1", cache, refresh) for s in H.SYMBOLS}
+    for s in FX:
+        df = fx_h1(s, cache)
+        if df is not None:
+            out[s] = df
+    return {"H1": out}
+
+
+def fx_h1(sym: str, cache: Any) -> pd.DataFrame | None:
+    """HistData M1 → H1 (2022–2025), cached; None when the files are not on this machine ("nema podataka")."""
+    f = cache / f"{sym}_H1.pkl"
+    if f.exists():
+        return pd.read_pickle(f)
+    try:
+        from engine.data import available_years, load_m1, resample
+
+        years = available_years(sym)
+        if not years:
+            return None
+        df = resample(load_m1(sym, years), "H1")[["open", "high", "low", "close"]].dropna()
+    except (FileNotFoundError, KeyError, ValueError):
+        return None
+    df.index = pd.DatetimeIndex(df.index).tz_localize("UTC") if df.index.tz is None else df.index
+    cache.mkdir(parents=True, exist_ok=True)
+    df.to_pickle(f)
+    return df
 
 
 # ------------------------------------------------------------------ proposers
@@ -168,12 +205,14 @@ def propose_llm(feedback: list[dict[str, Any]], k: int, client: Any = None) -> l
         return []
 
 
-def propose(reg: dict[str, Any], k: int, seed: int, client: Any = None) -> tuple[list[dict[str, Any]], str]:
+def propose(
+    reg: dict[str, Any], k: int, seed: int, client: Any = None, family: str = "base"
+) -> tuple[list[dict[str, Any]], str]:
     from lab import hunt as H
 
     ideas: list[dict[str, Any]] = []
     source = "nasumični generator"
-    if llm_enabled() or client is not None:
+    if family == "base" and (llm_enabled() or client is not None):
         raw = propose_llm(H.train_feedback(reg["ideas"]), k, client)
         for r in raw:
             try:
@@ -186,7 +225,7 @@ def propose(reg: dict[str, Any], k: int, seed: int, client: Any = None) -> tuple
             source = "Claude"
     rng = random.Random(seed)
     while len(ideas) < k:
-        ideas.append(H.random_idea(rng))
+        ideas.append(H.random_idea(rng, family))
     return ideas[:k], source
 
 
@@ -197,18 +236,22 @@ def run_round(
     dataset: dict[str, dict[str, pd.DataFrame]] | None = None,
     client: Any = None,
     now: datetime | None = None,
+    family: str = "base",
+    save: bool = True,
+    reg: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     from lab import hunt as H
 
     now = now or datetime.now(UTC)
-    reg = load_registry()
-    dataset = dataset or data()
+    reg = reg if reg is not None else load_registry(family)
+    dataset = dataset or data(family=family)
+    mins = H.FAMILIES[family]["min"]
     rnd = len(reg["rounds"]) + 1
-    ideas, source = propose(reg, k, seed=rnd * 7919, client=client)
+    ideas, source = propose(reg, k, seed=rnd * 7919 + (0 if family == "base" else 104729), client=client, family=family)
     ids = []
     for idea in ideas:
         iid = len(reg["ideas"]) + 1
-        res = H.evaluate(idea, dataset[idea["timeframe"]], budget=iid)
+        res = H.evaluate(idea, dataset[idea["timeframe"]], budget=iid, mins=mins)
         reg["ideas"].append(
             {
                 "id": iid,
@@ -224,8 +267,9 @@ def run_round(
             reg["paper"][str(iid)] = {"since": int(now.timestamp()), "trades": [], "pending": None}
         ids.append(iid)
     reg["rounds"].append({"round": rnd, "at": now.isoformat(), "proposer": source, "ideas": ids})
-    track(reg, dataset, db)
-    save_registry(reg)
+    if save:
+        track(reg, dataset, db, family)
+        save_registry(reg, family)
     passed = [i for i in ids if reg["ideas"][i - 1]["result"]["verdict"] == "prošao"]
     return {"round": rnd, "ideas": len(ids), "passed": passed, "proposer": source, "budget": len(reg["ideas"])}
 
@@ -235,7 +279,9 @@ def _px(v: float) -> str:
     return f"{v:,.2f}" if abs(v) >= 100 else f"{v:.4f}"
 
 
-def track(reg: dict[str, Any], dataset: dict[str, dict[str, pd.DataFrame]], db: Session | None) -> int:
+def track(
+    reg: dict[str, Any], dataset: dict[str, dict[str, pd.DataFrame]], db: Session | None, family: str = "base"
+) -> int:
     """Re-run each winner on fresh data; trades signalled after its pass date are its paper record."""
     from lab import hunt as H
 
@@ -246,19 +292,20 @@ def track(reg: dict[str, Any], dataset: dict[str, dict[str, pd.DataFrame]], db: 
         trades: list[dict[str, Any]] = []
         pending: list[dict[str, int | str]] = []
         for sym, df in dataset[idea["timeframe"]].items():
-            for t in H.backtest(df, idea):
+            for t in H.backtest(df, idea, sym):
                 if t["signal_time"] >= p["since"]:
                     trades.append({**t, "symbol": sym})
             sig = H.signals(df, idea)
-            if len(sig) and sig[-1] != 0:
+            stale = len(df) and (pd.Timestamp.now(tz="UTC") - df.index[-1]) > pd.Timedelta(days=2)
+            if len(sig) and sig[-1] != 0 and not stale:
                 pending.append({"symbol": sym, "dir": int(sig[-1]), "signal_time": int(df.index[-1].timestamp())})
         p["trades"], p["pending"] = trades, pending
         for q in pending:
             side = "LONG" if int(q["dir"]) > 0 else "SHORT"
             msgs.append(
                 (
-                    f"hunt:{iid}:{q['symbol']}:{q['signal_time']}",
-                    f"NEPOTVRĐENO · Lov #{iid}: {q['symbol']} {side}",
+                    f"hunt:{family}:{iid}:{q['symbol']}:{q['signal_time']}",
+                    f"NEPOTVRĐENO · {FAMILY_NAME[family]} #{iid}: {q['symbol']} {side}",
                     f"{row['text'][:120]}. Ulaz na otvaranju sljedeće svijeće, stop {idea['stop_atr']}×ATR. "
                     "Papirnato, bez naloga. " + DISCLAIMER,
                 )
@@ -268,8 +315,8 @@ def track(reg: dict[str, Any], dataset: dict[str, dict[str, pd.DataFrame]], db: 
                 continue
             msgs.append(
                 (
-                    f"hunt:close:{iid}:{t['symbol']}:{t['signal_time']}",
-                    f"Lov #{iid} {t['symbol']} zatvoren: {t['net_r']:+.2f} R",
+                    f"hunt:close:{family}:{iid}:{t['symbol']}:{t['signal_time']}",
+                    f"{FAMILY_NAME[family]} #{iid} {t['symbol']} zatvoren: {t['net_r']:+.2f} R",
                     f"{_px(t['entry'])} → {_px(t['exit'])} ({t['why']}), neto nakon troškova. Papirnato.",
                 )
             )
@@ -282,24 +329,28 @@ def track(reg: dict[str, Any], dataset: dict[str, dict[str, pd.DataFrame]], db: 
 
 
 def track_only(db: Session) -> dict[str, Any]:
-    reg = load_registry()
-    if not reg["paper"]:
-        return {"winners": 0}
-    sent = track(reg, data(), db)
-    save_registry(reg)
-    return {"winners": len(reg["paper"]), "sent": sent}
+    out = {}
+    for fam in ("base", "ict"):
+        reg = load_registry(fam)
+        if not reg["paper"]:
+            out[fam] = {"winners": 0}
+            continue
+        sent = track(reg, data(family=fam), db, fam)
+        save_registry(reg, fam)
+        out[fam] = {"winners": len(reg["paper"]), "sent": sent}
+    return out
 
 
 def job(db: Session) -> dict[str, Any]:
-    """Daily worker job: one round of ideas (+ paper tracking of all winners)."""
-    return run_round(db)
+    """Daily worker job: one round of ideas per family (+ paper tracking of all winners)."""
+    return {"base": run_round(db), "ict": run_round(db, family="ict")}
 
 
 # ------------------------------------------------------------------ views
-def view() -> dict[str, Any]:
+def view(family: str = "base") -> dict[str, Any]:
     from lab import hunt as H
 
-    reg = load_registry()
+    reg = load_registry(family)
     ideas = reg["ideas"]
     stages = {"trening": 0, "validacija": 0, "test": 0}
     for r in ideas:
@@ -344,17 +395,20 @@ def view() -> dict[str, Any]:
         "reached": stages,
         "winners": winners,
         "recent": recent,
-        "proposer": "Claude" if llm_enabled() else "nasumični generator",
+        "proposer": "Claude" if llm_enabled() and family == "base" else "nasumični generator",
+        "family": family,
+        "min_trades": dict(zip(("train", "valid", "test"), H.FAMILIES[family]["min"], strict=True)),
+        "markets": H.SYMBOLS + (FX if family == "ict" else []),
         "llm_available": llm_enabled(),
         "periods": {"train": "2021–2023", "valid": "2024", "test": "2025-01-01 – 2026-11-30"},
         "disclaimer": DISCLAIMER,
     }
 
 
-def export(iid: int) -> str | None:
+def export(iid: int, family: str = "base") -> str | None:
     from lab import hunt as H
 
-    reg = load_registry()
+    reg = load_registry(family)
     if not 1 <= iid <= len(reg["ideas"]):
         return None
     return H.freqtrade_strategy(reg["ideas"][iid - 1]["idea"], class_name=f"SmartTradeHunt{iid}")

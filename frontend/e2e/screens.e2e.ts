@@ -167,6 +167,15 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+test("Quarterly Theory bot: ciklusi, očekivanje, signal", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/qt");
+  await expect(page.getByTestId("qt-markets")).toContainText("PREMA GORE");
+  await expect(page.getByTestId("qt-markets")).toContainText("nema podataka");
+  await expect(page.getByTestId("qt-signals")).toContainText("EURUSD");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
 test("Vijeće 7 agenata: odluka, veto Sentinela, mjerenje", async ({ page }) => {
   await mockApi(page);
   await page.goto("/vijece");

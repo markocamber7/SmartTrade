@@ -36,7 +36,27 @@ CONDITIONS: dict[str, dict[str, tuple[float, float]]] = {
     "pullback": {"n": (10, 100)},  # close < EMA(n)
     "taker_delta": {"n": (12, 200), "z": (0.5, 3.0)},  # taker buy-sell delta z-score > z
 }
-INT_PARAMS = {"n", "fast", "slow", "pctile"}
+BASE_KINDS = list(CONDITIONS)
+# round 41: ICT / SMC / Quarterly Theory / seasonality conditions (H1)
+ICT_CONDITIONS: dict[str, dict[str, tuple[float, float]]] = {
+    "fvg_retest": {"k": (3, 24)},  # price back inside a bullish FVG formed in the last k bars
+    "sweep": {"n": (6, 72)},  # low below the lowest low of the previous n bars, close back above it
+    "asia_sweep": {},  # 07-16 UTC: Asian range (00-06 UTC) low taken, close back above it
+    "bos": {"n": (2, 10)},  # fresh close above the last confirmed fractal swing high (n bars each side)
+    "killzone": {"z": (0, 1)},  # 0 = London 07-10 UTC, 1 = New York 13-16 UTC
+    "qt_quarter": {"q": (1, 4)},  # Quarterly Theory daily quarter (6 h from 22:00 UTC)
+    "true_open": {},  # close below the daily true open (open of the 04:00 UTC bar)
+    "discount": {"p": (10, 50)},  # close in the lower p % of the previous day's range
+    "hour": {"h": (0, 23)},  # bar hour (UTC)
+    "weekday": {"d": (0, 6)},  # 0 = Monday
+}
+CONDITIONS.update(ICT_CONDITIONS)
+ICT_KINDS = list(ICT_CONDITIONS)
+INT_PARAMS = {"n", "fast", "slow", "pctile", "k", "z", "q", "p", "h", "d"}
+FAMILIES: dict[str, dict[str, Any]] = {
+    "base": {"tfs": ("H4", "D"), "kinds": BASE_KINDS, "min": (30, 15, 30), "max_bars": 60},
+    "ict": {"tfs": ("H1",), "kinds": BASE_KINDS + ICT_KINDS, "min": (200, 100, 200), "max_bars": 48},
+}
 DESCR = {
     "breakout": "zatvaranje iznad najvišeg high-a zadnjih {n} svijeća",
     "ema_trend": "EMA{fast} iznad EMA{slow}",
@@ -46,12 +66,23 @@ DESCR = {
     "squeeze": "volatilnost (ATR %) ispod {pctile}. percentila zadnjih {n} svijeća",
     "pullback": "zatvaranje ispod EMA{n}",
     "taker_delta": "taker delta z-score (n {n}) iznad {z}",
+    "fvg_retest": "povratak u bikovski FVG iz zadnjih {k} svijeća",
+    "sweep": "sweep najnižeg low-a zadnjih {n} svijeća i zatvaranje natrag",
+    "asia_sweep": "sweep azijskog low-a (00-06 UTC) i zatvaranje natrag, 07-16 UTC",
+    "bos": "BOS: zatvaranje iznad zadnjeg potvrđenog swing high-a (fraktal {n})",
+    "killzone": "killzona {zname}",
+    "qt_quarter": "QT dnevni kvartal Q{q}",
+    "true_open": "zatvaranje ispod true opena (04:00 UTC)",
+    "discount": "zatvaranje u donjih {p} % raspona prethodnog dana",
+    "hour": "sat {h}:00 UTC",
+    "weekday": "dan {dname}",
 }
+DAYS = ["ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota", "nedjelja"]
 
 
 UA = {"User-Agent": "SmartTrade/1.0"}
 START = pd.Timestamp("2021-01-01", tz="UTC")
-INTERVAL = {"H4": ("4h", 4 * 3_600_000), "D": ("1d", 86_400_000)}
+INTERVAL = {"H1": ("1h", 3_600_000), "H4": ("4h", 4 * 3_600_000), "D": ("1d", 86_400_000)}
 
 
 # ------------------------------------------------------------------ data (Binance public klines, no key)
@@ -105,7 +136,7 @@ def load(sym: str, tf: str, cache: Path, refresh: bool = True) -> pd.DataFrame:
 def validate(idea: dict[str, Any]) -> dict[str, Any]:
     """Clamp and normalise an idea; raises ValueError if it is not in the grammar."""
     tf = idea.get("timeframe", "H4")
-    if tf not in ("H4", "D"):
+    if tf not in ("H1", "H4", "D"):
         raise ValueError(f"timeframe {tf!r}")
     side = idea.get("direction", "long")
     if side not in ("long", "short", "both"):
@@ -129,7 +160,7 @@ def validate(idea: dict[str, Any]) -> dict[str, Any]:
     stop = min(4.0, max(1.0, float(idea.get("stop_atr", 2.0))))
     target = float(idea.get("target_r", 0) or 0)
     target = 0.0 if target <= 0 else min(5.0, max(1.0, target))
-    bars = int(min(60, max(3, int(idea.get("max_bars", 20)))))
+    bars = int(min(60 if tf != "H1" else 48, max(3, int(idea.get("max_bars", 20)))))
     name = str(idea.get("name") or "")[:80] or describe({"entry": clean, "direction": side})
     return {
         "name": name,
@@ -143,14 +174,22 @@ def validate(idea: dict[str, Any]) -> dict[str, Any]:
 
 
 def describe(idea: dict[str, Any]) -> str:
-    parts = [DESCR[c["kind"]].format(**c) for c in idea["entry"]]
+    extra = {"zname": "London 07-10 UTC", "dname": ""}
+    parts = []
+    for c in idea["entry"]:
+        extra["zname"] = "New York 13-16 UTC" if c.get("z") == 1 else "London 07-10 UTC"
+        extra["dname"] = DAYS[int(c.get("d", 0))]
+        parts.append(DESCR[c["kind"]].format(**c, **extra))
     sides = {"long": "LONG", "short": "SHORT (zrcalno od)", "both": "LONG i SHORT (zrcalno)"}
     side = sides[idea.get("direction", "long")]
     return f"{side}: " + " i ".join(parts)
 
 
-def random_idea(rng: random.Random) -> dict[str, Any]:
-    kinds = rng.sample(list(CONDITIONS), rng.randint(1, 3))
+def random_idea(rng: random.Random, family: str = "base") -> dict[str, Any]:
+    fam = FAMILIES[family]
+    kinds = rng.sample(fam["kinds"], rng.randint(1, 3))
+    if family == "ict" and not set(kinds) & set(ICT_KINDS):
+        kinds[0] = rng.choice(ICT_KINDS)
     entry = []
     for k in kinds:
         c: dict[str, Any] = {"kind": k}
@@ -159,12 +198,12 @@ def random_idea(rng: random.Random) -> dict[str, Any]:
         entry.append(c)
     return validate(
         {
-            "timeframe": rng.choice(["H4", "H4", "D"]),
+            "timeframe": rng.choice(["H4", "H4", "D"]) if family == "base" else "H1",
             "direction": rng.choice(["long", "short", "both"]),
             "entry": entry,
             "stop_atr": rng.uniform(1, 4),
             "target_r": rng.choice([0, 1.5, 2, 3]),
-            "max_bars": rng.randint(5, 60),
+            "max_bars": rng.randint(5, fam["max_bars"]),
         }
     )
 
@@ -188,11 +227,37 @@ def rsi(c: np.ndarray, n: int) -> np.ndarray:
     return 100 - 100 / (1 + rs)
 
 
+def _day_ref(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(asia high, asia low, true open, hour): Asia = 00-06 UTC of the same date, known from 06:00; true open = open of
+    the 04:00 UTC bar, known from 04:00. NaN before they are known."""
+    idx = pd.DatetimeIndex(df.index)
+    hour = idx.hour.to_numpy()
+    day = idx.normalize()
+    asia = hour < 6
+    ah = pd.Series(np.where(asia, df["high"], np.nan), index=idx).groupby(day).cummax()
+    al = pd.Series(np.where(asia, df["low"], np.nan), index=idx).groupby(day).cummin()
+    ah = ah.groupby(day).ffill().to_numpy().copy()
+    al = al.groupby(day).ffill().to_numpy().copy()
+    ah[hour < 6], al[hour < 6] = np.nan, np.nan
+    to = pd.Series(np.where(hour == 4, df["open"], np.nan), index=idx).groupby(day).ffill().to_numpy().copy()
+    to[hour < 4] = np.nan
+    return ah, al, to, hour
+
+
+def _prev_day(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    idx = pd.DatetimeIndex(df.index)
+    day = idx.normalize()
+    g = df.groupby(day).agg(hi=("high", "max"), lo=("low", "min")).shift(1)
+    return g["hi"].reindex(day).to_numpy(), g["lo"].reindex(day).to_numpy()
+
+
 def condition(df: pd.DataFrame, c: dict[str, Any], sign: int) -> np.ndarray:
     """Boolean array: condition true at bar t (long if sign = 1, mirrored if sign = -1)."""
     o = df
     cl, h, lo = o["close"].to_numpy(), o["high"].to_numpy(), o["low"].to_numpy()
     k = c["kind"]
+    if k in ICT_CONDITIONS:
+        return ict_condition(df, c, sign, cl, h, lo)
     if k == "breakout":
         if sign > 0:
             ref = pd.Series(h).shift(1).rolling(c["n"]).max().to_numpy()
@@ -231,6 +296,61 @@ def condition(df: pd.DataFrame, c: dict[str, Any], sign: int) -> np.ndarray:
     raise ValueError(k)
 
 
+def ict_condition(
+    df: pd.DataFrame, c: dict[str, Any], sign: int, cl: np.ndarray, h: np.ndarray, lo: np.ndarray
+) -> np.ndarray:
+    k = c["kind"]
+    hs, ls = pd.Series(h), pd.Series(lo)
+    if k == "fvg_retest":
+        if sign > 0:  # bullish FVG at j: low[j] > high[j-2]; zone [high[j-2], low[j]], formed before t
+            gap = ls > hs.shift(2)
+            top = ls.where(gap).ffill(limit=c["k"]).shift(1)
+            bot = hs.shift(2).where(gap).ffill(limit=c["k"]).shift(1)
+            return ((ls <= top) & (pd.Series(cl) > bot)).to_numpy()
+        gap = hs < ls.shift(2)
+        bot = hs.where(gap).ffill(limit=c["k"]).shift(1)
+        top = ls.shift(2).where(gap).ffill(limit=c["k"]).shift(1)
+        return ((hs >= bot) & (pd.Series(cl) < top)).to_numpy()
+    if k == "sweep":
+        if sign > 0:
+            ref = ls.shift(1).rolling(c["n"]).min().to_numpy()
+            return (lo < ref) & (cl > ref)
+        ref = hs.shift(1).rolling(c["n"]).max().to_numpy()
+        return (h > ref) & (cl < ref)
+    if k in ("asia_sweep", "true_open"):
+        ah, al, to, hour = _day_ref(df)
+        if k == "true_open":
+            return cl < to if sign > 0 else cl > to
+        win = (hour >= 7) & (hour <= 16)
+        if sign > 0:
+            return win & (lo < al) & (cl > al)
+        return win & (h > ah) & (cl < ah)
+    if k == "bos":
+        n = c["n"]
+        if sign > 0:
+            piv = hs.rolling(2 * n + 1, center=True).max() == hs  # swing high at j, confirmed at j + n
+            level = hs.where(piv).shift(n).ffill()
+            return ((pd.Series(cl) > level) & (pd.Series(cl).shift(1) <= level)).to_numpy()
+        piv = ls.rolling(2 * n + 1, center=True).min() == ls
+        level = ls.where(piv).shift(n).ffill()
+        return ((pd.Series(cl) < level) & (pd.Series(cl).shift(1) >= level)).to_numpy()
+    hour = pd.DatetimeIndex(df.index).hour.to_numpy()
+    if k == "killzone":
+        return (hour >= 7) & (hour <= 10) if c["z"] == 0 else (hour >= 13) & (hour <= 16)
+    if k == "qt_quarter":
+        return ((hour - 22) % 24) // 6 + 1 == c["q"]
+    if k == "hour":
+        return hour == c["h"]
+    if k == "weekday":
+        return pd.DatetimeIndex(df.index).dayofweek.to_numpy() == c["d"]
+    if k == "discount":
+        ph, pl = _prev_day(df)
+        rng = ph - pl
+        pos = np.divide(cl - pl, rng, out=np.full_like(cl, np.nan), where=rng > 0)
+        return pos < c["p"] / 100 if sign > 0 else pos > 1 - c["p"] / 100
+    raise ValueError(k)
+
+
 def signals(df: pd.DataFrame, idea: dict[str, Any]) -> np.ndarray:
     """+1 / -1 / 0 per bar (signal on that bar's close)."""
     out = np.zeros(len(df), int)
@@ -244,9 +364,18 @@ def signals(df: pd.DataFrame, idea: dict[str, Any]) -> np.ndarray:
 
 
 # ------------------------------------------------------------------ backtest
-def backtest(df: pd.DataFrame, idea: dict[str, Any]) -> list[dict[str, Any]]:
-    """Trades (net R after COST). Entry at the next open; SL first when SL and TP share a bar; gaps fill at the open."""
+def cost_frac(sym: str, price: float) -> float:
+    if sym.endswith("USDT"):
+        return COST
+    from lab.spec5.common import cost_price
+
+    return cost_price(sym, price) / price
+
+
+def backtest(df: pd.DataFrame, idea: dict[str, Any], sym: str = "BTCUSDT") -> list[dict[str, Any]]:
+    """Trades (net R after cost). Entry at the next open; SL first when SL and TP share a bar; gaps fill at the open."""
     o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    cf = cost_frac(sym, float(np.nanmedian(c))) if len(c) else COST
     a = atr(h, lo, c)
     sig = signals(df, idea)
     idx = df.index
@@ -276,7 +405,7 @@ def backtest(df: pd.DataFrame, idea: dict[str, Any]) -> list[dict[str, Any]]:
                 exit_px = max(tp, o[i]) if d > 0 else min(tp, o[i])
                 exit_i, why = i, "TP"
                 break
-        net_r = ((exit_px - entry) * d - COST * entry) / risk
+        net_r = ((exit_px - entry) * d - cf * entry) / risk
         trades.append(
             {
                 "signal_time": int(idx[t].timestamp()),
@@ -319,17 +448,20 @@ def split_r(trades_by_sym: dict[str, list[dict[str, Any]]]) -> dict[str, list[fl
     return out
 
 
-def evaluate(idea: dict[str, Any], data: dict[str, pd.DataFrame], budget: int) -> dict[str, Any]:
-    """Pre-registered sieve. `budget` = number of ideas evaluated in this round so far, this one included."""
-    trades = {s: backtest(df, idea) for s, df in data.items()}
+def evaluate(
+    idea: dict[str, Any], data: dict[str, pd.DataFrame], budget: int, mins: tuple[int, int, int] = (30, 15, 30)
+) -> dict[str, Any]:
+    """Pre-registered sieve. `budget` = number of ideas evaluated in this round so far, this one included.
+    `mins` = minimum trades on train / validation / test (round 38: 30/15/30, round 41: 200/100/200)."""
+    trades = {s: backtest(df, idea, s) for s, df in data.items()}
     parts = split_r(trades)
     tr, va = stats(parts["train"]), stats(parts["valid"])
     res: dict[str, Any] = {"train": tr, "stage": "trening"}
-    if not (tr["n"] >= 30 and (tr["mean_r"] or 0) > 0):
+    if not (tr["n"] >= mins[0] and (tr["mean_r"] or 0) > 0):
         res["verdict"] = "pao na treningu"
         return res
     res["valid"], res["stage"] = va, "validacija"
-    if not (va["n"] >= 15 and (va["mean_r"] or 0) > 0):
+    if not (va["n"] >= mins[1] and (va["mean_r"] or 0) > 0):
         res["verdict"] = "pao na validaciji"
         return res
     te = stats(parts["test"])
@@ -337,7 +469,7 @@ def evaluate(idea: dict[str, Any], data: dict[str, pd.DataFrame], budget: int) -
     alpha = 0.05 / max(1, budget)
     res["alpha"] = alpha
     suspicious = (te["pf"] or 0) > 2 or (te["win"] or 0) > 0.7
-    passed = te["n"] >= 30 and (te["mean_r"] or 0) > 0 and te["p"] is not None and te["p"] < alpha
+    passed = te["n"] >= mins[2] and (te["mean_r"] or 0) > 0 and te["p"] is not None and te["p"] < alpha
     if passed and suspicious:
         res["verdict"] = "sumnja na grešku (PF > 2 ili win > 70 %)"
     elif passed:
@@ -361,8 +493,8 @@ def freqtrade_strategy(idea: dict[str, Any], class_name: str = "SmartTradeHunt")
 
     The stop is ATR-based and the time exit is max_bars candles, as in the backtest. Generated for dry-run only.
     """
-    tf = {"H4": "4h", "D": "1d"}[idea["timeframe"]]
-    hours = 4 if tf == "4h" else 24
+    tf = {"H1": "1h", "H4": "4h", "D": "1d"}[idea["timeframe"]]
+    hours = {"1h": 1, "4h": 4, "1d": 24}[tf]
     lines = []
     for i, c in enumerate(idea["entry"]):
         k = c["kind"]
@@ -385,6 +517,8 @@ def freqtrade_strategy(idea: dict[str, Any], class_name: str = "SmartTradeHunt")
             lines.append(f"df['c{i}'] = df['close'] < df['close'].ewm(span={c['n']}, adjust=False).mean()")
         elif k == "taker_delta":
             lines.append(f"df['c{i}'] = False  # taker volume is not in freqtrade's OHLCV")
+        else:
+            lines.append(f"df['c{i}'] = False  # {k}: not exported yet, see SmartTrade for the exact rule")
     cond = " & ".join(f"df['c{i}']" for i in range(len(idea["entry"])))
     body = "\n        ".join(lines)
     roi = "{'0': 100}"

@@ -39,6 +39,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "Hephaestus (plan), Mnemosyne (dnevnik), Hermes (konačna odluka). Jedan push: UZMI ili PRESKOČI. Bez naloga.",
         "status": "NEPOTVRĐENO",
     },
+    "QT": {
+        "name": "Quarterly Theory bot",
+        "desc": "Stanje po QT ciklusima (godina, mjesec, tjedan, dan, sesija) na početku svakog dnevnog kvartala, "
+        "i signal kad London uzme stranu azijskog raspona i cijena se vrati preko true opena. Krug 20/21: nije prošao.",
+        "status": "NEPOTVRĐENO",
+    },
     "NEWS": {
         "name": "Bot za vijesti (krug 40)",
         "desc": "Dnevni papirnati signali nakon US objava i iz tona vijesti, samo za pravila koja su prošla backtest.",

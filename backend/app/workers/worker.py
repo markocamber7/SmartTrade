@@ -71,6 +71,7 @@ register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
 register("council", "app.services.council.run")
 register("news_bot", "app.services.news_bot.run")
+register("qt_bot", "app.services.qt_bot.run")
 register("news_desk", "app.services.news_desk.run")
 register("price_alerts", "app.services.tools.run_alerts")
 register("congress", "app.services.congress.refresh")
@@ -131,6 +132,10 @@ async def strategy_hunt(ctx: dict) -> Any:
 
 async def hunt_track(ctx: dict) -> Any:
     return await _job(JOBS["hunt_track"])
+
+
+async def qt_bot(ctx: dict) -> Any:
+    return await _job(JOBS["qt_bot"])
 
 
 async def news_bot(ctx: dict) -> Any:
@@ -227,6 +232,7 @@ class WorkerSettings:
         hunt_track,
         council,
         news_bot,
+        qt_bot,
         news_desk,
         price_alerts,
         congress,
@@ -269,6 +275,8 @@ class WorkerSettings:
         cron(council, minute=set(range(3, 60, 5))),
         # round 40: news bot, daily paper signals after the 00:00 UTC close (never orders)
         cron(news_bot, hour={0}, minute={29}),
+        # Quarterly Theory bot: state, signals and a summary push at each daily quarter (never orders)
+        cron(qt_bot, minute={1, 16, 31, 46}),
         # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),

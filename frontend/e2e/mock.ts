@@ -159,6 +159,15 @@ const ROUTES: Record<string, unknown> = {
         { agent: "Hermes", role: "odluka", decision: "UZMI", by: "pravilo", text: "Ocjena B, makro za." },
       ] }],
   },
+  "/api/qt": {
+    updated_at: "2026-12-07T05:31:00Z", backtest_note: "U backtestu (krug 20/21) QT nije prošao, pa je signal NEPOTVRĐEN.", disclaimer: "Informativno, nije financijski savjet.",
+    paper: { n: 0, mean_r: null, win: null },
+    signals: [{ key: "qt:EURUSD:2026-12-06", symbol: "EURUSD", dir: 1, entry: 1.103, stop: 1.099, target: 1.11, rr: 1.75, at: "2026-12-07T05:31:00Z", why: "Q2 je uzeo Q1 low.", result_r: null }],
+    states: [{ symbol: "EURUSD", status: "ok", price: 1.103, day_quarter_name: "London", cycles: [
+      { cycle: "day", quarter: 2, phase: "M · manipulacija", true_open: 1.102, vs_true_open: "iznad", bias: 1, happened: "Q2 je uzeo Q1 low 1.10000 (manipulacija prema dolje).", expect: "QT očekuje distribuciju PREMA GORE." },
+      { cycle: "year", quarter: 4, phase: "X · preokret ili nastavak", true_open: 1.08, vs_true_open: "iznad", bias: 0, happened: "Q2 je ostao unutar Q1 raspona.", expect: "Manipulacije još nema." } ] },
+      { symbol: "US500", status: "nema podataka", cycles: [] }],
+  },
   "/api/news-bot": {
     round: 40, status: "ok", passed: [], updated_at: "2026-12-06T00:29:00Z", missing: [], tone_ok: ["bitcoin"], note: "Signali su papirnati. Informativno, nije financijski savjet.",
     backtest: { alpha: 0.0083, tone_queries: ["bitcoin"], rules: {
