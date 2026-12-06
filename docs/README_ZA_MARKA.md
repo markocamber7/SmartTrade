@@ -535,3 +535,19 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
   +0,19 R na testu, ali p nije ispod praga.
 - **freqtrade:** svaki pobjednik ima gumb "freqtrade .py" (IStrategy). Samo za **dry-run**. Pravo trgovanje
   (Faza 4) nije uključeno i traži tvoju posebnu izričitu potvrdu. Informativno, nije financijski savjet.
+
+## Dvadeset druga runda — Vijeće 7 agenata (krug 39, sa slika "Claude is the CEO")
+
+- **Gdje:** izbornik **Analiza → Vijeće 7 agenata** (`/vijece`), plus push "Vijeće: UZMI/PRESKOČI · EURUSD ▲".
+- Za svaki novi signal s ulazom i stopom:
+  - **Atlas** čita makro.
+  - **Lumen** zaključa stol ±15 min oko važne vijesti.
+  - **Hydra** ocijeni setup prema pravilima (RR ≥ 1,5, Agentski stol u smjeru, strategija prošla backtest; ocjena C je veto).
+  - **Sentinel** primijeni tvoja prop pravila, uvijek, bez pregovora.
+  - **Hephaestus** složi ulaz, stop, cilj i veličinu.
+  - **Mnemosyne** sve zapiše.
+  - **Hermes** donese jednu odluku.
+- Hermes je Claude ako u `.env` staviš `ANTHROPIC_API_KEY` i `COUNCIL_LLM=1` (plaća se po pozivu). Inače koristi fiksno pravilo. Veto ne može poništiti nitko.
+- **"Ja samo kliknem approve":** gumb "zabilježi → ušao/preskočio" na svakoj odluci. To je zapis u dnevniku. **Nalog se ne šalje**; trgovinu otvaraš sam kod brokera.
+- Ako želiš točno kao na slici (0,75 % rizika, 2 gubitka = kraj, 2 trgovine dnevno), upiši to u **Prop-firm zaštita → Pravila**. Sentinel čita ta pravila.
+- **Tvrdnja sa slike** ("svaki dan zelen mjesec dana na Topstep 50K") nije dokaz: ~20 dana, nepoznato koliko je računa bilo, i sam piše "not a promise". Zato vijeće mjerimo unaprijed zapisanim kriterijem: UZMI mora biti bolji od PRESKOČI (≥ 50 i ≥ 20 zatvorenih signala, Welch p < 0,05). Do tada je **NEPOTVRĐENO**. Informativno, nije financijski savjet.

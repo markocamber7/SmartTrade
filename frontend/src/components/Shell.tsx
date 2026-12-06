@@ -19,6 +19,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
     items: [
       { to: "/fundamentalna", label: "Fundamentalna analiza" },
       { to: "/agenti", label: "Agentski stol" },
+      { to: "/vijece", label: "Vijeće 7 agenata" },
       { to: "/kvant", label: "Kvantitativna analiza" },
       { to: "/znanje", label: "Učenje iz videa" },
     ],

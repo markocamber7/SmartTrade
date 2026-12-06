@@ -28,7 +28,7 @@ export function DecisionCell({ id, d }: { id: number; d: Decision | null | undef
     mutationFn: (decision: Decision["decision"]) => api(`/api/trading/signals/${id}/decision`, {
       method: "PUT", body: JSON.stringify({ decision, reason: reason || null, tags, result_r: own.trim() ? Number(own.replace(",", ".")) : null }),
     }),
-    onSuccess: () => { setOpen(null); qc.invalidateQueries({ queryKey: ["trading-signals"] }); qc.invalidateQueries({ queryKey: ["discipline"] }); },
+    onSuccess: () => { setOpen(null); qc.invalidateQueries({ queryKey: ["trading-signals"] }); qc.invalidateQueries({ queryKey: ["discipline"] }); qc.invalidateQueries({ queryKey: ["council"] }); },
   });
   return (
     <div ref={box} onClick={(e) => e.stopPropagation()} style={{ position: "relative" }}>

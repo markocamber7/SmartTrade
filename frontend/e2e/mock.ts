@@ -144,6 +144,21 @@ const ROUTES: Record<string, unknown> = {
       { name: "hummingbot / JaneStreetETC22", claim: "market making", status: "ne prolazi analitički", why: "naknada > spread" },
     ],
   },
+  "/api/council": {
+    round: 39, hermes: "fiksno pravilo (Claude isključen)", validated: false, note: "NEPOTVRĐENO. Vijeće samo preporučuje; nalog se nikad ne šalje. Informativno, nije financijski savjet.",
+    measure: { take: { n: 4, mean_r: 0.3 }, skip: { n: 2, mean_r: -0.4 }, p: null, passed: false, state: "premalo: UZMI 4/50, PRESKOČI 2/20 zatvorenih", criteria: "n(UZMI) ≥ 50" },
+    items: [{ id: 7, symbol: "EURUSD", direction: "long", strategy: "marko_v4", phase: "order_ready", created_at: "2026-12-05T09:05:00Z", result_r: null, validated: false,
+      decision: "PRESKOČI", shared_decision: "UZMI", my_decision: null,
+      agents: [
+        { agent: "Atlas", role: "makro", stance: "za", text: "makro ocjena +0.40: za" },
+        { agent: "Lumen", role: "vijesti", veto: false, text: "nema važne vijesti u ±15 min" },
+        { agent: "Hydra", role: "ocjena", grade: "B", veto: false, text: "ocjena B (2/3)" },
+        { agent: "Sentinel", role: "rizik", veto: true, text: "2 gubitka zaredom: pauza do sutra" },
+        { agent: "Hephaestus", role: "plan", text: "ulaz 1.10000 · SL 1.09000 · TP 1.12000 · RR 2.0" },
+        { agent: "Mnemosyne", role: "dnevnik", text: "zapisano" },
+        { agent: "Hermes", role: "odluka", decision: "UZMI", by: "pravilo", text: "Ocjena B, makro za." },
+      ] }],
+  },
   "/api/hunt": {
     status: "ok", message: null, rounds: 3, ideas_total: 18, alpha_next: 0.0026, reached: { trening: 15, validacija: 1, test: 2 },
     winners: [], proposer: "nasumični generator", llm_available: false, disclaimer: "Informativno, nije financijski savjet.",

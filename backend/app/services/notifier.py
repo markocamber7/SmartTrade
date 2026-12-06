@@ -33,6 +33,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
         "status": "NEPOTVRĐENO",
     },
+    "COUNCIL": {
+        "name": "Vijeće 7 agenata (krug 39)",
+        "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "
+        "Hephaestus (plan), Mnemosyne (dnevnik), Hermes (konačna odluka). Jedan push: UZMI ili PRESKOČI. Bez naloga.",
+        "status": "NEPOTVRĐENO",
+    },
     "HUNT": {
         "name": "Lov na strategije (krug 38)",
         "desc": "Ideje koje su prošle trening, validaciju i jedan pogled na test (uz Bonferroni). Papirnato praćenje "

@@ -167,6 +167,17 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+test("Vijeće 7 agenata: odluka, veto Sentinela, mjerenje", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/vijece");
+  await expect(page.getByTestId("council-decision")).toHaveText("PRESKOČI");
+  await expect(page.getByTestId("council-items")).toContainText("Sentinel");
+  await expect(page.getByTestId("council-items")).toContainText("veto");
+  await expect(page.getByTestId("council-measure")).toContainText("premalo");
+  await expect(page.getByTestId("decide-7")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
 test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", async ({ page }) => {
   await mockApi(page);
   await page.goto("/agenti?s=EURUSD");

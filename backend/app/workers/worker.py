@@ -69,6 +69,7 @@ register("trend_h4", "app.services.trend_h4.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
+register("council", "app.services.council.run")
 register("news_desk", "app.services.news_desk.run")
 register("price_alerts", "app.services.tools.run_alerts")
 register("congress", "app.services.congress.refresh")
@@ -129,6 +130,10 @@ async def strategy_hunt(ctx: dict) -> Any:
 
 async def hunt_track(ctx: dict) -> Any:
     return await _job(JOBS["hunt_track"])
+
+
+async def council(ctx: dict) -> Any:
+    return await _job(JOBS["council"])
 
 
 async def agent_desk(ctx: dict) -> Any:
@@ -215,6 +220,7 @@ class WorkerSettings:
         vol_forecast,
         strategy_hunt,
         hunt_track,
+        council,
         news_desk,
         price_alerts,
         congress,
@@ -253,6 +259,8 @@ class WorkerSettings:
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),
         cron(hunt_track, hour={0, 4, 8, 12, 16, 20}, minute={9}),
+        # round 39: the seven-agent council on every new signal (one recommendation push, never orders)
+        cron(council, minute=set(range(3, 60, 5))),
         # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),

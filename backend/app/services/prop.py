@@ -93,10 +93,17 @@ def news_block(db: Session, symbol: str, minutes: int, now: datetime) -> NewsIte
     return None
 
 
-def status(db: Session, user: User, symbol: str | None = None, now: datetime | None = None) -> dict:
-    """Where the user stands against each limit, and whether a new signal may be pushed as an entry."""
+def status(
+    db: Session, user: User, symbol: str | None = None, now: datetime | None = None, force: bool = False
+) -> dict:
+    """Where the user stands against each limit, and whether a new signal may be pushed as an entry.
+
+    `force` applies the limits even when the user has the prop guard switched off (the council's Sentinel).
+    """
     now = now or datetime.now(UTC)
     r = rules(user)
+    if force:
+        r = {**r, "enabled": True}
     tz = ZoneInfo(user.timezone or "Europe/Zagreb")
     day0 = now.astimezone(tz).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
     start = datetime.fromisoformat(r["start"]).replace(tzinfo=tz).astimezone(UTC) if r.get("start") else None

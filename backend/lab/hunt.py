@@ -144,7 +144,8 @@ def validate(idea: dict[str, Any]) -> dict[str, Any]:
 
 def describe(idea: dict[str, Any]) -> str:
     parts = [DESCR[c["kind"]].format(**c) for c in idea["entry"]]
-    side = {"long": "LONG", "short": "SHORT (zrcalno od)", "both": "LONG i SHORT (zrcalno)"}[idea.get("direction", "long")]
+    sides = {"long": "LONG", "short": "SHORT (zrcalno od)", "both": "LONG i SHORT (zrcalno)"}
+    side = sides[idea.get("direction", "long")]
     return f"{side}: " + " i ".join(parts)
 
 
