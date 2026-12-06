@@ -1172,3 +1172,49 @@ ideje u obje familije (base i ict). Ideje već ocijenjene se ne diraju. Bonferro
   > 70 % = sumnja na grešku).
 - Napomena unaprijed: TikTok brojke (2101 testirano → 6 „pobjednika“) bez korekcije za višestruko testiranje
   su upravo ono što bi čista sreća dala: uz p < 0,05 na 2101 ideju očekuje se ~105 lažnih prolaza.
+
+## Krug 45 — Donchian trend (javni repo Tttiiimmm-code/trading-bot): reprodukcija pa moji instrumenti (predregistracija, 7. 12. 2026.)
+Korisnik traži: najprije reproducirati objavljene rezultate s istim pravilima, tek onda testirati na svojim tržištima.
+**Referentna pravila** (pročitana iz `ict_bot/strategy/trend_strategy.py`, `backtest/engine.py`, `execution/paper.py`,
+`scripts/eval_entry_rsi.py`, commit d6af0f0 od 18. 9. 2026.): H4; signal kad zatvaranje probije kanal 20 prethodnih
+svijeća (bez trenutne); filtar režima SMA 100 zatvaranja (long samo iznad, short samo ispod); ATR 14 (jednostavni
+prosjek TR); početni stop 2 × ATR od zatvaranja; trailing 3 × ATR (udaljenost fiksirana na signalu) prati **zatvaranje**
+i pomiče se tek nakon što je svijeća provjerena na stari stop; bez TP-a; ulaz je limit na cijeni zatvaranja signala,
+puni se ako je sljedeće 2 svijeće dotaknu; jedna pozicija po tržištu; troškovi maker 0,02 % (ulaz), taker 0,05 %
+(stop) + 0,02 % klizanja na stopu; rizik 1 % po tradeu (R = dobit / 1 % kapitala na ulazu).
+- **45A Reprodukcija (pokrenut njegov vlastiti kod na mojim Binance H4 podacima 2017-08 → 2026-11, 10 tržišta)**:
+  4062 tradea, Ø **+0,148 R**, t 5,0 (do 1. 3. 2026.: 3638, +0,162 R, t 5,38). Objavljeno: 4053, +0,169 R, t 5,68.
+  Long +0,191 R (t 4,5), short +0,095 R (t 2,4); objavljeno long +0,161, short +0,178. 10/10 tržišta pozitivno,
+  28/38 kvartala, t po kvartalima 4,08 (objavljeno 4,56). **Ocjena: reproducirano na razini ruba (unutar ~5 % do
+  ožujka 2026.)**; raspodjela long/short se razlikuje (moji podaci: BCH tek od 2019-11, kraj 2026-11).
+- **45B Neovisni drugi motor**: moja reimplementacija u `lab/donchian_ref.py` mora dati ≥ 99 % istih tradeova (isti
+  ulaz i izlaz) kao referentni kod. Inače se ništa dalje ne objavljuje.
+- **45C Portfelj** (objavljeno: 10 tržišta, 0,5 % rizika, najviše 5 otvorenih, long+short: CAGR 34,5 %, max DD −35,1 %,
+  Sharpe 1,29): reproducirano ako je CAGR unutar ±25 % relativno i DD unutar ±10 postotnih bodova.
+- **45D Nakon objave** (tradeovi otvoreni od 18. 9. 2026.): samo prikaz, premalo za odluku.
+- **45E Moji instrumenti**: EURUSD, GBPUSD, XAUUSD, NAS100 (HistData NSXUSD), US500 (SPXUSD; zamjena za US30 jer US30
+  nema besplatnih podataka); **USDJPY i US30: nema podataka** (HistData nije preuzet). M1 2022–2025 → H1/H4/D. Troškovi:
+  spread + provizija + klizanje iz `lab.spec5.common.cost_price`, plus swap 0,01 % nominalne vrijednosti po noći za FX
+  i 0,02 % za zlato i indekse (obje strane, konzervativno).
+  - **Bez promjene**: referentna pravila (20 / 2 / 3 / SMA100, H4, L+S) na svakom instrumentu, prikaz.
+  - **Mreža** (216 po instrumentu): TF {H1, H4, D} × kanal {10, 20, 55} × stop {2, 3} × trail {2, 3, 4} × režim
+    {0, 100} × strana {L+S, samo long}.
+  - **Walk-forward (sidreni)**: izbor na 2022–2023 → test 2024; izbor na 2022–2024 → test 2025. Izbor nije najveći
+    profit nego najveći t Ø R na treningu uz n ≥ 30 i uz to da ≥ 2/3 susjeda (jedan korak u jednom parametru) ima
+    Ø R > 0 na treningu. Ocjenjuje se spojeni WF-OOS (2024 + 2025).
+  - **Prolaz po instrumentu**: WF-OOS n ≥ 30, Ø R > 0, jednostrani p < 0,05 / 5 = 0,01, bez 5 najboljih tradeova
+    i dalje Ø R > 0, Monte Carlo (2000 permutacija redoslijeda) 5. percentil ukupnog R > 0. PF > 2 ili win > 70 % =
+    sumnja na grešku. Prikazuju se mjeseci i godine, CAGR, PF, Sharpe, Sortino, max DD, win, expectancy, n.
+- Signal nastaje samo za instrument koji prođe 45E, pa ide u papirnato praćenje. Za kripto (45A) papirnato praćenje
+  referentnih pravila. Pravo trgovanje ostaje isključeno.
+
+## Krug 46 — „EMA + VWAP cross“ s TikTok videa (Roboquant reklama), predregistracija, 7. 12. 2026.
+Video: „entry on 3 minute TF“, „entry when candle wicks thru VWAP“, „exit when candle breaks thru EMA“; prikazan
+backtest 396 tradeova, win 56,6 %, PF 1,92, Sharpe 1,66 (tržište i razdoblje se ne vide; reklama za platformu).
+**Pravila (moje čitanje slika, unaprijed)**: M3; VWAP sidren na dan (kripto 00:00 UTC); EMA 9 zatvaranja.
+Short: EMA ispod VWAP-a, svijeća fitiljem dotakne VWAP odozdo (high ≥ VWAP) i zatvori ispod njega → short na
+zatvaranju; stop = high te svijeće; izlaz kad svijeća zatvori iznad EMA. Long zrcalno. Najviše jedna pozicija.
+**Podaci**: samo tržišta sa stvarnim volumenom: Binance BTCUSDT i ETHUSDT M3, 2023-01 → 2026-11 (FX, zlato i
+indeksi iz HistData nemaju volumen, pa VWAP ne postoji → nema testa). Trošak 0,18 % po krugu (kao spec5 kripto).
+Trening 2023–2024, test 2025-01 → 2026-11. Varijanta EMA 20 prijavljuje se uz osnovnu (2 testa, α = 0,025).
+**Prolaz**: test n ≥ 100, Ø neto R > 0, p < 0,025; PF > 2 ili win > 70 % = sumnja na grešku.
