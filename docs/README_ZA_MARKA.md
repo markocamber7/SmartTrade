@@ -508,7 +508,7 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
   **Prolazi** → Agentski stol → Risk manager za BTC/ETH/SOL piše „TimesFM očekivani 24 h pomak ±x %“. Traži veći
   Docker image: na serveru u `.env` stavi `WITH_ML=1` pa `docker compose up -d --build` (~1 GB više). Bez toga piše
   „nema podataka“.
-- **Kronos**: test u tijeku (oko 4 h računanja); rezultat stiže u Agentski stol → „AI alati sa slika“.
+- **Kronos**: ne prolazi. Smjer pogađa 48,9 % (lošije od bacanja novčića), 933 trejda u prosjeku −0,24 % nakon troškova.
 - **smart-money-concepts (CHoCH)**: biblioteka „vidi budućnost“ ako se pusti na cijelu povijest; pošteno testirana
   daje premalo tradeova (25 izvan uzorka, Ø +0,12 R, p 0,25). **Ne prolazi.**
 - **hummingbot / „Jane Street bot“**: market making gubi na naknadama prije ikakvog rizika (slika piše „no fees“).

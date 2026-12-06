@@ -1031,7 +1031,10 @@ Sve ostalo ostaje isto. Težine se preuzimaju s Hugging Face (`HF_HUB_DISABLE_XE
   toga daje malo signala. Izvan uzorka **25 tradeova** (< 30), Ø **+0,12 R**, p 0,25. **Ne prolazi.** Po tržištu OOS:
   EURUSD +0,11 R (7), GBPUSD −0,11 R (2), BTC +0,33 R (9), ETH −0,07 R (7).
 - **37E market making**: ne prolazi analitički (naknada 7,5–10 bp > uhvaćenih 1,7 bp po punjenju).
-- **37A Kronos**: u tijeku (8 putanja, ~4 h CPU). Ishod se upisuje ispod čim završi, bez promjene kriterija.
+- **37A Kronos-small smjer 24 h** (1002 prognoze, 8 putanja; 933 s jasnim smjerom, ostale točno 4/8): pogodak
+  **48,9 %** (p 0,76), lošije od naivnog momentuma (49,3 %). Brier 0,386 (8 putanja daje grube vjerojatnosti, puno
+  lošije od 0,25). 933 tradea, Ø neto **−0,24 %** po tradeu (p 0,995). Po tržištu: BTC 46,3 %, ETH 49,5 %,
+  SOL 50,8 %. **Ne prolazi.** Ni jedan od dva prognostička modela ne zna smjer 24 h unaprijed.
 
 ## Krug 38 — „Lov na strategije“ po uzoru na RD-Agent + freqtrade (predregistracija, 6. 12. 2026., PRIJE prve ideje)
 Korisnik želi petlju sa slike: *izmisli ideje → kodiraj → testiraj na neviđenim podacima → zadrži što zarađuje nakon

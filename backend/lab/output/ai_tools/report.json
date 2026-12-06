@@ -2,6 +2,21 @@
  "n_origins": 1002,
  "base_rate_up": 0.49101796407185627,
  "momentum_hit": 0.4930139720558882,
+ "kronos": {
+  "n_dir": 933,
+  "hit_rate": 0.4887459807073955,
+  "p_hit": 0.764313739379942,
+  "brier": 0.38607160678642716,
+  "n_trades": 933,
+  "mean_net_ret": -0.0024045858464693368,
+  "p_trades": 0.9951340464797691,
+  "by_symbol": {
+   "BTCUSDT": 0.4627831715210356,
+   "ETHUSDT": 0.49517684887459806,
+   "SOLUSDT": 0.5079872204472844
+  },
+  "passes": false
+ },
  "timesfm": {
   "n_dir": 1002,
   "hit_rate": 0.4810379241516966,
@@ -22,6 +37,5 @@
   "spearman_ewma": 0.5188229660382064,
   "p": 0.0,
   "passes": true
- },
- "note": "Kronos u tijeku \u2014 bit \u0107e dodan kad zavr\u0161i."
+ }
 }
