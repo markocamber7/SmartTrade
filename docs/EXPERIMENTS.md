@@ -974,3 +974,42 @@ Korisnik je odobrio forward test jedinog kandidata iz kruga 35. **Ništa se ne t
 - **Kriterij (ne mijenja se)**: nakon **≥ 100 zatvorenih tradeova** (≈ 6 mjeseci uz ~17/mj.): Ø neto R > 0 **i**
   jednostrani p < 0,05 → „forward prošao“ (i dalje bez automatskog izvršavanja). Ako je nakon 100 tradeova Ø R ≤ 0 →
   strategija se gasi. Prije 100: prikazuje se samo stanje, bez zaključka. Usporedba: backtest Ø +0,10 R, OOS +0,13 R.
+
+## Krug 37 — alati sa slika (predregistracija, 6. 12. 2026., PRIJE preuzimanja modela i podataka)
+Korisnik je poslao 8 slika s 16 GitHub projekata i pitao „radi li, ima li koristi“. Testira se samo ono što je
+besplatno, provjerljivo i bez izvršavanja naloga. Familija testova: 37A, 37B, 37C, 37D → **alfa = 0,05 / 4 = 0,0125**.
+
+**Zajedničko za 37A–37C (prognostički modeli)**: Binance javni H1, BTCUSDT, ETHUSDT, SOLUSDT. Točke prognoze svaki dan u
+00:00 UTC od 2026-01-01 do 2026-11-30 (oba modela objavljena su 2025., pa su ove svijeće izvan njihovog treninga).
+Kontekst 512 H1 svijeća, horizont 24 h. Model ne vidi ništa poslije točke prognoze.
+- **37A Kronos-small** (NeoQuasar/Kronos-small + Kronos-Tokenizer-base, T = 1,0, top_p = 0,9, 32 putanje po točki):
+  P(gore) = udio putanja kojima je zatvaranje za 24 h > zadnje zatvaranje.
+- **37B TimesFM 2.5 200M** (google/timesfm-2.5-200m-pytorch, na zatvaranjima): P(gore) linearno iz kvantila q10–q90
+  na 24 h.
+- Za oba: smjer = predznak P(gore) − 0,5. Trade: P(gore) ≥ 0,6 → long, ≤ 0,4 → short, drži 24 h, trošak 0,18 %.
+  **Prolaz**: ≥ 100 tradeova, Ø neto povrat po tradeu > 0 s jednostranim p < 0,0125, **i** pogodak smjera na svim
+  točkama > 50 % s binomnim p < 0,0125, **i** pogodak bolji od naivnog momentuma (predznak zadnjih 24 h).
+  Dodatno se prijavljuje Brier P(gore) prema 0,25 (bez utjecaja na prolaz).
+- **37C TimesFM volatilnost** (tvrdnja sa slike: „TimesFM vol → veličina pozicije“): σ̂ = (q90 − q10) / (2 · 1,2816 ·
+  cijena). Mjera: Spearman sa stvarnom 24 h realiziranom volatilnošću (korijen zbroja kvadrata H1 log povrata).
+  Usporedba: EWMA (λ = 0,94 na H1 povratima, × √24). **Prolaz**: Spearman(TimesFM) − Spearman(EWMA) > 0, bootstrap
+  (2000) jednostrani p < 0,0125.
+
+**37D biblioteka smart-money-concepts** (pip `smartmoneyconcepts`, neovisna implementacija ICT/SMC): H1 EURUSD,
+GBPUSD (HistData 2022–2025), BTCUSDT, ETHUSDT (Binance 2022–2025). `swing_highs_lows(swing_length=10)`,
+`bos_choch(close_break=True)`. Signal = CHoCH u smjeru proboja, na zatvaranju svijeće proboja, ali **ne prije** nego
+što su svi korišteni swingovi potvrđeni (swing + 10 svijeća; biblioteka gleda unaprijed pa se to mora odgoditi).
+Ulaz na otvaranju sljedeće svijeće, SL na zadnjem suprotnom swingu, TP 2R, najviše 48 svijeća, jedna pozicija po
+tržištu, troškovi kao u krugu 35 (spec5). Podjela 70/30 kronološki po tržištu. **Prolaz**: OOS skupno n ≥ 30,
+Ø neto R > 0, jednostrani p < 0,0125.
+
+**37E market making (hummingbot / „Jane Street bot“)**: analitički, bez podataka. Kotiranje ±10 $ oko zadnjeg
+trgovanja na BTC ≈ 60 000 $ hvata 1,7 bp po punjenju; Binance spot maker naknada je 7,5–10 bp po punjenju. Unaprijed:
+**ne prolazi** ako je naknada > uhvaćeni polu-spread (prije štete od informiranih trgovaca). Slika sama piše „no fees“.
+
+**Ne testira se (razlog)**: RD-Agent, Gemini-TradingAgents, day-trader-skill, AI Chart Trader — trebaju plaćeni LLM
+API (pravilo: ništa plaćeno); Agentski stol (krug 28) već radi bik/medvjed/risk/sudac i prati se. freqtrade, hummingbot
+— izvršavaju naloge (zabranjeno); backtest motor već imamo. JaneStreetETC22 — bot za simuliranu burzu jednodnevnog
+natjecanja, ne za stvarno tržište. ccxt / flowsurface — order flow (delta, CVD) je testiran u krugu 25 i ne prolazi;
+povijest knjige naloga („zidovi“) nije besplatno dostupna, pa se zidovi mogu samo prikazivati uživo, bez tvrdnje.
+OpenBB, textual, lightweight-charts — knjižnice za podatke i prikaz (lightweight-charts aplikacija već koristi).
