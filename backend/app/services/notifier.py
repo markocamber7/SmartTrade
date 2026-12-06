@@ -33,6 +33,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
         "status": "NEPOTVRĐENO",
     },
+    "HUNT": {
+        "name": "Lov na strategije (krug 38)",
+        "desc": "Ideje koje su prošle trening, validaciju i jedan pogled na test (uz Bonferroni). Papirnato praćenje "
+        "od dana prolaza; push za nove signale i zatvorene trgovine.",
+        "status": "NEPOTVRĐENO",
+    },
     "TREND": {
         "name": "Trend 12 mjeseci (ulaganja)",
         "desc": "Mjesečni trend po tržištima za dugoročna ulaganja; push kad se smjer promijeni.",

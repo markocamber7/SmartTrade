@@ -7,6 +7,7 @@ from app.api import (
     desk,
     export,
     health,
+    hunt,
     investments,
     knowledge,
     market,
@@ -27,6 +28,7 @@ router.include_router(health.router)
 router.include_router(me.router)
 router.include_router(admin.router)
 router.include_router(agents.router)
+router.include_router(hunt.router)
 router.include_router(market.router)
 router.include_router(notifications.router)
 router.include_router(trading.router)

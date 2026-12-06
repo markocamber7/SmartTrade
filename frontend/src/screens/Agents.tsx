@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHead, Panel } from "../components/Shell";
 import { SymbolSearch } from "../components/SymbolSearch";
+import { StrategyHunt } from "../components/StrategyHunt";
 import { api } from "../lib/api";
 
 interface Arg { name: string; w: number; text: string; horizon: string }
@@ -142,6 +143,7 @@ export function AgentsScreen() {
       </section>
       <DebateView key={symbol} symbol={symbol} />
       <Tracking />
+      <StrategyHunt />
       <ToolsFromImages />
     </div>
   );

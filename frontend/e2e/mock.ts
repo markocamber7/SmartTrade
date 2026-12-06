@@ -144,6 +144,14 @@ const ROUTES: Record<string, unknown> = {
       { name: "hummingbot / JaneStreetETC22", claim: "market making", status: "ne prolazi analitički", why: "naknada > spread" },
     ],
   },
+  "/api/hunt": {
+    status: "ok", message: null, rounds: 3, ideas_total: 18, alpha_next: 0.0026, reached: { trening: 15, validacija: 1, test: 2 },
+    winners: [], proposer: "nasumični generator", llm_available: false, disclaimer: "Informativno, nije financijski savjet.",
+    periods: { train: "2021–2023", valid: "2024", test: "2025-01-01 – 2026-11-30" },
+    recent: [{ id: 11, round: 2, proposer: "nasumični generator", text: "LONG: zatvaranje iznad najvišeg high-a zadnjih 41 svijeća", timeframe: "H4",
+      verdict: "pao na testu", train: { n: 191, mean_r: 0.21, p: 0.01, win: 0.4, pf: 1.3 }, valid: { n: 40, mean_r: 0.3, p: 0.1, win: 0.4, pf: 1.4 },
+      test: { n: 70, mean_r: 0.19, p: 0.09, win: 0.4, pf: 1.3 }, alpha: 0.0045 }],
+  },
   "/api/quant/walls/BTCUSDT": {
     ok: true, symbol: "BTCUSDT", mid: 60000, bid_total: 400, ask_total: 380, source: "Binance spot knjiga naloga", note: "Samo prikaz.",
     bids: [{ price: 59030, qty: 120, usd: 7_100_000, dist_pct: -1.62 }], asks: [{ price: 61010, qty: 90, usd: 5_500_000, dist_pct: 1.68 }],

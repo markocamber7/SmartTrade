@@ -519,3 +519,19 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
   Agentski stol. **freqtrade/hummingbot** šalju naloge (zabranjeno). **OpenBB/textual/lightweight-charts**: prikaz/
   podaci, lightweight-charts već koristimo.
 - Sve u tablici: **Agentski stol → AI alati sa slika (krug 37)**. Informativno, nije financijski savjet.
+
+## Dvadeset prva runda — Lov na strategije (krug 38, RD-Agent/freqtrade petlja)
+
+- **Gdje:** Agentski stol → **Lov na strategije (krug 38)**. Petlja: ideja → backtest na neviđenim podacima →
+  zadržavaju se samo pobjednici nakon troškova → papirnato praćenje + push "NEPOTVRĐENO · Lov".
+- **Ideje** su podaci u fiksnoj gramatici (proboj, EMA trend, RSI, moment, squeeze, pullback, taker delta; stop
+  k×ATR, cilj u R, max svijeća), nikad kod. Predlaže ih besplatni nasumični generator, ili **Claude** ako u `.env`
+  staviš `ANTHROPIC_API_KEY` i `HUNT_LLM=1` (plaća se po pozivu). Claude vidi samo rezultate s treninga.
+- **Sito:** trening 2021–2023 → validacija 2024 → jedan pogled na test 2025–11/2026. Prag p dijeli se s brojem
+  svih ikad isprobanih ideja (Bonferroni), pa nasumično "nalaženje" pobjednika postaje sve teže, kako i treba.
+- **Radnik:** jedna runda od 6 ideja dnevno u 03:41 UTC; pobjednici se prate nakon svake H4 svijeće. Gumb
+  "Pokreni rundu" radi samo za admina.
+- **Probni pogon (izvan servera, 18 ideja):** nijedna nije prošla. Najbliža: LONG proboj 41 H4 svijeće,
+  +0,19 R na testu, ali p nije ispod praga.
+- **freqtrade:** svaki pobjednik ima gumb "freqtrade .py" (IStrategy). Samo za **dry-run**. Pravo trgovanje
+  (Faza 4) nije uključeno i traži tvoju posebnu izričitu potvrdu. Informativno, nije financijski savjet.
