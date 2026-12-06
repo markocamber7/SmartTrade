@@ -577,7 +577,7 @@ Poslao si 8 slika sa 16 GitHub projekata. Testirano je sve što je besplatno i p
   kod `docker compose up -d --build`.
 - Informativno, nije financijski savjet.
 
-## 24. Čišćenje: push samo za ono što ima smisla (6. 12. 2026.)
+## Dvadeset četvrta runda — čišćenje: push samo za ono što ima smisla
 - **Ostaje uključeno**: kripto dnevni trend (prošao test), Trend H4 (papirnato), lov na strategije, bot za vijesti
   (samo pravila koja prođu), trend za ulaganja, alarmi, kalendar, tvoje strategije (sada vlastita kategorija push-a).
 - **Push po zadanom isključen** (ekran i dalje radi, uključuješ u Signali → Tehnika): Markova zajednička strategija
