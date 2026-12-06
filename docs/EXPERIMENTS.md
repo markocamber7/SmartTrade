@@ -1140,3 +1140,17 @@ prošao. Ovdje bot slaže **kombinacije** pojmova u gramatici i testira ih istim
 - **Budžet:** zaseban registar od kruga 38. Odmah se pokreće 300 ideja (50 rundi × 6), a radnik dalje 6 dnevno. Prag
   se stalno pooštrava.
 - Pobjednici idu u papirnato praćenje, s pushom "NEPOTVRĐENO · Lov ICT". Nalog se nikad ne šalje.
+
+## Krug 41 — ishod: **0 prolaza od 300** (50 rundi × 6 ideja, H1, 6 tržišta)
+- **Podaci:** BTC, ETH i SOL po 51 964 satne svijeće (2021–2026-11); EURUSD, GBPUSD i XAUUSD po oko 23 000 (2022–2025).
+- **Pad na treningu:** 280 od 300 ideja. Nakon troškova Ø neto R ≤ 0 ili n < 200; medijan broja trejdova na
+  treningu bio je 966.
+- **Pad na validaciji:** 18 ideja.
+- **Do testa** su stigle samo 2 ideje i obje su tamo bile negativne:
+  - LONG, EMA19 iznad EMA114 i sat 22:00 UTC: trening +0,006 R (n 1488), validacija +0,009 R (n 593),
+    test −0,06 R (n 918).
+  - LONG, taker delta z > 2 i povratak u bikovski FVG: trening +0,09 R, validacija +0,12 R, test −0,11 R (n 200).
+- **Zaključak:** kombinacije ICT, SMC i QT pojmova te sezonalnosti na satnim svijećama s puno trejdova ne preživljavaju
+  troškove. Mali pozitivni rezultati na treningu i validaciji nestanu na testu, što je tipičan znak slučajnosti.
+- **Registar** (`lab/output/strategy_hunt/registry_ict.json`) je početna točka radnika. Budžet se nastavlja od 300,
+  pa je prag za sljedeću ideju p < 0,05/301.
