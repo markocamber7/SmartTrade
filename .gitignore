@@ -27,3 +27,4 @@ coverage/
 
 # daily database backups (contain user data and token hashes): never in git
 backend/lab/output/backups/
+backend/lab/output/ai_tools/*.pkl

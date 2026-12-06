@@ -1013,3 +1013,9 @@ API (pravilo: ništa plaćeno); Agentski stol (krug 28) već radi bik/medvjed/ri
 natjecanja, ne za stvarno tržište. ccxt / flowsurface — order flow (delta, CVD) je testiran u krugu 25 i ne prolazi;
 povijest knjige naloga („zidovi“) nije besplatno dostupna, pa se zidovi mogu samo prikazivati uživo, bez tvrdnje.
 OpenBB, textual, lightweight-charts — knjižnice za podatke i prikaz (lightweight-charts aplikacija već koristi).
+
+**Dopuna kruga 37 (6. 12. 2026., prije ikakve evaluacije; jedina pokrenuta prognoza bila je mjerenje brzine na jednoj
+točki bez gledanja ishoda)**: Kronos s 32 putanje traje ~75 s po točki na 4 CPU jezgre (~21 h za ~1000 točaka).
+Smanjeno na **8 putanja** (~15 s po točki): P(gore) u koracima od 1/8, pa prag 0,6 znači ≥ 5/8, a 0,4 znači ≤ 3/8.
+Sve ostalo ostaje isto. Težine se preuzimaju s Hugging Face (`HF_HUB_DISABLE_XET=1`).
+
