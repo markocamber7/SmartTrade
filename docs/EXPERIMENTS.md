@@ -1282,3 +1282,9 @@ validacija 2024, OOS 2025. Uz to rolajući walk-forward po kvartalima (prikaz).
 mjeseci pozitivno, PF ≤ 2 i win ≤ 70 % (inače sumnja na grešku). Režimi (volatilnost tercili, ADX trend/raspon) i
 sesije se prikazuju. Confidence score samo za model koji prođe, kalibriran na IS + validaciji; inače „nema podataka“.
 Signali tek nakon prolaza i papirnatog testa. Pravo trgovanje isključeno.
+**Dopuna 44E (7. 12. 2026., prije prvog papirnatog tradea)** — točna pravila modela E: zadnja zatvorena 1-min
+svijeća BTCUSDT/ETHUSDT spusti se ispod najnižeg low-a prethodnih 60 svijeća i zatvori iznad njega (short zrcalno),
+a neravnoteža order booka unutar ±0,25 % od sredine, (bid − ask) / (bid + ask), je ≥ +0,2 (short ≤ −0,2). Ulaz na
+zatvaranju te svijeće, SL na sweepu − 0,1 ATR(14, 1 min), TP 2 R, najviše 60 min, trošak 0,18 %, jedan otvoreni
+trade po tržištu. Provjera svake minute. Prolaz: isti kriteriji kao ostali modeli (n ≥ 100, p < 0,0029, …) na
+papirnatim tradeovima od pokretanja; do tada bez pusha i bez naloga.
