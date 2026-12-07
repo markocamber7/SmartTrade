@@ -1339,3 +1339,18 @@ anomalija nakon objave izgubi ~polovicu). Sva vremena po NY satu (DST), dnevne s
 **Mjera**: neto povrat po tradeu u % cijene. K = 8 → **α = 0,05/8 = 0,00625** (jednostrani t-test, Ø > 0).
 **Prolaz**: n ≥ 50, Ø neto > 0, p < α, obje polovice razdoblja Ø neto > 0, bez 5 najboljih > 0, PF ≤ 2 i win ≤ 70 %
 (inače sumnja na grešku). Prolaznik ide samo na papirnato praćenje (signal + push), nikad nalog.
+
+## Krug 47 — ishod (7. 12. 2026.): **0 od 8 prolazi; nakon objave efekti su nestali**
+| Test | n | Ø neto % | Ø bez troškova % | p | 1./2. polovica neto % |
+|---|---|---|---|---|---|
+| H1 intraday momentum US500 | 907 | −0,023 | +0,000 | 1,00 | −0,016 / −0,029 |
+| H1 intraday momentum NAS100 | 897 | −0,011 | +0,008 | 0,85 | +0,001 / −0,022 |
+| H2 BTC intraday momentum | 1429 | −0,179 | +0,001 | 1,00 | −0,167 / −0,190 |
+| H2 ETH intraday momentum | 1428 | −0,178 | +0,002 | 1,00 | −0,180 / −0,177 |
+| H3 overnight US500 | 934 | −0,022 | +0,029 | 0,84 | −0,061 / +0,017 |
+| H3 overnight NAS100 | 927 | −0,016 | +0,030 | 0,71 | −0,078 / +0,045 |
+| H4 turn of month (indeksi) | 82 | +0,008 | +0,143 | 0,49 | +0,546 / −0,531 |
+| H5 month-end FX fix | 92 | −0,016 | +0,001 | 0,68 | −0,025 / −0,007 |
+
+Bez troškova je sve blizu nule: objavljene intraday i kalendarske anomalije 2022–2026 ne postoje u iskoristivoj mjeri
+(u skladu s McLean i Pontiff 2016). Noćni povrat i prijelaz mjeseca su bruto pozitivni, ali ih swap i spread pojedu.
