@@ -1439,3 +1439,16 @@ p < α, obje polovice testa > 0, bez 5 najboljih > 0; PF > 2 ili win > 70 % = su
   ~20 godišnje). Trening Ø +0,01 R (n 40), validacija +0,01 R (n 19), **test 2025 n 20** (premalo; Ø +0,12 R, p 0,39).
 - **B IV zid NAS100 (VXN)**: unutar 87 % dana; test 2025 n 30, Ø **−0,42 R**, p 0,99.
 Market making, AI prediktor, GEX ceiling/floor i dionice: nema podataka (vidi predregistraciju).
+
+## Krug 51 — napad na jedino pravilo koje je prošlo: kripto dnevni trend (predregistracija, 7. 12. 2026., prije izračuna)
+Cilj: provjeriti da prednost iz krugova 14/19 nije slučajna ni posljedica preživljavanja. Pravilo se **ne mijenja**
+(`cvd_trend`, n = 60, trail, D, isti motor i trošak).
+- **51A bez pristranosti preživljavanja**: svi Binance USDT spot parovi uključujući **ugašene** (status BREAK, npr.
+  LUNA, FTT), bez stablecoina i polužnih tokena (UP/DOWN/BULL/BEAR). Svaki dan svemir = 50 parova s najvećim
+  prosječnim dnevnim prometom u USDT zadnjih 30 dana (poznato u tom trenutku) i ≥ 120 dana povijesti. Trade se
+  računa samo ako je coin u svemiru na dan signala. Ugašeni coin: trade se zatvara na zadnjoj cijeni. 2018-01 → 2026-11.
+- **51B plato parametara**: isto kao 51A za n ∈ {20, 40, 60, 90, 120, 180}.
+- **51C suprotno pravilo** (kontrola): isti ulazi u suprotnom smjeru moraju biti negativni.
+**Prolaz (sve tri)**: 51A n ≥ 500, Ø neto R > 0, p < 0,01, ≥ 6 od 9 godina Ø R > 0, bez 5 najboljih > 0;
+51B ≥ 5 od 6 vrijednosti n s Ø R > 0; 51C Ø R < 0. Ako prođe: pravilo ostaje u papirnatom praćenju sa svemirom
+iz 51A. Ako ne prođe: kripto trend gubi oznaku „prošao backtest“.
