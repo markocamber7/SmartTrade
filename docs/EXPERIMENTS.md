@@ -1452,3 +1452,16 @@ Cilj: provjeriti da prednost iz krugova 14/19 nije slučajna ni posljedica prež
 **Prolaz (sve tri)**: 51A n ≥ 500, Ø neto R > 0, p < 0,01, ≥ 6 od 9 godina Ø R > 0, bez 5 najboljih > 0;
 51B ≥ 5 od 6 vrijednosti n s Ø R > 0; 51C Ø R < 0. Ako prođe: pravilo ostaje u papirnatom praćenju sa svemirom
 iz 51A. Ako ne prođe: kripto trend gubi oznaku „prošao backtest“.
+
+## Krug 52 — svi botovi iz službenog repozitorija freqtrade-strategies (predregistracija, 7. 12. 2026., prije izračuna)
+Korisnik: „imaš cijeli GitHub, pronađi“. Unaprijed zaključan popis: **sve** strategije iz
+github.com/freqtrade/freqtrade-strategies (`user_data/strategies/*.py` i `berlinguyinca/*.py`, commit od 5. 12. 2026.),
+bez biranja. Pokreću se njihove vlastite funkcije `populate_indicators / populate_entry_trend / populate_exit_trend`
+(freqtrade 2026.11 kao biblioteka; backtester freqtradea traži api.binance.com koji ovdje nije dopušten → moja
+simulacija njihovih pravila): signal na zatvaranju → ulaz na otvaranju sljedeće svijeće; izlaz na exit signal
+(otvaranje sljedeće), `minimal_roi` tablicu i `stoploss` (SL prvi ako su oba u istoj svijeći); `trailing_stop` gdje je
+uključen (aproksimacija na high/low svijeće); `custom_stoploss`/`custom_exit` i shortovi se ne koriste (zabilježeno po
+strategiji). Samo long, jedna pozicija po paru. **Podaci**: BTC/USDT i ETH/USDT, Binance 1m → TF strategije,
+2023-02-01 → 2026-11-30 (sve nakon objave). **Trošak** 0,1 % po strani + 0,02 % slippage po strani.
+**Prolaz** (po strategiji, K = broj strategija koje se uspješno izvrše; α = 0,05/K): n ≥ 100, Ø neto povrat po tradeu
+> 0, p < α, obje polovice > 0, bez 5 najboljih > 0; PF > 2 ili win > 70 % uz Ø > 0 = provjera greške prije prolaza.
