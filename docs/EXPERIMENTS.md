@@ -1398,3 +1398,10 @@ ATR filtar ∈ {bez, raspon ≥ medijan raspona zadnjih 20 dana}. SL prvi kad su
 validacija 2024 (mora Ø R > 0), test 2025 (otvara se jednom). US500 (SPXUSD) s istom odabranom postavkom samo kao
 prikaz. **Prolaz** (1 test, α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili
 win > 70 % = sumnja (osim za TP 0,5 R gdje se visok win očekuje, tada samo PF > 2).
+
+## Krug 49 — ishod (7. 12. 2026.): **ne prolazi; svih 16 postavki negativno već na treningu**
+Trening 2022–2023: najbolja postavka (SL suprotna strana raspona, TP 2 R, bez filtra) Ø −0,032 R (n 384; bez
+troškova +0,023 R). Validacija 2024: n 248, Ø −0,045 R, p 0,75. **Test 2025: n 246, Ø −0,099 R, p 0,93**, win 41 %,
+PF 0,80. US500 2025 ista postavka: n 250, Ø −0,19 R. Varijante s TP 0,5 R imaju win ~61–64 % (to je „visok win
+rate“ iz videa), ali Ø R je negativan. Bez troškova sve je oko nule → ORB na Nasdaqu nema prednost; krivulja iz
+videa je rezultat optimizacije parametara na istim podacima.
