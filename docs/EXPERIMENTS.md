@@ -1405,3 +1405,26 @@ troškova +0,023 R). Validacija 2024: n 248, Ø −0,045 R, p 0,75. **Test 2025:
 PF 0,80. US500 2025 ista postavka: n 250, Ø −0,19 R. Varijante s TP 0,5 R imaju win ~61–64 % (to je „visok win
 rate“ iz videa), ali Ø R je negativan. Bez troškova sve je oko nule → ORB na Nasdaqu nema prednost; krivulja iz
 videa je rezultat optimizacije parametara na istim podacima.
+
+## Krug 50 — dva TikTok videa: „4 research papera“ i „IV walls + market maker ceiling“ (predregistracija, 7. 12. 2026.)
+**Video A** (transkript): pairs trading (Gatev, Goetzmann, Rouwenhorst RFS 2006), momentum („buy last year's top
+10th, sell bottom 10th“, Jegadeesh i Titman 1993), market-making bot (Avellaneda i Stoikov 2008), AI prediktor (video
+sam kaže da nakon troškova gubi od momentuma). Dionice: nema besplatnih dnevnih podataka za stotine dionica u repou
+→ isti radovi na **42 kripto coina** (Binance dnevno; preživjeli coinovi = optimistična pristranost).
+- **A1 presječni momentum** (Liu, Tsyvinski, Wu JF 2022 za kripto: 1–4 tjedna): svaki ponedjeljak rang po povratu
+  zadnja 3 tjedna; long gornja petina, short donja petina, jednake težine; trošak 0,18 % po krugu na promjene.
+  Test 2019-01 → 2026-11 (nakon njihovog uzorka).
+- **A2 pairs trading** (Gatev i dr., metoda udaljenosti): formacija 12 mjeseci (normirane cijene, 5 parova s
+  najmanjim zbrojem kvadrata razlika), trgovanje idućih 6 mjeseci; otvori kad razlika > 2σ (σ iz formacije), zatvori
+  kad se razlika prekriži ili na kraju razdoblja; trošak 0,18 % × 2 noge. Test 2019-01 → 2026-11.
+- Market making: zahtijeva knjigu naloga i tickove (ispune na 1-min svijećama bile bi izmišljene) → **nema podataka**.
+  AI prediktor: autor sam objavljuje da ne prolazi → ne testira se.
+**Video B**: „IV walls“ = očekivani dnevni raspon iz implicirane volatilnosti, „90 % šanse da ostanemo unutra“;
+preokret sa zida; „market maker ceiling/floor“ (gamma izloženost) zahtijeva podatke o opcijama → **nema podataka**,
+testira se samo IV zid. Zid = zatvaranje prethodnog dana (16:00 NY) ± zatvaranje × VIX/100/√252 × 1,645 (90 %);
+US500 s VIX-om, NAS100 s VXN-om (FRED, vrijednost prethodnog dana). Prvi dodir zida 9:30–16:00 → limit ulaz na zidu
+u suprotnom smjeru, SL = zid ± 0,25 × (1σ raspon), TP ∈ {1 R, prethodno zatvaranje} (biran na 2022–2023),
+izlaz najkasnije 16:00; trošak `cost_price`. Validacija 2024, test 2025. Uz to se mjeri koliko je dana cijena
+stvarno ostala unutar zidova (tvrdnja 90 %).
+**K = 4** (A1, A2, B US500, B NAS100) → **α = 0,0125**. Prolaz: n ≥ 50 tradeova (A1: ≥ 100 tjedana), Ø neto > 0,
+p < α, obje polovice testa > 0, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja.
