@@ -30,6 +30,11 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
 - `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
 - `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)
 
+## Krug 52 — svi jednoznačni botovi iz freqtrade-strategies
+- `backend/lab/freqtrade52.py`: 20 strategija iz službenog freqtrade repozitorija, pravila ručno prepisana, BTC/ETH
+  2023-02 → 2026-11, trošak 0,24 % po round-tripu. **Ishod: 0 od 20 prolazi.** Botovi s ≥ 20 tradeova mjesečno su
+  svi negativni nakon troškova, iako neki imaju win rate 75–93 %. Detalji u `docs/EXPERIMENTS.md`.
+
 ## Dvadeset sedma runda — EMA + VWAP s videa (krug 46) i order flow (krug 44)
 - **Krug 46 (EMA + VWAP cross, M3)**: BTC i ETH 2023–2026, ~45 000 tradeova. **Ne prolazi**: test Ø −3,8 R po tradeu
   nakon troškova. Stop na fitilju je ~0,09 %, a trošak 0,18 %, pa svaki trade plati ~2 R. Bez troškova +0,18 R —

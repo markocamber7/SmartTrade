@@ -1465,3 +1465,39 @@ strategiji). Samo long, jedna pozicija po paru. **Podaci**: BTC/USDT i ETH/USDT,
 2023-02-01 → 2026-11-30 (sve nakon objave). **Trošak** 0,1 % po strani + 0,02 % slippage po strani.
 **Prolaz** (po strategiji, K = broj strategija koje se uspješno izvrše; α = 0,05/K): n ≥ 100, Ø neto povrat po tradeu
 > 0, p < α, obje polovice > 0, bez 5 najboljih > 0; PF > 2 ili win > 70 % uz Ø > 0 = provjera greške prije prolaza.
+
+**Dopuna metode (prije izračuna):** izvršavanje preuzetog koda strategija u ovom okruženju nije dopušteno, pa su
+pravila **ručno prepisana** u `backend/lab/freqtrade52.py` (TA-Lib indikatori, qtpylib pomoćne funkcije prepisane).
+Prepisano je 20 strategija s jednoznačnim pravilima; popis je zaključan u kodu prije pokretanja, pa je **K = 20,
+α = 0,0025**. Nisu prepisane (razlog u `SKIPPED`): Low_BB (nejasan izlaz), Strategy003/004 (dvosmislene zagrade),
+hyperopt/informativne/custom_* i demo strategije. Kriteriji prolaza nepromijenjeni. Podaci: Binance 1m iz kruga 44.
+
+### Krug 52 — ishod (7. 12. 2026.): **0 od 20 prolazi**
+| Strategija | TF | n | tradeova/mj | Ø neto/trade | win | PF | p | 1. pol. | 2. pol. |
+|---|---|---|---|---|---|---|---|---|---|
+| ADXMomentum | 1h | 1322 | 28,8 | −0,19 % | 75 % | 0,80 | 0,999 | −0,09 % | −0,31 % |
+| AdxSmas | 1h | 877 | 19,1 | −0,19 % | 42 % | 0,84 | 0,94 | +0,03 % | −0,40 % |
+| ASDTSRockwellTrading | 5m | 25048 | 545 | −0,24 % | 17 % | 0,30 | 1,0 | −0,23 % | −0,24 % |
+| AverageStrategy | 4h | 405 | 8,8 | +0,04 % | 27 % | 1,02 | 0,45 | +0,82 % | −0,61 % |
+| AwesomeMacd | 1h | 497 | 10,8 | −0,11 % | 27 % | 0,93 | 0,71 | +0,24 % | −0,47 % |
+| BbandRsi | 1h | 270 | 5,9 | −0,02 % | 63 % | 0,99 | 0,52 | +0,26 % | −0,29 % |
+| BinHV45 | 1m | 19 | 0,4 | +0,57 % | 89 % | 2,03 | 0,11 | +1,25 % | +0,07 % |
+| ClucMay72018 | 5m | 72 | 1,6 | −0,19 % | 74 % | 0,79 | 0,76 | −0,25 % | −0,13 % |
+| CMCWinner | 15m | 859 | 18,7 | −0,32 % | 37 % | 0,37 | 1,0 | −0,24 % | −0,39 % |
+| CofiBitStrategy | 5m | 6710 | 146 | −0,24 % | 20 % | 0,15 | 1,0 | −0,23 % | −0,24 % |
+| CombinedBinHAndCluc | 5m | 97 | 2,1 | +0,32 % | 81 % | 1,33 | 0,15 | +0,40 % | +0,25 % |
+| MACDStrategy_crossed | 5m | 550 | 12,0 | −0,13 % | 86 % | 0,87 | 0,79 | −0,02 % | −0,22 % |
+| Quickie | 5m | 570 | 12,4 | −0,14 % | 93 % | 0,88 | 0,74 | +0,30 % | −0,64 % |
+| Scalp | 1m | 37608 | 818 | −0,23 % | 4 % | 0,02 | 1,0 | −0,24 % | −0,23 % |
+| Simple | 5m | 14536 | 316 | −0,23 % | 38 % | 0,39 | 1,0 | −0,21 % | −0,25 % |
+| SmoothScalp | 1m | 6915 | 151 | −0,22 % | 23 % | 0,20 | 1,0 | −0,22 % | −0,22 % |
+| Strategy001 | 5m | 1107 | 24,1 | −0,29 % | 88 % | 0,76 | 0,996 | −0,01 % | −0,56 % |
+| Strategy002 | 5m | 174 | 3,8 | −0,47 % | 91 % | 0,50 | 0,98 | −0,16 % | −0,66 % |
+| hlhb | 4h | 102 | 2,2 | −0,14 % | 58 % | 0,87 | 0,64 | −0,22 % | −0,08 % |
+| UniversalMACD | 5m | 76 | 1,7 | +0,77 % | 59 % | 2,84 | 0,052 | +1,14 % | +0,48 % |
+
+Strategije s ≥ 20 tradeova mjesečno sve su negativne nakon troškova (0,24 % po round-tripu). Visok win rate
+(75–93 %) uz gubitak dolazi od malog ROI cilja i dalekog stop-lossa: mnogo malih dobitaka, rijetki veliki gubici.
+Jedine pozitivne (UniversalMACD, CombinedBinHAndCluc, BinHV45) imaju < 100 tradeova u 4 godine i p > α — **ne
+prolaze** i ostaju NEPOTVRĐENO; UniversalMACD je hyperopt rezultat s izlazom koji nikad ne okida (min > max), pa
+izlazi samo kroz ROI. Kriteriji se ne mijenjaju naknadno.
