@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+import urllib.parse
 import urllib.request
 from dataclasses import replace
 from pathlib import Path
@@ -105,7 +106,7 @@ def daily(sym: str) -> pd.DataFrame | None:
     t = int(START.timestamp() * 1000) - 200 * 86_400_000
     stop = int(END.timestamp() * 1000)
     while t < stop:
-        part = _get(f"{API}/klines?symbol={sym}&interval=1d&limit=1000&startTime={t}")
+        part = _get(f"{API}/klines?symbol={urllib.parse.quote(sym)}&interval=1d&limit=1000&startTime={t}")
         if not part:
             break
         rows += part
