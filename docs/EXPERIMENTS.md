@@ -1589,3 +1589,15 @@ ekstrem dana, izlaz 16:00 NY, jedan trade dnevno po smjeru).
 **Izbor (samo 2022–2023)**: 3 konfiguracije s najvećim Ø neto R uz n ≥ 60. **Prolaz (2024–2025, α = 0,05/3)**: n ≥ 50,
 Ø R > 0, p < α, bez 5 najboljih > 0 i Ø R > 0 na barem 3 od 5 tržišta. Napomena: 2024–25 su već viđene u krugovima
 53/54 za V2 pa ovo nije čist test; konfiguracija koja prođe ide na provjeru na novim podacima (MT5 2026, papirnato).
+
+## Krug 56 — kombinacija duljina kripto trenda (predregistracija, 7. 12. 2026., prije izračuna)
+Korisnik: „iskombiniraj sve strategije“. Jedino pravilo s dokazima je kripto dnevni trend (krug 51: sve duljine
+20–120 pozitivne). Profesionalni trend fondovi ne biraju jednu duljinu nego kombiniraju više. Test je **konstrukcija
+portfelja**, ne nova prednost (podaci 2018–2026 već viđeni u krugu 51), pa se ishod koristi samo za odluku koji oblik
+ide u papirnato praćenje.
+- **56E (ansambl)**: isti svemir top 50 iz 51A; pravilo `cvd_trend` (trail, D) za n ∈ {20, 40, 60, 90, 120}, svaka
+  pod-strategija s 1/5 rizika (0,05 % računa po tradeu umjesto 0,25 %).
+- **Usporedba**: 56S = samo n = 60 (sadašnje praćenje) s 0,25 % rizika.
+- Mjesečni prinos portfelja = zbroj R × rizik tradeova zatvorenih u mjesecu.
+- **Prelazak na ansambl ako sve vrijedi**: Sharpe (mjesečni, godišnje) ansambla ≥ Sharpe 56S, najveći pad ansambla
+  ≤ pad 56S, i ansambl ima ≥ 7 od 9 godina pozitivnih. Inače ostaje n = 60.
