@@ -1699,3 +1699,28 @@ HTF bonus; ispravljeno prije konačnog izvještaja, kriteriji nepromijenjeni.) N
 trend ne postiže "20–50 trejdova mjesečno" iz README-a (4,7/mj) — ta brojka vjerojatno dolazi od živog izračuna svake minute na
 nedovršenoj svijeći, što nije provjerljivo backtestom. Projekt ne objavljuje vlastite
 rezultate, a README sam upozorava "YOU WILL VERY LIKELY LOSE MONEY".
+
+## Krug 59 — kripto funding carry (cash-and-carry) na Deribitu (predregistracija, 7. 12. 2026., prije preuzimanja podataka)
+
+Ideja nije predviđanje smjera nego naplata premije: kad su perpetual ugovori skuplji od spota,
+shortovi primaju funding. Pozicija: drži BTC (ili ETH) kao kolateral i short perpetual iste
+USD vrijednosti → delta-neutralno; prinos = funding + promjena baze − troškovi. Signal i push
+samo; nalog nikad.
+
+**Podaci:** Deribit javni API (`get_funding_rate_history` → `interest_1h`, satno; cijena
+perpetuala iz `get_tradingview_chart_data`, 60 min, za bazu; `index_price` kao spot).
+BTC-PERPETUAL i ETH-PERPETUAL od prvog dostupnog sata do 2026-11-30. ≤ 1 zahtjev/s.
+
+**Pravila (bez podešavanja, oba unaprijed fiksirana):**
+- **A (uvijek uključeno):** carry otvoren cijelo razdoblje (jedan ulaz, jedan izlaz).
+- **B (filtrirano):** na početku UTC dana otvori ako je prosjek `interest_1h` zadnjih 7 dana
+  × 24 × 365 > 10 % godišnje; zatvori na početku dana kad prosjek zadnja 3 dana < 0.
+
+**Troškovi:** spot 0,1 % + perpetual 0,05 % po strani (0,30 % za otvaranje+zatvaranje).
+Baza: short perp dobiva (P0 − P1)/P0, spot (index) (S1 − S0)/S0, satno. Nije modeliran
+rizik burze (npr. FTX 2022) — navodi se kao glavno ograničenje.
+
+**Mjera:** mjesečni neto prinos, BTC i ETH 50/50. 2 testa (A, B) → α = 0,025.
+**Prolaz:** prosjek mjesečnog neto prinosa > 0, p < 0,025 (jednostrani t), obje polovice
+razdoblja > 0, ≥ 5 od 7 kalendarskih godina > 0, **godišnje neto ≥ 4 %** (mora pobijediti
+nerizičnu kamatu/stablecoin), najveći mjesečni gubitak > −5 % (inače nije "neutralno").
