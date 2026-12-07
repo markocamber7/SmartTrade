@@ -1647,3 +1647,32 @@ proviziju i slippage. Svrha je vidjeti postoji li signal *prije* troškova.
 troškova. Gdje bruto prednost postoji (scalperi), premala je da pokrije troškove.
 Jedini kandidat vrijedan novog, unaprijed registriranog testa je D-faza V2 na zlatu
 (bruto +0,28R), ali ni bez troškova nije značajna (p 0,11), pa ostaje NEPOTVRĐENO.
+
+## Krug 58 — "Claude trading bot" s GitHuba (Byte-Ventures/claude-trader), prethodna registracija
+
+Korisnik je tražio "pravog Claude trading bota koji radi". Pretraga (Google/GitHub) dala je
+nekoliko javnih projekata; nijedan ne objavljuje provjerljive rezultate backtesta ni live
+trgovanja. Najpotpuniji i determinističan (AI pregled je po zadanim postavkama isključen) je
+`Byte-Ventures/claude-trader`. Njegov kod NIJE pokrenut; pravila su ručno prenesena iz
+`src/strategy/signal_scorer.py`, `src/indicators/*.py`, `src/strategy/position_sizer.py` i
+`src/backtest/backtester.py` u `backend/lab/claudetrader58.py`.
+
+**Pravila (njihove zadane vrijednosti, 1h svijeće):** zbroj RSI(14, Wilder; 35/65, mrtva zona
+45–55) ×25, MACD(12/26/9, histogram skaliran ATR%-om, ONE_HOUR množitelj 0,75) ×25,
+Bollinger %B(20, 2σ; mrtva zona 0,35–0,65) ×20, EMA 9/21 (križanje ±1, razmak > 0,3 %) ×15;
+momentum (RSI > 60 tri svijeće) smanjuje negativne RSI/BB doprinose; volumen (> 3× SMA20
++30 %, > 1,5× +20 %, < 0,7× −10); trend filtar (EMA razmak ±1 %, kazna 20, preskače se kod
+RSI < 25 ili > 75 ako cijena nije na novom 12-svijećnom dnu); ADX množitelj (< 20 ×0,5,
+< 25 ×0,75, ≤ 40 ×1, inače ×1,1); prag ±60. Kao u njihovom backtesteru: samo long, ulaz na
+kupnju, izlaz na prodajni signal ili SL = max(1,5 ATR, 1,5 %) / TP = 2 ATR. HTF bias i
+Fear & Greed nisu u njihovom backtesteru pa ni ovdje.
+
+**Razlike u izvedbi (naš standard):** ulaz i izlaz na signal po otvaranju sljedeće svijeće
+(oni koriste zatvaranje iste svijeće); SL se provjerava prije TP-a unutar svijeće.
+Troškovi 0,12 % po strani (Binance taker 0,1 % + 0,02 % slippage).
+
+**Podaci:** BTCUSDT i ETHUSDT 1h (iz M1, 2023-02 → 2026-12), polovice po sredini razdoblja.
+
+**Kriterij uspjeha (jedan test, α = 0,05):** n ≥ 100, srednji prinos po trejdu > 0 s
+troškovima, p < 0,05, obje polovice > 0, bez 5 najboljih > 0. Kontrola: isti broj ulaza u
+nasumično vrijeme (isti izlazni mehanizam), 20 ponavljanja. Bez troškova samo informativno.
