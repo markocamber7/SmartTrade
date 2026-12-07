@@ -1523,3 +1523,26 @@ Strategije s ≥ 20 tradeova mjesečno sve su negativne nakon troškova (0,24 % 
 Jedine pozitivne (UniversalMACD, CombinedBinHAndCluc, BinHV45) imaju < 100 tradeova u 4 godine i p > α — **ne
 prolaze** i ostaju NEPOTVRĐENO; UniversalMACD je hyperopt rezultat s izlazom koji nikad ne okida (min > max), pa
 izlazi samo kroz ROI. Kriteriji se ne mijenjaju naknadno.
+
+## Krug 53 — „D-faza“ sustav Nikole Kosanovića (Smart Money Balkan), zlato (predregistracija, 7. 12. 2026., prije izračuna)
+Izvor: lekcija koju je korisnik poslao kao video (backtest zlata, srebra i platine, rujan 2020.; autor prikazuje 2
+trejda u mjesecu i 77 % win u FX Replay sesiji od 22 trejda). Prijepis lokalno (faster-whisper), bez skidanja s
+YouTubea. Mehanizacija je **naše tumačenje** njegovih riječi:
+- **Vrijeme** (New York, kao Quarterly Theory): dan 18:00 → 18:00; četvrtine Q1 18–00, Q2 00–06, Q3 06–12, Q4 12–18.
+- **Tjedni ciklus, bullish D-faza** u tjednu W: najniža cijena tjedna W−1 nastala je u **četvrtak ili petak**
+  („specifično vrijeme za okret“) i W−1 je zatvorio iznad sredine svog raspona; cilj = high tjedna W−1. Faza vrijedi
+  dok cijena ne padne ispod tog lowa ili ne dosegne cilj. Bearish zrcalno.
+- **Dnevni ciklus, D-faza** na dan d (uto–pet): dan d−1 je skinuo low dana d−2 i zatvorio iznad svog otvaranja
+  (okret); cilj = high dana d−1. Ponedjeljak se preskače („range“). Bearish zrcalno.
+- **Kvartal**: prethodna četvrtina (Q1 za ulaz u Q2, Q2 za ulaz u Q3) napravila je low dana do tog trenutka (Judas
+  swing ispod azijskog dna); ulaz samo u Q2 ili Q3.
+- **Ulaz (CISD, M5)**: u toj četvrtini prvo M5 zatvaranje iznad otvaranja prve svijeće zadnjeg niza medvjeđih svijeća
+  koji je napravio dno → long na otvaranju sljedeće svijeće. **SL** = low dana; **TP** = cilj dnevnog ciklusa (high
+  dana d−1); trade se preskače ako je TP < 1,5 R. Izlaz najkasnije u 16:00 NY. Jedan trade dnevno.
+- **Varijante (K = 3)**: V1 tjedni + dnevni + kvartal; V2 dnevni + kvartal; V3 tjedni + kvartal.
+- **SMT nije uključen**: autor ga radi sa srebrom i platinom, za koje nemamo M1 podatke. Test SMT-a čeka XAGUSD/XPTUSD
+  s MT5 mosta ili HistData XAGUSD (novi krug).
+- **Podaci i trošak**: XAUUSD HistData M1 2022–2025, trošak iz `engine/costs.py` (spread 0,35 + slippage 0,10 po fillu).
+- **Prolaz** (po varijanti, α = 0,05/3): n ≥ 100, Ø neto R > 0, p < α, obje polovice (2022–23, 2024–25) Ø R > 0, bez
+  5 najboljih Ø R > 0. **Kontrola**: isti filtri s nasumičnim satom ulaza unutar istih četvrtina mora biti lošija.
+  PF > 2 ili win > 70 % = provjera greške.
