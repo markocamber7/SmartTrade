@@ -175,6 +175,13 @@ const ROUTES: Record<string, unknown> = {
       { cycle: "year", quarter: 4, phase: "X · preokret ili nastavak", true_open: 1.08, vs_true_open: "iznad", bias: 0, happened: "Q2 je ostao unutar Q1 raspona.", expect: "Manipulacije još nema." } ] },
       { symbol: "US500", status: "nema podataka", cycles: [] }],
   },
+  "/api/carry": {
+    state: { since: "2026-12-08T00:19:00+00:00", updated_at: "2026-12-08T00:19:00+00:00", closed: [],
+      coins: { BTC: { on: true, apy7: 0.124, apy3: 0.08, opened: "2026-12-08T00:19:00+00:00", funding: 0.0003, pnl: -0.0012 }, ETH: { on: false, apy7: 0.04, apy3: 0.02 } } },
+    paper: { n: 0, sum_pct: null },
+    backtest: { "B/pooled": { annual_pct: 6.1, mean_month_pct: 0.499, p: 0, worst_month_pct: -0.38, years_positive: "5/6", years_pct: { "2024": 7.34 }, pass: true, time_in_market_pct: 36 } },
+    rules: "pravila", source: "Deribit", disclaimer: "Informativno, nije financijski savjet.",
+  },
   "/api/donchian": {
     rules: "Donchian 20, SMA 100, SL 2×ATR, trailing 3×ATR.", source: "github.com/Tttiiimmm-code/trading-bot", disclaimer: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
     live: { since: "2026-12-07T00:00:00Z", paper: { n: 0, mean_r: null }, markets: [

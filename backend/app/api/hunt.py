@@ -16,6 +16,15 @@ news_router = APIRouter(prefix="/api/news-bot")
 qt_router = APIRouter(prefix="/api/qt")
 donchian_router = APIRouter(prefix="/api/donchian")
 orderflow_router = APIRouter(prefix="/api/orderflow")
+carry_router = APIRouter(prefix="/api/carry")
+
+
+@carry_router.get("")
+def carry_view(_: User = Depends(current_user)) -> dict:
+    """Round 59 (passed backtest): funding carry signals and paper tracking. Never orders."""
+    from app.services import funding_carry
+
+    return funding_carry.view()
 
 
 @orderflow_router.get("")

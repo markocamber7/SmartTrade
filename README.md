@@ -35,6 +35,14 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
   (`POST /api/mt5/ingest`, token `MT5_INGEST_TOKEN`). Bez naloga; most staje ako račun nije demo. Ekran Zdravlje
   sustava prikazuje spread brokera naspram troška iz backtesta. Upute: `docs/MT5_BRIDGE.md`.
 
+## Krug 59 — funding carry BTC/ETH na Deribitu: prolazi (ekran /carry)
+
+Delta-neutralno (coin spot + short perpetual iste vrijednosti), zarada je funding, ne smjer cijene. Pravilo fiksirano
+prije testa: otvori kad je funding zadnjih 7 dana > 10 % godišnje, zatvori kad je zadnja 3 dana < 0. Backtest
+2019–2026 s troškovima: ~6 % godišnje, najgori mjesec −0,4 %, 5/6 godina u plusu; 2025.–2026. ispod nerizične kamate.
+Servis `app/services/funding_carry.py` svaki dan u 00:19 UTC šalje signal i vodi papirnato praćenje — nikad nalog.
+Krugovi 58 (claude-trader bot s GitHuba) i 60 (kripto momentum iz JF 2022) nisu prošli. Informativno, nije financijski savjet.
+
 ## Krug 51 — kripto dnevni trend bez pristranosti preživljavanja: prolazi
 - `backend/lab/survivor51.py`: svih 715 Binance USDT parova (192 ugašena), svaki dan top 50 po prometu, 2018–2026.
   n = 2734, Ø +0,098 R, p = 0,00004, 7/9 godina pozitivno; plato parametara i suprotno pravilo prolaze. 2024. je bila

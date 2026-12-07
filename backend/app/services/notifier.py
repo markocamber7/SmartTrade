@@ -70,6 +70,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "status": "NIJE PROŠLO TEST",
         "default": "off",
     },
+    "CARRY": {
+        "name": "Funding carry BTC/ETH (krug 59)",
+        "desc": "Delta-neutralno: drži coin spot i short perpetual iste vrijednosti na Deribitu kad je funding zadnjih "
+        "7 dana > 10 % godišnje, zatvori kad je zadnja 3 dana < 0. Backtest 2019–2026: ~6 % godišnje, prošao krug 59.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
     "DONCHIAN": {
         "name": "Donchian trend H4 (krug 45, repo Tttiiimmm-code)",
         "desc": "Donchian 20 proboj, SMA 100 filtar, SL 2×ATR, trailing 3×ATR, bez TP-a, 10 kripto tržišta. "

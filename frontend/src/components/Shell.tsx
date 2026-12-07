@@ -30,6 +30,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
       { to: "/laboratorij", label: "Moj laboratorij" },
       { to: "/backtesting", label: "Backtesting" },
       { to: "/moje-strategije", label: "Moje strategije" },
+      { to: "/carry", label: "Funding carry (krug 59)" },
       { to: "/donchian", label: "Donchian trend (krug 45)" },
       { to: "/orderflow", label: "Order flow istraživanje (krug 44)" },
       { to: "/tocnost", label: "Točnost" },
@@ -42,7 +43,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "SIGNALI", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
   fundamentalna: "ANALIZA", agenti: "ANALIZA", kvant: "ANALIZA", znanje: "ANALIZA",
-  laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE",
+  laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE", carry: "STRATEGIJE",
   portfelj: "NOVAC", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
 };
 

@@ -3,6 +3,7 @@ import { AgentsScreen } from "./screens/Agents";
 import { CouncilScreen } from "./screens/Council";
 import { QuarterlyTheoryScreen } from "./screens/QuarterlyTheory";
 import { DonchianScreen } from "./screens/Donchian";
+import { CarryScreen } from "./screens/Carry";
 import { OrderFlowScreen } from "./screens/OrderFlow";
 import { KnowledgeScreen } from "./screens/Knowledge";
 import { QuantScreen } from "./screens/Quant";
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="/vijece" element={<CouncilScreen />} />
           <Route path="/qt" element={<QuarterlyTheoryScreen />} />
           <Route path="/donchian" element={<DonchianScreen />} />
+          <Route path="/carry" element={<CarryScreen />} />
           <Route path="/orderflow" element={<OrderFlowScreen />} />
           <Route path="/kvant" element={<QuantScreen />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />

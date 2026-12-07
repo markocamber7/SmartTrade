@@ -317,6 +317,9 @@ test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) =
 
 test("Donchian: reprodukcija, tvoji instrumenti i papirnati signali", async ({ page }) => {
   await mockApi(page);
+  await page.goto("/carry");
+  await expect(page.getByTestId("carry-live")).toContainText("CARRY OTVOREN");
+  await expect(page.getByTestId("carry-live")).toContainText("12.4 %");
   await page.goto("/donchian");
   await expect(page.getByTestId("donchian-live")).toContainText("LONG otvoreno");
   await expect(page.getByTestId("donchian-live")).toContainText("nema podataka");

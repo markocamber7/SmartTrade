@@ -54,6 +54,7 @@ EXPECT: dict[str, tuple[str, int]] = {
     "news_bot": ("Bot za vijesti (krug 40)", 26 * H),
     "qt_bot": ("Quarterly Theory bot", 50 * M),
     "donchian_ref": ("Donchian trend (krug 45, papirnato)", 4 * H + 30 * M),
+    "funding_carry": ("Funding carry (krug 59, papirnato)", 26 * H),
     "orderflow_e": ("Order flow model E (krug 44, papirnato)", 10 * M),
     "kb_nightly": ("Baza znanja (noć)", 26 * H),
     "kb_report": ("Jutarnji izvještaj", 26 * H),
