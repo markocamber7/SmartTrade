@@ -133,8 +133,21 @@ def cisd_entry(m5: pd.DataFrame, qe: int, direction: int, rng: np.random.Generat
     return None
 
 
-def trade(m1d: pd.DataFrame, sig: dict[str, Any], direction: int, target: float) -> dict[str, Any] | None:
-    c = COSTS[SYM]
+def smt_ok(m5p: pd.DataFrame | None, qe: int, direction: int) -> bool:
+    """SMT: the partner did NOT make its day extreme in the quarter before the entry (ours did)."""
+    if m5p is None:
+        return False
+    before = m5p[m5p["q"] < qe]
+    if before.empty:
+        return False
+    i = before["low"].idxmin() if direction > 0 else before["high"].idxmax()
+    return int(before.at[i, "q"]) < qe - 1
+
+
+def trade(
+    m1d: pd.DataFrame, sig: dict[str, Any], direction: int, target: float, sym: str = SYM
+) -> dict[str, Any] | None:
+    c = COSTS[sym]
     after = m1d[m1d.index >= sig["i"] + pd.Timedelta(minutes=5)]
     if after.empty:
         return None
@@ -167,10 +180,12 @@ def trade(m1d: pd.DataFrame, sig: dict[str, Any], direction: int, target: float)
 
 
 def run_variant(m1: pd.DataFrame, day: pd.DataFrame, week: pd.DataFrame, need: tuple[str, ...],
-                control: bool = False) -> list[dict[str, Any]]:  # fmt: skip
+                control: bool = False, sym: str = SYM,
+                partner: pd.DataFrame | None = None) -> list[dict[str, Any]]:  # fmt: skip
     rng = np.random.default_rng(53) if control else None
     rows = []
     by_day = dict(tuple(m1.groupby("sday")))
+    by_day_p = dict(tuple(partner.groupby("sday"))) if partner is not None else {}
     for d in day.index[2:]:
         b = bias(day, week, d)
         m1d = by_day.get(d)
@@ -178,14 +193,19 @@ def run_variant(m1: pd.DataFrame, day: pd.DataFrame, week: pd.DataFrame, need: t
             continue
         m5 = _m5(m1d)
         for direction, side in ((1, "long"), (-1, "short")):
-            phases = [b[f"{n}_{side}"] for n in need]
-            if any(p is None for p in phases):
+            got = [b[f"{n}_{side}"] for n in need]
+            phases = [p for p in got if p is not None]
+            if len(phases) < len(got):
                 continue
             target = phases[-1]["target"] if "d" in need else phases[0]["target"]  # daily draw when present
             for qe in (2, 3):
                 sig = cisd_entry(m5, qe, direction, rng)
                 if sig is None:
                     continue
+                if partner is not None:
+                    pd_ = by_day_p.get(d)
+                    if not smt_ok(_m5(pd_) if pd_ is not None else None, qe, direction):
+                        continue
                 pre = m1d[m1d.index < sig["i"] + pd.Timedelta(minutes=5)]
                 if direction > 0 and (pre["high"].max() >= target):
                     break  # draw already reached
@@ -197,7 +217,7 @@ def run_variant(m1: pd.DataFrame, day: pd.DataFrame, week: pd.DataFrame, need: t
                     wk = m1[(m1["sday"] >= d - pd.Timedelta(days=int(d.dayofweek))) & (m1.index < sig["i"])]
                     if (wk["low"].min() < w["invalid"]) if direction > 0 else (wk["high"].max() > w["invalid"]):
                         break
-                t = trade(m1d, sig, direction, target)
+                t = trade(m1d, sig, direction, target, sym)
                 if t:
                     rows.append({**t, "day": str(d.date()), "dir": side, "q": qe})
                 break  # one trade per day and direction
