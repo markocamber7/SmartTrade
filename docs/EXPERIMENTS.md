@@ -1685,3 +1685,16 @@ EMA 9/21 razmak ±1 % na dnevnim svijećama. **Varijanta B** = A + dnevni trend 
 završenog UTC dana, dodan nakon trend filtra a prije ADX množitelja (kao u kodu). Isti
 kriteriji, α = 0,025 za B (Bonferroni za dva testa). Primarni rezultat A ostaje kako je
 registriran.
+
+**Ishod kruga 58 (BTC+ETH 1h, 2023-02 → 2026-12, troškovi 0,12 %/strana):**
+
+| Varijanta | n | trejdova/mj | prosjek/trejd | win | PF | p | 1. pol. | 2. pol. | nasumična kontrola | bez troškova |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A (njihov backtester) | 7 | 0,2 | −1,00 % | 29 % | 0,19 | 0,98 | −1,74 % | −0,03 % | −0,51 % | −0,76 % |
+| B (+ dnevni trend, kao živi bot) | 67 | 1,5 | −0,24 % | 52 % | 0,72 | 0,90 | −0,34 % | −0,01 % | −0,18 % | +0,003 % |
+
+**PAD** (obje varijante). B nije bolja od nasumičnog ulaska s istim izlazima, a bez troškova
+je točno na nuli (PF 1,00). Ni uz dnevni trend ne postiže "20–50 trejdova mjesečno" iz
+README-a (1,5/mj) — ta brojka vjerojatno dolazi od živog izračuna svake minute na
+nedovršenoj svijeći, što nije provjerljivo backtestom. Projekt ne objavljuje vlastite
+rezultate, a README sam upozorava "YOU WILL VERY LIKELY LOSE MONEY".
