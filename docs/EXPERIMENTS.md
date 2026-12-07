@@ -1556,3 +1556,13 @@ YouTubea. Mehanizacija je **naše tumačenje** njegovih riječi:
 Sva tri ciklusa zajedno skoro se nikad ne poklope (6 tradeova u 4 godine). V2 je blago pozitivan i bolji od nasumičnog
 ulaza (CISD ulaz pomaže), ali n < 100, p = 0,41 i bez 5 najboljih negativan — **ne prolazi**, NEPOTVRĐENO.
 Učestalost je ~2 tradea mjesečno, kao u autorovu videu. SMT sa srebrom/platinom nije testiran (nema podataka).
+
+## Krug 54 — D-faza V2 na FX-u i indeksima, sa i bez SMT-a (predregistracija, 7. 12. 2026., prije izračuna)
+Korisnik: „probaj nekako“. Pravilo **V2 iz kruga 53 ostaje nepromijenjeno** (dnevni ciklus + kvartal, CISD M5, SL
+low/high dana, TP high/low jučer ≥ 1,5 R, izlaz 16:00 NY). Novo je samo tržište i SMT:
+- **54A replikacija**: V2 bez SMT-a na EURUSD, GBPUSD, US500, US100 (HistData M1 2022–2025, troškovi iz
+  `engine/costs.py`), zbirno.
+- **54B SMT**: V2 + SMT s parom (EURUSD↔GBPUSD, US500↔US100): za long je SMT kad je naš instrument napravio low dana u
+  četvrtini prije ulaza, a par **nije** (njegov low dana do tada je iz ranije četvrtine); short zrcalno.
+- **Prolaz** (zbirno po varijanti, K = 2, α = 0,025): n ≥ 100, Ø neto R > 0, p < α, obje polovice (2022–23, 2024–25)
+  > 0, bez 5 najboljih > 0 i bolje od kontrole s nasumičnim ulazom u istoj četvrtini. Po tržištu samo izvještaj.
