@@ -1755,3 +1755,23 @@ short noga dodatno plaća 0,03 %/dan funding (konzervativno).
 
 Prije objave (2018–2022) momentum je bio pozitivan, nakon objave nestao je i bruto — isti
 obrazac kao krug 47 (McLean i Pontiff). Jednako ponderiranih top 50 altova 2023–2026: −82 %.
+
+**Ishod kruga 59: PROLAZ (A i B, skupno BTC+ETH).** Deribit 2019-04-30 → 2026-11-30, 92 mjeseca.
+
+| Pravilo | godišnje neto | Ø mjesečno | p | 1./2. pol. | najgori mjesec | god. > 0 | u tržištu |
+|---|---|---|---|---|---|---|---|
+| A uvijek uključeno | 6,0 % | 0,50 % | 0,00007 | 0,55 / 0,45 % | −4,98 % | 5/6 | 100 % |
+| B filtrirano (> 10 % ulaz, < 0 izlaz) | 6,1 % | 0,50 % | < 0,00001 | 0,71 / 0,29 % | −0,38 % | 5/6 | ~36 % |
+
+Po godinama (B skupno): 2019 +8,0 %, 2020 +10,5 %, 2021 +15,7 %, 2022 −0,1 %, 2023 +5,6 %,
+2024 +7,3 %, 2025 +0,8 %, 2026 −0,1 %. Pojedinačno: BTC prolazi oboje; ETH A ima p 0,0024 ali
+godišnje 4,98 %, B 4/6 godina — ETH sam ne bi prošao.
+
+**Ispravak greške prije zaključka:** prvi izračun dao je −36 %/god., što je za delta-neutralnu
+poziciju nemoguće. Uzrok: Deribit `ticks` su vremena OTVARANJA satne svijeće, a uzeto je
+zatvaranje kao da je u tom trenutku → perp i spot pomaknuti 1 sat (korelacija satnih
+prinosa −0,02; nakon ispravka 0,996). Kriteriji nisu mijenjani.
+
+**Iskreno ograničenje:** premija pada — 2025. i 2026. ispod nerizične kamate (~4 %). Rizik
+burze (FTX 2022) nije modeliran. Ovo nije "zarada na smjeru", nego naplata premije uz mali
+rizik; očekivanje je nekoliko % godišnje, ne više.
