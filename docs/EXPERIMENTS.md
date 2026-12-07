@@ -1724,3 +1724,24 @@ rizik burze (npr. FTX 2022) — navodi se kao glavno ograničenje.
 **Prolaz:** prosjek mjesečnog neto prinosa > 0, p < 0,025 (jednostrani t), obje polovice
 razdoblja > 0, ≥ 5 od 7 kalendarskih godina > 0, **godišnje neto ≥ 4 %** (mora pobijediti
 nerizičnu kamatu/stablecoin), najveći mjesečni gubitak > −5 % (inače nije "neutralno").
+
+## Krug 60 — kripto cross-sectional momentum (Liu, Tsyvinski, Wu, Journal of Finance 2022), nakon objave (predregistracija, 7. 12. 2026., prije izračuna)
+
+Pravilo iz rada bez podešavanja: rangiraj coinove po prinosu zadnja 3 tjedna (21 dan), drži
+gornji kvintil, tjedno rebalansiranje. Test SAMO na razdoblju nakon objave (2023-01-02 →
+2026-11-30); 2018–2022 samo informativno.
+
+**Univerzum:** krug 51 (top 50 USDT parova po 30-dnevnom prosječnom volumenu poznatom tog
+dana, ≥ 120 dana povijesti, bez stablecoina i poluga; uključeni i kasnije delistani coinovi).
+**Ritam:** ponedjeljak 00:00 UTC; rang na zatvaranjima do nedjelje; drži do sljedećeg
+ponedjeljka. Coin bez podataka u tjednu drži se do zadnjeg dostupnog zatvaranja.
+**Troškovi:** 0,2 % po strani na promet (0,1 % provizija + 0,1 % slippage na altovima);
+short noga dodatno plaća 0,03 %/dan funding (konzervativno).
+
+**Testovi (α = 0,025 svaki):**
+- **A long-short:** gornji kvintil − donji kvintil (jednake težine, 50/50).
+- **B long-only višak:** gornji kvintil − jednako ponderirani cijeli univerzum (oboje neto),
+  tj. dodaje li momentum išta preko samog držanja kripta.
+
+**Prolaz:** tjedni neto prosjek > 0, p < 0,025 (jednostrani t), obje polovice > 0,
+≥ 3 od 4 godine (2023–2026) > 0, bez 5 najboljih tjedana > 0.
