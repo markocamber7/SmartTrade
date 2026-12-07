@@ -1428,3 +1428,14 @@ izlaz najkasnije 16:00; trošak `cost_price`. Validacija 2024, test 2025. Uz to 
 stvarno ostala unutar zidova (tvrdnja 90 %).
 **K = 4** (A1, A2, B US500, B NAS100) → **α = 0,0125**. Prolaz: n ≥ 50 tradeova (A1: ≥ 100 tjedana), Ø neto > 0,
 p < α, obje polovice testa > 0, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja.
+
+## Krug 50 — ishod (7. 12. 2026.): **0 od 4 prolazi**
+- **A1 kripto presječni momentum** (42 coina, tjedno, 2019–2026): 412 tjedana, Ø neto **+0,86 %/tjedan**, bez
+  troškova +1,03 %, p **0,033 > α 0,0125**; 1. polovica +1,71 %, **2. polovica +0,02 %** (2021 −28 %, 2024 −53 %,
+  2026 −50 %, a 2019/2020/2025 +246/+234/+161 %). Ne prolazi: nije značajno nakon korekcije, druga polovica nula,
+  ogromne oscilacije; uz to preživjeli coinovi i short na malim coinovima (futures, financiranje) → stvarnost lošija.
+- **A2 pairs trading** (Gatev): 97 tradeova, Ø neto −1,5 %, p 0,56 (win 65 %, ali gubitci veći).
+- **B IV zid US500 (VIX)**: cijena je ostala unutar zidova **91 %** dana (tvrdnja točna — zato dodira ima malo:
+  ~20 godišnje). Trening Ø +0,01 R (n 40), validacija +0,01 R (n 19), **test 2025 n 20** (premalo; Ø +0,12 R, p 0,39).
+- **B IV zid NAS100 (VXN)**: unutar 87 % dana; test 2025 n 30, Ø **−0,42 R**, p 0,99.
+Market making, AI prediktor, GEX ceiling/floor i dionice: nema podataka (vidi predregistraciju).
