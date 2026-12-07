@@ -1566,3 +1566,12 @@ low/high dana, TP high/low jučer ≥ 1,5 R, izlaz 16:00 NY). Novo je samo trži
   četvrtini prije ulaza, a par **nije** (njegov low dana do tada je iz ranije četvrtine); short zrcalno.
 - **Prolaz** (zbirno po varijanti, K = 2, α = 0,025): n ≥ 100, Ø neto R > 0, p < α, obje polovice (2022–23, 2024–25)
   > 0, bez 5 najboljih > 0 i bolje od kontrole s nasumičnim ulazom u istoj četvrtini. Po tržištu samo izvještaj.
+
+### Krug 54 — ishod (7. 12. 2026.): **0 od 2 prolazi**
+| Varijanta | n | /mj | Ø R | win | PF | 2022–23 | 2024–25 | kontrola |
+|---|---|---|---|---|---|---|---|---|
+| 54A bez SMT-a (EURUSD, GBPUSD, US500, US100) | 364 | 7,6 | **−0,39** | 18 % | 0,54 | −0,30 | −0,50 | −0,31 (n 230) |
+| 54B sa SMT-om | 10 | 0,2 | −0,43 | 10 % | 0,54 | −0,28 | −1,02 | +0,16 (n 5) |
+Po tržištu 54A: EURUSD −0,22, GBPUSD −0,45, US500 −0,44, US100 −0,44 R (sva četiri negativna u obje polovice).
+SMT po ovoj definiciji je rijedak (korelirani parovi gotovo uvijek naprave low dana u istoj četvrtini) → 10 tradeova u
+4 godine. Blagi plus V2 na zlatu (krug 53) ne ponavlja se ni na jednom drugom tržištu. Kriteriji se ne mijenjaju.
