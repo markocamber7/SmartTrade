@@ -1676,3 +1676,12 @@ Troškovi 0,12 % po strani (Binance taker 0,1 % + 0,02 % slippage).
 **Kriterij uspjeha (jedan test, α = 0,05):** n ≥ 100, srednji prinos po trejdu > 0 s
 troškovima, p < 0,05, obje polovice > 0, bez 5 najboljih > 0. Kontrola: isti broj ulaza u
 nasumično vrijeme (isti izlazni mehanizam), 20 ponavljanja. Bez troškova samo informativno.
+
+**Dopuna prije pokretanja varijante B (zapisano prije izračuna B):** provjera učestalosti
+pokazala je da varijanta A (njihov backtester, bez HTF-a) daje samo 3–5 kupnji po paru u
+~4 godine, iako README navodi "20–50/mjesec" za prag 60. Živi bot po zadanim postavkama
+dodaje dnevni trend (MTF): `MTF_ALIGNED_BOOST=20`, `MTF_COUNTER_PENALTY=30`, dnevni trend =
+EMA 9/21 razmak ±1 % na dnevnim svijećama. **Varijanta B** = A + dnevni trend prethodnog
+završenog UTC dana, dodan nakon trend filtra a prije ADX množitelja (kao u kodu). Isti
+kriteriji, α = 0,025 za B (Bonferroni za dva testa). Primarni rezultat A ostaje kako je
+registriran.
