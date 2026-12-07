@@ -88,3 +88,37 @@ def test_crypto_trend_paper_records_only_trades_after_start(monkeypatch, tmp_pat
     p = ct.paper_view()
     assert p["since"] == "2026-12-07" and p["n"] == 1 and p["mean_r"] == -1.0
     assert ct.size(100.0, 95.0)["units"] == 5.0  # 25 USD risk / 5
+
+
+def test_crypto_trend_universe_top_by_volume(monkeypatch, tmp_path):
+    import numpy as np
+    import pandas as pd
+
+    from app.services import crypto_trend as ct
+
+    monkeypatch.setattr(ct, "out_dir", lambda: tmp_path)
+    monkeypatch.setattr(ct, "TOP", 2)
+    monkeypatch.setattr(ct.time, "sleep", lambda _s: None)
+    pairs = [("AAAUSDT", "AAA"), ("BBBUSDT", "BBB"), ("CCCUSDT", "CCC"), ("USDCUSDT", "USDC"), ("ETHUPUSDT", "ETHUP")]
+    info = {
+        "symbols": [{"symbol": s, "baseAsset": b, "quoteAsset": "USDT", "status": "TRADING"} for s, b in pairs]
+        + [{"symbol": "OLDUSDT", "baseAsset": "OLD", "quoteAsset": "USDT", "status": "BREAK"}]
+    }
+    monkeypatch.setattr(ct, "_get", lambda url, params=None: info)
+    vol = {"AAAUSDT": 5e6, "BBBUSDT": 1e6, "CCCUSDT": 9e6}
+    days = {"AAAUSDT": 300, "BBBUSDT": 300, "CCCUSDT": 60}  # CCC too young despite top volume
+    asked: list[str] = []
+
+    def fetch(sym: str) -> pd.DataFrame:
+        asked.append(sym)
+        n = days[sym]
+        idx = pd.date_range("2026-01-01", periods=n, freq="D", tz="UTC")
+        c = 100 * np.exp(np.linspace(0, 0.5, n)) * (1 + 0.02 * np.sin(np.arange(n)))
+        return pd.DataFrame({"open": c, "high": c * 1.02, "low": c * 0.98, "close": c, "qvol": vol[sym]}, index=idx)
+
+    st = ct.refresh_universe(fetch)
+    assert sorted(asked) == ["AAAUSDT", "BBBUSDT", "CCCUSDT"]  # stablecoin, leveraged and delisted skipped
+    assert st["universe"] == ["AAAUSDT", "BBBUSDT"]
+    assert all(c["in_universe"] and c["in_universe_since"] == st["date"] for c in st["coins"])
+    v = ct.view(None)  # type: ignore[arg-type]  # state present → no DB access
+    assert [c["symbol"] for c in v["coins"]] == ["AAAUSDT", "BBBUSDT"] and "top 2" in v["name"]

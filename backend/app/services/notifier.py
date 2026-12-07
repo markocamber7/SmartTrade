@@ -26,7 +26,8 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     },
     "CRYPTO_TREND": {
         "name": "Kripto dnevni trend",
-        "desc": "Dnevni trend na kripto coinovima. Prošao backtest (krug 14, replikacija 19); papirnato u tijeku.",
+        "desc": "Dnevni trend na kripto coinovima (svaki dan top 50 po prometu). Prošao backtest (krug 14, "
+        "replikacija 19, krug 51 bez pristranosti preživljavanja); papirnato u tijeku.",
         "status": "prošao backtest · papirnato u tijeku",
     },
     "TREND_H4": {

@@ -1453,6 +1453,28 @@ Cilj: provjeriti da prednost iz krugova 14/19 nije slučajna ni posljedica prež
 51B ≥ 5 od 6 vrijednosti n s Ø R > 0; 51C Ø R < 0. Ako prođe: pravilo ostaje u papirnatom praćenju sa svemirom
 iz 51A. Ako ne prođe: kripto trend gubi oznaku „prošao backtest“.
 
+### Krug 51 — ishod (7. 12. 2026.): **PROLAZI (A, B i C)**
+Svemir: 715 Binance USDT spot parova, 599 s podacima, **192 ugašena** u uzorku (npr. LUNA, FTT, BCHSV); 298 coinova
+trgovano. Prvo pokretanje palo je na paru s ne-ASCII imenom (URL nije bio kodiran); popravljeno, pravilo i kriteriji
+nepromijenjeni.
+
+| Test | Rezultat | Prag | |
+|---|---|---|---|
+| 51A n | 2734 | ≥ 500 | ✔ |
+| 51A Ø neto R | **+0,098 R** (win 43,6 %) | > 0 | ✔ |
+| 51A p | 0,00004 | < 0,01 | ✔ |
+| 51A godine > 0 | 7 od 9 (2019 −0,01 R, **2024 −0,22 R**) | ≥ 6 | ✔ |
+| 51A bez 5 najboljih | +0,084 R | > 0 | ✔ |
+| 51B plato n = 20/40/60/90/120/180 | +0,08 / +0,11 / +0,10 / +0,06 / +0,09 / −0,04 R | ≥ 5 od 6 > 0 | ✔ |
+| 51C suprotno pravilo | −0,018 R (p 0,76) | < 0 | ✔ |
+
+Po godinama (Ø R): 2018 +0,15, 2019 −0,01, 2020 +0,34, 2021 +0,16, 2022 +0,03, 2023 +0,09, 2024 −0,22, 2025 +0,04,
+2026 +0,38. Najveći pad unutar 2024. je 94 R (uz 0,25 % rizika ≈ −23 %). Prednost je mala i neravnomjerna, ali
+nije posljedica preživljavanja ni odabira parametra. Prema predregistraciji papirnato praćenje sada koristi svemir
+iz 51A: `crypto_trend.refresh_universe` svaki dan rangira sve TRADING USDT parove po prosječnom prometu zadnjih
+30 dana (≥ 120 dana povijesti), uzima top 50, a trade se broji samo ako je coin bio u svemiru na dan ulaza.
+Status ostaje **NEPOTVRĐENO** dok forward test ne potvrdi.
+
 ## Krug 52 — svi botovi iz službenog repozitorija freqtrade-strategies (predregistracija, 7. 12. 2026., prije izračuna)
 Korisnik: „imaš cijeli GitHub, pronađi“. Unaprijed zaključan popis: **sve** strategije iz
 github.com/freqtrade/freqtrade-strategies (`user_data/strategies/*.py` i `berlinguyinca/*.py`, commit od 5. 12. 2026.),

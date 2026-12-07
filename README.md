@@ -30,6 +30,11 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
 - `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
 - `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)
 
+## Krug 51 — kripto dnevni trend bez pristranosti preživljavanja: prolazi
+- `backend/lab/survivor51.py`: svih 715 Binance USDT parova (192 ugašena), svaki dan top 50 po prometu, 2018–2026.
+  n = 2734, Ø +0,098 R, p = 0,00004, 7/9 godina pozitivno; plato parametara i suprotno pravilo prolaze. 2024. je bila
+  loša (−0,22 R/trade). Papirnato praćenje (`crypto_trend`) sada svaki dan koristi isti svemir top 50.
+
 ## Krug 52 — svi jednoznačni botovi iz freqtrade-strategies
 - `backend/lab/freqtrade52.py`: 20 strategija iz službenog freqtrade repozitorija, pravila ručno prepisana, BTC/ETH
   2023-02 → 2026-11, trošak 0,24 % po round-tripu. **Ishod: 0 od 20 prolazi.** Botovi s ≥ 20 tradeova mjesečno su

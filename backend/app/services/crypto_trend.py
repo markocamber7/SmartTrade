@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import pickle
+import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import requests
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,11 +27,22 @@ from engine.stats import summarize
 from engine.strategies.context import Context
 from engine.strategies.registry import StrategyConfig, generate_signals
 
+log = logging.getLogger(__name__)
 CFG = StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D"))
 OUT = Path(__file__).resolve().parents[2] / "lab" / "output"
 RISK_PCT = 0.25  # recommended risk per trade (positions are strongly correlated)
 ACCOUNT = 10_000.0
 COINS = ["BTCUSDT", "ETHUSDT"] + [f"{c}USDT" for c in CRYPTO_TREND_EXTRA]  # round 14: rule passed on the 20 extra
+# round 51 (passed): point-in-time universe = top 50 USDT spot pairs by 30-day mean quote volume, ≥120 days history
+BINANCE = "https://data-api.binance.vision/api/v3"
+TOP = 50
+MIN_DAYS = 120
+STABLE = {
+    "USDC", "BUSD", "TUSD", "PAX", "USDP", "DAI", "FDUSD", "USDS", "SUSD", "UST", "USTC", "EUR", "GBP", "AUD",
+    "TRY", "BRL", "RUB", "BIDR", "IDRT", "NGN", "UAH", "ZAR", "PLN", "RON", "ARS", "JPY", "BKRW", "EURI", "AEUR",
+    "USDE", "XUSD", "BFUSD", "USD1", "PAXG", "WBTC", "WBETH", "BETH", "USDSB", "VAI", "USDT",
+}  # fmt: skip
+LEVER = ("UP", "DOWN", "BULL", "BEAR")
 
 
 def backtest_stats() -> dict:
@@ -74,7 +88,111 @@ def _ctx(candles, sym: str) -> Context:
     return Context({"D": Bars.from_frame(df, sym, "D")}, CRYPTO_COST)
 
 
-def view(db: Session) -> dict:
+def _state_file() -> Path:
+    return out_dir() / "crypto_trend_state.json"
+
+
+def _get(url: str, params: dict | None = None) -> Any:
+    r = requests.get(url, params=params, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def _klines(sym: str) -> pd.DataFrame:
+    rows = _get(f"{BINANCE}/klines", {"symbol": sym, "interval": "1d", "limit": 1000})
+    df = pd.DataFrame(
+        [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[7])] for r in rows],
+        columns=["t", "open", "high", "low", "close", "qvol"],
+    )
+    df.index = pd.to_datetime(df.pop("t"), unit="ms", utc=True)
+    today = pd.Timestamp.now(tz="UTC").normalize()
+    return df[df.index < today]  # completed days only
+
+
+def _coin_from_frame(sym: str, df: pd.DataFrame) -> dict:
+    """Same rule and engine as `view` on a frame of completed daily candles."""
+    lg = np.log(df[["open", "high", "low", "close"]])
+    lg["close_time"] = lg.index + pd.Timedelta(days=1)
+    ctx = Context({"D": Bars.from_frame(lg, sym, "D")}, CRYPTO_COST)
+    return _coin_dict(sym, ctx, float(df["close"].iloc[-1]), "binance", False)
+
+
+def refresh_universe(fetch: Any = None) -> dict:
+    """Daily: rank all trading USDT spot pairs, keep the round-51 universe, store positions. Network-heavy."""
+    fetch = fetch or _klines
+    info = _get(f"{BINANCE}/exchangeInfo", {"permissions": "SPOT"})
+    cands = [
+        x["symbol"]
+        for x in info["symbols"]
+        if x["quoteAsset"] == "USDT"
+        and x.get("status") == "TRADING"
+        and x["baseAsset"] not in STABLE
+        and not x["baseAsset"].endswith(LEVER)
+    ]
+    f = _state_file()
+    prev: dict[str, Any] = json.loads(f.read_text()) if f.exists() else {}
+    held = {c["symbol"] for c in prev.get("coins", []) if c.get("position")}
+    frames: dict[str, pd.DataFrame] = {}
+    vol: dict[str, float] = {}
+    for sym in cands:
+        try:
+            df = fetch(sym)
+        except Exception:  # noqa: BLE001 — one bad symbol must not stop the ranking
+            continue
+        time.sleep(0.05)
+        if len(df) >= MIN_DAYS:
+            frames[sym] = df
+            vol[sym] = float(df["qvol"].iloc[-30:].mean())
+    top = sorted(vol, key=lambda k: vol[k], reverse=True)[:TOP]
+    today = str(pd.Timestamp.now(tz="UTC").date())
+    added = dict(prev.get("added", {}))
+    for sym in top:
+        added.setdefault(sym, today)
+    coins = [_coin_from_frame(sym, frames[sym]) for sym in sorted(set(top) | (held & set(frames)))]
+    for c in coins:
+        c["in_universe"] = c["symbol"] in top
+        c["in_universe_since"] = added.get(c["symbol"])
+    state = {"date": today, "universe": top, "added": added, "coins": coins, "candidates": len(cands)}
+    f.write_text(json.dumps(state))
+    return state
+
+
+def _coin_dict(sym: str, ctx: Context, price: float, source: str, is_demo: bool) -> dict:
+    b = ctx.bars["D"]
+    trades, outs = simulate(b, generate_signals(ctx, CFG), ctx.cost)
+    cur = None
+    for o in outs:
+        if o.status in ("open", "pending") and o.signal is not None:
+            s = o.signal
+            cur = {
+                "direction": "long" if s.direction > 0 else "short",
+                "since": str(pd.Timestamp(b.t[s.i], unit="s").date()),
+                "entry": float(np.exp(s.entry)),
+                "initial_stop": float(np.exp(s.stop)),
+                "trail_pct": float(s.trail_atr or 0) * 100,
+            }
+
+    def _t(t: Any) -> dict:
+        return {
+            "direction": "long" if t.direction > 0 else "short",
+            "entry_date": str(pd.Timestamp(b.t[t.fill_i], unit="s").date()),
+            "exit_date": str(pd.Timestamp(b.t[t.exit_i], unit="s").date()),
+            "r": float(t.r),
+        }
+
+    return {
+        "symbol": sym,
+        "status": "ok",
+        "_closed": [_t(t) for t in trades],
+        "is_demo": is_demo,
+        "source": source,
+        "price": price,
+        "position": cur,
+        "recent": [{**_t(t), "r": round(t.r, 2)} for t in reversed(trades[-8:])],
+    }
+
+
+def _coins_42(db: Session) -> list[dict]:
     coins = []
     for sym in COINS:
         res = get_series(db, sym, "1d", 1000)
@@ -82,51 +200,21 @@ def view(db: Session) -> dict:
             coins.append({"symbol": sym, "status": "no_data", "message": res.message, "is_demo": res.is_demo})
             continue
         ctx = _ctx(res.candles, sym)
-        b = ctx.bars["D"]
-        trades, outs = simulate(b, generate_signals(ctx, CFG), ctx.cost)
-        cur = None
-        for o in outs:
-            if o.status in ("open", "pending") and o.signal is not None:
-                s = o.signal
-                cur = {
-                    "direction": "long" if s.direction > 0 else "short",
-                    "since": str(pd.Timestamp(b.t[s.i], unit="s").date()),
-                    "entry": float(np.exp(s.entry)),
-                    "initial_stop": float(np.exp(s.stop)),
-                    "trail_pct": float(s.trail_atr or 0) * 100,
-                }
-        recent = [
-            {
-                "direction": "long" if t.direction > 0 else "short",
-                "entry_date": str(pd.Timestamp(b.t[t.fill_i], unit="s").date()),
-                "exit_date": str(pd.Timestamp(b.t[t.exit_i], unit="s").date()),
-                "r": round(t.r, 2),
-            }
-            for t in trades[-8:]
-        ]
-        closed = [
-            {
-                "direction": "long" if t.direction > 0 else "short",
-                "entry_date": str(pd.Timestamp(b.t[t.fill_i], unit="s").date()),
-                "exit_date": str(pd.Timestamp(b.t[t.exit_i], unit="s").date()),
-                "r": float(t.r),
-            }
-            for t in trades
-        ]
-        coins.append(
-            {
-                "symbol": sym,
-                "status": "ok",
-                "_closed": closed,
-                "is_demo": res.is_demo,
-                "source": res.source,
-                "price": float(res.candles[-1].close),
-                "position": cur,
-                "recent": list(reversed(recent)),
-            }
-        )
+        coins.append(_coin_dict(sym, ctx, float(res.candles[-1].close), res.source, res.is_demo))
+    return coins
+
+
+def view(db: Session) -> dict:
+    f = _state_file()
+    state = json.loads(f.read_text()) if f.exists() else None
+    if state and state.get("coins"):
+        coins = state["coins"]
+        name = f"Kripto dnevni trend (top {TOP} po prometu, svemir {state['date']})"
+    else:
+        coins = _coins_42(db)
+        name = "Kripto dnevni trend (42 coina; svemir top 50 se računa jednom dnevno)"
     return {
-        "name": "Kripto dnevni trend (42 coina)",
+        "name": name,
         "validated": False,
         "rule": "Svaki dan: ako je cijena viša nego prije 60 dana → long (niža → short); SL 2×ATR, zatim "
         "trailing stop 3×ATR. Jedan trade po coinu.",
@@ -134,8 +222,10 @@ def view(db: Session) -> dict:
         "coinova (n = 1158, Ø +0,122 R, p = 0,001; n = 981, Ø +0,118 R, p = 0,004). Portfelj 42 coina 2020–2026: "
         "~5,8 tradeova tjedno, win 43 %. Preporučeni rizik 0,25 % po tradeu (pozicije su jako korelirane: do 41 "
         "otvorenih istovremeno) → "
-        "~12 % godišnje, najveći pad ~24 %, 2024. ≈ −21 %. Rizik: preživjeli coinovi u uzorku. NEPOTVRĐENO dok forward "
-        "test ne potvrdi.",
+        "~12 % godišnje, najveći pad ~24 %, 2024. ≈ −21 %. Krug 51 (bez pristranosti preživljavanja: svi Binance USDT "
+        "parovi uključujući 192 ugašena, svaki dan top 50 po prometu, 2018–2026): n = 2734, Ø +0,098 R, p = 0,00004, "
+        "7 od 9 godina pozitivno, plato n 20–120 pozitivan, suprotno pravilo −0,02 R. Zato se prati svemir top 50 po "
+        "prometu. 2024. bila je loša (−0,22 R/trade). NEPOTVRĐENO dok forward test ne potvrdi.",
         "stats": backtest_stats(),
         "paper": paper_view(),
         "coins": coins,
@@ -175,7 +265,8 @@ def update_paper(coins: list[dict], today: str) -> list[dict]:
         if c.get("status") != "ok" or c.get("is_demo"):
             continue
         for t in c.get("_closed", []):
-            if t["entry_date"] >= d["since"] and (c["symbol"], t["entry_date"]) not in seen:
+            start = max(d["since"], c.get("in_universe_since") or d["since"])
+            if t["entry_date"] >= start and (c["symbol"], t["entry_date"]) not in seen:
                 rec = {"symbol": c["symbol"], **t}
                 d["trades"].append(rec)
                 new.append(rec)
@@ -191,13 +282,17 @@ def size(entry: float, stop: float) -> dict[str, float]:
 
 
 def run_and_notify(db: Session) -> dict:
+    try:
+        refresh_universe()
+    except Exception as exc:  # noqa: BLE001 — fall back to the previous state / 42-coin list
+        log.warning("crypto_trend universe refresh failed: %s", exc)
     v = view(db)
     new = update_paper(v["coins"], str(pd.Timestamp.now(tz="UTC").date()))
     users = list(db.scalars(select(User)))
     sent = 0
     for c in v["coins"]:
         pos = c.get("position")
-        if not pos:
+        if not pos or c.get("in_universe") is False or pos["since"] < (c.get("in_universe_since") or ""):
             continue
         for u in users:
             pre = "[DEMO] " if c.get("is_demo") else ""
