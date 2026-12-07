@@ -1219,6 +1219,17 @@ indeksi iz HistData nemaju volumen, pa VWAP ne postoji → nema testa). Trošak 
 Trening 2023–2024, test 2025-01 → 2026-11. Varijanta EMA 20 prijavljuje se uz osnovnu (2 testa, α = 0,025).
 **Prolaz**: test n ≥ 100, Ø neto R > 0, p < 0,025; PF > 2 ili win > 70 % = sumnja na grešku.
 
+## Krug 46 — ishod (7. 12. 2026.): **ne prolazi; troškovi pojedu sve**
+| Varijanta | Trening n, Ø neto R | Test n, Ø neto R, p | Test bez troškova Ø R, win | Ø stop | trošak u R (medijan) |
+|---|---|---|---|---|---|
+| EMA 9 (video) | 24 119, −4,19 | 22 646, −3,82, 1,00 | +0,18, 33 % | 0,09 % | 1,96 R |
+| EMA 20 | 23 441, −3,83 | 22 061, −3,68, 1,00 | +0,18, 35 % | 0,09 % | 1,91 R |
+
+Stop na fitilju M3 svijeće je u medijanu samo ~0,09 % od cijene, a trošak kruga 0,18 % je dvostruko veći → svaki
+trade plati ~2 R troška. Bez troškova pravilo je blago pozitivno, ali to se na stvarnom računu ne može ostvariti.
+Neto win 6–8 % (video: 56,6 %, PF 1,92 — tržište i troškovi se u reklami ne vide). FX/zlato/indeksi: nema volumena,
+nema testa. Ništa se ne mijenja naknadno (širi stop, veći TF = nova runda).
+
 ## Krug 45 — ishod (7. 12. 2026.): **reproducirano na kriptu po tradeu; na mojim instrumentima ne prolazi**
 - **45A/B reprodukcija**: njegov kod i moj neovisni motor (`lab/donchian_ref.py`) daju **identičnih 4062/4062
   tradeova** (100 %), Ø **+0,148 R**, t 5,0 (objavljeno 4053, +0,169 R, t 5,68; razlika je u podacima: moji

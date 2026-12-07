@@ -29,3 +29,10 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
 - `docs/README_ZA_MARKA.md` — sažetak za povratak (počni ovdje)
 - `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
 - `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)
+
+## Dvadeset sedma runda — EMA + VWAP s videa (krug 46) i order flow (krug 44)
+- **Krug 46 (EMA + VWAP cross, M3)**: BTC i ETH 2023–2026, ~45 000 tradeova. **Ne prolazi**: test Ø −3,8 R po tradeu
+  nakon troškova. Stop na fitilju je ~0,09 %, a trošak 0,18 %, pa svaki trade plati ~2 R. Bez troškova +0,18 R —
+  nedostižno u praksi. Rezultat je na ekranu Donchian (panel „Video EMA+VWAP“).
+- **Krug 44 (order flow)**: `lab/orderflow44.py`, ekran „Order flow istraživanje“ (`/orderflow`), model E uživo
+  papirnato svake minute (`orderflow_e`, bez pusha, bez naloga). Ishod se upisuje kad test završi.
