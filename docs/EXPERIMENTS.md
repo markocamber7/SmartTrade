@@ -1575,3 +1575,17 @@ low/high dana, TP high/low jučer ≥ 1,5 R, izlaz 16:00 NY). Novo je samo trži
 Po tržištu 54A: EURUSD −0,22, GBPUSD −0,45, US500 −0,44, US100 −0,44 R (sva četiri negativna u obje polovice).
 SMT po ovoj definiciji je rijedak (korelirani parovi gotovo uvijek naprave low dana u istoj četvrtini) → 10 tradeova u
 4 godine. Blagi plus V2 na zlatu (krug 53) ne ponavlja se ni na jednom drugom tržištu. Kriteriji se ne mijenjaju.
+
+## Krug 55 — mreža tumačenja D-faza sustava (predregistracija, 7. 12. 2026., prije izračuna)
+Korisnik: „istestiraj pa vidi koji radi“. Pošteni oblik: unaprijed zaključana mreža tumačenja, izbor samo na
+2022–2023, provjera na 2024–2025. Ulaz je uvijek CISD M5 iz kruga 53 (prethodna četvrtina napravila ekstrem dana, SL
+ekstrem dana, izlaz 16:00 NY, jedan trade dnevno po smjeru).
+- Tjedni filtar: {bez, okret tjedna čet/pet + zatvaranje iza sredine raspona}.
+- Dnevni okret (jučer): {sweep predjučerašnjeg ekstrema + zatvaranje u smjeru, samo sweep, zatvaranje iza sredine
+  jučerašnjeg raspona u smjeru}.
+- Četvrtina ulaza: {Q2, Q3, Q2 ili Q3}.
+- Cilj: {jučerašnji high/low (≥ 1,5 R), fiksno 2 R}.
+- 2 × 3 × 3 × 2 = **36 konfiguracija**, svaka zbirno na XAUUSD, EURUSD, GBPUSD, US500, US100 (HistData M1).
+**Izbor (samo 2022–2023)**: 3 konfiguracije s najvećim Ø neto R uz n ≥ 60. **Prolaz (2024–2025, α = 0,05/3)**: n ≥ 50,
+Ø R > 0, p < α, bez 5 najboljih > 0 i Ø R > 0 na barem 3 od 5 tržišta. Napomena: 2024–25 su već viđene u krugovima
+53/54 za V2 pa ovo nije čist test; konfiguracija koja prođe ide na provjeru na novim podacima (MT5 2026, papirnato).
