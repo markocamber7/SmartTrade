@@ -1354,3 +1354,21 @@ anomalija nakon objave izgubi ~polovicu). Sva vremena po NY satu (DST), dnevne s
 
 Bez troškova je sve blizu nule: objavljene intraday i kalendarske anomalije 2022–2026 ne postoje u iskoristivoj mjeri
 (u skladu s McLean i Pontiff 2016). Noćni povrat i prijelaz mjeseca su bruto pozitivni, ali ih swap i spread pojedu.
+
+## Krug 48 — time-series momentum i FX carry, mjesečno, nakon objave (predregistracija, 7. 12. 2026., prije izračuna)
+Najbolje dokumentirane anomalije (Hurst, Ooi, Pedersen 2017: trend kroz stoljeće; Koijen i dr. JFE 2018: carry).
+Podaci: FRED dnevno (besplatno): EURUSD, GBPUSD, AUDUSD, USDJPY, USDCAD, USDCHF (H.10), NASDAQ Composite, DJIA (od
+2016-12), WTI nafta; kamate: US 3M T-bill (DTB3) i OECD 3M međubankovne (EZ i UK završavaju 2026-01 → zadnja
+vrijednost se prenosi). Zlato: nema podataka (FRED ga više ne objavljuje). Rebalans na zadnjem danu u mjesecu.
+**Višak povrata po instrumentu (mjesec)**: FX = promjena cijene strane valute u USD + (kamata strana − US)/12;
+indeksi i nafta = promjena cijene − US kamata/12 (bez dividendi; nafta je spot, ne futures).
+- **T1 TSMOM** (Moskowitz, Ooi, Pedersen JFE 2012, točno pravilo): pozicija = predznak viška povrata zadnjih 12
+  mjeseci × 40 % / σ, σ = godišnja EWMA volatilnost dnevnih povrata (centar mase 60 dana) na dan rebalansa.
+  Portfelj = prosjek svih 9 instrumenata koji imaju podatke. 1 test.
+- **T2 FX carry**: 6 valuta prema USD; long 2 s najvećom razlikom kamata, short 2 s najmanjom, jednake težine.
+  1 test.
+**Troškovi**: promjena pozicije × trošak kruga (FX 0,02 %, indeksi 0,03 %, nafta 0,10 %) + 1 % godišnje marže
+financiranja na |poziciju|. **Razdoblje testa**: 2013-01 → 2026-11 (sve nakon objave). K = 2 → **α = 0,025**.
+**Prolaz**: ≥ 100 mjeseci, Ø neto mjesečni povrat > 0, p < α (jednostrani t), obje polovice > 0, bez 5 najboljih
+mjeseci > 0; PF > 2 ili ≥ 70 % pozitivnih mjeseci = sumnja na grešku. Prikazuju se Sharpe, max DD i godine.
+Prolaznik: samo mjesečni papirnati signal + push, nikad nalog.
