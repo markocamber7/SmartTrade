@@ -1745,3 +1745,13 @@ short noga dodatno plaća 0,03 %/dan funding (konzervativno).
 
 **Prolaz:** tjedni neto prosjek > 0, p < 0,025 (jednostrani t), obje polovice > 0,
 ≥ 3 od 4 godine (2023–2026) > 0, bez 5 najboljih tjedana > 0.
+
+**Ishod kruga 60: PAD (0 od 2).** 599 coinova (s delistanima), 204 tjedna 2023–2026.
+
+| Test | tjedni neto Ø | p | 1./2. polovica | bruto Ø | 2018–2022 (info) |
+|---|---|---|---|---|---|
+| A long-short Q5 − Q1 | −0,31 % | 0,89 | −0,49 / −0,14 % | −0,01 % | +0,42 % |
+| B gornji kvintil − cijeli univerzum | −0,87 % | 0,995 | −0,87 / −0,88 % | −0,72 % | +0,66 % |
+
+Prije objave (2018–2022) momentum je bio pozitivan, nakon objave nestao je i bruto — isti
+obrazac kao krug 47 (McLean i Pontiff). Jednako ponderiranih top 50 altova 2023–2026: −82 %.
