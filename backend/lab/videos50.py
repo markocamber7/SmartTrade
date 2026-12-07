@@ -258,7 +258,7 @@ def run() -> dict[str, Any]:
         "B IV zid US500 (VIX)": iv_walls("SPXUSD", "US500", "VIXCLS"),
         "B IV zid NAS100 (VXN)": iv_walls("NSXUSD", "US100", "VXNCLS"),
         "no_data": {
-            "Market making (Avellaneda-Stoikov)": "treba knjiga naloga i tickovi; ispune na svijećama bi bile izmišljene",
+            "Market making": "treba knjiga naloga i tickovi (ispune na svijećama bile bi izmišljene)",
             "AI prediktor": "autor videa sam kaže da nakon troškova gubi od momentuma",
             "Market maker ceiling/floor (GEX)": "treba podatke o opcijama (plaćeno)",
             "Dionice": "nema besplatnih dnevnih podataka za stotine dionica",
