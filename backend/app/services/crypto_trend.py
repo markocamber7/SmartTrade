@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import pickle
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.models import User
 from app.services.catalog import CRYPTO_TREND_EXTRA
+from app.services.forward import out_dir
 from app.services.market import get_series
 from app.services.notifier import notify
 from engine.costs import CRYPTO_COST
@@ -24,6 +26,8 @@ from engine.strategies.registry import StrategyConfig, generate_signals
 
 CFG = StrategyConfig("cvd_trend", dict(be=False, cvd=False, exit="trail", n=60, tf="D"))
 OUT = Path(__file__).resolve().parents[2] / "lab" / "output"
+RISK_PCT = 0.25  # recommended risk per trade (positions are strongly correlated)
+ACCOUNT = 10_000.0
 COINS = ["BTCUSDT", "ETHUSDT"] + [f"{c}USDT" for c in CRYPTO_TREND_EXTRA]  # round 14: rule passed on the 20 extra
 
 
@@ -100,10 +104,20 @@ def view(db: Session) -> dict:
             }
             for t in trades[-8:]
         ]
+        closed = [
+            {
+                "direction": "long" if t.direction > 0 else "short",
+                "entry_date": str(pd.Timestamp(b.t[t.fill_i], unit="s").date()),
+                "exit_date": str(pd.Timestamp(b.t[t.exit_i], unit="s").date()),
+                "r": float(t.r),
+            }
+            for t in trades
+        ]
         coins.append(
             {
                 "symbol": sym,
                 "status": "ok",
+                "_closed": closed,
                 "is_demo": res.is_demo,
                 "source": res.source,
                 "price": float(res.candles[-1].close),
@@ -123,13 +137,62 @@ def view(db: Session) -> dict:
         "~12 % godišnje, najveći pad ~24 %, 2024. ≈ −21 %. Rizik: preživjeli coinovi u uzorku. NEPOTVRĐENO dok forward "
         "test ne potvrdi.",
         "stats": backtest_stats(),
+        "paper": paper_view(),
         "coins": coins,
         "disclaimer": "Informativno, nije financijski savjet.",
     }
 
 
+def _paper_file() -> Path:
+    return out_dir() / "crypto_trend_paper.json"
+
+
+def paper_view() -> dict:
+    f = _paper_file()
+    if not f.exists():
+        return {"since": None, "n": 0, "mean_r": None, "win": None, "trades": [], "open": 0}
+    d = json.loads(f.read_text())
+    r = np.array([t["r"] for t in d["trades"]])
+    return {
+        "since": d["since"],
+        "n": int(len(r)),
+        "mean_r": float(r.mean()) if len(r) else None,
+        "win": float((r > 0).mean()) if len(r) else None,
+        "total_r": float(r.sum()) if len(r) else 0.0,
+        "trades": sorted(d["trades"], key=lambda t: t["exit_date"], reverse=True)[:40],
+        "open": d.get("open", 0),
+        "backtest_mean_r": 0.12,
+    }
+
+
+def update_paper(coins: list[dict], today: str) -> list[dict]:
+    """Record closed trades whose entry came after paper tracking started (real data only). Returns new ones."""
+    f = _paper_file()
+    d: dict[str, Any] = json.loads(f.read_text()) if f.exists() else {"since": today, "trades": []}
+    seen = {(t["symbol"], t["entry_date"]) for t in d["trades"]}
+    new = []
+    for c in coins:
+        if c.get("status") != "ok" or c.get("is_demo"):
+            continue
+        for t in c.get("_closed", []):
+            if t["entry_date"] >= d["since"] and (c["symbol"], t["entry_date"]) not in seen:
+                rec = {"symbol": c["symbol"], **t}
+                d["trades"].append(rec)
+                new.append(rec)
+    d["open"] = sum(1 for c in coins if c.get("position") and not c.get("is_demo"))
+    f.write_text(json.dumps(d))
+    return new
+
+
+def size(entry: float, stop: float) -> dict[str, float]:
+    risk = ACCOUNT * RISK_PCT / 100
+    units = risk / abs(entry - stop) if entry != stop else 0.0
+    return {"risk_usd": risk, "units": units, "notional": units * entry}
+
+
 def run_and_notify(db: Session) -> dict:
     v = view(db)
+    new = update_paper(v["coins"], str(pd.Timestamp.now(tz="UTC").date()))
     users = list(db.scalars(select(User)))
     sent = 0
     for c in v["coins"]:
@@ -143,9 +206,23 @@ def run_and_notify(db: Session) -> dict:
                 u,
                 "CRYPTO_TREND",
                 f"{pre}NEPOTVRĐENO · {c['symbol']} dnevni trend: {pos['direction'].upper()}",
-                f"Od {pos['since']} · ulaz ~{pos['entry']:.2f} · početni SL {pos['initial_stop']:.2f}",
+                f"Od {pos['since']} · ulaz ~{pos['entry']:.4g} · početni SL {pos['initial_stop']:.4g}, zatim trailing "
+                f"3×ATR. Uz {RISK_PCT} % rizika na {ACCOUNT:,.0f} USD: "
+                f"{size(pos['entry'], pos['initial_stop'])['units']:.4g} jedinica. Samo signal, bez naloga.",
                 url="/ulaganja?tab=trend",
                 dedup_key=f"ctrend:{c['symbol']}:{pos['since']}:{pos['direction']}",
             )
             sent += r == "sent"
-    return {"coins": len(v["coins"]), "sent": sent}
+    for t in new:
+        for u in users:
+            r = notify(
+                db,
+                u,
+                "CRYPTO_TREND",
+                f"{t['symbol']} dnevni trend zatvoren: {t['r']:+.2f} R",
+                f"{t['direction'].upper()} {t['entry_date']} → {t['exit_date']} (papirnato, neto nakon troškova).",
+                url="/ulaganja?tab=trend",
+                dedup_key=f"ctrend:close:{t['symbol']}:{t['entry_date']}",
+            )
+            sent += r == "sent"
+    return {"coins": len(v["coins"]), "sent": sent, "paper_new": len(new)}

@@ -102,7 +102,12 @@ def trend(_: User = Depends(current_user)) -> dict:
 def crypto_trend(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     from app.services import crypto_trend as ct
 
-    return ct.view(db)
+    v = ct.view(db)
+    for c in v["coins"]:
+        c.pop("_closed", None)
+        if c.get("position"):
+            c["position"]["size"] = ct.size(c["position"]["entry"], c["position"]["initial_stop"])
+    return v
 
 
 @router.get("/forward")

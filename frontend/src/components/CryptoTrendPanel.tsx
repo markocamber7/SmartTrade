@@ -6,10 +6,12 @@ import { Card, DemoBadge, Disclaimer, Loading, NoData, UnverifiedBadge } from ".
 interface Cell { n: number; win: number | null; mean_r: number | null; ci: (number | null)[] }
 interface Coin {
   symbol: string; status: string; message?: string; is_demo: boolean; price?: number;
-  position?: { direction: string; since: string; entry: number; initial_stop: number } | null;
+  position?: { direction: string; since: string; entry: number; initial_stop: number; size?: { risk_usd: number; units: number; notional: number } } | null;
   recent?: { direction: string; entry_date: string; exit_date: string; r: number }[];
 }
-interface Resp { name: string; rule: string; note: string; validated: boolean; stats: { cells: Record<string, Cell>; pooled_all: Cell }; coins: Coin[] }
+interface Paper { since: string | null; n: number; mean_r: number | null; win: number | null; total_r?: number; open: number; backtest_mean_r?: number;
+  trades: { symbol: string; direction: string; entry_date: string; exit_date: string; r: number }[] }
+interface Resp { paper?: Paper; name: string; rule: string; note: string; validated: boolean; stats: { cells: Record<string, Cell>; pooled_all: Cell }; coins: Coin[] }
 
 const PER: Record<string, string> = { train: "2020–23", val: "2024", test: "2025–26 (test)" };
 
@@ -44,6 +46,22 @@ export function CryptoTrendPanel() {
           </tbody>
         </table>
       </Card>
+      <Card>
+        <div className="row between"><h3 style={{ margin: 0 }}>Papirnato praćenje</h3><UnverifiedBadge show /></div>
+        {!d.paper?.since ? <div className="small muted" style={{ marginTop: 6 }}>Počinje sa sljedećim dnevnim pokretanjem (00:11 UTC).</div> : (
+          <div data-testid="ctrend-paper">
+            <div className="small" style={{ margin: "6px 0" }}>Od <b>{d.paper.since}</b>: zatvoreno <b>{d.paper.n}</b> · Ø <b>{fmtNum(d.paper.mean_r, 2)} R</b>
+              {" "}· win {d.paper.win == null ? "—" : `${Math.round(d.paper.win * 100)} %`} · ukupno {fmtNum(d.paper.total_r ?? 0, 1)} R · otvoreno {d.paper.open}
+              {" "}· backtest očekuje ~+{fmtNum(d.paper.backtest_mean_r ?? 0.12, 2)} R po tradeu (rizik 0,25 %, račun 10 000 USD)</div>
+            {d.paper.trades.slice(0, 12).map((t) => (
+              <div key={`${t.symbol}-${t.entry_date}`} className="row between small mono" style={{ padding: "2px 0" }}>
+                <span>{t.symbol.replace("USDT", "")} {t.direction === "long" ? "▲" : "▼"} {t.entry_date} → {t.exit_date}</span>
+                <span className={t.r >= 0 ? "up" : "down"}>{t.r > 0 ? "+" : ""}{fmtNum(t.r, 2)} R</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
       {d.coins.map((c) => (
         <Card key={c.symbol}>
           <div className="row between">
@@ -55,7 +73,8 @@ export function CryptoTrendPanel() {
               {c.position ? (
                 <div style={{ margin: "8px 0" }}>
                   <span className={`badge ${c.position.direction === "long" ? "buy" : "sell"}`}>{c.position.direction === "long" ? "LONG" : "SHORT"}</span>
-                  <span className="small"> od {c.position.since} · ulaz ~{fmtPrice(c.position.entry)} · početni SL {fmtPrice(c.position.initial_stop)} (zatim trailing)</span>
+                  <span className="small"> od {c.position.since} · ulaz ~{fmtPrice(c.position.entry)} · početni SL {fmtPrice(c.position.initial_stop)} (zatim trailing)
+                    {c.position.size ? ` · uz 0,25 % rizika: ${fmtNum(c.position.size.units, 4)} jed. (~${fmtNum(c.position.size.notional, 0)} USD)` : ""}</span>
                 </div>
               ) : <div className="small muted" style={{ margin: "8px 0" }}>Trenutno nema otvorene pozicije — čeka se novi signal.</div>}
               <div className="small muted">Zadnji tradeovi:</div>

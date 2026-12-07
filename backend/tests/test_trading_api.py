@@ -59,3 +59,32 @@ def test_taken_trades_and_guard(client):
     t = client.get("/api/desk/trades").json()
     assert t["stats"]["closed"] == 1 and t["stats"]["sum_r"] == 2.0
     assert t["guard"]["used_today"] == 0.01
+
+
+def test_crypto_trend_paper_records_only_trades_after_start(monkeypatch, tmp_path):
+    from app.services import crypto_trend as ct
+
+    monkeypatch.setattr(ct, "out_dir", lambda: tmp_path)
+    coins = [
+        {
+            "symbol": "BTCUSDT",
+            "status": "ok",
+            "is_demo": False,
+            "position": None,
+            "_closed": [{"direction": "long", "entry_date": "2026-11-01", "exit_date": "2026-11-20", "r": 1.5}],
+        },
+        {
+            "symbol": "ETHUSDT",
+            "status": "ok",
+            "is_demo": True,
+            "position": None,
+            "_closed": [{"direction": "long", "entry_date": "2026-12-10", "exit_date": "2026-12-20", "r": 2.0}],
+        },
+    ]
+    assert ct.update_paper(coins, "2026-12-07") == []  # BTC trade began before tracking; ETH is demo
+    coins[0]["_closed"].append({"direction": "short", "entry_date": "2026-12-08", "exit_date": "2026-12-15", "r": -1.0})
+    new = ct.update_paper(coins, "2026-12-16")
+    assert [t["entry_date"] for t in new] == ["2026-12-08"] and ct.update_paper(coins, "2026-12-17") == []
+    p = ct.paper_view()
+    assert p["since"] == "2026-12-07" and p["n"] == 1 and p["mean_r"] == -1.0
+    assert ct.size(100.0, 95.0)["units"] == 5.0  # 25 USD risk / 5
