@@ -1691,10 +1691,11 @@ registriran.
 | Varijanta | n | trejdova/mj | prosjek/trejd | win | PF | p | 1. pol. | 2. pol. | nasumična kontrola | bez troškova |
 |---|---|---|---|---|---|---|---|---|---|---|
 | A (njihov backtester) | 7 | 0,2 | −1,00 % | 29 % | 0,19 | 0,98 | −1,74 % | −0,03 % | −0,51 % | −0,76 % |
-| B (+ dnevni trend, kao živi bot) | 67 | 1,5 | −0,24 % | 52 % | 0,72 | 0,90 | −0,34 % | −0,01 % | −0,18 % | +0,003 % |
+| B (+ dnevni trend, kao živi bot) | 214 | 4,7 | −0,23 % | 51 % | 0,74 | 0,98 | −0,34 % | −0,07 % | −0,20 % | +0,005 % |
 
 **PAD** (obje varijante). B nije bolja od nasumičnog ulaska s istim izlazima, a bez troškova
-je točno na nuli (PF 1,00). Ni uz dnevni trend ne postiže "20–50 trejdova mjesečno" iz
-README-a (1,5/mj) — ta brojka vjerojatno dolazi od živog izračuna svake minute na
+je točno na nuli (PF 1,01). (Prvi izračun B imao je grešku — varijabla volumena prebrisala je
+HTF bonus; ispravljeno prije konačnog izvještaja, kriteriji nepromijenjeni.) Ni uz dnevni
+trend ne postiže "20–50 trejdova mjesečno" iz README-a (4,7/mj) — ta brojka vjerojatno dolazi od živog izračuna svake minute na
 nedovršenoj svijeći, što nije provjerljivo backtestom. Projekt ne objavljuje vlastite
 rezultate, a README sam upozorava "YOU WILL VERY LIKELY LOSE MONEY".

@@ -112,9 +112,9 @@ def scores(df: pd.DataFrame, htf: np.ndarray | None = None,
     # volume
     vr = np.round((v / v.rolling(20).mean()).to_numpy(), 2)
     sign = np.sign(total)
-    boost = np.where(vr > 3.0, (np.abs(total) * 0.30).astype(int),
-                     np.where(vr > 1.5, (np.abs(total) * 0.20).astype(int), 0))
-    total = total + sign * boost
+    vboost = np.where(vr > 3.0, (np.abs(total) * 0.30).astype(int),
+                      np.where(vr > 1.5, (np.abs(total) * 0.20).astype(int), 0))
+    total = total + sign * vboost
     total = np.where((vr < 0.7) & (vr <= 1.5), total - sign * 10, total).astype(int)
     total = np.where(np.isnan(vr), (rsi_sc + macd_sc + bb_sc + ema_sc), total).astype(int)
     # trend filter
