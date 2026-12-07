@@ -1383,3 +1383,18 @@ TSMOM je bez troškova blago pozitivan (~2,6 % godišnje), ali uz polugu 40 %/σ
 promjene pozicija pojedu više od toga; druga polovica (2020–2026) negativna i bruto. Po instrumentu (neto Ø/mj.):
 USDJPY +1,20 %, NASDAQ +1,29 %, WTI +0,36 %, USDCAD +0,09 %, ostali negativni — pojedinačni se ne testiraju (bili bi
 odabrani naknadno). Carry 2013–2026 bruto nula.
+
+## Krug 49 — „ORB scalper“ s TikTok videa (predregistracija, 7. 12. 2026., prije izračuna)
+Video (transkript): „orb range 9:30–9:45 ET“, M15, Micro Nasdaq (MNQ); „regime filters like ATR, relative volume“;
+„parameter optimization“; ulaz kad svijeća zatvori izvan raspona, SL i TP fiksni; iz koda: sve zatvoreno u 12:00.
+Tvrdnje: 2270 tradeova, win 79,9 %, PF 1,258, DD 17 % (jedna postavka); 2177 tradeova, win 51 %, +271 %, DD 15 %
+(druga); zadnjih 365 dana 305 tradeova, win 53 %, +54 %. Parametri filtara nisu prikazani; RVOL se ne može testirati
+(HistData nema volumen) → testira se ORB bez filtara + jedan ATR filtar.
+**Pravila**: NAS100 (HistData NSXUSD M1 → M15, NY vrijeme). Raspon = high/low svijeće 9:30–9:45. Od 9:45 do 11:45
+prva M15 svijeća koja **zatvori** iznad high-a → long na zatvaranju (ispod low-a → short); jedan trade dnevno.
+Izlaz: SL, TP ili 12:00. Mreža (16): SL ∈ {suprotna strana raspona, sredina raspona} × TP ∈ {0,5; 1; 1,5; 2} R ×
+ATR filtar ∈ {bez, raspon ≥ medijan raspona zadnjih 20 dana}. SL prvi kad su oba u istoj M1 svijeći.
+**Troškovi**: `cost_price('US100')` (3 boda po krugu). **Podjela**: trening 2022–2023 (izbor jedne postavke po Ø R),
+validacija 2024 (mora Ø R > 0), test 2025 (otvara se jednom). US500 (SPXUSD) s istom odabranom postavkom samo kao
+prikaz. **Prolaz** (1 test, α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili
+win > 70 % = sumnja (osim za TP 0,5 R gdje se visok win očekuje, tada samo PF > 2).
