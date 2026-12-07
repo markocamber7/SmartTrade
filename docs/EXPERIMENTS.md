@@ -1546,3 +1546,13 @@ YouTubea. Mehanizacija je **naše tumačenje** njegovih riječi:
 - **Prolaz** (po varijanti, α = 0,05/3): n ≥ 100, Ø neto R > 0, p < α, obje polovice (2022–23, 2024–25) Ø R > 0, bez
   5 najboljih Ø R > 0. **Kontrola**: isti filtri s nasumičnim satom ulaza unutar istih četvrtina mora biti lošija.
   PF > 2 ili win > 70 % = provjera greške.
+
+### Krug 53 — ishod (7. 12. 2026.): **0 od 3 prolazi**
+| Varijanta | n | /mj | Ø R | win | PF | p | 2022–23 | 2024–25 | bez top 5 | kontrola (nasumičan ulaz) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V1 tjedni + dnevni + kvartal | 6 | 0,1 | −1,03 | 0 % | 0 | 1,0 | −1,03 | −1,03 | −1,05 | n 4, −1,02 |
+| V2 dnevni + kvartal | 81 | 1,7 | **+0,05** | 30 % | 1,06 | 0,41 | +0,02 | +0,07 | −0,26 | n 43, −0,64 |
+| V3 tjedni + kvartal | 96 | 2,0 | −0,10 | 22 % | 0,87 | 0,69 | +0,19 | −0,43 | −0,45 | n 60, −0,09 |
+Sva tri ciklusa zajedno skoro se nikad ne poklope (6 tradeova u 4 godine). V2 je blago pozitivan i bolji od nasumičnog
+ulaza (CISD ulaz pomaže), ali n < 100, p = 0,41 i bez 5 najboljih negativan — **ne prolazi**, NEPOTVRĐENO.
+Učestalost je ~2 tradea mjesečno, kao u autorovu videu. SMT sa srebrom/platinom nije testiran (nema podataka).
