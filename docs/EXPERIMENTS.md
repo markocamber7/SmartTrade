@@ -1621,3 +1621,29 @@ Na treningu (2022–23) samo **4 od 36** tumačenja imaju Ø R > 0 uz n ≥ 60. 
 Poučan detalj: najbolja tumačenja na treningu s malo tradeova izgledala su sjajno (n 8: +1,84 R; n 30: +0,77 R,
 p 0,02), ali su isključena pravilom n ≥ 60 — upravo su takvi „pogoci“ slučajnost koja na novim podacima nestaje.
 Zaključak za D-faza sustav (krugovi 53–55): u mehaničkom obliku nema prednosti na zlatu, FX-u ni indeksima.
+
+## Krug 57 — bez troškova (samo informativno, ne može proći)
+
+Na zahtjev korisnika ponovljeni su krugovi 52–54 s troškovima postavljenima na nulu
+(`backend/lab/nocost57.py`). Ništa nije prethodno registrirano kao kriterij uspjeha:
+rezultat bez troškova **ne može proći** jer stvarno trgovanje uvijek plaća spread,
+proviziju i slippage. Svrha je vidjeti postoji li signal *prije* troškova.
+
+**Freqtrade 20 (kripto, 2018–2025, bez 0,24 % troškova po krugu):**
+- Visokofrekventni (Scalp n 37 609, SmoothScalp n 6 918, CofiBit n 6 710, Simple n 14 924,
+  ASDTSRockwell n 25 551) bruto zarađuju samo 0,003–0,015 % po trejdu, tj. 15–80× manje od
+  troškova (0,24 %). Scalp je bruto statistički pozitivan (p < 0,001, obje polovice +), ali
+  nakon troškova gubi oko −0,23 % po trejdu.
+- Rijetki: UniversalMACD +0,92 % (n 76, obje polovice +), CombinedBinHAndCluc +0,48 % (n 97),
+  BinHV45 +0,92 % (n 19). Premalo trejdova (≤ 2/mjesec) i/ili win > 70 % (sumnja na pristranost).
+- Ostali bruto ≈ 0 ili negativni, a polovice se ne slažu.
+
+**D-faza (V1/V2/V3 na 5 tržišta, 2022–2025, bez troškova):**
+- XAUUSD V2: n 89, +0,28R, PF 1,43, p 0,11, obje polovice + (0,33 / 0,22). S troškovima +0,05R.
+- Sve ostale kombinacije V2 negativne već bez troškova (EURUSD −0,02R, GBPUSD −0,16R,
+  US500 −0,23R, US100 −0,27R). V1 ima 6–9 trejdova po tržištu. V3 miješano (US500 +0,09R, p 0,36).
+
+**Zaključak:** greška nije u troškovima backtesta. Većina strategija nema prednost ni bez
+troškova. Gdje bruto prednost postoji (scalperi), premala je da pokrije troškove.
+Jedini kandidat vrijedan novog, unaprijed registriranog testa je D-faza V2 na zlatu
+(bruto +0,28R), ali ni bez troškova nije značajna (p 0,11), pa ostaje NEPOTVRĐENO.
