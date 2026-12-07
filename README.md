@@ -35,4 +35,5 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
   nakon troškova. Stop na fitilju je ~0,09 %, a trošak 0,18 %, pa svaki trade plati ~2 R. Bez troškova +0,18 R —
   nedostižno u praksi. Rezultat je na ekranu Donchian (panel „Video EMA+VWAP“).
 - **Krug 44 (order flow)**: `lab/orderflow44.py`, ekran „Order flow istraživanje“ (`/orderflow`), model E uživo
-  papirnato svake minute (`orderflow_e`, bez pusha, bez naloga). Ishod se upisuje kad test završi.
+  papirnato svake minute (`orderflow_e`, bez pusha, bez naloga). **Ishod: 0 od 9 modela prolazi** (OOS svi
+  negativni nakon troškova; bez troškova oko nule). Detalji u `docs/EXPERIMENTS.md`.

@@ -1219,6 +1219,25 @@ indeksi iz HistData nemaju volumen, pa VWAP ne postoji → nema testa). Trošak 
 Trening 2023–2024, test 2025-01 → 2026-11. Varijanta EMA 20 prijavljuje se uz osnovnu (2 testa, α = 0,025).
 **Prolaz**: test n ≥ 100, Ø neto R > 0, p < 0,025; PF > 2 ili win > 70 % = sumnja na grešku.
 
+## Krug 44 — ishod (7. 12. 2026.): **0 od 9 modela prolazi**
+OOS (kripto 2025-01 → 2026-11, ostalo 2025), neto nakon troškova i pravila računa; TP biran na IS-u.
+
+| Model | TP | IS n, Ø R | Val n, Ø R | OOS n, Ø R, p | OOS bez troškova | Ø stop |
+|---|---|---|---|---|---|---|
+| A CVD div. + sweep | 3 | 429, −0,85 | 164, −0,77 | 507, −0,92, 1,00 | −0,04 | 0,28 % |
+| B apsorpcija + MSS | 3 | 83, −0,50 | 28, −0,15 | 162, −0,42, 1,00 | +0,07 | 0,51 % |
+| C footprint + FVG | 3 | 190, −2,07 | 76, −1,88 | 294, −2,33, 1,00 | +0,05 | 0,19 % |
+| D VWAP + POC + delta | 1,5 | 601, −0,56 | 224, −0,13 | 730, −0,43, 1,00 | +0,03 | 0,47 % |
+| A+B | 2 | 4 | 1 | 5 (premalo) | | |
+| A+C | 3 | 26, −3,49 | 10, −1,31 | 70, −43,9 (sitni stopovi) | −0,44 | 0,20 % |
+| B+D | 1,5 | 9 | 1 | 15 (premalo) | | |
+| A′ sweep + MSS (FX, zlato, indeksi) | 1,5 | 697, −0,01 | 336, −0,14 | 271, −0,10, 0,94 | −0,03 | 0,30 % |
+| C′ FVG + BOS (FX, zlato, indeksi) | 1,5 | 458, −1,41 | 219, −1,43 | 276, −0,91, 1,00 | −0,04 | 0,05 % |
+
+Nijedan model nema pozitivnu validaciju i pozitivan OOS. Bez troškova B, C i D su oko nule (+0,03 do +0,07 R), tj.
+stvarni order flow na M15 ne daje prednost koja preživi trošak od 0,18 %. Kombinacije daju premalo tradeova.
+Confidence score: nema podataka (nijedan model ne prolazi). Model E nastavlja samo papirnato uživo (dopuna 44E).
+
 ## Krug 46 — ishod (7. 12. 2026.): **ne prolazi; troškovi pojedu sve**
 | Varijanta | Trening n, Ø neto R | Test n, Ø neto R, p | Test bez troškova Ø R, win | Ø stop | trošak u R (medijan) |
 |---|---|---|---|---|---|
