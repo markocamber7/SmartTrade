@@ -1318,3 +1318,24 @@ a neravnoteža order booka unutar ±0,25 % od sredine, (bid − ask) / (bid + as
 zatvaranju te svijeće, SL na sweepu − 0,1 ATR(14, 1 min), TP 2 R, najviše 60 min, trošak 0,18 %, jedan otvoreni
 trade po tržištu. Provjera svake minute. Prolaz: isti kriteriji kao ostali modeli (n ≥ 100, p < 0,0029, …) na
 papirnatim tradeovima od pokretanja; do tada bez pusha i bez naloga.
+
+## Krug 47 — objavljene anomalije na podacima nakon objave (predregistracija, 7. 12. 2026., prije izračuna)
+Korisnik: „pronađi profitabilnu“. Umjesto novih pravila (višestruko testiranje) uzimam pravila iz recenziranih radova
+**bez ikakvog podešavanja** i testiram ih samo na razdoblju nakon objave (pravi OOS; McLean i Pontiff 2016: prosječna
+anomalija nakon objave izgubi ~polovicu). Sva vremena po NY satu (DST), dnevne svijeće iz M1.
+- **H1 intraday momentum** (Gao, Han, Li, Zhou, JFE 2018): predznak povrata od zatvaranja prethodnog dana (16:00) do
+  10:00 → pozicija 15:30–16:00 u tom smjeru. US500, NAS100 (HistData M1 2022–2025). 2 testa.
+- **H2 Bitcoin intraday momentum** (Shen, Urquhart, Wang, Financial Review 2022; satna verzija): predznak povrata
+  00:00–00:30 UTC → pozicija 23:30–24:00 UTC. BTCUSDT, ETHUSDT (Binance M1 2023-01 → 2026-11). 2 testa.
+- **H3 overnight drift** (Kelly i Clark 2011; Lou, Polk, Skouras JFE 2019): long 16:00 → 09:30 sljedećeg radnog dana.
+  US500, NAS100. Uključen swap po noći (kao krug 45). 2 testa.
+- **H4 turn of month** (Lakonishok i Smidt 1988; McConnell i Xu 2008): long od zatvaranja (16:00) predzadnjeg radnog
+  dana u mjesecu do zatvaranja 3. radnog dana idućeg mjeseca. US500 i NAS100 skupno. 1 test.
+- **H5 month-end FX fix** (Melvin i Prins, JIMF 2015): zadnji radni dan u mjesecu, 10:00 → 16:00 London (fix);
+  ako je US500 u tom mjesecu (do 10:00 tog dana) porastao → short USD (long EURUSD/GBPUSD), inače long USD.
+  EURUSD i GBPUSD skupno. 1 test.
+- Pre-FOMC drift: nema pouzdanih datuma FOMC-a za 2022–2024 u repou → **nema podataka** (ne testira se).
+**Troškovi**: `cost_price` (spread + 2× slippage) po krugu, kripto 0,18 %; swap kao krug 45.
+**Mjera**: neto povrat po tradeu u % cijene. K = 8 → **α = 0,05/8 = 0,00625** (jednostrani t-test, Ø > 0).
+**Prolaz**: n ≥ 50, Ø neto > 0, p < α, obje polovice razdoblja Ø neto > 0, bez 5 najboljih > 0, PF ≤ 2 i win ≤ 70 %
+(inače sumnja na grešku). Prolaznik ide samo na papirnato praćenje (signal + push), nikad nalog.
