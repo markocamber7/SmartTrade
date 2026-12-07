@@ -1372,3 +1372,14 @@ financiranja na |poziciju|. **Razdoblje testa**: 2013-01 → 2026-11 (sve nakon 
 **Prolaz**: ≥ 100 mjeseci, Ø neto mjesečni povrat > 0, p < α (jednostrani t), obje polovice > 0, bez 5 najboljih
 mjeseci > 0; PF > 2 ili ≥ 70 % pozitivnih mjeseci = sumnja na grešku. Prikazuju se Sharpe, max DD i godine.
 Prolaznik: samo mjesečni papirnati signal + push, nikad nalog.
+
+## Krug 48 — ishod (7. 12. 2026.): **ne prolazi ni TSMOM ni carry**
+| Test | Mjeseci | Ø neto/mj. | Ø bez troškova/mj. | Godišnje neto | Sharpe | Max DD | p | 1./2. polovica |
+|---|---|---|---|---|---|---|---|---|
+| T1 TSMOM (9 instrumenata) | 167 | −0,17 % | +0,22 % | −4,0 % | −0,10 | −67 % | 0,65 | +0,19 % / −0,52 % |
+| T2 FX carry (6 valuta) | 167 | −0,06 % | +0,00 % | −0,7 % | −0,31 | −15 % | 0,88 | −0,13 % / +0,01 % |
+
+TSMOM je bez troškova blago pozitivan (~2,6 % godišnje), ali uz polugu 40 %/σ (FX ~5×) marža financiranja i
+promjene pozicija pojedu više od toga; druga polovica (2020–2026) negativna i bruto. Po instrumentu (neto Ø/mj.):
+USDJPY +1,20 %, NASDAQ +1,29 %, WTI +0,36 %, USDCAD +0,09 %, ostali negativni — pojedinačni se ne testiraju (bili bi
+odabrani naknadno). Carry 2013–2026 bruto nula.
