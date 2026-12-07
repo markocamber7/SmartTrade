@@ -30,6 +30,11 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
 - `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
 - `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)
 
+## MT5 most (demo, samo čitanje)
+- `scripts/mt5_bridge.py` na Windows računalu čita M1 svijeće i spread s MT5 **demo** računa i šalje ih serveru
+  (`POST /api/mt5/ingest`, token `MT5_INGEST_TOKEN`). Bez naloga; most staje ako račun nije demo. Ekran Zdravlje
+  sustava prikazuje spread brokera naspram troška iz backtesta. Upute: `docs/MT5_BRIDGE.md`.
+
 ## Krug 51 — kripto dnevni trend bez pristranosti preživljavanja: prolazi
 - `backend/lab/survivor51.py`: svih 715 Binance USDT parova (192 ugašena), svaki dan top 50 po prometu, 2018–2026.
   n = 2734, Ø +0,098 R, p = 0,00004, 7/9 godina pozitivno; plato parametara i suprotno pravilo prolaze. 2024. je bila

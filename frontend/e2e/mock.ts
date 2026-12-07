@@ -98,6 +98,13 @@ const ROUTES: Record<string, unknown> = {
   "/api/backtest/manual": { items: [], n: 0, sum_r: 0, win: null },
   "/api/challenges": { items: [{ ...CHALLENGE, participants: 2, mine: null }], is_admin: true },
   [`/api/challenges/${CHALLENGE.id}`]: { ...CHALLENGE, tag: `izazov:${CHALLENGE.id}`, results: [{ user: "Ana", user_id: 2, n: 3, sum_r: 2.5, mean_r: 0.83, win: 0.67 }, { user: "Marko", user_id: 1, n: 2, sum_r: -1, mean_r: -0.5, win: 0 }] },
+  "/api/mt5/status": {
+    symbols: [
+      { symbol: "EURUSD", status: "ok", broker_symbol: "EURUSDm", server: "Exness-MT5Trial", bars: 129600, first: "2026-09-08 00:00:00", last: "2026-12-07 13:58:00", received_at: "2026-12-07T13:59:00Z", spread_median_30d: 0.00008, spread_p90_30d: 0.00011, model_spread: 0.00012, ratio_to_model: 0.67 },
+      { symbol: "US500", status: "no_data" },
+    ],
+    note: "Podaci s MT5 DEMO računa, samo čitanje. SmartTrade ne šalje naloge.", disclaimer: "Informativno, nije financijski savjet.",
+  },
   "/api/system": {
     jobs: JOBS, summary: { radi: 1, kasni: 1, "greška": 1, "čeka prvo pokretanje": 0 }, worker_started: now - 86400,
     signals_per_day: Array.from({ length: 15 }, (_, i) => ({ day: new Date((now - (14 - i) * 86400) * 1000).toISOString().slice(0, 10), shared: i % 3, users: i % 2 })),

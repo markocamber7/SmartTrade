@@ -22,6 +22,10 @@ test("Zdravlje sustava: statusi poslova i ručni backup", async ({ page }) => {
   await expect(jobs).toContainText("radi");
   await expect(jobs).toContainText("kasni");
   await expect(jobs).toContainText("PermissionError");
+  const mt5 = page.getByTestId("mt5");
+  await expect(mt5).toContainText("EURUSDm");
+  await expect(mt5).toContainText("0.67×");
+  await expect(mt5).toContainText("nema podataka");
   await page.getByRole("button", { name: "Napravi backup sada" }).click();
   await expect(page.getByText("Spremljeno: smarttrade_test.json.gz")).toBeVisible();
   expect(posts.some((p) => p.startsWith("POST /api/system/backup"))).toBe(true);

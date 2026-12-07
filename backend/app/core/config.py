@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     oanda_api_key: str = ""
     oanda_account_env: Literal["practice", "live"] = "practice"
     finnhub_api_key: str = ""
+    # MT5 demo bridge (read-only market data from the user's Windows PC): shared secret for /api/mt5/ingest
+    mt5_ingest_token: str = ""
     fmp_api_key: str = ""
     fred_api_key: str = ""
     newsapi_api_key: str = ""

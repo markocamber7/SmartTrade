@@ -13,6 +13,7 @@ from app.api import (
     knowledge,
     market,
     me,
+    mt5,
     news_desk,
     notifications,
     opportunities,
@@ -51,4 +52,5 @@ router.include_router(strategies.router)
 router.include_router(strategies.ch_router)
 router.include_router(system.router)
 router.include_router(export.router)
+router.include_router(mt5.router)
 router.include_router(quant.fa_router)

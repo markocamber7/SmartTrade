@@ -39,3 +39,7 @@ backend/lab/output/orderflow44/*.pkl
 backend/lab/output/tsmom48/*.csv
 backend/lab/output/videos50/*.pkl
 backend/lab/output/survivor51/d/
+# MT5 most: lokalne postavke (token) i stanje, te primljene svijeće
+scripts/mt5_bridge.env
+scripts/mt5_bridge_state.json
+forward/mt5/

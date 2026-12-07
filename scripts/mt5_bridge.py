@@ -1,0 +1,138 @@
+"""SmartTrade MT5 most — SAMO ČITANJE, SAMO DEMO RAČUN.
+
+Pokreće se na Windows računalu na kojem je instaliran i prijavljen MetaTrader 5 terminal (npr. Exness demo).
+Čita M1 svijeće i spread za nekoliko simbola i šalje ih SmartTrade serveru (POST /api/mt5/ingest).
+
+Što ovaj program NE radi: ne šalje naloge, ne otvara i ne zatvara pozicije, ne mijenja ništa na računu.
+Koristi samo: initialize, account_info, symbol_select, symbol_info, copy_rates_range, shutdown.
+Ako račun nije DEMO, program se odmah zaustavlja.
+
+Postavke (datoteka mt5_bridge.env pokraj ove skripte ili varijable okruženja):
+    SMARTTRADE_URL=https://tvoj-server            # adresa SmartTrade servera
+    MT5_INGEST_TOKEN=...                           # isti tajni niz kao MT5_INGEST_TOKEN u .env na serveru
+    MT5_SYMBOLS=EURUSD=EURUSDm,XAUUSD=XAUUSDm,US500=US500m,US100=USTECm   # SmartTrade=broker naziv
+    MT5_SERVER_UTC_OFFSET=0                        # sati: vrijeme servera brokera − UTC (Exness = 0)
+    MT5_BACKFILL_DAYS=90                           # koliko dana povijesti poslati pri prvom pokretanju
+    MT5_TERMINAL_PATH=                             # opcionalno: putanja do terminal64.exe
+
+Pokretanje:  py -m pip install MetaTrader5 requests   pa   py mt5_bridge.py
+Zaporka MT5 računa ne treba ovoj skripti: terminal mora već biti prijavljen na demo račun.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+CHUNK = 5000
+POLL_S = 60
+STATE = Path(__file__).with_name("mt5_bridge_state.json")
+
+
+def load_env() -> dict[str, str]:
+    env = dict(os.environ)
+    f = Path(__file__).with_name("mt5_bridge.env")
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env.setdefault(k.strip(), v.strip())
+    return env
+
+
+def parse_symbols(raw: str) -> dict[str, str]:
+    out = {}
+    for part in raw.split(","):
+        if "=" in part:
+            ours, broker = part.split("=", 1)
+            out[ours.strip().upper()] = broker.strip()
+        elif part.strip():
+            out[part.strip().upper()] = part.strip()
+    return out
+
+
+def bars_payload(rates) -> list[dict]:  # noqa: ANN001 — numpy structured array from MetaTrader5
+    return [
+        {
+            "t": int(r["time"]),
+            "o": float(r["open"]),
+            "h": float(r["high"]),
+            "l": float(r["low"]),
+            "c": float(r["close"]),
+            "v": float(r["tick_volume"]),
+            "spread": int(r["spread"]),
+        }
+        for r in rates
+    ]
+
+
+def main() -> int:
+    import MetaTrader5 as mt5  # noqa: N813 — official package name
+    import requests
+
+    env = load_env()
+    url = env.get("SMARTTRADE_URL", "").rstrip("/")
+    token = env.get("MT5_INGEST_TOKEN", "")
+    symbols = parse_symbols(env.get("MT5_SYMBOLS", "EURUSD,XAUUSD"))
+    offset = float(env.get("MT5_SERVER_UTC_OFFSET", "0"))
+    backfill = int(env.get("MT5_BACKFILL_DAYS", "90"))
+    if not url or not token:
+        print("Postavi SMARTTRADE_URL i MT5_INGEST_TOKEN u mt5_bridge.env")
+        return 2
+
+    path = env.get("MT5_TERMINAL_PATH") or None
+    if not (mt5.initialize(path) if path else mt5.initialize()):
+        print("MT5 terminal nije dostupan:", mt5.last_error())
+        return 2
+    try:
+        acc = mt5.account_info()
+        if acc is None or acc.trade_mode != mt5.ACCOUNT_TRADE_MODE_DEMO:
+            print("STOP: terminal nije prijavljen na DEMO račun. Most radi samo s demo računom.")
+            return 3
+        account = {"server": acc.server, "demo": True}
+        state = json.loads(STATE.read_text()) if STATE.exists() else {}
+        print(f"Spojeno na demo račun ({acc.server}). Simboli: {symbols}. Samo čitanje.")
+        while True:
+            for ours, broker in symbols.items():
+                if not mt5.symbol_select(broker, True):
+                    print(f"{broker}: simbol ne postoji kod brokera — preskačem")
+                    continue
+                info = mt5.symbol_info(broker)
+                last = state.get(ours)
+                start = datetime.fromtimestamp(last + 60, UTC) if last else datetime.now(UTC) - timedelta(days=backfill)
+                rates = mt5.copy_rates_range(broker, mt5.TIMEFRAME_M1, start, datetime.now(UTC) + timedelta(days=1))
+                if rates is None or len(rates) == 0:
+                    continue
+                rates = rates[:-1]  # last bar is still forming
+                for i in range(0, len(rates), CHUNK):
+                    part = rates[i : i + CHUNK]
+                    body = {
+                        "symbol": ours,
+                        "broker_symbol": broker,
+                        "account": account,
+                        "point": info.point,
+                        "digits": info.digits,
+                        "server_utc_offset_hours": offset,
+                        "bars": bars_payload(part),
+                    }
+                    r = requests.post(f"{url}/api/mt5/ingest", json=body, headers={"X-Ingest-Token": token}, timeout=60)
+                    if r.status_code != 200:
+                        print(f"{ours}: server odbio ({r.status_code}): {r.text[:200]}")
+                        break
+                    state[ours] = int(part[-1]["time"])
+                    STATE.write_text(json.dumps(state))
+                    print(f"{ours}: poslano {len(part)} svijeća, novih {r.json().get('new')}")
+            time.sleep(POLL_S)
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        mt5.shutdown()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

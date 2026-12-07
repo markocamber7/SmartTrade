@@ -13,6 +13,46 @@ interface Sys {
   note: string; is_admin: boolean;
 }
 
+interface Mt5Row {
+  symbol: string; status: string; broker_symbol?: string; server?: string; bars?: number; first?: string; last?: string;
+  received_at?: string; spread_median_30d?: number | null; spread_p90_30d?: number | null; model_spread?: number; ratio_to_model?: number | null;
+}
+interface Mt5 { symbols: Mt5Row[]; note: string; disclaimer: string }
+
+const num = (x: number | null | undefined) => (x === null || x === undefined ? "—" : x < 0.01 ? x.toPrecision(2) : x.toFixed(2));
+
+function Mt5Panel() {
+  const { data: m } = useQuery({ queryKey: ["mt5"], queryFn: () => api<Mt5>("/api/mt5/status"), refetchInterval: 120_000 });
+  if (!m) return null;
+  const any = m.symbols.some((r) => r.status === "ok");
+  return (
+    <Panel title="MT5 demo podaci" sub="samo čitanje · bez naloga" right="spread brokera vs. backtest">
+      <div data-testid="mt5">
+        {any ? (
+          <div style={{ overflowX: "auto" }}>
+            <table className="t">
+              <thead><tr><th>Simbol</th><th>Kod brokera</th><th className="n">Svijeća M1</th><th>Zadnja svijeća (UTC)</th><th className="n">Spread medijan 30 d</th><th className="n">p90</th><th className="n">Backtest</th><th className="n">Omjer</th></tr></thead>
+              <tbody>
+                {m.symbols.map((r) => r.status === "ok" ? (
+                  <tr key={r.symbol}>
+                    <td>{r.symbol}</td><td className="mono small">{r.broker_symbol}</td><td className="n">{r.bars}</td>
+                    <td className="small">{r.last?.slice(0, 16)}</td><td className="n">{num(r.spread_median_30d)}</td><td className="n">{num(r.spread_p90_30d)}</td>
+                    <td className="n">{num(r.model_spread)}</td>
+                    <td className={`n ${r.ratio_to_model && r.ratio_to_model > 1 ? "down" : ""}`}>{r.ratio_to_model ? `${r.ratio_to_model.toFixed(2)}×` : "—"}</td>
+                  </tr>
+                ) : (
+                  <tr key={r.symbol}><td>{r.symbol}</td><td colSpan={7} className="dim small">nema podataka</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <div className="nodata">Nema podataka. Pokreni MT5 most na Windows računalu (upute u docs/MT5_BRIDGE.md).</div>}
+        <div className="dim small" style={{ marginTop: 8 }}>{m.note} Omjer &gt; 1 znači da je stvarni spread veći od onoga koji koriste backtestovi. {m.disclaimer}</div>
+      </div>
+    </Panel>
+  );
+}
+
 const TAG: Record<string, string> = { radi: "green", kasni: "amber", "greška": "red", "čeka prvo pokretanje": "" };
 
 function ago(ts: number | null): string {
@@ -81,6 +121,7 @@ export function SystemScreen() {
             </div>
             {d.signals_per_day.every((x) => x.shared + x.users === 0) ? <div className="dim small">nema signala u zadnjih 15 dana (nema podataka)</div> : null}
           </Panel>
+          <Mt5Panel />
           {d.is_admin ? (
             <Panel title="Backup baze" sub="svaki dan u 02:19 UTC, čuva se 30 zadnjih" right={<button className="btn" disabled={bk.isPending} onClick={() => bk.mutate()}>{bk.isPending ? "Radim…" : "Napravi backup sada"}</button>}>
               {bk.isSuccess ? <div className="summary good" style={{ marginBottom: 8 }}>Spremljeno: {bk.data.file} ({Math.round(bk.data.bytes / 1024)} kB)</div> : null}
