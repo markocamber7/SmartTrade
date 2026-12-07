@@ -1601,3 +1601,12 @@ ide u papirnato praćenje.
 - Mjesečni prinos portfelja = zbroj R × rizik tradeova zatvorenih u mjesecu.
 - **Prelazak na ansambl ako sve vrijedi**: Sharpe (mjesečni, godišnje) ansambla ≥ Sharpe 56S, najveći pad ansambla
   ≤ pad 56S, i ansambl ima ≥ 7 od 9 godina pozitivnih. Inače ostaje n = 60.
+
+### Krug 56 — ishod (7. 12. 2026.): **ostaje n = 60** (ansambl ne ispunjava treći uvjet)
+| | Tradeova/mj | CAGR | Sharpe | Najveći pad | Pozitivnih godina |
+|---|---|---|---|---|---|
+| 56S n = 60, 0,25 % rizika | 25,8 | 6,7 % | 0,50 | −28,9 % | 7/9 (2024 −21,1 %) |
+| 56E ansambl 20–120, 0,05 % rizika | 146 | 7,2 % | **0,61** | **−10,8 %** | **5/9** |
+Ansambl je glađi (Sharpe ✔, pad ✔, 2024 samo −1,3 %), ali ima 4 blago negativne godine (2019, 2021, 2022, 2024,
+svaka između −0,3 % i −2,4 %), pa ne ispunjava predregistrirani uvjet ≥ 7/9. Pravilo se ne mijenja naknadno: papirno
+praćenje ostaje n = 60. Ansambl je zabilježen kao kandidat za novi krug na novim podacima (2027+).
