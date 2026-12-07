@@ -1610,3 +1610,14 @@ ide u papirnato praćenje.
 Ansambl je glađi (Sharpe ✔, pad ✔, 2024 samo −1,3 %), ali ima 4 blago negativne godine (2019, 2021, 2022, 2024,
 svaka između −0,3 % i −2,4 %), pa ne ispunjava predregistrirani uvjet ≥ 7/9. Pravilo se ne mijenja naknadno: papirno
 praćenje ostaje n = 60. Ansambl je zabilježen kao kandidat za novi krug na novim podacima (2027+).
+
+### Krug 55 — ishod (7. 12. 2026.): **0 od 3 prolazi**
+Na treningu (2022–23) samo **4 od 36** tumačenja imaju Ø R > 0 uz n ≥ 60. Tri izabrana na provjeri (2024–25):
+| Tumačenje (tjedan/dnevni okret/četvrtina/cilj) | trening n, Ø R | provjera n, Ø R | win | tržišta > 0 |
+|---|---|---|---|---|
+| tjedni / samo sweep / Q2 ili Q3 / jučerašnji ekstrem | 76, +0,08 | 68, **−0,67** | 7 % | 0/5 |
+| bez / sweep + zatvaranje / Q3 / 2 R | 281, +0,03 | 267, −0,04 | 36 % | 1/5 |
+| tjedni / samo sweep / Q2 ili Q3 / 2 R | 114, +0,01 | 104, −0,22 | 27 % | 1/5 |
+Poučan detalj: najbolja tumačenja na treningu s malo tradeova izgledala su sjajno (n 8: +1,84 R; n 30: +0,77 R,
+p 0,02), ali su isključena pravilom n ≥ 60 — upravo su takvi „pogoci“ slučajnost koja na novim podacima nestaje.
+Zaključak za D-faza sustav (krugovi 53–55): u mehaničkom obliku nema prednosti na zlatu, FX-u ni indeksima.
