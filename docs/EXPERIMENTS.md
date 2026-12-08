@@ -2110,3 +2110,22 @@ Na svijeći ulaza (limit) provjerava se samo stop.
 
 B je dobar primjer zašto postoji test: odlična validacija 2024. (+0,46 R, PF 2,3), a zatim 2024–2026 −0,08 R.
 HistData dnevno (prikaz, bez troškova): IPDA A1 −0,14 R, A2 −0,09 R, MMBM −0,24 R.
+
+## Krug 68 — pošteno "namještanje" ICT zoološkog vrta na M15 i H1 (predregistrirano 2026-12-08)
+
+Pitanje: postoji li ijedna kombinacija ICT ulaza (iz kruga 66) koja je profitabilna kad troškovi po R padnu
+(veći timeframe → veći stop) i kad se dodatno optimiziraju RR i razmak stopa — a da preživi strogi odabir.
+
+**Podaci:** HistData M1 → M15 i H1 (NY vrijeme), US100, US500, EURUSD, GBPUSD, XAUUSD, 2022–2025. Trening
+2022–23, validacija 2024, test 2025. Trošak `COSTS[...].round_trip`.
+
+**Prostor (sve se bira samo na treningu):** timeframe {M15, H1} × ulaz {fvg, fvg_ce, ote, ob, breaker, unicorn,
+ifvg, turtle} × sesija {london, ny_am, ny_pm, all} × bias {none, sma20, midnight} × cilj {1,5R, 2R, 3R, liq} ×
+razmak stopa {0, 0,25 × ATR14 tog timeframea} = 1 536, plus Silver Bullet {M15, H1} × bias × cilj × razmak = 48 →
+**1 584 konfiguracije**. Logika signala, isteka limita (12 svijeća), izlaza 16:00 NY i pravila "na svijeći ulaza
+samo stop" ista kao u krugu 66; jedan trade po tržištu i danu (prvi ispunjeni).
+
+**Odabir:** trening n ≥ 100, Ø neto R > 0, BH-FDR q = 0,10 preko svih 1 584 → validacija 2024 n ≥ 50, Ø R > 0,
+p < 0,05 → test 2025: n ≥ 50, Ø neto R > 0, p < 0,05 / k (k = broj preživjelih validaciju), bez 5 najboljih > 0,
+Ø R > Ø R kontrole (isti ulaz, nasumično zrcaljen smjer, iste udaljenosti). PF > 2 ili win > 70 % = sumnja na bug.
+Ako prođe: samo papirnato praćenje (NEPOTVRĐENO), bez izvršavanja naloga.
