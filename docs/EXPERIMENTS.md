@@ -2006,3 +2006,61 @@ B: bruto +0,08 R je **ispod** nasumičnog smjera s istim udaljenostima (+0,17 R)
 
 Gapovi se doista češće „popune“ do sredine nego što cijena ode jednako daleko na drugu stranu (+4 postotna boda),
 ali razlika je mala, a obje razine dodirnu se većinu dana pa trgovanje prema gapu (A) nakon troškova nije pozitivno.
+
+## Krug 66 — „zoološki vrt“ ICT modela (174 konfiguracije), predregistracija, 8. 12. 2026., prije izračuna
+
+Korisnik: „pronađi ICT strategiju, mora biti profitabilna, ima ~100 modela, sve backtestiraj“. Profitabilnost se ne
+može obećati; ovdje se svi ICT modeli s jasnim pravilima iz ict-index transkripata testiraju zajedno, uz korekciju za
+višestruko testiranje. **Podaci:** HistData M5 (iz M1) US100, US500, EURUSD, GBPUSD, XAUUSD, 2022–2025, NY vrijeme,
+skupno po konfiguraciji. Trošak `COSTS[...].round_trip`. Ispuna limita na M5 (ako svijeća dotakne razinu; otvaranje
+ako je preko nje), stop prije cilja u istoj svijeći, izlaz najkasnije 16:00 NY, jedan trade po konfiguraciji, tržištu i danu.
+
+**Zajednička struktura (ICT „2022 model“ / market structure):** swing = fraktal 2 + 2 (potvrđen 2 svijeće kasnije).
+Bikovski događaj: svijeća probije zadnji potvrđeni swing low (sweep sell-side), zatim unutar 24 svijeće zatvaranje
+iznad zadnjeg potvrđenog swing higha prije sweepa (MSS). Noga = najniža cijena od sweepa → najviša do MSS-a. Stop
+uvijek ispod najniže cijene noge. Limit vrijedi 12 svijeća (1 h) od MSS-a. Medvjeđe zrcalno.
+
+**Ulazi (7 + Silver Bullet):**
+1. **FVG** — prvi bikovski FVG u nozi, limit na bližem rubu. 2. **FVG CE** — isti, limit na sredini.
+3. **OTE** — limit na 70,5 % povrata noge. 4. **Order block** — zadnja medvjeđa svijeća prije MSS-a u nozi, limit na
+njenom vrhu. 5. **Breaker** — zadnja bikovska svijeća prije pada koji je napravio sweep, limit na njenom vrhu (samo ako
+je ispod cijene na MSS-u). 6. **Unicorn** — preklop breakera i FVG-a, limit na vrhu preklopa.
+7. **iFVG** — medvjeđi FVG koji svijeća unutar 24 svijeće zatvori iznad → limit na njegovom vrhu, stop najniža
+cijena od nastanka FVG-a. 8. **Turtle soup** — svijeća probije PDH/PDL ili Asia high/low (19–24 NY) i zatvori natrag
+→ ulaz na otvaranju sljedeće, stop iza fitilja.
+**Silver Bullet M5** — prvi M5 FVG u prozorima 3–4, 10–11, 14–15 NY, limit na rubu, stop najniža/najviša cijena
+zadnjih 10 svijeća (strukturni, širi od kruga 64).
+
+**Varijante:** sesija signala {London 2–5, NY AM 7–10, NY PM 13:30–16, cijeli dan 2–16} (osim SB) × bias {bez,
+SMA 20 dnevno, premium/discount prema midnight openu (long samo ispod, short samo iznad)} × cilj {2 R, najbliža
+likvidnost ≥ 1 R: PDH/PDL, Asia, high/low od ponoći, zadnja 3 swinga; ako je nema, nema tradea}.
+Ukupno 8 × 4 × 3 × 2 = 192 + SB 3 × 2 = **198 konfiguracija** (u naslovu greškom 174; popis varijanti je isti).
+
+**Odabir (bez gledanja testa):** trening 2022–2023: n ≥ 100, Ø neto R > 0, BH-FDR q < 0,10 preko svih 174.
+Validacija 2024: Ø R > 0 i p < 0,05. **Test 2025** za k preživjelih: n ≥ 100, Ø neto R > 0, p < 0,05 / k, bez 5
+najboljih > 0; PF > 2 ili win > 70 % = sumnja. Kontrola: isti ulazi, zrcalni smjer s istim udaljenostima.
+Ako ništa ne preživi trening, prijavljuje se najboljih 10 po treningu samo kao informacija (test se ne otvara).
+
+**Ispravak greške prije zaključka:** u prvom pokretanju cilj se smio dosegnuti već u svijeći u kojoj se limit ispunio
+(njen high/low mogao je nastati prije ispune) — pristranost u korist strategije (OTE je tako imao bruto +0,18 R).
+Popravljeno: na svijeći ispune provjerava se samo stop. Pravila i kriteriji nepromijenjeni; vrijedi samo drugo pokretanje.
+
+**Ishod kruga 66: 0 od 198 konfiguracija prolazi** (nijedna nije ni pozitivna na treningu 2022–23; 194 ima n ≥ 100;
+BH-FDR 0 prolaza, validacija i test se ne otvaraju).
+
+| Ulaz (svi signali, sve sesije, 2022–2025) | n | Ø neto R | Ø bruto R | zrcalni smjer neto |
+|---|---|---|---|---|
+| FVG (rub) | 16 635 | −0,36 | −0,03 | −0,43 |
+| FVG CE | 15 332 | −0,42 | −0,04 | −0,52 |
+| OTE 70,5 % | 20 604 | −0,59 | −0,07 | −0,82 |
+| Order block | 24 938 | −0,33 | −0,05 | −0,37 |
+| Breaker | 26 329 | −0,26 | −0,02 | −0,29 |
+| Unicorn | 6 827 | −0,35 | −0,02 | −0,43 |
+| iFVG | 248 511 | −0,37 | −0,01 | −0,40 |
+| Turtle soup | 180 706 | −1,12 | −0,03 | −1,13 |
+| Silver Bullet M5 | 17 819 | −0,21 | 0,00 | −0,24 |
+
+Najbolje na treningu (informativno): breaker | NY AM | SMA 20 | likvidnost, n 617, Ø −0,03 R (bruto +0,20 R).
+**Zaključak:** ni prije troškova nijedan ICT ulaz nema prednost (bruto Ø od −0,07 do 0,00 R); trošak (spread +
+slippage) na M5 stopovima iznosi 0,2–1 R po tradeu. Zajedno s krugovima 18–33, 41, 53–55, 64, 65 ovo je više od
+2 000 testiranih ICT/SMC konfiguracija bez prolaza.
