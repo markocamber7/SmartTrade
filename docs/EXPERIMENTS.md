@@ -1832,3 +1832,20 @@ limit na VAL i sell limit na VAH od 9:30 do 15:30; prvi dodir puni (jedan trade 
 (Ø R > 0), test 2025. **Kontrola:** isti ulazi, nasumičan smjer s istim udaljenostima stopa i cilja.
 **Prolaz** (α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja
 (osim kad je cilj bliže od stopa). NAS100 s istim stopom samo kao prikaz.
+
+**Ishod kruga 62: PAD** (US500 2022–2025, 210 dana s tradeom; uvjet „otvaranje unutar VA prethodnog dana“
+ispunjen je ~25 % dana, pa je n manji od videa).
+
+| | n | Ø neto R | Ø bruto R | win | PF | p |
+|---|---|---|---|---|---|---|
+| Trening S1 (1,5 boda, video) | 88 | −1,11 | −0,38 | 9 % | 0,29 | 1,00 |
+| Trening S2 (1,5 × ATR) | 88 | −0,31 | −0,13 | 30 % | 0,63 | 0,97 |
+| Trening S3 (pola širine VA), odabran | 88 | −0,20 | −0,11 | 44 % | 0,66 | 0,96 |
+| Validacija 2024 (S3) | 65 | −0,16 | — | 48 % | 0,70 | 0,90 |
+| **Test 2025 (S3)** | 57 | **−0,22** | — | 47 % | 0,61 | 0,96 |
+| NAS100 2025 (prikaz) | 57 | +0,05 | — | 60 % | 1,11 | 0,36 |
+
+Za razliku od videa (pozitivno prije troškova), ovdje je **već bruto negativno** za sva tri stopa (≈ −0,008 % cijene
+po tradeu), a nasumičan smjer s istim udaljenostima je ≈ 0 bruto. Širi stop (savjet iz videa) smanjuje gubitak ali
+ne daje prednost. Napomena o podacima: HistData SPXUSD/NSXUSD 2023. ima satne rupe u RTH (139/256 punih dana);
+takvi dani su isključeni (≥ 300 minuta). Ograničenje: TPO umjesto volumnog profila.
