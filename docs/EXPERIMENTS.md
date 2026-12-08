@@ -2168,3 +2168,21 @@ Silver Bullet {M5, M15, H1} × 12 × 3 → **3 564 konfiguracije**. Ostala logik
 **Odabir (isti kao krug 68):** trening 2022–23 n ≥ 100, Ø R > 0, BH-FDR q 0,10 preko 3 564 → validacija 2024
 n ≥ 50, Ø R > 0, p < 0,05 → test 2025 n ≥ 50, Ø R > 0, p < 0,05/k, bez 5 najboljih > 0, iznad kontrole; PF > 2 ili
 win > 70 % = sumnja. Dodatno se izvještava (samo informativno) koliko svaki bias sam po sebi pogađa smjer dana.
+
+**Ishod kruga 69: 0 od 3 564 prolazi.** 1 847 konfiguracija s n ≥ 100 na treningu, 11 iznad nule, 0 prolazi
+BH-FDR, 0 na validaciju/test. Najbolja na treningu: H1 turtle soup ny_pm + pdclose, cilj liq: n 103, +0,31 R,
+p 0,13, bez 5 najboljih −0,17 R — nakon 3 564 pokušaja to je očekivani šum (validacija/test nisu gledani).
+
+| Bias (svi signali, 2R, trening) | n signala | neto Ø R | bruto Ø R | konfig. > 0 / s n ≥ 100 |
+|---|---|---|---|---|
+| none | 217 643 | −0,53 | −0,04 | 1 / 414 |
+| sma20 | 102 984 | −0,48 | −0,03 | 0 / 374 |
+| pdclose | 51 468 | −0,51 | −0,06 | 6 / 324 |
+| weekly | 97 992 | −0,52 | −0,03 | 1 / 368 |
+| ipda | 107 612 | −0,59 | −0,06 | 3 / 367 |
+| all3 | 2 621 | −0,66 | −0,12 | 0 / 0 |
+
+Pogađa li bias sam smjer dana (zatvaranje vs otvaranje dana, 2022–2025)? sma20 48–51 %, pdclose 48–53 %,
+weekly 50–54 %, ipda 50–51 % na svih 5 tržišta; jedino XAUUSD weekly 54 % (zlato je 2022–25 bilo u trendu).
+all3 se pojavljuje 13–35 dana po tržištu u 4 godine. Zaključak: ovi ICT biasi ne predviđaju smjer dana bolje od
+novčića, pa ni filtriranje ulaza njima ne stvara rub.
