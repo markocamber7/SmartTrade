@@ -1921,3 +1921,25 @@ bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja (osim kad je cilj bliže od 
 u rastućim tjednima udio tjedana kad je low tjedna u ponedjeljak ili utorak, i posebno u utorak. Kontrola:
 10 000 permutacija dnevnih prinosa unutar svakog instrumenta (isti dnevni pomaci, nasumičan raspored).
 **Tvrdnja prolazi** ako je udio „pon ili uto“ ≥ 70 % i veći od permutacija uz p < 0,05.
+
+**Ishod kruga 64: A PAD, B PAD (premalo tradeova), C tvrdnja NE PROLAZI.**
+
+| | n | Ø neto R | win | PF | p |
+|---|---|---|---|---|---|
+| A Silver Bullet trening 2022–23 | 3 551 | −0,55 | 18 % | 0,58 | 1,00 |
+| A validacija 2024 | 1 846 | −0,80 | 16 % | 0,51 | 1,00 |
+| **A test 2025** | 2 134 | **−0,61** | 17 % | 0,54 | 1,00 |
+| A nasumičan smjer (sve) | 7 531 | −0,67 | 17 % | 0,52 | 1,00 |
+| B CBDR trening B1 (oba smjera) | 101 | −0,04 | 47 % | 0,91 | 0,67 |
+| B trening B2 (s biasom), odabran | 35 | +0,06 | 51 % | 1,14 | 0,36 |
+| B validacija 2024 (B2) | 25 | +0,34 | 72 % | 2,06 | 0,046 |
+| **B test 2025 (B2)** | 32 | **+0,18** | 56 % | 1,49 | 0,15 |
+
+**A:** bruto (bez troškova) Ø **+0,034 R** naspram nasumičnog smjera −0,004 R — sitna razlika; M1 FVG daje vrlo
+uske stopove pa spread i slippage pojedu ~0,6 R po tradeu. Negativno na svih 5 tržišta i u sva 3 prozora.
+**B:** CBDR ≤ 40 pipa i dodir ± 2 SD u Londonu događa se rijetko (~30 tradeova godišnje na 2 para), pa test ima
+n = 32 < 100 i p = 0,15; bez 5 najboljih ≈ 0. Smjer je pozitivan (bruto Ø +0,26 R, nasumičan smjer +0,06 R), ali
+dokaza nema. Moguć novi krug s više FX parova (trebaju HistData datoteke za AUDUSD, USDJPY, USDCAD, EURJPY…).
+**C:** u 558 rastućih tjedana low je u pon/uto u **71 %** slučajeva (utorak sam 19 %) — ali isti dnevni pomaci u
+nasumičnom redoslijedu daju **73 %** (p = 0,83). „70 %“ je matematička posljedica (u rastućem tjednu najniža točka
+je prirodno blizu početka), ne obrazac koji bi se mogao iskoristiti.
