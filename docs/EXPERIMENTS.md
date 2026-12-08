@@ -1808,3 +1808,10 @@ U % cijene po tradeu sva tri tumačenja su ≈ −0,011 % neto i ≈ −0,0001 %
 smjer (−0,0001 %). Pozitivan bruto R (T1 +0,35) dolazi od dana s vrlo malim stopom (prva svijeća uska), ne od
 smjera. Win 23–33 % umjesto tvrdnjenih 57 %. Signal "prva svijeća vs EMA 12" nema prednost; +982 % iz videa je
 vjerojatno posljedica optimizacije/poluge, ne provjerljivo bez njihovog koda.
+
+## Provjera backtestera neovisnim motorom: Nautilus Trader (8. 12. 2026.)
+Na pitanje "možda je problem u tvom backtestiranju": isto pravilo pokrenuto u Nautilus Traderu 1.231.0
+(otvoreni, event-driven motor, Rust jezgra) i u našoj simulaciji na istim NAS100 M5 svijećama 2025. →
+**254/254 tradea identična** (ulaz i izlaz na 0,01, zbroj +43,17 boda). Skripte i opis: `backend/lab/nautilus62/`.
+Zajedno s krugom 45 (4062/4062 trejda identična referentnom repou) ovo potvrđuje da simulacija ulaza, stopova i
+izlaza radi ispravno; padovi strategija nisu posljedica greške u backtestu.
