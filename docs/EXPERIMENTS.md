@@ -1849,3 +1849,41 @@ Za razliku od videa (pozitivno prije troškova), ovdje je **već bruto negativno
 po tradeu), a nasumičan smjer s istim udaljenostima je ≈ 0 bruto. Širi stop (savjet iz videa) smanjuje gubitak ali
 ne daje prednost. Napomena o podacima: HistData SPXUSD/NSXUSD 2023. ima satne rupe u RTH (139/256 punih dana);
 takvi dani su isključeni (≥ 300 minuta). Ograničenje: TPO umjesto volumnog profila.
+
+## Krug 63 — EMA/VWAP cross s TikTok videa (RoboQuant, MES 3 min), predregistracija, 8. 12. 2026., prije izračuna
+
+Video: 3-minutni graf; ulaz kad svijeća zatvori kroz VWAP (dnevno sidren od 9:30 NY), izlaz kad svijeća zatvori kroz
+EMA. Optimizator s 2 520 kombinacija parametara (5 040 pokretanja) na MES-u dao je najbolje: EMA 4 / 11 / 9,
+start sesije 9:30, „dodatni pokušaji nakon prvog gubitka 2“, Sharpe 1,3–1,5, ~56 % win, PF 1,8. Tvrdnja „45k mjesečno“.
+**Ograničenja:** HistData SPXUSD nema volumen → VWAP se računa kao kumulativni prosjek tipične cijene M1 svijeća od
+9:30 (vremenski ponderirani VWAP); parametar „maximum relative ATR 0,9“ nije opisan → izostavljen.
+
+**Pravila:** US500 M1 → 3 min (NY vrijeme), RTH 9:30–16:00. Long kad 3-min svijeća zatvori iznad VWAP-a nakon što je
+prethodna zatvorila ispod (short obrnuto); ulaz na otvaranju sljedeće svijeće. Izlaz na otvaranju svijeće nakon
+one koja zatvori s druge strane EMA-e; najkasnije zatvaranje 15:57. Najviše 3 tradea dnevno: nakon dobitnog tradea
+dan završava, nakon gubitka dopuštena još 2 pokušaja. Signali od 9:33 do 15:45. EMA ∈ {4, 9, 11} (tri s videa).
+**Troškovi:** `COSTS['US500'].round_trip` po tradeu; rezultat u % cijene (strategija nema stop pa nema R).
+**Podjela:** trening 2022–2023 (izbor EMA po Ø neto %), validacija 2024 (Ø > 0), test 2025.
+**Kontrola:** isti ulazi i izlazi, nasumičan smjer.
+**Prolaz** (α = 0,05): test n ≥ 100, Ø neto % > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja.
+NAS100 s istim parametrima samo kao prikaz.
+
+**Ishod kruga 63: PAD** (US500 2022–2025, trošak 1,1 bod po tradeu, ~2,2 tradea dnevno, prosječno ~4–6 svijeća
+od 3 min u tradeu).
+
+| | n | Ø neto % po tradeu | Ø bruto % | win | PF | p |
+|---|---|---|---|---|---|---|
+| Trening EMA 4, odabrana | 837 | −0,029 | −0,003 | 27 % | 0,61 | 1,00 |
+| Trening EMA 9 | 856 | −0,031 | −0,005 | 25 % | 0,63 | 1,00 |
+| Trening EMA 11 | 868 | −0,031 | −0,005 | 24 % | 0,64 | 1,00 |
+| Validacija 2024 (EMA 4) | 584 | −0,019 | — | 22 % | 0,57 | 1,00 |
+| **Test 2025 (EMA 4)** | 529 | **−0,011** | — | 27 % | 0,78 | 0,90 |
+| Nasumičan smjer (EMA 4, sve godine) | 1 934 | −0,023 | −0,0004 | 26 % | 0,56 | 1,00 |
+| NAS100 2025 (prikaz) | 522 | +0,010 | — | 32 % | 1,16 | 0,22 |
+
+Bruto (bez troškova) prosjek je ≈ 0 za sve tri EMA-e (+0,0009 % do −0,0003 % na 2022–2025), jednako kao nasumičan
+smjer; trošak od 1,1 bod (~0,02 % cijene) pojede sve. Win 22–27 % umjesto 56 % s videa. Napomena: optimizator s
+videa birao je između 2 520 kombinacija na jednom kratkom razdoblju (tipično prenaučenje), a „utrostruči rizik da
+prođeš prop izazov“ povećava i vjerojatnost propasti računa. NAS100 2025 je slučajno blago pozitivan (p = 0,22, bez
+5 najboljih negativno). Ograničenja: vremenski VWAP umjesto volumnog; filtar „relative ATR 0,9“ izostavljen; ulaz na
+otvaranju sljedeće svijeće umjesto čekanja retesta.
