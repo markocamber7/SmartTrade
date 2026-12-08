@@ -1793,3 +1793,18 @@ Sve: stop provjeren na M1; najkasniji izlaz 15:55. Jedan trade dnevno.
 Ø R), validacija 2024 (mora Ø R > 0), test 2025 (otvara se jednom). **Kontrola:** isti izlazi, nasumičan smjer.
 **Prolaz** (1 test, α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili win > 70 % =
 sumnja na grešku. US500 s istim tumačenjem samo kao prikaz.
+
+**Ishod kruga 61: PAD.** NAS100 2022–2025, 880 dana s tradeom (video: 1448 u 2019–2026, isti ritam ~1/dan).
+
+| | n | Ø neto R | win | PF | p |
+|---|---|---|---|---|---|
+| Trening 2022–2023, najbolje T1 (izlaz na zatvaranju preko EMA) | 389 | +0,10 | 23 % | 1,09 | 0,42 |
+| Trening T2 (2×ATR) / T3 (prethodna svijeća) | 389 | −0,34 / −0,35 | 26 / 32 % | 0,67 / 0,59 | — |
+| Validacija 2024 (T1) | 245 | −0,05 | 27 % | 0,95 | 0,57 |
+| **Test 2025 (T1)** | 246 | **−0,38** | 26 % | 0,56 | 0,998 |
+| US500 2025 (prikaz) | 246 | −1,98 | 21 % | 0,24 | — |
+
+U % cijene po tradeu sva tri tumačenja su ≈ −0,011 % neto i ≈ −0,0001 % bruto — isto kao nasumičan
+smjer (−0,0001 %). Pozitivan bruto R (T1 +0,35) dolazi od dana s vrlo malim stopom (prva svijeća uska), ne od
+smjera. Win 23–33 % umjesto tvrdnjenih 57 %. Signal "prva svijeća vs EMA 12" nema prednost; +982 % iz videa je
+vjerojatno posljedica optimizacije/poluge, ne provjerljivo bez njihovog koda.
