@@ -1887,3 +1887,37 @@ videa birao je između 2 520 kombinacija na jednom kratkom razdoblju (tipično p
 prođeš prop izazov“ povećava i vjerojatnost propasti računa. NAS100 2025 je slučajno blago pozitivan (p = 0,22, bez
 5 najboljih negativno). Ograničenja: vremenski VWAP umjesto volumnog; filtar „relative ATR 0,9“ izostavljen; ulaz na
 otvaranju sljedeće svijeće umjesto čekanja retesta.
+
+## Krug 64 — ICT modeli iz repozitorija newsqlguru/ict-index, predregistracija, 8. 12. 2026., prije izračuna
+
+Izvor: github.com/newsqlguru/ict-index — 490 tekstualnih transkripata ICT-jevih videa (repo nema koda ni strategija).
+Iz njih su uzeta dva modela koje ICT opisuje s jasnim pravilima, a ovdje još nisu testirani u tom obliku, te jedna
+statistička tvrdnja:
+„2023 ICT Mentorship – ICT Silver Bullet Time Based Trading Model“, „2017 Mentorship Month 08 – Central Bank Dealers
+Range“ i „Charter Price Action Model 9“ („70 % vremena utorak stvara low tjedna“). Diskrecijski dijelovi (bias,
+„draw on liquidity“ po procjeni) zamijenjeni su unaprijed fiksiranim mehaničkim pravilima ispod.
+Podaci HistData M1 2022–2025 (NY vrijeme); trošak `COSTS[...].round_trip`. Trening 2022–2023, validacija 2024,
+test 2025. Dva modela (A, B) → α = 0,025 po modelu.
+
+**64A Silver Bullet.** Tržišta: US100, US500, EURUSD, GBPUSD, XAUUSD (skupno). Prozori 3–4, 10–11 i 14–15 h NY.
+Prvi M1 FVG (bikovski: low[i] > high[i−2]; medvjeđi: high[i] < low[i−2]) čija treća svijeća zatvori unutar prozora
+određuje smjer. Ulaz: limit na bližem rubu gapa (long: low[i]), vrijedi do kraja prozora; inače nema tradea.
+Stop: ekstrem prve svijeće (long: low[i−2]). Cilj (draw on liquidity): najbliža razina u smjeru tradea između
+high/low prethodnog dana i high/low od 00:00 NY do početka prozora; trade samo ako je cilj udaljen barem okvir
+(10 bodova indeksi, 15 pipa FX, 3 $ zlato) od ulaza. Izlaz na cilj, stop (stop prvi u istoj svijeći) ili vrijeme
+(London 9:30, AM i PM 15:55). Jedan trade po prozoru i tržištu.
+
+**64B CBDR (EURUSD, GBPUSD).** CBDR = najviše i najniže tijelo (open/close) M5 svijeća 14:00–20:00 NY prethodnog dana;
+samo ako je raspon ≤ 40 pipa. SD = raspon. Od 00:00 do 05:00 NY: buy limit na CBDR low − 2 SD, sell limit na
+CBDR high + 2 SD, prvi dodir puni (jedan trade dnevno). Stop 2 SD dalje (± 4 SD), cilj sredina CBDR-a, izlaz
+najkasnije 12:00 NY. **B1** oba smjera; **B2** samo u smjeru dnevnog biasa (zatvaranje prethodnog dana iznad SMA 20
+dana → samo buy, ispod → samo sell). Izbor B1/B2 na treningu po Ø R.
+
+**Prolaz (A i B zasebno):** trening Ø R > 0, validacija Ø R > 0, test n ≥ 100, Ø neto R > 0, p < 0,025,
+bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja (osim kad je cilj bliže od stopa).
+**Kontrola:** isti ulazi, nasumičan smjer s istim udaljenostima stopa i cilja.
+
+**64C tvrdnja „utorak stvara low tjedna“** (EURUSD, GBPUSD, XAUUSD, US100, US500, tjedni pon–pet NY):
+u rastućim tjednima udio tjedana kad je low tjedna u ponedjeljak ili utorak, i posebno u utorak. Kontrola:
+10 000 permutacija dnevnih prinosa unutar svakog instrumenta (isti dnevni pomaci, nasumičan raspored).
+**Tvrdnja prolazi** ako je udio „pon ili uto“ ≥ 70 % i veći od permutacija uz p < 0,05.
