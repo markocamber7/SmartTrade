@@ -116,7 +116,7 @@ def run() -> dict[str, Any]:
     nq["year"] = nq["day"].dt.year
     real, ctrl = nq[~nq.control], nq[nq.control]
     train = real[real.year <= 2023]
-    table = {
+    table: dict[str, dict[str, Any]] = {
         m: {"train": stats(g.r.to_numpy()), "gross_train_mean": float(g.gross_r.mean())}
         for m, g in train.groupby("mode")
     }

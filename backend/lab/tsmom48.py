@@ -146,7 +146,7 @@ def run() -> dict[str, Any]:
     pos_t = tsmom_positions(ex, vol)
     pos_c = carry_positions(rate_me)
     t1, t2 = portfolio(pos_t, ex, cost), portfolio(pos_c, ex[list(FX)], cost)
-    per_inst = {}
+    per_inst: dict[str, dict[str, Any]] = {}
     for c in ex.columns:
         one = portfolio(pos_t[[c]], ex[[c]], cost)
         if len(one) > 20:
@@ -158,7 +158,7 @@ def run() -> dict[str, Any]:
                 "from": str(one.index[0])[:7],
             }
     last = pos_t.iloc[-1].dropna()
-    res = {
+    res: dict[str, Any] = {
         "round": 48,
         "alpha": ALPHA,
         "T1 TSMOM": {

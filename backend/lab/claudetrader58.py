@@ -36,8 +36,7 @@ def daily_trend(df: pd.DataFrame) -> np.ndarray:
     return t.reindex(df.index.floor("1D")).fillna(0).to_numpy()
 
 
-def scores(df: pd.DataFrame, htf: np.ndarray | None = None,
-           boost: int = 20, penalty: int = 30) -> pd.DataFrame:
+def scores(df: pd.DataFrame, htf: np.ndarray | None = None, boost: int = 20, penalty: int = 30) -> pd.DataFrame:
     """Per-bar composite score as SignalScorer.calculate_score (no sentiment; HTF optional)."""
     c, h, lo, v = df["close"], df["high"], df["low"], df["volume"]
     # RSI
@@ -112,8 +111,9 @@ def scores(df: pd.DataFrame, htf: np.ndarray | None = None,
     # volume
     vr = np.round((v / v.rolling(20).mean()).to_numpy(), 2)
     sign = np.sign(total)
-    vboost = np.where(vr > 3.0, (np.abs(total) * 0.30).astype(int),
-                      np.where(vr > 1.5, (np.abs(total) * 0.20).astype(int), 0))
+    vboost = np.where(
+        vr > 3.0, (np.abs(total) * 0.30).astype(int), np.where(vr > 1.5, (np.abs(total) * 0.20).astype(int), 0)
+    )
     total = total + sign * vboost
     total = np.where((vr < 0.7) & (vr <= 1.5), total - sign * 10, total).astype(int)
     total = np.where(np.isnan(vr), (rsi_sc + macd_sc + bb_sc + ema_sc), total).astype(int)
@@ -128,9 +128,11 @@ def scores(df: pd.DataFrame, htf: np.ndarray | None = None,
     # NB: the original applies the bullish-trend relief only outside extreme-RSI branches
     total = np.where(~extreme & (total < 0) & (trend == 1), total + pen, total)
     if htf is not None:
-        hadj = np.where(total > 0, np.where(htf == 1, boost, np.where(htf == -1, -penalty, 0)),
-                        np.where(total < 0, np.where(htf == -1, -boost,
-                                                     np.where(htf == 1, penalty, 0)), 0))
+        hadj = np.where(
+            total > 0,
+            np.where(htf == 1, boost, np.where(htf == -1, -penalty, 0)),
+            np.where(total < 0, np.where(htf == -1, -boost, np.where(htf == 1, penalty, 0)), 0),
+        )
         total = total + hadj
     # ADX multiplier
     um, dm = h - h.shift(1), lo.shift(1) - lo
@@ -150,8 +152,7 @@ def scores(df: pd.DataFrame, htf: np.ndarray | None = None,
     return out
 
 
-def simulate(df: pd.DataFrame, sc: pd.DataFrame, cost: float,
-             entries: np.ndarray | None = None) -> pd.DataFrame:
+def simulate(df: pd.DataFrame, sc: pd.DataFrame, cost: float, entries: np.ndarray | None = None) -> pd.DataFrame:
     o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
     s, atr = sc["score"].to_numpy(), sc["atr"].to_numpy()
     buy = (s >= THRESHOLD) if entries is None else entries
@@ -214,11 +215,14 @@ def run(variant: str = "A") -> dict[str, Any]:
         res[sym]["random_control_mean_pct"] = round(float(np.mean(means)) * 100, 4) if means else None
         print(sym, json.dumps(res[sym]["cost"], default=str), flush=True)
     pc, pz = pd.concat(allc), pd.concat(allz)
-    res["pooled"] = {"cost": FT.evaluate(pc, alpha), "zero_cost": FT.evaluate(pz, alpha),
-                     "random_control_mean_pct": round(float(np.mean(ctrl)) * 100, 4) if ctrl else None}
+    res["pooled"] = {
+        "cost": FT.evaluate(pc, alpha),
+        "zero_cost": FT.evaluate(pz, alpha),
+        "random_control_mean_pct": round(float(np.mean(ctrl)) * 100, 4) if ctrl else None,
+    }
     res["pooled"]["cost"]["by_year_pct"] = {
-        str(k): round(float(g.mean()) * 100, 3)
-        for k, g in pc.groupby(pd.to_datetime(pc["t"]).dt.year)["ret"]}
+        str(k): round(float(g.mean()) * 100, 3) for k, g in pc.groupby(pd.to_datetime(pc["t"]).dt.year)["ret"]
+    }
     (OUT / f"report_{variant}.json").write_text(json.dumps(res, indent=2, default=str))
     print("POOLED", json.dumps(res["pooled"], default=str))
     return res

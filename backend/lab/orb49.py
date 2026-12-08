@@ -112,7 +112,7 @@ def run() -> dict[str, Any]:
     nq = day_trades(load_m1("NSXUSD", [2022, 2023, 2024, 2025]), COSTS["US100"].round_trip)
     nq["year"] = nq["day"].dt.year
     train = nq[nq.year <= 2023]
-    table = {
+    table: dict[str, dict[str, Any]] = {
         c: {"train": stats(g.r.to_numpy()), "gross_train_mean": float(g.gross_r.mean())}
         for c, g in train.groupby("cfg")
     }

@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Cross-check: the same simple NY-open rule in Nautilus Trader (independent engine).
 
 Rule T0: bar 09:30-09:35 NY close vs EMA12 of M5 closes -> market order (fills next bar open),
@@ -22,7 +23,7 @@ from nautilus_trader.trading.strategy import Strategy
 NY = "America/New_York"
 
 
-class Cfg(StrategyConfig, frozen=True):
+class Cfg(StrategyConfig, frozen=True):  # type: ignore[call-arg]
     bar_type: str
 
 

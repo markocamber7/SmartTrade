@@ -55,7 +55,7 @@ def weekly(close: pd.DataFrame, uni: pd.DataFrame) -> pd.DataFrame:
         for k, names in legs.items():
             rets = []
             for s in names:
-                seg = close.loc[sig_day:b - pd.Timedelta(days=1), s].dropna()
+                seg = close.loc[sig_day : b - pd.Timedelta(days=1), s].dropna()
                 rets.append(float(seg.iloc[-1] / seg.iloc[0] - 1) if len(seg) >= 2 else 0.0)
             gross = float(np.mean(rets))
             turnover = len(names ^ prev[k]) / max(1, len(names))
@@ -89,8 +89,14 @@ def evaluate(x: pd.Series) -> dict[str, Any]:
         "no_top5_pct": round(float(srt[:-5].mean()) * 100, 3),
         "compound_pct": round(float(np.prod(1 + m) - 1) * 100, 1),
     }
-    res["pass"] = bool(m.mean() > 0 and pv < ALPHA and h1 > 0 and h2 > 0
-                       and sum(v > 0 for v in years.values) >= 3 and srt[:-5].mean() > 0)
+    res["pass"] = bool(
+        m.mean() > 0
+        and pv < ALPHA
+        and h1 > 0
+        and h2 > 0
+        and sum(v > 0 for v in years.values) >= 3
+        and srt[:-5].mean() > 0
+    )
     return res
 
 
@@ -107,8 +113,15 @@ def run() -> dict[str, Any]:
     res["equal_weight_universe_info"] = evaluate(test["all"])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "report.json").write_text(json.dumps(res, indent=2, default=str))
-    print(json.dumps({k: (v if not isinstance(v, dict) else {kk: v[kk] for kk in v if kk != "years_pct"})
-                      for k, v in res.items()}, default=str))
+    print(
+        json.dumps(
+            {
+                k: (v if not isinstance(v, dict) else {kk: v[kk] for kk in v if kk != "years_pct"})
+                for k, v in res.items()
+            },
+            default=str,
+        )
+    )
     return res
 
 

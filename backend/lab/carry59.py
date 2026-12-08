@@ -50,12 +50,12 @@ def fetch(instr: str) -> pd.DataFrame:
     t = start
     while t < end:
         t2 = min(t + WINDOW_MS, end)
-        f = _get("get_funding_rate_history",
-                 {"instrument_name": instr, "start_timestamp": t, "end_timestamp": t2})
+        f = _get("get_funding_rate_history", {"instrument_name": instr, "start_timestamp": t, "end_timestamp": t2})
         fr.extend(f)
-        c = _get("get_tradingview_chart_data",
-                 {"instrument_name": instr, "start_timestamp": t, "end_timestamp": t2,
-                  "resolution": "60"})
+        c = _get(
+            "get_tradingview_chart_data",
+            {"instrument_name": instr, "start_timestamp": t, "end_timestamp": t2, "resolution": "60"},
+        )
         if c.get("status") == "ok":
             px.append(pd.DataFrame({"ts": c["ticks"], "perp": c["close"]}))
         t = t2
@@ -129,9 +129,15 @@ def evaluate(monthly: pd.Series) -> dict[str, Any]:
     res["years_positive"] = f"{sum(v > 0 for v in full_years.values())}/{len(full_years)}"
     pv = float(p_value_positive_mean(m))
     h1, h2 = float(m[:half].mean()), float(m[half:].mean())
-    res["pass"] = bool(m.mean() > 0 and pv < ALPHA and h1 > 0
-                       and h2 > 0 and ann >= 0.04 and m.min() > -0.05
-                       and sum(v > 0 for v in full_years.values()) >= 5)
+    res["pass"] = bool(
+        m.mean() > 0
+        and pv < ALPHA
+        and h1 > 0
+        and h2 > 0
+        and ann >= 0.04
+        and m.min() > -0.05
+        and sum(v > 0 for v in full_years.values()) >= 5
+    )
     return res
 
 
@@ -153,8 +159,12 @@ def run() -> dict[str, Any]:
         res[f"{name}/pooled"] = evaluate(pooled.set_axis(pooled.index.to_timestamp()))
         print(name, json.dumps(res[f"{name}/pooled"]), flush=True)
     for i, df in data.items():
-        res[f"info/{i}"] = {"first": str(df.index[0]), "last": str(df.index[-1]), "hours": len(df),
-                            "mean_funding_apy_pct": round(float(df["interest_1h"].mean()) * 24 * 365 * 100, 2)}
+        res[f"info/{i}"] = {
+            "first": str(df.index[0]),
+            "last": str(df.index[-1]),
+            "hours": len(df),
+            "mean_funding_apy_pct": round(float(df["interest_1h"].mean()) * 24 * 365 * 100, 2),
+        }
     (OUT / "report.json").write_text(json.dumps(res, indent=2))
     return res
 

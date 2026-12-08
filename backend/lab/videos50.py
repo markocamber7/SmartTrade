@@ -232,7 +232,7 @@ def iv_walls(hd: str, key: str, vol_id: str) -> dict[str, Any]:
     pick = max(("1R", "prev_close"), key=lambda x: tr[tr.tp == x].r.mean())
     sel = t[t.tp == pick]
     val, test = sel[sel.year == 2024], sel[sel.year == 2025]
-    out = {
+    out: dict[str, Any] = {
         "picked_tp": pick,
         "train": {x: stats(tr[tr.tp == x].r.to_numpy()) for x in ("1R", "prev_close")},
         "validation_2024": stats(val.r.to_numpy()),
