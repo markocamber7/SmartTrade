@@ -2150,3 +2150,21 @@ negativan.
 Napomena: na H1 ny_pm (13:30–16:00) cilj 1,5R/2R/3R daje iste rezultate jer izlaz u 16:00 dolazi prije cilja.
 Zaključak preko krugova 64–68 (> 3 500 konfiguracija): mehanizirani ICT ulazi nemaju bruto rub na ovih 5 tržišta
 2022–2025; "namještanje" parametara ga ne stvara.
+
+## Krug 69 — viši timeframe BIAS × svi ICT ulazi (predregistrirano 2026-12-08)
+
+Pitanje korisnika: "isprobaj BIAS + sve modele". Krug 66/68 imao je samo SMA20 i midnight filtar. Ovdje se dodaju
+ICT definicije dnevnog/tjednog biasa (svaka izračunata samo iz podataka do kraja prethodnog dana).
+
+**Biasi:** `sma20` (dnevno zatvaranje vs SMA20, kao krug 66); `pdclose` (jučer zatvoreno iznad prekjučerašnjeg
+highja → bikovski, ispod lowa → medvjeđi, inače bez tradea); `weekly` (zatvaranje prošlog tjedna vs SMA10 tjednih
+zatvaranja); `ipda` (jučerašnje zatvaranje ispod sredine raspona zadnjih 20 dana → samo long (discount), iznad →
+samo short); `all3` (sma20, weekly i ipda se slažu); `none`. Svaki × {bez, s} midnight filtrom (long samo ispod
+midnight opena, short iznad) → 12 bias varijanti.
+
+**Prostor:** timeframe {M5, M15, H1} × 8 ulaza × 4 sesije × 12 biasa × cilj {2R, 3R, liq}, razmak stopa 0, plus
+Silver Bullet {M5, M15, H1} × 12 × 3 → **3 564 konfiguracije**. Ostala logika ista kao krug 68.
+
+**Odabir (isti kao krug 68):** trening 2022–23 n ≥ 100, Ø R > 0, BH-FDR q 0,10 preko 3 564 → validacija 2024
+n ≥ 50, Ø R > 0, p < 0,05 → test 2025 n ≥ 50, Ø R > 0, p < 0,05/k, bez 5 najboljih > 0, iznad kontrole; PF > 2 ili
+win > 70 % = sumnja. Dodatno se izvještava (samo informativno) koliko svaki bias sam po sebi pogađa smjer dana.
