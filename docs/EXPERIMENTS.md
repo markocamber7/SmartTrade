@@ -2220,3 +2220,25 @@ PF > 2 ili win > 70 % = sumnja. SMT se ne koristi (nema para za XAUUSD; u krugu 
 Ako išta prođe: samo papirnato praćenje, NEPOTVRĐENO.
 Napomena prije punog pokretanja: pri provjeri koda pogledan je primarni test samo na EURUSD 2022 (n 115, −0,33 R);
 kriteriji i kod se zbog toga ne mijenjaju.
+
+**Ishod kruga 70: primarni test ne prolazi; zoo 0 od 2 664.**
+
+Primarni (H4 | marko | zone | M5 | cisd | kz | 1R), 5 tržišta 2022–2025: n 2 411, **Ø neto −0,43 R**, bruto +0,02 R,
+win 48 %, PF 0,40, p 1,0; kontrola (nasumično zrcaljen smjer) −0,58 R. Po godinama −0,33 / −0,55 / −0,51 / −0,34 R;
+po tržištu svih 5 između −0,30 i −0,51 R. Smjer biasa daje jedva nešto bolje od nasumičnog smjera (bruto +0,02 R,
+win 48 % pri 1R), ali CISD na M5 ima mali stop pa trošak pojede ≈ 0,45 R po tradeu.
+
+Zoo: 2 227 konfiguracija s n ≥ 100, 20 iznad nule na treningu, 0 prolazi BH-FDR. Najviše na treningu: H4 fvg_last
+zone M15 turtle london liq +1,06 R (n 376, p 0,26) — ali bez 5 najboljih −0,73 R: nekoliko tradeova s minijaturnim
+stopom i dalekim ciljem, ne rub.
+
+| Bias (svi signali, 1R, trening) | n | neto Ø R | bruto Ø R | kontrola Ø R |
+|---|---|---|---|---|
+| H4 fvg_last / zone | 90 761 / 30 523 | −0,53 / −0,64 | −0,08 / −0,08 | −0,56 / −0,68 |
+| H4 ifvg / zone | 116 092 / 41 050 | −0,49 / −0,57 | −0,07 / −0,07 | −0,53 / −0,61 |
+| H4 marko / zone | 128 587 / 41 240 | −0,49 / −0,59 | −0,07 / −0,08 | −0,53 / −0,63 |
+| D fvg_last / zone | 92 237 / 24 623 | −0,52 / −0,57 | −0,07 / −0,07 | −0,56 / −0,61 |
+| D ifvg / zone | 118 790 / 31 382 | −0,52 / −0,52 | −0,07 / −0,07 | −0,56 / −0,55 |
+| D marko / zone | 132 754 / 33 413 | −0,52 / −0,55 | −0,07 / −0,07 | −0,56 / −0,59 |
+
+Biasi su ≈ 0,04 R bolji od nasumičnog smjera (neto vs kontrola), što je premalo da pokrije trošak. Zona ne pomaže.
