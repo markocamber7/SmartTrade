@@ -2242,3 +2242,53 @@ stopom i dalekim ciljem, ne rub.
 | D marko / zone | 132 754 / 33 413 | −0,52 / −0,55 | −0,07 / −0,07 | −0,56 / −0,59 |
 
 Biasi su ≈ 0,04 R bolji od nasumičnog smjera (neto vs kontrola), što je premalo da pokrije trošak. Zona ne pomaže.
+
+## Krug 71 — D-faza Smart Money Balkana po webinaru (HL → HH, lanac ciklusa) (predregistrirano 2026-12-08)
+
+Izvor: webinari "Mehanizam marketa / D-phase" (asset 851473831), "Fraktalni pogled" (851468874) i backtest lekcije
+(851469610, 851468252) iz releasea `videi-1`; prijepis faster-whisper lokalno. Razlika od krugova 53–55: tamo je
+dnevni okret bio "sweep jučerašnjeg dna"; na webinaru autor definira D-fazu strukturno: **ciklus koji se otvara
+između higher lowa (formiranog u prethodnom ciklusu) i prethodnog higher higha, koji je njegov target** (bearish
+zrcalno: između lower higha i prethodnog lower lowa); traži lanac ≥ 3 uzastopna ciklusa u D-fazi; SL high/low dana;
+TP target dnevnog ciklusa; ~4–8 tradeova mjesečno. Mehanizacija je naše tumačenje:
+
+**Ciklusi (NY vrijeme; autor: "od 0 do 6 prva četvrtina"):** mjesec (kalendarski), tjedan (ned 00:00 → sub),
+dan (00:00 → 24:00), četvrtina dana (00, 06, 12, 18), 90-min ciklus (4 unutar četvrtine).
+
+**Bullish D-faza ciklusa t** (samo zatvoreni ciklusi, N = 10 prethodnih):
+HH = najviši high ciklusa t−10 … t−2 (indeks a); PL = najniži low od t−10 do a; mora biti PL prije HH (uzlazna
+noga). Ciklus t−1 napravio je higher low: low[t−1] > PL, low[t−1] ≤ PL + 0,5 × (HH − PL) (discount), low[t−1] ≤
+svi lowovi između a i t−1; okret: close[t−1] iznad sredine raspona t−1; target netaknut: high[t−1] < HH; open[t] u
+(low[t−1], HH). Target = HH, invalidacija = low[t−1]. D-faza višeg ciklusa vrijedi dok cijena od njegova otvaranja
+ne dotakne target ni invalidaciju. Bearish zrcalno.
+
+**Varijante (K = 4), sve u istom smjeru:**
+- **V1 W → D → Q:** tjedan i dan u D-fazi, četvrtina u D-fazi → ulaz na otvaranju četvrtine.
+- **V2 D → Q → 90:** dan, četvrtina, 90-min ciklus u D-fazi → ulaz na otvaranju 90-min ciklusa.
+- **V3 M → W → D:** mjesec, tjedan, dan → ulaz na otvaranju dana.
+- **V4 M → W → D → Q → 90** (cijeli lanac s webinara) → ulaz na otvaranju 90-min ciklusa.
+Stop = invalidacija najnižeg ciklusa u lancu (low[t−1] tog ciklusa) i ne dalje od low dana do ulaza; cilj = target
+dnevne D-faze (V3: dnevni target); preskače se ako je cilj < 1 R. Izlaz na cilju, stopu ili 24:00 NY (kraj dana).
+Na minuti ulaza provjerava se samo stop. Jedan trade po tržištu i danu.
+
+**Podaci:** HistData M1 2022–2025 XAUUSD, EURUSD, GBPUSD, US500, US100; trošak `COSTS[...].round_trip`.
+**Prolaz (po varijanti, α = 0,05/4):** n ≥ 100, Ø neto R > 0, p < α, obje polovice (2022–23, 2024–25) Ø R > 0, bez 5
+najboljih > 0, Ø R > kontrole (isti ulaz, nasumičan smjer, iste udaljenosti). PF > 2 ili win > 70 % = sumnja.
+SMT se ne koristi (nema srebra/platine). Prolaz → papirnato praćenje, NEPOTVRĐENO.
+
+## Krug 72 — potraga za biasom koji stvarno predviđa smjer (predregistrirano 2026-12-08)
+
+Pitanje: postoji li bias s dokazivom prednošću? Ishod = predznačeni povrat od trenutka kad je bias poznat do 16:00
+NY, u jedinicama ATR20 dnevnog raspona (bez troškova, mjeri se samo smjer). Kandidati (17):
+- dnevni, prozor 00:00–16:00: **tsmom5/20/60/120** (predznak povrata zadnjih L dana), **pd_dir** (jučer close vs
+  open), **pd_clv** (jučerašnji close u gornjoj/donjoj polovici raspona), **wtd** (tjedan do jučer), **pw_dir**
+  (prošli tjedan), **donch20** (smjer zadnjeg proboja 20-dnevnog raspona), **dphase_d** (dnevna D-faza kruga 71);
+- unutardnevni: **asia** (18:00–24:00 dan prije → prozor 00:00–16:00), **london** (00:00–07:00 → 07:00–16:00),
+  **overnight** (16:00 jučer – 09:30 → 09:30–16:00), **first30** (09:30–10:00 → 10:00–16:00), **first60**
+  (09:30–10:30 → 10:30–16:00), **mo_0830** (cijena u 08:30 vs midnight open → 08:30–16:00), **mo_0930** (09:30 vs
+  midnight open → 09:30–16:00).
+Testira se nastavak (+) i dvostrano (ako je predznak negativan, bias radi kao fade). 17 × (5 tržišta + spojeno) = 102
+hipoteze. **Odabir:** trening 2022–23 dvostrani t-test, BH-FDR q 0,10 → validacija 2024 isti predznak, p < 0,05 →
+test 2025 isti predznak, p < 0,05/k. Uz preživjele (ako ih ima) prijavljuje se i čisti bias-trade (ulaz na početku
+prozora, izlaz 16:00, neto trošak) te kombinacija s ICT ulazima (M15, ulazi kruga 69, prozor biasa, ciljevi 2R/liq;
+odabir trening/validacija/test kao krug 69). Ako ništa ne prođe, kombinacija se ne radi.
