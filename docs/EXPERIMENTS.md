@@ -1943,3 +1943,66 @@ dokaza nema. Moguć novi krug s više FX parova (trebaju HistData datoteke za AU
 **C:** u 558 rastućih tjedana low je u pon/uto u **71 %** slučajeva (utorak sam 19 %) — ali isti dnevni pomaci u
 nasumičnom redoslijedu daju **73 %** (p = 0,83). „70 %“ je matematička posljedica (u rastućem tjednu najniža točka
 je prirodno blizu početka), ne obrazac koji bi se mogao iskoristiti.
+
+## Krug 65 — ICT modeli iz ict-index repoa, 2. dio, predregistracija, 8. 12. 2026., prije izračuna
+
+Korisnik: „ICT repo koristi kao strategije“. Svih 490 transkripata pretraženo po pojmovima (order block 2 299 spominjanja,
+FVG 2 196, opening price 1 034, breaker 833, NWOG 338, macro 293, silver bullet 200 …). Već testirano ranije:
+FVG trend, sweep + CISD, Asia sweep, PDH/PDL sweep, SMT, OTE (krug 18), Silver Bullet (krug 18 i 64), CRT, Turtle Soup,
+ICT 2022 model, Judas swing, CBDR (krug 64). Novo u ovom krugu, iz „2023 Mentorship – Opening Range Gap Repricing Macro“
+i „One Trading Setup For Life“: opening range gap (ORG), NY midnight opening price, new week opening gap (NWOG).
+Pravila (ICT ih opisuje na ES/NQ):
+- **ORG** = razlika zatvaranja prethodnog dana u 16:14 NY i otvaranja u 9:30; sredina = consequent encroachment (CE).
+- „Najbolji shortovi su iznad NY midnight opening pricea“ (00:00 NY), longovi ispod; „Judas swing“ 9:30–10:00 ide
+  suprotno pa algoritam „reprice-a“ natrag u ORG.
+
+Podaci HistData M1 2022–2025, trošak `COSTS[...].round_trip`, trening 2022–23, validacija 2024, test 2025.
+Tri strategije → α = 0,05/3 = 0,0167.
+
+**65A ORG popunjavanje (US100, US500).** Ako |ORG| ≥ 0,1 % cijene: ulaz na otvaranju 9:30 prema gapu. **A1:** cilj CE,
+stop jednako daleko na drugu stranu (1 : 1). **A2:** cilj puno zatvaranje gapa, stop |ORG| (1 : 1). Izlaz najkasnije
+12:00. Izbor A1/A2 na treningu.
+**65B ORG + Judas (US100, US500).** Gap gore (premija, |ORG| ≥ 0,1 %): 9:30–10:00 cijena mora trgovati iznad
+max(otvaranje 9:30, midnight open); zatim prva M5 svijeća do 10:30 koja zatvori ispod otvaranja 9:30 → short na
+otvaranju sljedeće M5; stop = najviša cijena od 9:30; cilj CE ORG-a (trade samo ako je cilj ispod ulaza); izlaz 12:00.
+Gap dolje zrcalno.
+**65C Midnight open (US100, US500, EURUSD, GBPUSD, XAUUSD).** Bias = zatvaranje prethodnog dana vs SMA 20 dana.
+Bikovski: 00:00–11:00 NY cijena mora trgovati ispod midnight opena, zatim prva M5 svijeća koja zatvori iznad njega →
+long na otvaranju sljedeće M5; stop = najniža cijena od 00:00; cilj high prethodnog dana (mora biti iznad ulaza);
+izlaz 16:00. Medvjeđi zrcalno. Jedan trade dnevno.
+**Prolaz (svaka):** trening Ø R > 0, validacija Ø R > 0, test n ≥ 100, Ø neto R > 0, p < 0,0167, bez 5 najboljih > 0;
+PF > 2 ili win > 70 % = sumnja. Kontrola: isti ulazi, nasumičan smjer s istim udaljenostima.
+
+**65D tvrdnje o „magnetu“ (statistika, bez troškova).** (1) ORG CE dodirnut 9:30–16:00 vs zrcalna razina (ista
+udaljenost od otvaranja na suprotnoj strani). (2) NWOG (zadnja cijena petka → prva cijena tjedna; FX/zlato/indeksi)
+CE dodirnut do srijede 16:00 NY vs zrcalna razina. **Tvrdnja prolazi** ako se prava razina dodiruje češće, test
+predznaka na neslaganjima p < 0,05.
+
+**Ispravak prije ishoda:** prvo pokretanje 65B dalo je n = 0 jer je provjera stopa bila obrnuta (svaki short sa stopom
+iznad ulaza bio je odbačen); NWOG nije našao vikende jer je indeks u mikrosekundama. Oba popravljena prije gledanja
+ijednog rezultata tih dijelova; pravila i kriteriji nepromijenjeni.
+
+**Ishod kruga 65: A, B, C PAD; D obje tvrdnje statistički PROLAZE, ali se ne daju unovčiti.**
+
+| | n | Ø neto R | win | PF | p |
+|---|---|---|---|---|---|
+| A ORG trening A1 (cilj CE) | 711 | −0,16 | 47 % | 0,71 | 1,00 |
+| A ORG trening A2 (puno zatvaranje), odabran | 711 | −0,04 | 48 % | 0,90 | 0,89 |
+| A validacija 2024 | 378 | −0,12 | 47 % | 0,74 | 1,00 |
+| **A test 2025** | 365 | **+0,03** | 55 % | 1,10 | 0,21 |
+| B ORG + Judas trening | 411 | −0,28 | 40 % | 0,62 | 1,00 |
+| B validacija 2024 | 213 | −0,31 | 42 % | 0,60 | 1,00 |
+| **B test 2025** | 209 | **+0,12** | 44 % | 1,17 | 0,29 (bez 5 najboljih −0,22) |
+| C midnight open trening | 2 333 | −0,98 | 15 % | 0,44 | 1,00 |
+| **C test 2025** | 1 190 | **−0,89** | 18 % | 0,42 | 1,00 |
+
+C bruto Ø +0,05 R (nasumičan smjer −0,02 R), ali stop od najniže cijene od ponoći je uzak pa troškovi pojedu ~1 R.
+B: bruto +0,08 R je **ispod** nasumičnog smjera s istim udaljenostima (+0,17 R).
+
+| D „magnet“ | n | prava razina dodirnuta | zrcalna razina | samo prava / samo zrcalna | p |
+|---|---|---|---|---|---|
+| ORG CE (9:30–16:00, US100+US500) | 1 779 | 79 % | 75 % | 401 / 323 | 0,002 |
+| NWOG CE (do srijede 16:00, 5 tržišta) | 1 039 | 97 % | 93 % | 72 / 34 | 0,0001 |
+
+Gapovi se doista češće „popune“ do sredine nego što cijena ode jednako daleko na drugu stranu (+4 postotna boda),
+ali razlika je mala, a obje razine dodirnu se većinu dana pa trgovanje prema gapu (A) nakon troškova nije pozitivno.
