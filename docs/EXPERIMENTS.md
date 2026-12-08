@@ -2292,3 +2292,38 @@ hipoteze. **Odabir:** trening 2022–23 dvostrani t-test, BH-FDR q 0,10 → vali
 test 2025 isti predznak, p < 0,05/k. Uz preživjele (ako ih ima) prijavljuje se i čisti bias-trade (ulaz na početku
 prozora, izlaz 16:00, neto trošak) te kombinacija s ICT ulazima (M15, ulazi kruga 69, prozor biasa, ciljevi 2R/liq;
 odabir trening/validacija/test kao krug 69). Ako ništa ne prođe, kombinacija se ne radi.
+
+**Dopuna kruga 71 prije ijednog rezultata (viđen je samo broj D-faza, ne R):** po zapisanoj definiciji dnevna
+D-faza na XAUUSD 2022–23 javlja se 33 puta (≈ 1,4 mjesečno), daleko ispod autorovih 4–8 tradeova mjesečno.
+Najviše režu naši dodaci "discount ≤ 50 %" i "close[t−1] iznad sredine" (autor ih ne navodi kao uvjet D-faze).
+Zato se dodaje **labava definicija L**: PL prije HH, low[t−1] > PL, low[t−1] najniži od HH-a naovamo, high[t−1] < HH,
+open[t] između — bez discounta i bez uvjeta zatvaranja. Svaka od V1–V4 testira se sa strogom (S) i labavom (L)
+definicijom → K = 8, **α = 0,05/8**. Ostalo nepromijenjeno.
+
+**Ishod kruga 71: 0 od 8 prolazi — lanci D-faza se gotovo nikad ne poklope.** (Ispravljen bug prije čitanja
+rezultata: ključevi ciklusa bili su u µs pa je godina tradea ispala 1970; nakon ispravka samo podjela po polovicama.)
+
+| Varijanta | n (5 tržišta, 4 god.) | /mj | Ø neto R | bruto Ø R | p | 2022–23 / 2024–25 | bez top 5 |
+|---|---|---|---|---|---|---|---|
+| V1 W→D→Q (S / L) | 0 / 12 | 0 / 0,25 | — / +0,13 | — / +0,43 | — / 0,42 | +1,14 / −0,59 | −1,41 |
+| V2 D→Q→90 (S / L) | 0 / 70 | 0 / 1,5 | — / **−1,06** | — / −0,31 | — / 1,0 | −0,95 / −1,15 | −1,68 |
+| V3 M→W→D (S / L) | 0 / 3 | — | — / −0,86 | | | | |
+| V4 cijeli lanac (S / L) | 0 / 1 | — | — / −2,15 | | | | |
+Stroga definicija nijednom ne poklopi lanac; labava daje 86 tradeova u 4 godine na 5 tržišta (autor: 4–8 mjesečno).
+V2 (najčešći) gubi i prije troškova; stop iza prethodnog 90-min ciklusa je malen (medijan cilja 8,5 R), pa trošak
+dodaje ≈ 0,75 R. Autorovi rezultati (77 % win u FX Replayu) uključuju diskrecijski izbor ("ovo nije clean, preskačem")
+koji se ne da mehanizirati; ovdje se ne potvrđuju.
+
+**Ishod kruga 72: 0 od 102 hipoteze prolazi BH-FDR na treningu → nema biasa s dokazanom prednošću; kombinacija s
+ICT ulazima se prema predregistraciji ne radi.** Najbolji na treningu 2022–23 (dvostrani p, bez korekcije):
+
+| Bias | Tržište | n | Ø ATR (smjer) | pogodak | p |
+|---|---|---|---|---|---|
+| mo_0830 (08:30 iznad midnight opena → long do 16:00) | spojeno | 1 959 | +0,035 | 52,7 % | 0,006 |
+| london (smjer 00–07 nastavlja se do 16:00) | spojeno | 2 106 | +0,032 | 51,9 % | 0,010 |
+| asia (smjer azije) — fade | spojeno | 1 311 | −0,042 | 46,8 % | 0,022 |
+| london | US100 | 409 | +0,062 | 54,8 % | 0,032 |
+| dphase_d (dnevna D-faza, labava) | XAUUSD | 141 | +0,089 | 58,9 % | 0,073 |
+Nakon 102 testa ništa nije iznad šuma (BH prag za najbolji ≈ 0,001). Čak i najbolji, +0,035 ATR po danu, manji je od
+troška za FX i indekse na intradnevnom ulazu. Zaključak: nijedan od 17 jednostavnih biasa (trend, prethodni dan,
+tjedan, D-faza, azija/london, otvaranje NY, prvi sat) ne pogađa smjer dana dovoljno da bi nosio strategiju.
