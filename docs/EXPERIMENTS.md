@@ -2129,3 +2129,24 @@ samo stop" ista kao u krugu 66; jedan trade po tržištu i danu (prvi ispunjeni)
 p < 0,05 → test 2025: n ≥ 50, Ø neto R > 0, p < 0,05 / k (k = broj preživjelih validaciju), bez 5 najboljih > 0,
 Ø R > Ø R kontrole (isti ulaz, nasumično zrcaljen smjer, iste udaljenosti). PF > 2 ili win > 70 % = sumnja na bug.
 Ako prođe: samo papirnato praćenje (NEPOTVRĐENO), bez izvršavanja naloga.
+
+**Ishod kruga 68: 0 od 1 584 prolazi.** 862 konfiguracije imaju n ≥ 100 na treningu; samo 3 su na treningu
+iznad nule (najbolja H1 OTE ny_am 3R: +0,017 R, p 0,46, bez 5 najboljih −0,12 R), 0 prolazi BH-FDR, 0 ide na
+validaciju i test. Veći timeframe nije pomogao: troškovi po R jesu manji, ali bruto rub nestaje ili postaje
+negativan.
+
+| Ulaz (svi signali, 2R, bez razmaka) | M15 n / neto / bruto Ø R | H1 n / neto / bruto Ø R |
+|---|---|---|
+| fvg | 2 991 / −0,18 / −0,02 | 168 / −0,16 / −0,09 |
+| fvg_ce | 2 745 / −0,23 / −0,04 | 142 / −0,20 / −0,12 |
+| ote | 4 253 / −0,39 / −0,10 | 538 / −0,27 / −0,14 |
+| ob | 4 963 / −0,20 / −0,04 | 515 / −0,22 / −0,15 |
+| breaker | 5 442 / −0,18 / −0,05 | 653 / −0,19 / −0,13 |
+| unicorn | 1 195 / −0,14 / +0,03 | 78 / −0,17 / −0,10 |
+| ifvg | 38 229 / −0,21 / −0,02 | 5 671 / −0,13 / −0,02 |
+| turtle | 54 255 / −0,63 / −0,07 | 27 066 / −0,35 / −0,10 |
+| Silver Bullet | 4 093 / −0,11 / +0,01 | 0 (prozor od 1 h ne ostavlja H1 svijeću za ispunjenje) |
+
+Napomena: na H1 ny_pm (13:30–16:00) cilj 1,5R/2R/3R daje iste rezultate jer izlaz u 16:00 dolazi prije cilja.
+Zaključak preko krugova 64–68 (> 3 500 konfiguracija): mehanizirani ICT ulazi nemaju bruto rub na ovih 5 tržišta
+2022–2025; "namještanje" parametara ga ne stvara.
