@@ -2366,3 +2366,29 @@ Ishod se koristi samo za signale i papirnato praćenje (NEPOTVRĐENO do forward 
 Po imovini u testu (R1 Sharpe): Nasdaq 0,65, JPY 0,49, WTI 0,24, ostale valute −0,43 … 0,13. Napomena: FX u R1/R2
 je samo cjenovni povrat (bez kamatne razlike). Obrazac je isti kao krugovi 47 i 60 (McLean i Pontiff): objavljene
 anomalije na likvidnim tržištima nakon objave slabe ili nestaju. Kriteriji se ne mijenjaju.
+
+## Krug 74 — 12 neisprobanih kripto anomalija, bez pristranosti preživljavanja (predregistrirano 2026-12-08)
+
+Povod: "pronađi novog pobjednika". Jedini prolazi u cijelom radu su na kriptu (krugovi 14/19/51, 59) → traži se
+ondje, idejama koje dosad nisu testirane. Podaci i svemir kruga 51 (715 Binance USDT parova, ugašeni uključeni, top 50
+po 30-dnevnom prometu poznatom tog dana, ≥ 120 dana povijesti). Tjedno rebalansiranje na zatvaranju nedjelje (UTC);
+jednake težine; trošak 0,09 % po strani na promet; ugašeni coin drži se do zadnje cijene.
+
+Hipoteze (tjedni neto povrat; "− svemir" = razlika prema jednako ponderiranom top 50; "L−S" = long − short):
+- **H1 niska volatilnost, long − svemir:** 10 coinova s najnižom 30-dnevnom volatilnošću.
+- **H2 niska − visoka volatilnost, L−S** (10 vs 10).
+- **H3 tjedni preokret, long − svemir:** 10 najvećih gubitnika prošlog tjedna.
+- **H4 BTC režim na košari:** top 50 jednako ponderirano samo dok je BTC iznad SMA 200 (inače gotovina); apsolutno.
+- **H5 BTC režim na BTC-u:** BTC dok je iznad SMA 200; apsolutno.
+- **H6 šok prometa, long − svemir:** 10 s najvećim omjerom prometa 7 d / 90 d.
+- **H7 blizina 52-tjednog maksimuma, long − svemir:** 10 najbližih maksimumu (George i Hwang).
+- **H8 veličina, L−S:** mjesta 41–50 po prometu − mjesta 1–10.
+- **H9 novi ulazak, svemir − novi:** coinovi koji su u top 50 ušli u zadnjih 30 dana (short).
+- **H10 vikend BTC:** BTC samo subotom i nedjeljom (dnevno, apsolutno).
+- **H11 prijelaz mjeseca BTC:** BTC od zadnjeg dana mjeseca do 3. dana (dnevno, apsolutno).
+- **H12 MAX efekt, long − svemir:** 10 s najmanjim najvećim dnevnim povratom u 30 dana.
+
+**Podjela:** trening 2018-01 → 2022-12, validacija 2023, test 2024-01 → 2026-11. **Odabir:** trening jednostrani p
+(Ø > 0), BH-FDR q 0,10 preko 12 → validacija Ø > 0 → test: Ø neto > 0, p < 0,05/k, obje polovice testa > 0, bez 5
+najboljih tjedana (dana) > 0. Short noge pretpostavljaju perpetual (funding se ne modelira — navodi se). Prolaz →
+papirnato praćenje, NEPOTVRĐENO.
