@@ -2355,3 +2355,14 @@ kamate na kolateral — konzervativno za long).
 u testu ≥ 7 od 13 godina > 0; bez 5 najboljih mjeseci Ø > 0. Kontrola: isto pravilo sa slučajnim predznakom
 (100 permutacija) — stvarni Sharpe mora biti iznad 95. percentila.
 Ishod se koristi samo za signale i papirnato praćenje (NEPOTVRĐENO do forward testa); bez izvršavanja naloga.
+
+**Ishod kruga 73: 0 od 3 prolazi — prednost postoji do objave, nakon objave nestaje.**
+
+| Pravilo | prije objave (1971–2012) god. / Sharpe / p | test 2013–2025 god. / Sharpe / p | godine > 0 | slučajni predznak p95 |
+|---|---|---|---|---|
+| R1 TSMOM 12M (9 valuta, Nasdaq, nafta) | +3,9 % / 0,63 / < 0,0001 | +0,2 % / 0,06 / 0,41 | 8/13 | 0,43 |
+| R2 trend ansambl 1/3/12M | +4,4 % / 0,85 / < 0,0001 | −0,3 % / −0,05 / 0,57 | 5/13 | 0,39 |
+| R3 FX carry (9 valuta) | +2,0 % / 0,29 / 0,03 | −0,6 % / −0,07 / 0,60 | 8/13 | 0,35 |
+Po imovini u testu (R1 Sharpe): Nasdaq 0,65, JPY 0,49, WTI 0,24, ostale valute −0,43 … 0,13. Napomena: FX u R1/R2
+je samo cjenovni povrat (bez kamatne razlike). Obrazac je isti kao krugovi 47 i 60 (McLean i Pontiff): objavljene
+anomalije na likvidnim tržištima nakon objave slabe ili nestaju. Kriteriji se ne mijenjaju.
