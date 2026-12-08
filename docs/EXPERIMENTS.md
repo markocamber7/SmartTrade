@@ -2064,3 +2064,49 @@ Najbolje na treningu (informativno): breaker | NY AM | SMA 20 | likvidnost, n 61
 **Zaključak:** ni prije troškova nijedan ICT ulaz nema prednost (bruto Ø od −0,07 do 0,00 R); trošak (spread +
 slippage) na M5 stopovima iznosi 0,2–1 R po tradeu. Zajedno s krugovima 18–33, 41, 53–55, 64, 65 ovo je više od
 2 000 testiranih ICT/SMC konfiguracija bez prolaza.
+
+## Krug 67 — „teži“ ICT modeli mehanizirani (IPDA, Market Maker, tjedni profil, London close, Power of 3), predregistracija, 8. 12. 2026., prije izračuna
+
+Korisnik: „pokušaj ih mehanizirati, nekako“. Modeli iz transkripata (Charter modeli 4/9 „IPDA data ranges“,
+„Market Maker Buy/Sell Model“, „One Shot One Kill“ tjedni profil, Month 08 „London close“, „Power of 3“) prevedeni su
+u pravila ispod. **Nisu mehanizirani jer nema podataka:** sezonske tendencije, COT, SMT s obveznicama / kamatama
+(nema podataka o obveznicama), kvartalni pomaci (traže iste). Trošak: HistData `COSTS[...].round_trip`, kripto
+0,18 % po krugu. Pet modela → α = 0,05/5 = 0,01.
+
+**Dnevni modeli — kripto top 50 bez pristranosti preživljavanja (svemir i podaci kruga 51), 2018-01 → 2026-11;
+trening 2018–2022, validacija 2023, test 2024–2026. HistData 5 tržišta 2022–2025 dnevno samo kao prikaz.**
+- **67A IPDA discount/premium reversal.** H60/L60/EQ60 = najviša, najniža i sredina 60 dana prije dana t; L20/H20 =
+  20 dana. Long: low[t] < L20, close[t] > L20 i close[t] < EQ60 (discount) → ulaz na otvaranju t+1, stop low[t];
+  cilj **A1** EQ60 ili **A2** H60 (izbor na treningu); najdulje 20 dana. Short zrcalno (premium, sweep H20).
+- **67B Market Maker Buy/Sell Model (dnevno).** Close < EQ60 i u zadnjih 10 dana sweep L20 (dan s); zatim dnevno
+  zatvaranje iznad zadnjeg potvrđenog dnevnog swing higha (fraktal 2 + 2) nastalog prije zatvaranja → long na
+  otvaranju sljedećeg dana; stop najniža cijena od dana s; cilj H60; najdulje 30 dana. Zrcalno MMSM.
+
+**Unutardnevni modeli — HistData US100, US500, EURUSD, GBPUSD, XAUUSD 2022–2025 (trening 2022–23, validacija 2024,
+test 2025).** ADR5 = prosječni dnevni raspon zadnjih 5 dana.
+- **67C Tjedni profil (One Shot One Kill).** Tjedni bias = zatvaranje prošlog tjedna vs SMA 10 tjednih zatvaranja.
+  Bikovski: u utorak ili srijedu (do srijede 16:00 NY) cijena trguje ispod ponedjeljkovog lowa, zatim prvo M15
+  zatvaranje iznad njega → long na otvaranju sljedeće M15; stop najniža cijena od probijanja; cilj high prošlog
+  tjedna (mora biti ≥ 1 R, inače nema tradea); izlaz najkasnije petak 16:00 NY. Zrcalno.
+- **67D London close retracement.** Ako je od midnight opena do 10:00 NY cijena prošla ≥ 1 × ADR5 u jednom smjeru:
+  u 10:00 ulaz suprotno, cilj sredina raspona (midnight open … ekstrem dana), stop ekstrem + 0,25 × ADR5, izlaz 12:00.
+- **67E Power of 3 sa stopom po ADR-u.** Dnevni bias SMA 20. Bikovski: buy limit na midnight open − 0,25 × ADR5
+  (00:00–11:00 NY), stop midnight open − 0,75 × ADR5, cilj high prethodnog dana (mora biti ≥ 1 R), izlaz 16:00.
+  Medvjeđi zrcalno.
+
+**Prolaz (svaki model):** trening Ø R > 0, validacija Ø R > 0, test n ≥ 100 (dnevni modeli n ≥ 50), Ø neto R > 0,
+p < 0,01, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja. Kontrola: isti ulazi, zrcalni smjer, iste udaljenosti.
+Na svijeći ulaza (limit) provjerava se samo stop.
+
+**Ishod kruga 67: 0 od 5 prolazi.**
+
+| Model | trening n / Ø R | validacija n / Ø R | test n / Ø R / p | bruto Ø R (sve) | zrcalni smjer Ø R |
+|---|---|---|---|---|---|
+| A IPDA reversal (kripto, odabran A1 cilj EQ60) | 5 081 / −0,01 | 1 486 / −0,20 | 4 235 / −0,12 / 1,00 | −0,02 | −0,03 |
+| B Market Maker Buy/Sell (kripto) | 726 / +0,04 | 198 / +0,46 | 640 / **−0,08** / 0,96 | +0,06 | +0,05 |
+| C tjedni profil (One Shot One Kill) | 227 / +0,08 | 150 / −0,51 | 130 / +0,05 / 0,44 | +0,09 | −0,18 |
+| D London close | 205 / −0,27 | 131 / −0,03 | 123 / −0,05 / 0,77 | 0,00 | −0,14 |
+| E Power of 3 (ADR stop) | 882 / −0,03 | 448 / −0,04 | 503 / −0,04 / 0,79 | +0,01 | −0,06 |
+
+B je dobar primjer zašto postoji test: odlična validacija 2024. (+0,46 R, PF 2,3), a zatim 2024–2026 −0,08 R.
+HistData dnevno (prikaz, bez troškova): IPDA A1 −0,14 R, A2 −0,09 R, MMBM −0,24 R.
