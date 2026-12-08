@@ -2392,3 +2392,29 @@ Hipoteze (tjedni neto povrat; "− svemir" = razlika prema jednako ponderiranom 
 (Ø > 0), BH-FDR q 0,10 preko 12 → validacija Ø > 0 → test: Ø neto > 0, p < 0,05/k, obje polovice testa > 0, bez 5
 najboljih tjedana (dana) > 0. Short noge pretpostavljaju perpetual (funding se ne modelira — navodi se). Prolaz →
 papirnato praćenje, NEPOTVRĐENO.
+
+**Ishod kruga 74: 0 od 12 prolazi BH-FDR na treningu → nijedna ne ide na test po pravilima.**
+
+| Hipoteza | trening 2018–22 Ø tjedno / p | validacija 2023 | test 2024–26 Ø / p (samo informativno) |
+|---|---|---|---|
+| H1 niska vol. − svemir | +0,34 % / 0,09 | −0,37 % | +1,08 % / 0,0008 |
+| H2 niska − visoka vol. (L−S) | +0,86 % / 0,08 | +0,78 % | **+3,48 % / < 0,0001** |
+| H3 gubitnici tjedna − svemir | −0,55 % / 0,98 | −0,41 % | −0,93 % |
+| H4 BTC > SMA200 → top 50 | +0,69 % / 0,09 | +0,61 % | −0,87 % |
+| H5 BTC > SMA200 → BTC | +0,65 % / 0,06 | +1,26 % | +0,19 % / 0,32 |
+| H6 šok prometa − svemir | −0,32 % | −0,55 % | −1,51 % |
+| H7 blizu 52-tj. maksimuma − svemir | +0,76 % / 0,03 | −0,26 % | +0,30 % / 0,22 |
+| H8 mali − veliki | −0,14 % | −0,31 % | −1,48 % |
+| H9 svemir − novi u top 50 | −0,17 % / 0,61 | +0,43 % | **+2,08 % / < 0,0001** |
+| H10 BTC vikendom (dnevno) | −0,01 % | +0,05 % | −0,01 % |
+| H11 BTC prijelaz mjeseca (dnevno) | +0,05 % / 0,04 | 0,00 % | −0,02 % |
+| H12 niski MAX − svemir | +0,15 % / 0,26 | −0,05 % | +0,87 % / 0,002 |
+Jednako ponderirani top 50: trening −66 %, 2023 +63 %, 2024–26 −89 %. H2, H9 i H1/H12 jaki su **samo** u 2024–26
+(razdoblje kad su visokovolatilni i novi altcoini propadali), a na treningu nisu dokazani → to je pomak režima, ne
+potvrđena prednost. Po pravilima se ne proglašavaju pobjednikom; jedini pošten nastavak je forward test (krug 75).
+
+## Krug 75 — forward test H2 i H9 od 2026-12-08 (predregistrirano, prije prvog tjedna)
+Pravila H2 (long 10 najniže 30-d volatilnosti − short 10 najviše) i H9 (long top 50 − short novih u top 50) točno
+kao u krugu 74, tjedno od nedjelje 2026-12-13 (UTC), samo papirnato. **Prolaz:** nakon ≥ 26 tjedana Ø neto > 0 i
+jednostrani p < 0,025 (po pravilu); short noge na perpetualima s funding troškom iz Binance/Deribit podataka kad su
+dostupni. Do tada NEPOTVRĐENO; bez izvršavanja naloga.
