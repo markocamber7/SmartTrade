@@ -2327,3 +2327,31 @@ ICT ulazima se prema predregistraciji ne radi.** Najbolji na treningu 2022–23 
 Nakon 102 testa ništa nije iznad šuma (BH prag za najbolji ≈ 0,001). Čak i najbolji, +0,035 ATR po danu, manji je od
 troška za FX i indekse na intradnevnom ulazu. Zaključak: nijedan od 17 jednostavnih biasa (trend, prethodni dan,
 tjedan, D-faza, azija/london, otvaranje NY, prvi sat) ne pogađa smjer dana dovoljno da bi nosio strategiju.
+
+## Krug 73 — trend i carry na desetljećima dnevnih podataka (FRED), test nakon objave (predregistrirano 2026-12-08)
+
+Povod: "nađi nešto što radi, imaš internet i GitHub". ICT/SMB intradnevno ne prolazi (krugovi 64–72). Najjači
+javni dokaz izvan ICT-a: time-series momentum (Moskowitz, Ooi, Pedersen, JFE 2012; Hurst, Ooi, Pedersen 2017
+"A Century of Evidence on Trend-Following") i FX carry (Lustig, Roussanov, Verdelhan 2011). Pravila se preuzimaju iz
+radova **bez ikakvog podešavanja**; test je razdoblje **nakon objave**.
+
+**Podaci (FRED, besplatno, dnevno):** USD prema EUR (DEXUSEU, od 1999), GBP, JPY, CHF, CAD, AUD, NZD, SEK, NOK
+(DEXUSUK, DEXJPUS, DEXSZUS, DEXCAUS, DEXUSAL, DEXUSNZ, DEXSDUS, DEXNOUS); Nasdaq Composite (NASDAQCOM); WTI nafta
+(DCOILWTICO). Za carry mjesečne 3-mjesečne kamate (IR3TIB01…M156N). Sve valute izražene kao vrijednost strane
+valute u USD.
+
+**Pravila (portfelj jednakih težina rizika, mjesečno rebalansiranje zadnjeg trgovinskog dana u mjesecu):**
+- **R1 TSMOM 12M:** pozicija = predznak povrata zadnjih 252 dana × (10 % / godišnja volatilnost), volatilnost
+  = EWMA dnevnih povrata s centrom mase 60 dana (samo prošli podaci).
+- **R2 trend ansambl (Hurst i dr.):** pozicija = prosjek predznaka povrata 21, 63 i 252 dana × isto volatilnosno
+  skaliranje.
+- **R3 FX carry:** samo 9 valuta; long valute s kamatom višom od USD, short s nižom, svaka 1/9 težine, isto skaliranje;
+  povrat = promjena tečaja + razlika kamata/12.
+**Troškovi:** promet × (FX 2 bp, Nasdaq 5 bp, nafta 5 bp). Nasdaq i nafta: cjenovni povrat (bez dividendi i bez
+kamate na kolateral — konzervativno za long).
+
+**Razdoblja:** prije objave (od početka podataka do 2012-12) = trening; **test 2013-01 → 2025-12**.
+**Prolaz (po pravilu, α = 0,05/3):** test mjesečni neto Ø > 0, jednostrani p < α, test Sharpe > 0,3; trening Ø > 0;
+u testu ≥ 7 od 13 godina > 0; bez 5 najboljih mjeseci Ø > 0. Kontrola: isto pravilo sa slučajnim predznakom
+(100 permutacija) — stvarni Sharpe mora biti iznad 95. percentila.
+Ishod se koristi samo za signale i papirnato praćenje (NEPOTVRĐENO do forward testa); bez izvršavanja naloga.
