@@ -2186,3 +2186,37 @@ Pogađa li bias sam smjer dana (zatvaranje vs otvaranje dana, 2022–2025)? sma2
 weekly 50–54 %, ipda 50–51 % na svih 5 tržišta; jedino XAUUSD weekly 54 % (zlato je 2022–25 bilo u trendu).
 all3 se pojavljuje 13–35 dana po tržištu u 4 godine. Zaključak: ovi ICT biasi ne predviđaju smjer dana bolje od
 novčića, pa ni filtriranje ulaza njima ne stvara rub.
+
+## Krug 70 — Markov bias (H4/D FVG, inverzija, IRL → ERL) × svi ICT ulazi (predregistrirano 2026-12-08)
+
+Povod: "de BIAS onako kako ja radim". Izvor pravila: korisnikov video (release `videi-1`, asset 851462862) i krug 29:
+"bullish FVG smo zatvorili (inverzija) → idemo prema dolje do sljedećeg FVG-a"; daily pa H4; "kada uđemo u zonu"
+spustim se na 1 h / 15 min / 5 min i čekam CISD (ili iFVG, strukturu, SMT); prvi TP "minimalno jedan" R (≈ 1,2);
+killzone London 08–11 i NY 13–16 po Zagrebu (krug 30) = NY 02–05 i 07–10.
+
+**HTF svijeće:** H4 (od ponoći NY: 00, 04, 08 …) i D (NY kalendarski dan), složene iz M1; koristi se samo zatvorena
+svijeća. Swing = fraktal 2 + 2, poznat 2 svijeće kasnije.
+- **Događaj FVG:** nova svijeća k stvara bullish FVG (L[k] > H[k−2]) ili bearish (H[k] < L[k−2]).
+- **Događaj inverzija:** zatvaranje tijelom kroz drugu stranu aktivnog (neinvertiranog) FVG-a → smjer suprotan FVG-u.
+- **ERL:** na događaju, najbliži potvrđeni nepokupljeni swing u smjeru biasa (high iznad zatvaranja za bikovski).
+  Nema ERL-a → nema biasa. Bias se gasi na zatvaranju HTF svijeće koja je dotaknula ERL.
+- **Biasi:** `fvg_last` = smjer zadnjeg novog FVG-a (gasi se i ako taj FVG bude invertiran); `ifvg` = smjer zadnje
+  inverzije; `marko` = smjer zadnjeg događaja bilo koje vrste (ako su oba u istoj svijeći, vrijedi novi FVG).
+- **Zona:** `zone` = cijena ulaza leži u aktivnoj HTF zoni u smjeru biasa (bikovski: neinvertirani bullish FVG ili
+  invertirani bearish FVG koji još nije probijen natrag); `any` = bez uvjeta.
+
+**Ulazi na nižem TF-u {M5, M15}:** 8 ulaza krugova 66–69 + Silver Bullet + **CISD** (svijeća j fitiljem pokupi low
+(high) svijeće j−1 i zatvori iznad (ispod) njega; u idućih ≤ 6 svijeća zatvaranje iza high (low) svijeće j−1 → limit
+na toj razini, stop ekstrem od j). Sesije {london NY 02–05, ny_am NY 07–10, kz = obje, all 02–16}. Ciljevi
+{1R, 2R, liq}. Izlaz 16:00 NY, na svijeći ulaza samo stop, jedan trade po tržištu i danu.
+
+**Prostor:** HTF {H4, D} × bias {fvg_last, ifvg, marko} × zona {any, zone} × LTF {M5, M15} × (9 ulaza × 4 sesije + SB)
+× 3 cilja = **2 664 konfiguracije**. Tržišta i podjela kao krug 68/69 (2022–23 / 2024 / 2025).
+
+**Primarni test (jedna konfiguracija, korisnikov postupak doslovno):** H4 | marko | zone | M5 | cisd | kz | 1R.
+Prolaz: 2022–2025 ukupno n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0 i Ø R > kontrole; i test 2025 Ø R > 0.
+**Zoo:** odabir identičan krugu 69 (trening BH-FDR q 0,10 preko 2 664 → validacija 2024 → test 2025 Bonferroni).
+PF > 2 ili win > 70 % = sumnja. SMT se ne koristi (nema para za XAUUSD; u krugu 29–31 nije pomogao).
+Ako išta prođe: samo papirnato praćenje, NEPOTVRĐENO.
+Napomena prije punog pokretanja: pri provjeri koda pogledan je primarni test samo na EURUSD 2022 (n 115, −0,33 R);
+kriteriji i kod se zbog toga ne mijenjaju.
