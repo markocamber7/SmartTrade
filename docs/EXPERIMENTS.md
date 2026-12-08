@@ -1815,3 +1815,20 @@ Na pitanje "možda je problem u tvom backtestiranju": isto pravilo pokrenuto u N
 **254/254 tradea identična** (ulaz i izlaz na 0,01, zbroj +43,17 boda). Skripte i opis: `backend/lab/nautilus62/`.
 Zajedno s krugom 45 (4062/4062 trejda identična referentnom repou) ovo potvrđuje da simulacija ulaza, stopova i
 izlaza radi ispravno; padovi strategija nisu posljedica greške u backtestu.
+
+## Krug 62 — „value area trade“ s TikTok videa (S&P 500), predregistracija, 8. 12. 2026., prije izračuna
+
+Video: cijena dotakne rub value area → limit nalog, cilj POC; stop 1,5 boda iza razine; 2019–2026, 3119 tradeova,
+1 % rizika: +342 % prije troškova; sami kažu da uz ~0,5 boda troška po tradeu „edge nestaje“ i savjetuju širi stop.
+**Ograničenje:** HistData SPXUSD nema volumen → profil se gradi po vremenu na cijeni (TPO / Market Profile,
+1-minutne svijeće, koš 1 bod), standardna zamjena za volumni profil.
+
+**Pravila:** US500 M1 (NY vrijeme). Profil prethodnog RTH dana (9:30–16:00): POC = koš s najviše minuta;
+value area = širenje od POC-a do 70 % minuta → VAH, VAL. Sljedeći dan, ako otvaranje 9:30 leži unutar VA: buy
+limit na VAL i sell limit na VAH od 9:30 do 15:30; prvi dodir puni (jedan trade dnevno), cilj POC, izlaz najkasnije
+16:00. Stop (tri unaprijed fiksirana): **S1** 1,5 boda iza razine (video), **S2** 1,5 × ATR(14, M5), **S3** pola
+širine VA. Stop prije cilja u istoj svijeći.
+**Troškovi:** `COSTS['US500'].round_trip`. **Podjela:** trening 2022–2023 (izbor stopa po Ø R), validacija 2024
+(Ø R > 0), test 2025. **Kontrola:** isti ulazi, nasumičan smjer s istim udaljenostima stopa i cilja.
+**Prolaz** (α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili win > 70 % = sumnja
+(osim kad je cilj bliže od stopa). NAS100 s istim stopom samo kao prikaz.
