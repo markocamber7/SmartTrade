@@ -1775,3 +1775,21 @@ prinosa −0,02; nakon ispravka 0,996). Kriteriji nisu mijenjani.
 **Iskreno ograničenje:** premija pada — 2025. i 2026. ispod nerizične kamate (~4 %). Rizik
 burze (FTX 2022) nije modeliran. Ovo nije "zarada na smjeru", nego naplata premije uz mali
 rizik; očekivanje je nekoliko % godišnje, ne više.
+
+## Krug 61 — „prva M5 svijeća NY otvaranja vs EMA 12“ s TikTok videa (QuantLab), predregistracija, 8. 12. 2026., prije izračuna
+
+Video (transkript + sličice): NAS100 M5; prva M5 svijeća NY otvaranja (9:30–9:35 ET) zatvori iznad EMA 12 → long,
+ispod → short; „algo upravlja pozicijom i vuče stop dok traje momentum“. Tvrdnje: 2019–2026, 1448 tradeova, +982 %,
+win 57 %, PF 1,29, max DD 19,7 %. Početni stop i način vučenja nisu navedeni → tri unaprijed fiksirana tumačenja.
+
+**Pravila:** HistData NSXUSD M1 → M5 (NY vrijeme), EMA 12 na neprekidnom M5 nizu. Ulaz na otvaranju 9:35.
+Početni stop = suprotni kraj prve svijeće (long: njen low). Vučenje:
+- **T1:** izlaz kad M5 svijeća zatvori na krivoj strani EMA 12 (izlaz na otvaranju sljedeće).
+- **T2:** chandelier 2 × ATR(14, M5) od najboljeg zatvaranja, stop se pomiče samo u korist.
+- **T3:** stop na low (short: high) prethodne zatvorene M5 svijeće, samo u korist.
+Sve: stop provjeren na M1; najkasniji izlaz 15:55. Jedan trade dnevno.
+
+**Troškovi:** `COSTS['US100'].round_trip` (kao krug 49). **Podjela:** trening 2022–2023 (izbor jednog tumačenja po
+Ø R), validacija 2024 (mora Ø R > 0), test 2025 (otvara se jednom). **Kontrola:** isti izlazi, nasumičan smjer.
+**Prolaz** (1 test, α = 0,05): test n ≥ 100, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; PF > 2 ili win > 70 % =
+sumnja na grešku. US500 s istim tumačenjem samo kao prikaz.
