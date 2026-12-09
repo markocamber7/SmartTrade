@@ -2472,3 +2472,20 @@ najboljih > 0. PF > 2 ili win > 70 % = sumnja.
 - **Mreža 432:** 118 konfiguracija pozitivno na treningu, **0 prolazi BH-FDR**, 0 na validaciju/test. Najbolje na
   treningu sve su "30-min ORB + ATR filtar + cilj 10 R / kraj dana" (US100 +0,55 R, n 184, p 0,02; bez 5 najboljih
   +0,29 R) — nakon 432 pokušaja p 0,02 je očekivani šum (BH prag ≈ 0,0002). Validacija/test nisu gledani.
+
+## Krug 78 — sve dosadašnje strategije s fiksnim RR 1:2 (predregistrirano 2026-12-09)
+Povod: "svaku strategiju, sve SMB i ICT modele opet backtestiraj s fiksnim 1:2 RR". Ulaz, stop i filtri svakog
+modela ostaju točno kako su bili; mijenja se samo cilj: **cilj = ulaz ± 2 × |ulaz − stop|** (izlaz na cilju, stopu
+ili vremenskom izlazu modela). Pravila koja su preskakala trade ako je njihov cilj < 1 R zadržavaju to pravilo
+(odabir ulaza ostaje isti).
+
+**A. Motor (krugovi 1–23, 26–31):** svih 985 konfiguracija iz `lab/experiments.py` + Markova v4 (krug 29 i 30),
+`exit = rr2`, bez break-evena i djelomičnih izlaza; duplikati nakon toga spajaju se. Tržišta EURUSD, GBPUSD,
+XAUUSD, US500, US100 (HistData M1 2022–2025, SMT parovi EUR↔GBP, US500↔US100), spojeno. Odabir: trening 2022–23
+n ≥ 100, Ø > 0, BH-FDR q 0,10 → validacija 2024 Ø > 0, p < 0,05 → test 2025 n ≥ 50, Ø > 0, p < 0,05/k, bez 5
+najboljih > 0.
+**B. Lab modeli (po jedan red):** ICT zoo po ulazu i TF-u (M5 krug 66, M15/H1 krug 68: fvg, fvg_ce, ote, ob, breaker,
+unicorn, ifvg, turtle, Silver Bullet), Silver Bullet M1 i CBDR (64), ORG fill / ORG Judas / midnight open (65),
+IPDA / MMBM (kripto) i tjedni profil / London close / Power of 3 (67), D-faza V2 (53–55: dnevni okret + Q2/Q3 CISD),
+D-faza lanci V1–V4 labavi (71), ORB 5/15/30 svi ulazi (77, cilj 2 R). Za svaki: 2022–2025 (kripto 2018–2026) n ≥ 100,
+Ø neto R > 0, p < 0,05/K (K = broj redova), obje polovice > 0, bez 5 najboljih > 0. PF > 2 ili win > 70 % = sumnja.
