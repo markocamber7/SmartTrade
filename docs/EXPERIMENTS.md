@@ -2676,3 +2676,15 @@ K = 605. Uzorak je mali (≈ 120 R2 dana po indeksu), pa nema podjele na trening
 smjer), Ø veći od iste konfiguracije u long smjeru **izvan** R2 dana (razlika, jednostrani p < 0,05), PF ≤ 2 i
 win ≤ 70 % (inače ručna provjera). Prolaz = kandidat za papirnato praćenje, NEPOTVRĐENO (test na podacima 2022–25 koji
 su već korišteni u 80 krugova je slab dokaz).
+
+**Ishod (2026-12-09): PADA — 0 / 605 prolazi BH.** 82 konfiguracije imaju n ≥ 50 na R2 danima, 14 ih je Ø > 0,
+nijedna značajna.
+- Skupno (prvi long M15 ICT signal po danu): R2 dani **−0,27 R** (n 228, bruto vidi report) prema −0,58 R izvan R2
+  (n 1823). RSI(2) bias **poboljšava** ICT ulaze (dani rastu), ali ne dovoljno da pokriju stop/troškove.
+- C2 ORB na R2 danima: najbolji orb5 break +0,11 R (n 109, p 0,22) i orb5 close5 +0,10 R (p 0,24); ostali ≤ 0.
+- C3 Markova procedura na R2 danima: 1 R −0,30 R, 2 R −0,16 R (n 42); izvan R2 −0,34 / −0,33 R.
+- Najbolji C1: m5 breaker all R2+crt_h4 +0,18 R (n 70, p 0,12), m5 ifvg london R2 +0,11 R (n 205, p 0,15) — šum
+  nakon korekcije za 605 testova.
+- Zaključak: prednost je u samom dnevnom RSI(2) tradeu (ulaz na zatvaranju, izlaz iznad SMA5), ne u intradnevnim
+  ICT/ORB/CRT ulazima; intradnevni ulaz s uskim stopom pretvara malu dnevnu prednost u gubitak troškova i stopova.
+  Izlazi: `lab/output/combo83/{report,table}.json`.
