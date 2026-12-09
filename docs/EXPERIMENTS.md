@@ -2489,3 +2489,18 @@ unicorn, ifvg, turtle, Silver Bullet), Silver Bullet M1 i CBDR (64), ORG fill / 
 IPDA / MMBM (kripto) i tjedni profil / London close / Power of 3 (67), D-faza V2 (53–55: dnevni okret + Q2/Q3 CISD),
 D-faza lanci V1–V4 labavi (71), ORB 5/15/30 svi ulazi (77, cilj 2 R). Za svaki: 2022–2025 (kripto 2018–2026) n ≥ 100,
 Ø neto R > 0, p < 0,05/K (K = broj redova), obje polovice > 0, bez 5 najboljih > 0. PF > 2 ili win > 70 % = sumnja.
+
+**Ishod (2026-12-09): 0 prolaza u A i B — PADA.**
+- **A. Motor:** 985 konfiguracija → 424 jedinstvene nakon `exit = rr2` (BE/partial/tp/min_rr odbačeni). 341 ima
+  n ≥ 100 ukupno, 41 ima Ø > 0 ukupno; **0 prolazi BH na treningu**, 0 do validacije/testa. Sve ICT/SMC obitelji
+  (fvg_trend, sweep_cisd, ict_combo, asia_sweep, pdhl_sweep, smt_sweep, silver_bullet, crt, crt_cisd, turtle_soup,
+  judas, quarterly 18/18, orb2, marko_v4) imaju **najbolju konfiguraciju < 0 R**. Pozitivne su samo pojedinačne
+  konfiguracije `ict_marko` (5/52, najbolja +0,07 R, n 233, p 0,24), `ict_marko_v31` (2/100, +0,13 R n 172 p 0,13),
+  `ict2022` (1/36, +0,03 R). Trend obitelji (donchian 8/12, tsmom 18/22, ma_cross 2/10) blago pozitivne ukupno
+  (najbolje +0,06…+0,12 R) ali nijedna ne prolazi trening BH, a donchian-d4882bcd (trening +0,15, val +0,22) pada
+  na testu 2025 (−0,01 R).
+- **B. Lab:** K = 62 modela; medijan Ø −0,18 R. Pozitivna samo 2: 71|V4 labavi (n = 1, bez značenja) i
+  67crypto|B_mm (IPDA/MMBM kripto, n 1566, +0,041 R, p 0,074 > 0,05/62). Najbolji forex/indeksi: ORB US100 30 min
+  break −0,017 R; ORG Judas A2 −0,029 R; D-faza tjedan −0,041 R. Najgori: turtle M5 −1,86 R, midnight open −0,92 R.
+- Zaključak: fiksni 1:2 RR ne pretvara nijedan ICT/SMB model u pozitivan; ulazi nemaju rubni smjer (bruto ≈ 0), pa
+  ih troškovi guraju ispod nule bez obzira na cilj. Izlazi: `lab/output/rr2_78/{lab,engine,engine_table}.json`.
