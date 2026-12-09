@@ -111,6 +111,7 @@ interface Acc {
   puls: Ev; prilike: Ev; signals: { n: number; win: number | null; avg_r: number | null }; mine: Mine[]; why_empty: string[]; bench_real: boolean;
   forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
   trend_h4?: TrendH4;
+  rsi2_index?: Rsi2;
 }
 interface TH4Market {
   symbol: string; status: string; price?: number | null; last_bar_close?: string | null;
@@ -122,6 +123,16 @@ interface TrendH4 {
   status: string; message?: string; name?: string; rule?: string; criteria?: string; updated_at?: string; forward_start?: string;
   summary: { n?: number; mean_r?: number | null; sum_r?: number; win?: number | null; p?: number | null; state?: string; text?: string };
   backtest?: { mean_r: number; oos_mean_r: number }; markets: TH4Market[];
+}
+interface Rsi2Trade { signal_date: string; entry_date: string; entry: number; exit_date?: string; exit?: number; net_pct?: number }
+interface Rsi2Market {
+  symbol: string; name: string; status: string; date?: string; price?: number; rsi2?: number | null; sma200?: number; sma5?: number;
+  trend_up?: boolean; pending_entry?: { signal_date: string } | null; open?: Rsi2Trade | null; exit_signal?: boolean; closed?: Rsi2Trade[];
+}
+interface Rsi2 {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
+  backtest_mean_pct?: Record<string, number>; markets: Rsi2Market[];
+  summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
 }
 const px = (v: number | null | undefined) => (v == null ? "—" : Math.abs(v) >= 100 ? v.toLocaleString("hr-HR", { maximumFractionDigits: 2 }) : v.toFixed(5));
 
@@ -155,6 +166,45 @@ function TrendH4Panel({ t }: { t: TrendH4 | undefined }) {
             <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
             <span className="k">Ø neto R</span><span className="v">{sg(s.mean_r ?? null)} (backtest {sg(t.backtest?.mean_r ?? null)}, OOS {sg(t.backtest?.oos_mean_r ?? null)})</span>
             <span className="k">Σ R</span><span className="v">{sg(s.sum_r ?? 0)}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
+/** Round 81: paper tracking of Connors RSI(2) on US100 / US500 (FRED daily closes). Signals + push, never orders. */
+function Rsi2Panel({ t }: { t: Rsi2 | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="RSI(2) povratak na indeksima · papirnato (krug 81)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="rsi2-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/30` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO.</div>
+          <table className="t" data-testid="rsi2-table"><thead><tr><th>Tržište</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">RSI(2)</th><th className="n">SMA200</th><th className="n">SMA5</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}<div className="small dim">{m.date ?? ""}</div></td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span>
+                  : m.open ? <span className="tag green">LONG od {m.open.entry_date} · {px(m.open.entry)}{m.exit_signal ? " · izlaz na zatvaranju" : ""}</span>
+                  : m.pending_entry ? <span className="tag amber">signal {m.pending_entry.signal_date} · ulaz na zatvaranju</span>
+                  : !m.trend_up ? <span className="dim">ispod SMA200 · ne trguje</span>
+                  : <span className="dim">čeka RSI(2) &lt; 10</span>}</td>
+                <td className="n">{px(m.price)}</td>
+                <td className="n">{m.rsi2 == null ? "—" : m.rsi2.toFixed(1)}</td>
+                <td className="n">{px(m.sma200)}</td>
+                <td className="n">{px(m.sma5)}</td>
+                <td className="n">{m.closed?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto po tradeu</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest US100 {sg(t.backtest_mean_pct?.US100 ?? null)} %, US500 {sg(t.backtest_mean_pct?.US500 ?? null)} %)</span>
+            <span className="k">Σ</span><span className="v">{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</span>
           </div>
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
         </>
@@ -240,6 +290,7 @@ export function AccuracyScreen() {
         ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
       </Panel>
       <TrendH4Panel t={a?.trend_h4} />
+      <Rsi2Panel t={a?.rsi2_index} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
         <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>

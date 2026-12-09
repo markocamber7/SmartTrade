@@ -66,6 +66,7 @@ register("trend_refresh", "app.services.trend.refresh_and_notify")
 register("crypto_trend", "app.services.crypto_trend.run_and_notify")
 register("forward_test", "app.services.forward.run_daily")
 register("trend_h4", "app.services.trend_h4.run_and_notify")
+register("rsi2_index", "app.services.rsi2_index.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
@@ -123,6 +124,10 @@ async def forward_test(ctx: dict) -> Any:
 
 async def trend_h4(ctx: dict) -> Any:
     return await _job(JOBS["trend_h4"])
+
+
+async def rsi2_index(ctx: dict) -> Any:
+    return await _job(JOBS["rsi2_index"])
 
 
 async def vol_forecast(ctx: dict) -> Any:
@@ -242,6 +247,7 @@ class WorkerSettings:
         trend_refresh,
         crypto_trend,
         trend_h4,
+        rsi2_index,
         vol_forecast,
         strategy_hunt,
         hunt_track,
@@ -285,6 +291,8 @@ class WorkerSettings:
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),
         # round 36: paper tracking of strategy A on H4 (signals + push, never orders), hourly after the H1 close
         cron(trend_h4, minute={7}, run_at_startup=True),
+        # round 81 (passed): Connors RSI(2) on NASDAQ-100 / S&P 500, FRED daily closes (signals + paper, never orders)
+        cron(rsi2_index, hour={12, 20}, minute={43}, run_at_startup=True),
         cron(vol_forecast, minute={23}, run_at_startup=True),
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),

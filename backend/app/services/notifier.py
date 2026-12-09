@@ -36,6 +36,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
         "status": "NEPOTVRĐENO",
     },
+    "RSI2_INDEX": {
+        "name": "RSI(2) povratak na indeksima (Connors, krug 81)",
+        "desc": "Long US100 / US500 kad je zatvaranje iznad SMA200 i RSI(2) < 10, izlaz iznad SMA5. Prošao test "
+        "nakon objave (Nasdaq 100 2009–2026: +0,43 % po tradeu, p 0,001); papirnato u tijeku.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

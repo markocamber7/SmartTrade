@@ -324,6 +324,12 @@ def data_quality(_: User = Depends(current_user), db: Session = Depends(get_db))
     return D.data_quality(db)
 
 
+def _rsi2_index() -> dict:
+    from app.services import rsi2_index
+
+    return rsi2_index.view()
+
+
 def _trend_h4() -> dict:
     from app.services import trend_h4
 
@@ -398,5 +404,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         },
         "forward": {"meta": fw.get("meta", {}), "summary": fw.get("summary", {})},
         "trend_h4": _trend_h4(),
+        "rsi2_index": _rsi2_index(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

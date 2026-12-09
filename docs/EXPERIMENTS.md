@@ -2564,3 +2564,50 @@ provjerenog povijesnog kalendara u repou) — navodi se kao ograničenje.
 K1/K2 su u testu blago pozitivni, ali nisu značajni, ispod su permutacijske granice i bili su negativni na 40 godina
 treninga; K3 radi na treningu, a u testu je nula. Makro smjer centralnih banaka sam po sebi nema mjerljivu prednost
 na mjesečnoj razini. Izlaz: `lab/output/kosanovic80/report.json`.
+
+## Krug 81 — Connorsov RSI(2) povratak na indeksima, FX-u i zlatu, samo nakon objave (predregistrirano 2026-12-09)
+Povod: "još jedna strategija koja radi, za forex, indekse, zlato". HistData 2022–25 je potrošen (80 krugova), pa se
+uzima **objavljeno pravilo bez podešavanja** i testira na dugim podacima **nakon objave** (Connors i Alvarez, *Short
+Term Trading Strategies That Work*, 2008). Ekonomska logika: kratkoročni preprodani padovi u uzlaznom trendu
+dioničkih indeksa se vraćaju (pružanje likvidnosti), uz pozitivan drift indeksa.
+**Pravilo (glavno):** long kad je zatvaranje > SMA200 i RSI(2) (Wilder) < 10; ulaz na tom zatvaranju; izlaz na prvom
+zatvaranju > SMA5. Jedna pozicija po instrumentu. **Trošak:** 0,03 % po krugu + swap 0,02 % po kalendarskoj noći
+(CFD long, konzervativno). Neto povrat po tradeu u %.
+- **P1 (glavni):** NASDAQ-100 (FRED NASDAQ100) 2009-01 → 2026-12. 1986–2008 = prije objave, samo informativno.
+- **P2:** S&P 500 (FRED SP500) 2016-12 → 2026-12 (replikacija). DJIA isto, informativno.
+- **P3:** HistData US500 i US100 CFD 2022–2025, dnevno zatvaranje = zadnja M1 svijeća prije 16:00 NY, troškovi
+  `engine.costs` + swap kao gore (replikacija na stvarno trgovivom instrumentu).
+- **S1 FX:** 8 valuta prema USD (FRED, kao krug 73), simetrično: long > SMA200 i RSI2 < 10, short < SMA200 i RSI2 > 90,
+  izlaz na prelasku SMA5; trošak 0,02 % + swap 0,01 %/noć; 2009 → 2025 skupno.
+- **S2 zlato:** XAUUSD HistData 2022–2025, simetrično kao S1, trošak `engine.costs` + 0,02 %/noć.
+**Prolaz (α = 0,05/4 za P1, P2, S1, S2):** n ≥ 100 (P2, S2: ≥ 50), Ø neto > 0, jednostrani p < α, obje polovice > 0,
+bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (1000 × nasumični ulazi u danima s istim filtrom trenda i istim
+trajanjima), ulaz dan kasnije (zatvaranje t+1) i dalje Ø > 0, plato RSI praga 5/10/15/20/25: ≥ 4 od 5 Ø > 0.
+Win > 70 % ili PF > 2 → obavezna ručna provjera budućih podataka prije prolaza (kod povratka u srednju vrijednost
+visok win je očekivan; Connors navodi ~70–80 %), ne automatski pad. **Indeksi "rade"** samo ako P1 prođe i P2, P3 imaju
+Ø neto > 0. Svaki prolaz ide samo na papirnato praćenje (NEPOTVRĐENO).
+
+**Ishod (2026-12-09): P1 PROLAZI → indeksi "rade" po predregistraciji (status NEPOTVRĐENO do forward testa).
+FX (S1) i zlato (S2) NE prolaze.**
+| Test | n | Ø neto / trade | p | win | PF | polovice | kontrola Ø / p95 | ulaz t+1 | plato 5/10/15/20/25 |
+|---|---|---|---|---|---|---|---|---|---|
+| **P1 NASDAQ-100 2009–26** | 159 | **+0,43 %** | **0,0011** | 68 % | 1,85 | +0,37 / +0,50 % | +0,10 / +0,38 % | +0,39 % | +0,58 / +0,43 / +0,49 / +0,44 / +0,36 % |
+| P2 S&P 500 2017–26 | 80 | +0,30 % | 0,039 | 68 % | 1,65 | +0,10 / +0,51 % | +0,01 / +0,32 % | +0,23 % | sve > 0 |
+| DJIA 2017–26 (info) | 82 | +0,17 % | 0,18 | 67 % | 1,31 | | | | 2 / 5 > 0 |
+| P3 US500 CFD 2022–25 | 32 | +0,58 % | 0,006 | 78 % | 2,84 | | | | |
+| P3 US100 CFD 2022–25 | 29 | +0,56 % | 0,041 | 79 % | 2,27 | | | | |
+| S1 FX 8 valuta 2009–25 | 1711 | −0,009 % | 0,61 | 59 % | 0,98 | −0,04 / +0,03 % | | | |
+| S2 XAUUSD 2022–25 | 27 | +0,00 % | 0,50 | 63 % | 1,00 | | | | |
+- Prije objave (NDX 1986–2008, info): +0,44 % po tradeu, n 172 — prednost se **nije smanjila nakon objave**.
+- Ručna provjera (P3 ima win > 70 % i PF > 2): RSI i SMA200 izračunati na seriji odrezanoj na dan signala daju iste
+  vrijednosti (nema budućih podataka); izlaz jedno zatvaranje kasnije (info) +0,49 %; P3 je mali uzorak (≈ 30) i
+  dosljedan s P1 za iste godine (2023 +0,41, 2024 +1,36, 2025 +0,44 %).
+- Profil: ≈ 9 tradeova godišnje, ≈ 33 dana u tržištu godišnje, Ø 3,7 dana po tradeu; godine < 0: 2011, 2016, 2018,
+  2022 (4 od 18). Najgori trade −8,2 % (kolovoz 2011.), pravilo nema stop; najveći pad zbroja % (1×) −12,7 %, zbroj
+  2009–26 +68,9 %. Ovo je mala, rijetka prednost, ne "stroj za novac".
+- Sljedeće prema predregistraciji: papirnato praćenje US100 i US500 (signal na zatvaranju, push), bez naloga.
+- **Forward test (predregistrirano 2026-12-09, prije prvog signala):** `app/services/rsi2_index.py`, US100 (FRED
+  NASDAQ100) i US500 (FRED SP500), signali od 2026-12-10. Jer FRED objavljuje zatvaranje sljedeći dan, papirnati ulaz
+  i izlaz su na zatvaranju **dan nakon** signala (isti kod na povijesti: NDX 2009–26 +0,43 %, n 159; SPX 2017–26
+  +0,19 %, n 79). **Prolaz:** ≥ 30 zatvorenih tradeova (oba tržišta zajedno, ≈ 1,5–2 godine), Ø neto > 0 i
+  jednostrani p < 0,05; **pad:** Ø ≤ 0 nakon 30. Samo signal i push, bez naloga. Ekran: Točnost → RSI(2) panel.
