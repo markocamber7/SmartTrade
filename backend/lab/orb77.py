@@ -113,6 +113,7 @@ def trades(m1: pd.DataFrame, cost: float, inst: str) -> pd.DataFrame:
                                 "inst": inst,
                                 "day": d,
                                 "orb": L,
+                                "side": side,
                                 "entry": e,
                                 "stop": s,
                                 "tgt": k,

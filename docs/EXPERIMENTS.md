@@ -2658,3 +2658,21 @@ Svaki prolaz → samo papirnato praćenje (NEPOTVRĐENO).
   (kontrola p95 0,60 %) — to je drift indeksa, ne prednost pravila.
 - A6 (FX vrijednost) je radila do 2012., nakon objave Sharpe pao s 0,54 na 0,26 (nije značajno). Napomena:
   predregistracija kaže "8 valuta", a korišteno je svih 9 iz kruga 73 (uključen NOK), kao što piše "kao krug 73".
+
+## Krug 83 — ICT, ORB, CRT i Markova strategija samo u danima RSI(2) biasa (predregistrirano 2026-12-09)
+Povod: "probaj ICT, moju strategiju, ORB, CRT, sve iskombiniraj". Krugovi 68–80 pokazali su da ti ulazi sami nemaju
+smjer (bruto ≈ 0). Jedini dnevni bias koji je prošao test na neovisnim podacima je RSI(2) na indeksima (krug 81).
+Hipoteza: intradnevni long ulazi **samo dok je RSI(2) pozicija otvorena** imaju Ø > 0.
+**R2 dan:** NY datum d za koji pravilo kruga 81 (FRED NASDAQ100 za US100, SP500 za US500; ulaz na zatvaranju signala)
+drži poziciju: zatvaranje signala < d ≤ zatvaranje izlaza. Samo **long**. Podaci: HistData US500, US100 2022–2025,
+troškovi `engine.costs`, cilj fiksno 2 R, 1 trade po tržištu i danu.
+- **C1 ICT zoo** (krug 79: fvg, fvg_ce, ote, ob, breaker, unicorn, ifvg, turtle × london/ny_am/ny_pm/all + Silver
+  Bullet; M5, M15, H1 = 99 modela) × filtri {R2, R2+crt_d, R2+crt_h4, R2+irl_h4, R2+judas, R2+smt_d} = 594.
+- **C2 ORB** (krug 77: 5/15/30 min × break/candle/close5, stop suprotna strana, 2 R) × R2 = 9.
+- **C3 Markova procedura** (krug 70 primarna: H4 IRL→ERL bias, zona, M5 CISD, killzone) × R2, cilj 1 R (izvorno) i
+  2 R = 2.
+K = 605. Uzorak je mali (≈ 120 R2 dana po indeksu), pa nema podjele na trening/test: **BH-FDR q 0,10 na svih 605**
+(n ≥ 50, Ø > 0), zatim: obje polovice (2022–23, 2024–25) Ø > 0, bez 5 najboljih > 0, Ø iznad kontrole (nasumičan
+smjer), Ø veći od iste konfiguracije u long smjeru **izvan** R2 dana (razlika, jednostrani p < 0,05), PF ≤ 2 i
+win ≤ 70 % (inače ručna provjera). Prolaz = kandidat za papirnato praćenje, NEPOTVRĐENO (test na podacima 2022–25 koji
+su već korišteni u 80 krugova je slab dokaz).
