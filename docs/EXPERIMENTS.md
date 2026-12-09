@@ -2447,3 +2447,20 @@ p < 0,05, bez 5 najboljih > 0**; PF > 2 = sumnja (visok win kod scalpa je očeki
 US500 isto: sve varijante −0,08 … −0,25 R. Scalp ima visok win (72–74 %, video 86 %), ali za stop 0,77 W i cilj
 0,15 W treba > 84 % da bi bio na nuli; gubi i bez troškova. Video prikazuje TradingView "Replay/Strategy" krivulju
 na kontinuiranom MNQ1! nizu bez navedenih troškova; to se ovdje ne reproducira.
+
+## Krug 77 — optimizacija ORB-a (432 konfiguracije) + objavljeni 5-min ORB (Zarattini i Aziz 2023), predregistrirano 2026-12-09
+Povod: "optimiziraj ORB da bude profitabilan". Pošteno: velika mreža, izbor samo na treningu, korekcija za broj
+pokušaja.
+
+**Primarni test (1 pravilo, bez podešavanja):** Zarattini i Aziz, SSRN 2023, "Can Day Trading Really Be
+Profitable?" — 5-min ORB na QQQ: ako prva 5-min svijeća (09:30–09:35) zatvori iznad otvaranja → long na 09:35,
+ispod → short, doji preskače; stop = suprotni ekstrem prve svijeće; cilj 10 R; inače izlaz 15:55. Na US100
+(HistData NSXUSD) 2022–2025, trošak `COSTS['US100']`. Rad je objavljen 2023 → **2024–2025 je čisti test nakon objave**.
+Prolaz: 2024–25 n ≥ 200, Ø neto R > 0, p < 0,05, bez 5 najboljih > 0; i 2022–23 Ø > 0.
+
+**Mreža (US100 i US500):** ORB {5, 15, 30 min} × ulaz {proboj stop nalogom, smjer prve svijeće, zatvaranje 5-min
+svijeće izvan raspona} × stop {suprotna strana raspona, 0,5 × širina} × cilj {1 R, 2 R, 3 R, 10 R / kraj dana} ×
+filtar {nema, ORB/ATR20 0,05–0,25, gap u smjeru tradea (otvaranje 09:30 vs jučer 16:00)} × 2 tržišta = **432**.
+Ulazi do 12:00, izlaz 15:55, jedan trade dnevno, na M1 svijeći ulaza samo stop. **Odabir:** trening 2022–23
+n ≥ 100, Ø > 0, BH-FDR q 0,10 → validacija 2024 Ø > 0, p < 0,05 → test 2025 n ≥ 100, Ø > 0, p < 0,05/k, bez 5
+najboljih > 0. PF > 2 ili win > 70 % = sumnja.
