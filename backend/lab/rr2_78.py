@@ -185,6 +185,10 @@ def run_lab() -> dict[str, Any]:
     ict68.BUFFERS = {"b0": 0.0}
 
     rng = np.random.default_rng(78)
+
+    def _day(v):  # mixed tz-aware/naive -> naive UTC
+        return pd.to_datetime(pd.Series(v), utc=True).dt.tz_localize(None).to_numpy()
+
     rows: list[pd.DataFrame] = []
 
     def add(df: pd.DataFrame, model: str, col: str = "model") -> None:
@@ -192,7 +196,7 @@ def run_lab() -> dict[str, Any]:
             x = pd.DataFrame(
                 {
                     "model": model if col is None else df[col].map(lambda v: f"{model}|{v}"),
-                    "day": pd.to_datetime(df["day"]),
+                    "day": _day(df["day"]),
                     "r": df["r"].to_numpy(),
                 }
             )
@@ -240,9 +244,7 @@ def run_lab() -> dict[str, Any]:
     ev = pd.concat([D55.events(s) for s in ("XAUUSD", "EURUSD", "GBPUSD", "US500", "US100")])
     for cfg in [("none", "sweep_close", "Q23", "2R"), ("week", "sweep_close", "Q23", "2R")]:
         s = D55.select(ev, cfg)
-        rows.append(
-            pd.DataFrame({"model": f"55_dphase|{'|'.join(cfg)}", "day": pd.to_datetime(s.index), "r": s.to_numpy()})
-        )
+        rows.append(pd.DataFrame({"model": f"55_dphase|{'|'.join(cfg)}", "day": _day(s.index), "r": s.to_numpy()}))
     print("lab: dphase done", flush=True)
     # 66 (M5) and 68 (M15, H1) ICT zoo by entry
     for k, m in m1s.items():
