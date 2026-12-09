@@ -2464,3 +2464,11 @@ filtar {nema, ORB/ATR20 0,05–0,25, gap u smjeru tradea (otvaranje 09:30 vs ju�
 Ulazi do 12:00, izlaz 15:55, jedan trade dnevno, na M1 svijeći ulaza samo stop. **Odabir:** trening 2022–23
 n ≥ 100, Ø > 0, BH-FDR q 0,10 → validacija 2024 Ø > 0, p < 0,05 → test 2025 n ≥ 100, Ø > 0, p < 0,05/k, bez 5
 najboljih > 0. PF > 2 ili win > 70 % = sumnja.
+
+**Ishod kruga 77: ne prolazi ni objavljeni ORB ni optimizirana mreža.**
+- **Zarattini i Aziz 5-min ORB (US100):** 2022–23 n 375, −0,02 R (win 18 %); **nakon objave 2024–25 n 493,
+  −0,11 R**, p 0,80; po godinama +0,13 / −0,28 / −0,19 / −0,02 R; bruto (bez troškova) +0,12 R — trošak pojede
+  prednost na 5-min rasponu (mali stop).
+- **Mreža 432:** 118 konfiguracija pozitivno na treningu, **0 prolazi BH-FDR**, 0 na validaciju/test. Najbolje na
+  treningu sve su "30-min ORB + ATR filtar + cilj 10 R / kraj dana" (US100 +0,55 R, n 184, p 0,02; bez 5 najboljih
+  +0,29 R) — nakon 432 pokušaja p 0,02 je očekivani šum (BH prag ≈ 0,0002). Validacija/test nisu gledani.
