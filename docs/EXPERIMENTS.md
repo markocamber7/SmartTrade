@@ -2611,3 +2611,50 @@ FX (S1) i zlato (S2) NE prolaze.**
   i izlaz su na zatvaranju **dan nakon** signala (isti kod na povijesti: NDX 2009–26 +0,43 %, n 159; SPX 2017–26
   +0,19 %, n 79). **Prolaz:** ≥ 30 zatvorenih tradeova (oba tržišta zajedno, ≈ 1,5–2 godine), Ø neto > 0 i
   jednostrani p < 0,05; **pad:** Ø ≤ 0 nakon 30. Samo signal i push, bez naloga. Ekran: Točnost → RSI(2) panel.
+
+## Krug 82 — još 6 objavljenih pravila, samo nakon objave (predregistrirano 2026-12-09)
+Povod: "daj još strategija". Isti pristup kao krug 81: pravila iz literature **bez podešavanja**, test samo na
+razdoblju nakon objave. Zlato: dugi dnevni podaci više nisu besplatno dostupni (FRED GOLDAMGBD228NLBM ukinut) →
+**nema podataka**, ne testira se. α = 0,05/6 (Bonferroni po pravilu).
+**Indeksi** (glavni test NASDAQ-100 FRED 2009-01 → 2026-12; replikacija S&P 500 FRED 2017-10 → 2026-12 mora imati
+Ø > 0; trošak i swap kao krug 81: 0,03 % + 0,02 %/kalendarska noć; ulaz/izlaz na zatvaranju):
+- **A1 Cumulative RSI** (Connors i Alvarez, *High Probability ETF Trading*, 2009): zatvaranje > SMA200 i zbroj RSI(2)
+  zadnja 2 dana < 35 → long; izlaz kad RSI(2) > 65. Plato praga 25/30/35/40/45.
+- **A2 Double 7s** (isto): zatvaranje > SMA200 i zatvaranje = najniže od zadnjih 7 → long; izlaz kad je zatvaranje
+  najviše od zadnjih 7. Plato prozora 5/6/7/8/10.
+- **A3 VIX stretch** (Connors, 2009): zatvaranje > SMA200 i VIX (FRED VIXCLS) ≥ 5 % iznad svoje SMA10 najmanje 3 dana
+  zaredom → long; izlaz kad RSI(2) > 65. Plato rastezanja 3/5/7/10 %.
+- **A4 Dan prije praznika** (Ariel 1990): long od zatvaranja dan prije zadnjeg trgovinskog dana prije NYSE praznika
+  do zatvaranja tog dana. Praznik = radni dan bez kotacije u FRED-u, osim neplaniranih zatvaranja (11.–14. 9. 2001.,
+  11. 6. 2004., 2. 1. 2007., 29.–30. 10. 2012., 5. 12. 2018., 9. 1. 2025.).
+- **A5 Prijelaz mjeseca** (McConnell i Xu 2008): long od zatvaranja predzadnjeg trgovinskog dana u mjesecu do
+  zatvaranja 3. trgovinskog dana idućeg mjeseca. Plato prozora (−1,+3), (−2,+3), (−2,+2), (−3,+3).
+Prolaz (A1–A5): n ≥ 100, Ø neto > 0, jednostrani p < α, obje polovice > 0, bez 5 najboljih > 0, Ø iznad 95.
+percentila kontrole (1000 × nasumični ulazi s istim trajanjima; A1–A3 samo u danima iznad SMA200), A1–A3 ulaz t+1
+Ø > 0, plato ≥ 4/5 (A3, A5 ≥ 3/4), S&P 500 Ø > 0. Win > 70 % ili PF > 2 → ručna provjera. Informativno: preklapanje
+s tradeovima kruga 81 (isti efekt povratka?).
+**FX:**
+- **A6 vrijednost valuta** (Asness, Moskowitz, Pedersen, JF 2013): mjesečno, 8 valuta prema USD (FRED kao krug 73);
+  realni tečaj = tečaj × CPI strani / CPI US (CPI s 2 mjeseca kašnjenja; JPY isključen kad je CPI stariji od 12
+  mjeseci); signal = −(5-godišnja promjena log realnog tečaja); težine po rangu, zbroj 0 (long jeftine, short skupe),
+  povrat uključuje razliku kamata; volatilnosno skaliranje kao krug 73 (10 %). Trening do 2012-12, **test 2013-01 →
+  2025-03** (kraj CPI podataka). Prolaz kao krug 73: test Ø > 0, p < α, Sharpe > 0,3, trening Ø > 0, ≥ 7/12 godina
+  > 0, bez 5 najboljih > 0, Sharpe iznad 95. percentila 100 permutacija rangova.
+Svaki prolaz → samo papirnato praćenje (NEPOTVRĐENO).
+
+**Ishod (2026-12-09): prolazi samo A1, a on je 86 % isti tradeovi kao krug 81 → nema nove neovisne strategije.**
+| Pravilo | NDX 2009–26 n / Ø neto / p | kontrola p95 | ulaz t+1 | plato | S&P 500 Ø | preklapanje s RSI(2) | |
+|---|---|---|---|---|---|---|---|
+| A1 Cumulative RSI | 160 / **+0,46 %** / **0,0016** | 0,36 % | +0,40 % | 5/5 > 0 | +0,27 % | **86 %** | PROLAZI |
+| A2 Double 7s | 188 / +0,51 % / 0,0052 | 0,60 % ✗ | +0,50 % | 5/5 | +0,20 % | 70 % | pada (ispod kontrole) |
+| A3 VIX stretch | 138 / +0,38 % / 0,024 ✗ | 0,36 % | +0,25 % | 4/4 | **−0,08 %** ✗ | 63 % | pada |
+| A4 dan prije praznika | 160 / +0,12 % / 0,069 ✗ | 0,18 % ✗ | — | — | +0,16 % | 11 % | pada |
+| A5 prijelaz mjeseca | 215 / +0,26 % / 0,058 ✗ | 0,43 % ✗ | — | 4/4 | +0,15 % | 32 % | pada |
+| A6 vrijednost valuta | trening Sharpe 0,54 (p 0,0005) → test 2013–25 Sharpe 0,26, p 0,18 ✗ | perm p95 0,45 ✗ | | | | | pada |
+- A1 ručna provjera (win 73 %): signal koristi samo zatvaranja t i t−1, ulaz t+1 i dalje +0,40 % → nema budućih
+  podataka. Ali to je **isti efekt povratka** kao RSI(2) (86 % tradeova preklapa se s krugom 81), pa se ne dodaje
+  kao zasebna strategija; RSI(2) praćenje ostaje jedino.
+- A2 je bruto pozitivan, ali dulje drži poziciju (7,9 dana) pa nasumični ulazi u uzlaznom trendu daju gotovo isto
+  (kontrola p95 0,60 %) — to je drift indeksa, ne prednost pravila.
+- A6 (FX vrijednost) je radila do 2012., nakon objave Sharpe pao s 0,54 na 0,26 (nije značajno). Napomena:
+  predregistracija kaže "8 valuta", a korišteno je svih 9 iz kruga 73 (uključen NOK), kao što piše "kao krug 73".
