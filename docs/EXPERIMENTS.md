@@ -2504,3 +2504,26 @@ D-faza lanci V1–V4 labavi (71), ORB 5/15/30 svi ulazi (77, cilj 2 R). Za svaki
   break −0,017 R; ORG Judas A2 −0,029 R; D-faza tjedan −0,041 R. Najgori: turtle M5 −1,86 R, midnight open −0,92 R.
 - Zaključak: fiksni 1:2 RR ne pretvara nijedan ICT/SMB model u pozitivan; ulazi nemaju rubni smjer (bruto ≈ 0), pa
   ih troškovi guraju ispod nule bez obzira na cilj. Izlazi: `lab/output/rr2_78/{lab,engine,engine_table}.json`.
+
+## Krug 79 — biasi (CRT, IRL/ERL, SMT, Judas, …) i sve njihove kombinacije × svi ICT ulazi, RR 1:2 (predregistrirano 2026-12-09)
+Povod: "različiti biasi s različitim modelima, sve moguće kombinacije; za bias CRT, IRL/ERL ili nešto drugo".
+Podaci i podjela kao krug 69: HistData M1 EURUSD, GBPUSD, XAUUSD, US500, US100; trening 2022–23, validacija 2024,
+test 2025; NY vrijeme; troškovi `engine.costs`.
+
+**Biasi (11 osnovnih, svaki zna samo zatvorene svijeće prije signala):**
+sma20, pdclose, weekly, ipda (kao krug 69); **crt_d** (jučerašnja dnevna svijeća probila high/low predjučerašnje i
+zatvorila natrag unutra → suprotni smjer; obje strane → 0); **crt_w** (isto na zadnjem zatvorenom tjednu);
+**crt_h4** (isto na zadnjoj zatvorenoj H4 svijeći); **irl_h4**, **irl_d** (Markov IRL→ERL iz kruga 70, stanje
+"marko" na H4 / D); **smt_d** (jučer tržište napravilo niži low od predjučer, a par (EUR↔GBP, US500↔US100) nije →
+long; viši high bez para → short; XAU nema par → 0); **judas** (London 02–05 h probije Asia high, ne i low →
+short; obrnuto → long; vrijedi samo za signale od 05:00).
+Kombinacije: none + 11 pojedinačnih + svih 55 parova (oba se slažu sa smjerom) = **67 biasa**.
+
+**Faza 1 (samo bias, informativno + kriterij):** u 07:00 NY za svaki dan: pogađa li bias smjer od cijene u 07:00 do
+zatvaranja dana. Bias "radi" ako trening pogodak > 50 % s binomnim p < 0,05/67, a validacija i test oba > 50 %.
+
+**Faza 2 (bias × model):** ulazi iz kruga 66 (fvg, fvg_ce, ote, ob, breaker, unicorn, ifvg, turtle × london, ny_am,
+ny_pm, all + Silver Bullet) na M5, M15, H1 = 99 modela × 67 biasa = **6633 konfiguracija**, cilj **fiksno 2 R**,
+1 trade po tržištu i danu. Odabir: trening n ≥ 100, Ø > 0, BH-FDR q 0,10 → validacija 2024 n ≥ 50, Ø > 0, p < 0,05 →
+test 2025 n ≥ 50, Ø > 0, p < 0,05/k, bez 5 najboljih > 0, Ø > kontrola (nasumičan smjer), PF ≤ 2, win ≤ 70 %.
+Prolaz = NEPOTVRĐENO dok forward test ne potvrdi.
