@@ -2527,3 +2527,15 @@ ny_pm, all + Silver Bullet) na M5, M15, H1 = 99 modela × 67 biasa = **6633 konf
 1 trade po tržištu i danu. Odabir: trening n ≥ 100, Ø > 0, BH-FDR q 0,10 → validacija 2024 n ≥ 50, Ø > 0, p < 0,05 →
 test 2025 n ≥ 50, Ø > 0, p < 0,05/k, bez 5 najboljih > 0, Ø > kontrola (nasumičan smjer), PF ≤ 2, win ≤ 70 %.
 Prolaz = NEPOTVRĐENO dok forward test ne potvrdi.
+
+**Ishod (2026-12-09): PADA — 0 biasa radi (faza 1), 0 / 6633 konfiguracija prolazi (faza 2).**
+- **Faza 1** (pogodak smjera 07:00 → zatvaranje, trening / val / test): sma20 51 / 49 / 50 %, pdclose 48 / 54 / 52 %,
+  weekly 51 / 47 / 51 %, ipda 49 / 50 / 51 %, crt_d 51 / 57 / 49 %, crt_w 52 / 55 / 55 %, crt_h4 53 / 51 / 52 %,
+  irl_h4 51 / 51 / 52 %, irl_d 50 / 49 / 49 %, smt_d 46 / 59 / 52 %, judas 52 / 50 / 50 %. Najbolji par
+  sma20+crt_h4 55,5 % na treningu (p 0,012 > 0,05/66), pa 47 % na validaciji. Nijedan bias ne pogađa smjer dana
+  pouzdano bolje od bacanja novčića.
+- **Faza 2:** 2469 konfiguracija s n ≥ 100 na treningu, samo 28 Ø > 0, **0 prolazi BH**, 0 do validacije. Bez biasa
+  svi signali imaju bruto −0,04 R (prije troškova!), neto −0,53 R. Ni jedan bias ni par ne podiže bruto iznad
+  +0,015 R (smt_d+judas, n 3129). Najbolja na treningu h1|turtle|ny_pm|pdclose +0,30 R, n 124, p 0,09 — šum.
+- Zaključak: CRT, IRL/ERL, SMT, Judas i njihove kombinacije ne daju smjer, pa filtriranje ICT ulaza njima ne
+  stvara prednost. Izlazi: `lab/output/bias79/{report,table}.json`.
