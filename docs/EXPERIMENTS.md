@@ -2418,3 +2418,32 @@ Pravila H2 (long 10 najniže 30-d volatilnosti − short 10 najviše) i H9 (long
 kao u krugu 74, tjedno od nedjelje 2026-12-13 (UTC), samo papirnato. **Prolaz:** nakon ≥ 26 tjedana Ø neto > 0 i
 jednostrani p < 0,025 (po pravilu); short noge na perpetualima s funding troškom iz Binance/Deribit podataka kad su
 dostupni. Do tada NEPOTVRĐENO; bez izvršavanja naloga.
+
+## Krug 76 — "TradeX QuantORB" s TikTok videa (MNQ, 86 % win), predregistrirano 2026-12-09
+Video (prijepis + sličice): opening range breakout na MNQ 15 min, automatiziran u NinjaTraderu; tvrdnje: 5+ godina,
+win 86,5 % (2380/2751), +51 %, max DD 4,3 %; druga varijanta win 79,9 %, PF 1,22. Postavke na slici: filtar
+"ORB / Daily ATR" 0,05–0,25 (ATR 20 dana), filtri relativnog volumena i kvalitete proboja isključeni. Kod je plaćeni
+indikator → nema ga, pravila se prenose ručno sa slika:
+- **Scalp (slika 1):** ORB = svijeća 09:30–09:45 NY; ulaz stop nalogom na proboju raspona (ulaz 30910,75 = low),
+  stop ≈ 0,77 × širina raspona natrag, cilj ≈ 0,15 × širina (30895,25).
+- **Potvrda (slika 2):** ulaz na zatvaranju 15-min svijeće izvan raspona (otvaranje sljedeće), stop druga strana
+  raspona, cilj ≈ 1,25 R.
+**Test:** HistData NSXUSD (US100) M1 2022–2025, trošak `COSTS['US100'].round_trip`; ulazi 09:45–12:00, izlaz
+najkasnije 15:55, jedan trade dnevno (prvi proboj). Mreža za izbor na treningu: {scalp cilj 0,15 W, scalp cilj
+0,20 W, potvrda 1,25 R} × filtar ATR {uključen, isključen} = 6. Na M1 svijeći ulaza samo stop; ako su stop i cilj
+u istoj svijeći, stop. Izbor jedne na 2022–23 (Ø R), validacija 2024 Ø > 0, **test 2025: n ≥ 100, Ø neto R > 0,
+p < 0,05, bez 5 najboljih > 0**; PF > 2 = sumnja (visok win kod scalpa je očekivan). US500 istim pravilom informativno.
+
+**Ishod kruga 76: ne prolazi.** Odabrana na treningu: potvrda 1,25 R bez filtra (trening −0,01 R, validacija
++0,01 R, **test 2025 n 248, −0,06 R**, win 46 %, PF 0,88).
+
+| US100 2022–2025 | n | win | Ø neto R | bruto Ø R | PF |
+|---|---|---|---|---|---|
+| scalp cilj 0,15 W | 945 | 72 % | −0,13 | −0,03 | 0,40 |
+| scalp cilj 0,15 W + ATR filtar | 575 | 68 % | −0,16 | −0,04 | 0,29 |
+| scalp cilj 0,20 W | 945 | 74 % | −0,12 | −0,04 | 0,52 |
+| potvrda 1,25 R | 905 | 48 % | −0,02 | +0,04 | 0,96 |
+| potvrda 1,25 R + ATR filtar | 559 | 47 % | −0,03 | +0,05 | 0,94 |
+US500 isto: sve varijante −0,08 … −0,25 R. Scalp ima visok win (72–74 %, video 86 %), ali za stop 0,77 W i cilj
+0,15 W treba > 84 % da bi bio na nuli; gubi i bez troškova. Video prikazuje TradingView "Replay/Strategy" krivulju
+na kontinuiranom MNQ1! nizu bez navedenih troškova; to se ovdje ne reproducira.
