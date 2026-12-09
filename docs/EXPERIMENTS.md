@@ -2539,3 +2539,28 @@ Prolaz = NEPOTVRĐENO dok forward test ne potvrdi.
   +0,015 R (smt_d+judas, n 3129). Najbolja na treningu h1|turtle|ny_pm|pdclose +0,30 R, n 124, p 0,09 — šum.
 - Zaključak: CRT, IRL/ERL, SMT, Judas i njihove kombinacije ne daju smjer, pa filtriranje ICT ulaza njima ne
   stvara prednost. Izlazi: `lab/output/bias79/{report,table}.json`.
+
+## Krug 80 — "Kosanović" makro bias: smjer centralnih banaka (+ povlačenje / + trend) na FX (predregistrirano 2026-12-09)
+Povod: Telegram poruka N. Kosanovića (USDJPY short "BoJ hike + intervencija kod 160", AUD slab "pazim na RBA", "čekam
+povlačenje pre novih shortova", "ništa na silu pre Feda i CPI"). Njegova cjelovita pravila nisu javna (vidi zadatak 40);
+testira se samo **mehanizabilna srž**: valuta čija centralna banka relativno **podiže** kamate jača (policy
+divergence), ulaz na **povlačenju**. Podaci i okvir točno kao krug 73 (FRED dnevni tečajevi 8 valuta prema USD,
+mjesečne 3M kamate, kamata mjeseca m−1 = zadnja sigurno poznata; volatilnosno skaliranje 10 %; trošak 2 bp prometa;
+trening do 2012-12, **test 2013-01 → 2025-12**). Križni parovi (AUDCAD, AUDNZD…) su razlike dviju USD noga, pa ih
+portfelj USD noga pokriva.
+- **K1 smjer politike:** predznak( Δ6M kamate valute − Δ6M kamate USD ); 0 ako jednako.
+- **K2 K1 + povlačenje:** pozicija K1 samo kad je zadnjih 21 dan tečaj išao **protiv** K1 (povlačenje), inače 0.
+- **K3 K1 + trend:** pozicija K1 samo kad se 63-dnevni trend slaže s K1.
+Prolaz (po pravilu, α = 0,05/3) kao krug 73: test Ø > 0, p < α, Sharpe > 0,3, trening Ø > 0, ≥ 7/13 godina > 0, bez 5
+najboljih > 0, Sharpe iznad 95. percentila 100 permutacija. Filtar "ništa pred Fed/CPI" se ne testira (nema
+provjerenog povijesnog kalendara u repou) — navodi se kao ograničenje.
+
+**Ishod (2026-12-09): sva tri PADAJU.**
+| Pravilo | Trening Sharpe / p | Test 2013–25 god. / Sharpe / p | god. > 0 | perm p95 |
+|---|---|---|---|---|
+| K1 smjer politike | −0,20 / 0,91 | +1,1 % / 0,23 / 0,20 | 10/13 | 0,32 |
+| K2 + povlačenje | −0,48 / 0,999 | +1,0 % / 0,26 / 0,18 | 7/13 | 0,36 |
+| K3 + trend | +0,37 / 0,008 | 0,0 % / 0,02 / 0,48 | 7/13 | 0,37 |
+K1/K2 su u testu blago pozitivni, ali nisu značajni, ispod su permutacijske granice i bili su negativni na 40 godina
+treninga; K3 radi na treningu, a u testu je nula. Makro smjer centralnih banaka sam po sebi nema mjerljivu prednost
+na mjesečnoj razini. Izlaz: `lab/output/kosanovic80/report.json`.
