@@ -112,6 +112,16 @@ interface Acc {
   forward: { meta: { forward_start?: string; updated_at?: string }; summary: Record<string, { name?: string; status?: string; closed?: { n?: number; win?: number | null; mean_r?: number | null } }> }; note: string;
   trend_h4?: TrendH4;
   rsi2_index?: Rsi2;
+  orb5?: Orb5;
+}
+interface Orb5Day {
+  date: string; state: string; side?: number; range_high?: number; range_low?: number; entry?: number; stop?: number; entry_time?: string;
+  exit?: number; exit_time?: string; exit_reason?: string; r?: number; open_r?: number; last?: number;
+}
+interface Orb5 {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string; source?: string; last_bar?: string | null;
+  backtest_mean_r?: number; days: Orb5Day[];
+  summary?: { n?: number; mean_r?: number; win?: number; sum_r?: number; p?: number | null; state?: string; text?: string };
 }
 interface TH4Market {
   symbol: string; status: string; price?: number | null; last_bar_close?: string | null;
@@ -212,6 +222,45 @@ function Rsi2Panel({ t }: { t: Rsi2 | undefined }) {
     </Panel>
   );
 }
+/** Round 84 follow-up: US100 5-min ORB on paper — today's range, the paper trade and the closed results. */
+function Orb5Panel({ t }: { t: Orb5 | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  const days = [...(t.days ?? [])].reverse().slice(0, 15);
+  return (
+    <Panel title="ORB 5 min US100 · papirnato (krug 84)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="orb5-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.message ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} NEPOTVRĐENO (backtest p 0,03 nije prošao prag). Izvor: {t.source ?? "—"}{t.last_bar ? ` · zadnja svijeća ${t.last_bar}` : ""}.</div>
+          {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>nema podataka (US100 M1: pokreni MT5 DEMO most ili dodaj izvor)</div> : null}
+          {days.length ? (
+            <table className="t" data-testid="orb5-table"><thead><tr><th>Dan</th><th>Stanje</th><th className="n">Raspon</th><th className="n">Ulaz</th><th className="n">Stop</th><th className="n">Izlaz</th><th className="n">R</th></tr></thead>
+              <tbody>{days.map((d) => (
+                <tr key={d.date}>
+                  <td>{d.date}</td>
+                  <td className="small">{d.side ? <span className={`tag ${d.side > 0 ? "green" : "red"}`}>{d.side > 0 ? "LONG" : "SHORT"} {d.entry_time}</span> : null} {d.state}</td>
+                  <td className="n">{d.range_low == null ? "—" : `${px(d.range_low)}–${px(d.range_high)}`}</td>
+                  <td className="n">{px(d.entry)}</td>
+                  <td className="n">{px(d.stop)}</td>
+                  <td className="n">{d.exit == null ? (d.last == null ? "—" : `${px(d.last)} (sad)`) : `${px(d.exit)} ${d.exit_reason ?? ""}`}</td>
+                  <td className={`n ${(d.r ?? d.open_r ?? 0) >= 0 ? "up" : "down"}`}>{d.r != null ? sg(d.r) : d.open_r != null ? `${sg(d.open_r)} otv.` : "—"}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          ) : null}
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto R</span><span className="v">{s.mean_r == null ? "—" : sg(s.mean_r)} (backtest {sg(t.backtest_mean_r ?? null)} R)</span>
+            <span className="k">Σ R</span><span className="v">{s.sum_r == null ? "—" : sg(s.sum_r)}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
 const pc = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)} %`);
 const sg = (v: number | null | undefined, d = 2) => (v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(d)}`);
 
@@ -291,6 +340,7 @@ export function AccuracyScreen() {
       </Panel>
       <TrendH4Panel t={a?.trend_h4} />
       <Rsi2Panel t={a?.rsi2_index} />
+      <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
         <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>

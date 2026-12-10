@@ -42,6 +42,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "nakon objave (Nasdaq 100 2009–2026: +0,43 % po tradeu, p 0,001); papirnato u tijeku.",
         "status": "prošao backtest · papirnato u tijeku",
     },
+    "ORB5": {
+        "name": "ORB 5 min US100 (krug 84)",
+        "desc": "Proboj raspona prvih 5 min od 09:30 NY, stop na drugoj strani, izlaz na zatvaranju 15:59. Backtest "
+        "2022–2025 +0,25 R po tradeu (n 882), ali p 0,03 nije prošao prag; papirnato u tijeku.",
+        "status": "NEPOTVRĐENO",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

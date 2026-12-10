@@ -330,6 +330,12 @@ def _rsi2_index() -> dict:
     return rsi2_index.view()
 
 
+def _orb5() -> dict:
+    from app.services import orb5_paper
+
+    return orb5_paper.view()
+
+
 def _trend_h4() -> dict:
     from app.services import trend_h4
 
@@ -405,5 +411,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "forward": {"meta": fw.get("meta", {}), "summary": fw.get("summary", {})},
         "trend_h4": _trend_h4(),
         "rsi2_index": _rsi2_index(),
+        "orb5": _orb5(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

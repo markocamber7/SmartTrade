@@ -2804,3 +2804,12 @@ f* = 0,31 (puni), ½ = 0,16, ¼ = 0,08 udjela kapitala izloženog prosječnom gu
 precijenjena (najgori trade −8,2 %, mali n); puni Kelly nije razuman. Kripto trend (krug 51): popis tradeova nije
 spremljen → nema podataka.
 Izlazi: `lab/output/vp84/{report,table}.json`, `vp_trades.pkl`.
+
+### Krug 84 — papirnato praćenje ORB 5 min US100 (predregistrirano 2026-12-10, prije prvog signala)
+Na zahtjev korisnika, iako backtest **nije prošao** (p 0,03 > 0,0125) → NEPOTVRĐENO. Pravilo bez ikakve promjene
+(`lab/vp84.py` orb_trades, L = 5; test `tests/test_orb5_paper.py` provjerava iste tradeove kao lab).
+Servis `app/services/orb5_paper.py`, radnik svake 2 min pon–pet 13–22 UTC, push na ulazu i zatvaranju, bez naloga.
+Podaci: US100 M1 s MT5 DEMO mosta (samo čitanje), inače živi 1m izvor; DEMO podaci se ne koriste; trošak
+`COSTS['US100']`. Početak: dani od **2026-12-11**. Kriteriji (ne mijenjaju se): na 100 zatvorenih tradeova Ø neto
+R ≤ 0 → **pad** (gasi se); prolaz tek na ≥ 250 tradeova uz Ø > 0 i p < 0,05; između → nejasno. Zbog niskog win-a
+(≈ 21 %) i rijetkih velikih dobitaka očekuje se da odluka traje > 1 godinu.

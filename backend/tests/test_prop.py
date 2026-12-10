@@ -134,6 +134,7 @@ def test_signal_sources_switch_off_shared_strategy_pushes(client, db):
         "CRYPTO_TREND": True,
         "TREND_H4": True,
         "RSI2_INDEX": True,
+        "ORB5": True,
         "COUNCIL": False,
         "QT": False,
         "NEWS": True,
