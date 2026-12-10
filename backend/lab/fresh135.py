@@ -24,7 +24,7 @@ TFS = ["M5", "M15", "H1", "H4", "D", "W"]
 MARKETS = {  # (market, year) -> binance file stem
     ("EURUSD", 2021): "EURUSDT_2021",
     ("EURUSD", 2026): "EURUSDT_2026",
-    ("GBPUSD", 2026): "GBPUSDT_2026",
+    ("GBPUSD", 2021): "GBPUSDT_2021",
     ("XAUUSD", 2021): "PAXGUSDT_2021",
     ("XAUUSD", 2026): "PAXGUSDT_2026",
 }
@@ -43,8 +43,8 @@ def contexts() -> dict[tuple[str, int], Context]:
             continue
         x = m1(stem)
         ctxs[(sym, yr)] = Context({tf: Bars.from_frame(resample(x, tf), sym, tf) for tf in TFS}, cost_for(sym))
-    if ("EURUSD", 2026) in ctxs and ("GBPUSD", 2026) in ctxs:
-        ctxs[("EURUSD", 2026)].peer, ctxs[("GBPUSD", 2026)].peer = ctxs[("GBPUSD", 2026)], ctxs[("EURUSD", 2026)]
+    if ("EURUSD", 2021) in ctxs and ("GBPUSD", 2021) in ctxs:
+        ctxs[("EURUSD", 2021)].peer, ctxs[("GBPUSD", 2021)].peer = ctxs[("GBPUSD", 2021)], ctxs[("EURUSD", 2021)]
     return ctxs
 
 

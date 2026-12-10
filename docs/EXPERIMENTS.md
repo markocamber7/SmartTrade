@@ -3853,6 +3853,7 @@ krug nije vidio:** 2021-01-01 → 2021-12-31 i 2026-01-01 → 2026-11-30 (HistDa
 (`engine.data.drop_weekend`), troškovi kao za FX brokera: EURUSD/GBPUSD/XAUUSD iz `engine.costs` (ne Binance naknade).
 Tržišta: EURUSD 2021 i 2026, GBPUSD 2026, XAUUSD 2021 i 2026. SMT par EURUSD↔GBPUSD samo 2026 (2021 bez para →
 konfiguracije koje traže SMT tamo nemaju signala).
+**Ispravak prije ikakvog računa (2026-12-10, dostupnost podataka):** GBPUSDT je na Binanceu postojao 2021. (524 607 min), a 2026. ga više nema (0 svijeća). Zato: GBPUSD **2021** umjesto 2026, a SMT par EURUSD↔GBPUSD samo 2021. (2026. bez para). Kriteriji prolaza se ne mijenjaju.
 **Blokovi (sve konfiguracije, bez biranja):**
 - **A:** svih 985 konfiguracija motora iz krugova 1–23 (Markova strategija sve verzije, Quarterly Theory, ICT combo,
   ICT 2022, Silver Bullet, Judas, CRT, ORB, Donchian, Bollinger …).
