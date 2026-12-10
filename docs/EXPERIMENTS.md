@@ -3019,3 +3019,13 @@ provjera. Prolaz → papirnato praćenje (signal + push, NEPOTVRĐENO). Informat
   (velik dio je običan drift NASDAQ-a). Prije objave efekt je bio dvostruko veći (+0,52 %) — tipično slabljenje
   nakon objave (McLean i Pontiff 2016). Godine 2014–16 i 2021–22 negativne.
 - H: malen (+0,09 %), neznačajan, prije objave još slabiji.
+
+## Krug 92 — Connorsov RSI(2) na neovisnom tržištu: Nikkei 225 (predregistrirano 2026-12-10)
+Povod: RSI(2) iz kruga 81 jedino je indeksno pravilo koje je prošlo, ali samo na američkim indeksima (NDX, SPX,
+međusobno korelirani). Neovisna replikacija na **tržištu koje lab još nije vidio**: FRED NIKKEI225 dnevno
+(1949 → 2026-12), skinut 2026-12-10. Pravilo, trošak (0,03 % po krugu + 0,02 % swap po kalendarskoj noći) i kriteriji
+**identični** krugu 81 P1 (`lab.rsi81.evaluate`): long kad je zatvaranje > SMA200 i RSI(2) < 10, izlaz na prvom
+zatvaranju > SMA5; glavni period **2009-01 → 2026-12**; n ≥ 100, Ø neto > 0, jednostrani p < 0,0125, obje polovice > 0,
+bez 5 najboljih > 0, Ø iznad 95. percentila kontrole, ulaz t+1 Ø > 0, plato praga 5/10/15/20/25 ≥ 4 od 5 > 0.
+Informativno: Nikkei 1986–2008 (prije objave), NASDAQ Composite 2009+ (nije neovisan o NDX).
+Prolaz → JP225 se dodaje u papirnati RSI(2) bot (NEPOTVRĐENO). Pad → objavljuje se, RSI(2) ostaje samo na SAD indeksima.
