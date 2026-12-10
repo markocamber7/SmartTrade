@@ -4055,3 +4055,14 @@ se ne računa (konzervativno). Tržišta: NDX/VXN (2001+), SPX/VIX i DJIA/VXD (2
 bez 3 najbolja > 0, **Sharpe po ciklusu > Sharpe kupi-i-drži istog indeksa u istim ciklusima**, i robusnost: uz
 σ = 0,90 × indeks i trošak 0,15 % Ø i dalje > 0. Najgori ciklus i najveći pad se objavljuju. Prolaz → papirnato
 (NEPOTVRĐENO), uz upozorenje o riziku repa.
+
+**Ishod kruga 145 (2026-12-11): PROLAZI (9/9) nakon ručne provjere (win 78 % > 70 %).** 550 ciklusa (NDX 2001–2026,
+SPX i DJIA 2016–2026): Ø **+0,66 % od S** po 30 dana (premija Ø 2,4 %), p 1,4·10⁻⁶, win 78 %, PF 1,73; NDX +0,59 /
+SPX +0,82 / DJIA +0,70 %; polovice +0,50 / +0,83 %; 22/26 godina > 0; bez 3 najbolja +0,63 %; Sharpe po ciklusu
+**0,20 vs 0,17 kupi-i-drži** (indeksi u istim ciklusima Ø +1,01 / +1,07 / +0,87 %); robusnost (σ 0,90 ×, trošak
+0,15 %) +0,54 %; najgori ciklus **−21,7 %** (NDX, ožujak 2001.), najveći pad (1/3 nominala po tržištu) −15,5 %.
+- Ručna provjera: premija iz indeksa volatilnosti i cijene na zatvaranju t0, isplata iz cijene na t0 + 30 dana → nema
+  budućih podataka; visok win je svojstvo kratkih opcija (mnogo malih dobitaka, rijetki veliki gubici), ne greška.
+- **Ocjena:** to je uglavnom **izloženost indeksu** (beta) uz premiju volatilnosti: manji prosječni povrat od samog
+  indeksa, ali nešto bolji omjer povrata i rizika. Nije neovisno od kruga 127 (ista premija). Model cijene opcije, ne
+  stvarne cijene → NEPOTVRĐENO.
