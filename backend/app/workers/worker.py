@@ -68,6 +68,7 @@ register("forward_test", "app.services.forward.run_daily")
 register("trend_h4", "app.services.trend_h4.run_and_notify")
 register("rsi2_index", "app.services.rsi2_index.run_and_notify")
 register("orb5_paper", "app.services.orb5_paper.run_and_notify")
+register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
@@ -133,6 +134,10 @@ async def rsi2_index(ctx: dict) -> Any:
 
 async def orb5_paper(ctx: dict) -> Any:
     return await _job(JOBS["orb5_paper"])
+
+
+async def dvol_stretch(ctx: dict) -> Any:
+    return await _job(JOBS["dvol_stretch"])
 
 
 async def vol_forecast(ctx: dict) -> Any:
@@ -254,6 +259,7 @@ class WorkerSettings:
         trend_h4,
         rsi2_index,
         orb5_paper,
+        dvol_stretch,
         vol_forecast,
         strategy_hunt,
         hunt_track,
@@ -301,6 +307,8 @@ class WorkerSettings:
         cron(rsi2_index, hour={12, 20}, minute={43}, run_at_startup=True),
         # round 84 follow-up: US100 5-min ORB on paper, every 2 min in the NY cash session (signals only, no orders)
         cron(orb5_paper, weekday={0, 1, 2, 3, 4}, hour=set(range(13, 22)), minute=set(range(0, 60, 2))),
+        # round 101 (passed, small n): DVOL stretch on BTC/ETH after the 00:00 UTC close (signals + paper, never orders)
+        cron(dvol_stretch, hour={0, 6}, minute={17}, run_at_startup=True),
         cron(vol_forecast, minute={23}, run_at_startup=True),
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),

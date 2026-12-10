@@ -51,6 +51,7 @@ EXPECT: dict[str, tuple[str, int]] = {
     "trend_h4": ("Trend H4 (papirnato)", 2 * H + 30 * M),
     "rsi2_index": ("RSI(2) indeksi (krug 81, papirnato)", 13 * H),
     "orb5_paper": ("ORB 5 min US100 (krug 84, papirnato)", 3 * D + 6 * H),
+    "dvol_stretch": ("DVOL stretch BTC/ETH (krug 101, papirnato)", 13 * H),
     "vol_forecast": ("TimesFM volatilnost (krug 37)", 2 * H + 30 * M),
     "strategy_hunt": ("Lov na strategije (krug 38)", 26 * H),
     "news_bot": ("Bot za vijesti (krug 40)", 26 * H),

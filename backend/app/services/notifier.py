@@ -48,6 +48,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "2022–2025 +0,25 R po tradeu (n 882), ali p 0,03 nije prošao prag; papirnato u tijeku.",
         "status": "NEPOTVRĐENO",
     },
+    "DVOL_STRETCH": {
+        "name": "DVOL stretch BTC/ETH (krug 101)",
+        "desc": "Long BTC/ETH kad je cijena iznad SMA200, a Deribit DVOL tri dana zaredom ≥ 5 % iznad SMA10; izlaz kad "
+        "RSI(2) > 65. Backtest 2021–2026 +1,02 % po tradeu (n 74, p 0,023), mali uzorak; papirnato u tijeku.",
+        "status": "prošao backtest (mali n) · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

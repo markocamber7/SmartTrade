@@ -114,6 +114,17 @@ interface Acc {
   rsi2_index?: Rsi2;
   orb5?: Orb5;
   portfolio_bot?: PortfolioBot;
+  dvol_stretch?: Dvol;
+}
+interface DvolMarket {
+  symbol: string; status: string; date?: string; price?: number; sma200?: number; trend_up?: boolean; rsi2?: number | null;
+  dvol?: number | null; dvol_vs_sma10_pct?: number | null; stretch_days?: number; open?: { entry_date: string; entry: number } | null;
+  closed?: { entry_date: string; exit_date: string; net_pct: number }[];
+}
+interface Dvol {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
+  backtest_mean_pct?: Record<string, number>; markets: DvolMarket[];
+  summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
 }
 interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
 interface PbSleeve { key: string; name: string; n: number; since: string | null; sum_pct: number | null }
@@ -222,6 +233,45 @@ function Rsi2Panel({ t }: { t: Rsi2 | undefined }) {
           <div className="kv small" style={{ marginTop: 8 }}>
             <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
             <span className="k">Ø neto po tradeu</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest US100 {sg(t.backtest_mean_pct?.US100 ?? null)} %, US500 {sg(t.backtest_mean_pct?.US500 ?? null)} %)</span>
+            <span className="k">Σ</span><span className="v">{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
+/** Round 101: DVOL stretch on BTC/ETH on paper — fear spike in an uptrend, exit when RSI(2) > 65. */
+function DvolPanel({ t }: { t: Dvol | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="DVOL stretch BTC/ETH · papirnato (krug 101)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="dvol-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/30` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO (backtest n 74, mali uzorak).</div>
+          <table className="t" data-testid="dvol-table"><thead><tr><th>Coin</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">SMA200</th><th className="n">DVOL</th><th className="n">vs SMA10</th><th className="n">RSI(2)</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}<div className="small dim">{m.date ?? ""}</div></td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span>
+                  : m.open ? <span className="tag green">LONG od {m.open.entry_date} · {px(m.open.entry)}</span>
+                  : !m.trend_up ? <span className="dim">ispod SMA200 · ne trguje</span>
+                  : <span className="dim">čeka DVOL ≥ 5 % iznad SMA10 tri dana ({m.stretch_days ?? 0}/3)</span>}</td>
+                <td className="n">{px(m.price)}</td>
+                <td className="n">{px(m.sma200)}</td>
+                <td className="n">{m.dvol == null ? "—" : m.dvol.toFixed(1)}</td>
+                <td className="n">{m.dvol_vs_sma10_pct == null ? "—" : `${sg(m.dvol_vs_sma10_pct, 1)} %`}</td>
+                <td className="n">{m.rsi2 == null ? "—" : m.rsi2.toFixed(1)}</td>
+                <td className="n">{m.closed?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto po tradeu</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest {sg(t.backtest_mean_pct?.all ?? null)} %)</span>
             <span className="k">Σ</span><span className="v">{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</span>
           </div>
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
@@ -382,6 +432,7 @@ export function AccuracyScreen() {
       <PortfolioBotPanel t={a?.portfolio_bot} />
       <TrendH4Panel t={a?.trend_h4} />
       <Rsi2Panel t={a?.rsi2_index} />
+      <DvolPanel t={a?.dvol_stretch} />
       <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>

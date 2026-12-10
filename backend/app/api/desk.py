@@ -336,6 +336,12 @@ def _orb5() -> dict:
     return orb5_paper.view()
 
 
+def _dvol() -> dict:
+    from app.services import dvol_stretch
+
+    return dvol_stretch.view()
+
+
 def _portfolio_bot() -> dict:
     from app.services import portfolio_bot
 
@@ -419,5 +425,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "rsi2_index": _rsi2_index(),
         "orb5": _orb5(),
         "portfolio_bot": _portfolio_bot(),
+        "dvol_stretch": _dvol(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }
