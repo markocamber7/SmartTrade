@@ -3263,3 +3263,11 @@ zdravstvo (20), financije (30), nekretnine (35), industrija (50), materijali (55
 **Prolaz (po varijanti):** Ø mjesečni višak > 0, jednostrani p < 0,025, godišnji Sharpe viška > 0,3, obje polovice
 > 0, bez 5 najboljih mjeseci > 0, ≥ 60 % godina višak > 0, Ø višak iznad 95. percentila kontrole (500 × nasumična 3
 sektora). Izvještava se i apsolutni prinos/DD. Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
+
+**Ishod kruga 103 (2026-12-10): 0 od 2 prolazi.**
+| | mjeseci | Ø višak/mj. | p | Sharpe viška | polovice | godine > 0 | god. neto / mjerilo | max DD / mjerilo |
+|---|---|---|---|---|---|---|---|---|
+| M6 (MG glavni) | 180 | −0,06 % | 0,66 | −0,11 | −0,12 / −0,01 % | 47 % | 8,5 / 9,3 % | −21 / −25 % |
+| M12−1 | 174 | +0,15 % | 0,18 | 0,24 | 0,00 / +0,30 % | 53 % | 11,0 / 9,2 % | −21 / −25 % |
+Kontrola (nasumična 3 sektora): Ø −0,06 %, p95 +0,15 %. 12−1 je blago pozitivan i iznad kontrole za dlaku (0,147 <
+0,154 — ispod), ali neznačajan. Industrijski momentum na 9–11 američkih sektora 2012–2026 nema dokazivu prednost.
