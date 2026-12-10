@@ -38,3 +38,22 @@ def test_run_messages_summary():
     assert any(k.startswith("ivrp:in:US500:") for k in keys)
     s = S.summary([{"closed": [{"net_pct": 1.0}, {"net_pct": -0.5}]}])
     assert s["n"] == 2 and s["state"] == "premalo"
+
+
+def test_put_leg_matches_round_145():
+    import math
+
+    import pandas as pd
+
+    from app.services import index_vrp as S
+
+    idx = pd.bdate_range("2026-12-11", periods=80)
+    px = pd.Series([100 + i * 0.1 for i in range(80)], index=idx)
+    px.iloc[40:] = px.iloc[40:] * 0.9
+    iv = pd.Series(20.0, index=idx)
+    out = S.track(px, iv)
+    c = out["closed"][0]
+    prem = 0.4 * 0.93 * 0.20 * math.sqrt((pd.Timestamp(c["end"]) - pd.Timestamp(c["start"])).days / 365)
+    assert abs(c["put_net_pct"] - (prem - max(0.0, 1 - c["s1"] / c["s0"]) - 0.001) * 100) < 1e-9
+    assert out["open"]["put_breakeven"] < out["open"]["s0"]
+    assert S.summary([{"closed": out["closed"]}], "put_net_pct")["n"] == len(out["closed"])

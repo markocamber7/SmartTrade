@@ -4,6 +4,10 @@ Rule (unchanged from lab/vrp127.py): every 30 calendar days sell a 30-day at-the
 and Dow Jones. Modelled premium = 0.8 × σ × √(days/365) with σ = 0.93 × VXN / VIX / VXD; payoff = |S_end/S_start − 1|;
 cost 0.15 % of S. Backtest (FRED, NDX 2001-26, SPX/DJIA 2016-26): n 550, +0.39 % of S per cycle, p 0.005, worst
 −26.6 %. Fragile: with σ = 0.90 × index or cost 0.30 % it is only +0.24 % (p 0.06). NEPOTVRĐENO, tail risk.
+
+Round 145 (same cycles): sell only the 30-day ATM put (= covered call). Premium 0.4 × σ × √(days/365), payoff
+max(0, 1 − S_end/S_start), cost 0.10 %. Backtest +0.66 % of S per cycle (n 550, p < 0.0001, win 78 %), Sharpe 0.20 vs
+0.17 buy-and-hold, worst −21.7 %: mostly index exposure plus the premium. Tracked alongside as "put".
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ MARKETS = {
     "US30": ("DJIA", "VXDCLS", "Dow Jones"),
 }
 K_IV, COST, DAYS = 0.93, 0.0015, 30
+PUT_COST = 0.0010
 MIN_N = 36
 BACKTEST = {"mean_pct": 0.39, "worst_pct": -26.6}
 RULE = (
@@ -44,6 +49,10 @@ RULE = (
 
 def premium(iv: float, days: int) -> float:
     return 0.8 * K_IV * iv / 100 * math.sqrt(days / 365)
+
+
+def put_premium(iv: float, days: int) -> float:
+    return 0.4 * K_IV * iv / 100 * math.sqrt(days / 365)
 
 
 def track(px: pd.Series, iv: pd.Series, forward_start: str = FORWARD_START) -> dict[str, Any]:
@@ -60,6 +69,7 @@ def track(px: pd.Series, iv: pd.Series, forward_start: str = FORWARD_START) -> d
         s0, s1 = float(df.px.iloc[i]), float(df.px.iloc[j])
         prem = premium(float(df.iv.iloc[i]), (idx[j] - t0).days)
         move = abs(s1 / s0 - 1)
+        pp = put_premium(float(df.iv.iloc[i]), (idx[j] - t0).days)
         closed.append(
             {
                 "start": str(t0.date()),
@@ -70,6 +80,7 @@ def track(px: pd.Series, iv: pd.Series, forward_start: str = FORWARD_START) -> d
                 "premium_pct": prem * 100,
                 "move_pct": move * 100,
                 "net_pct": (prem - move - COST) * 100,
+                "put_net_pct": (pp - max(0.0, 1 - s1 / s0) - PUT_COST) * 100,
             }
         )
         i = j
@@ -86,6 +97,9 @@ def track(px: pd.Series, iv: pd.Series, forward_start: str = FORWARD_START) -> d
         "breakeven_high": s0 * (1 + prem - COST),
         "last": now,
         "unrealised_pct": (prem - abs(now / s0 - 1) - COST) * 100,
+        "put_premium_pct": put_premium(float(df.iv.iloc[i]), DAYS) * 100,
+        "put_breakeven": s0 * (1 - put_premium(float(df.iv.iloc[i]), DAYS) + PUT_COST),
+        "put_unrealised_pct": (put_premium(float(df.iv.iloc[i]), DAYS) - max(0.0, 1 - now / s0) - PUT_COST) * 100,
     }
     return {
         "status": "ok",
@@ -97,8 +111,8 @@ def track(px: pd.Series, iv: pd.Series, forward_start: str = FORWARD_START) -> d
     }
 
 
-def summary(markets: list[dict[str, Any]]) -> dict[str, Any]:
-    x = np.array([c["net_pct"] for m in markets for c in m.get("closed", [])], float)
+def summary(markets: list[dict[str, Any]], field: str = "net_pct") -> dict[str, Any]:
+    x = np.array([c[field] for m in markets for c in m.get("closed", []) if field in c], float)
     n = len(x)
     out: dict[str, Any] = {"n": n}
     if n:
@@ -141,6 +155,9 @@ def run(client: httpx.Client | None = None, get: Any = None) -> dict[str, Any]:
         "backtest": BACKTEST,
         "markets": markets,
         "summary": summary(markets),
+        "put_summary": summary(markets, "put_net_pct"),
+        "put_rule": "Krug 145: isti ciklusi, prodaje se samo ATM put (= pokriveni call). Backtest +0,66 % po ciklusu, "
+        "Sharpe 0,20 vs 0,17 kupi-i-drži, najgori −21,7 %; to je uglavnom izloženost indeksu + premija.",
         "updated_at": datetime.now(UTC).isoformat(),
     }
 
@@ -158,7 +175,8 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
                     f"NEPOTVRĐENO · {sym}: prodaja 30-dnevnog straddlea",
                     f"{m['name']} {op['start']} zatvorio na {op['s0']:,.0f}, volatilnost {op['iv']:.1f}. Premija "
                     f"{op['premium_pct']:.1f} %; dobit ako je {op['end_due']} između {op['breakeven_low']:,.0f} i "
-                    f"{op['breakeven_high']:,.0f}. Papirnato, bez naloga. Rizik repa.",
+                    f"{op['breakeven_high']:,.0f}. Samo put (krug 145): premija {op['put_premium_pct']:.1f} %, "
+                    f"dobit iznad {op['put_breakeven']:,.0f}. Papirnato, bez naloga. Rizik repa.",
                 )
             )
         for c in m.get("closed", []):
@@ -166,7 +184,8 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
                 (
                     f"ivrp:close:{sym}:{c['start']}",
                     f"{sym} straddle zatvoren: {c['net_pct']:+.2f} % od nominala",
-                    f"{c['start']} → {c['end']}: premija {c['premium_pct']:.1f} %, pomak {c['move_pct']:.1f} %.",
+                    f"{c['start']} → {c['end']}: premija {c['premium_pct']:.1f} %, pomak {c['move_pct']:.1f} %. "
+                    f"Samo put: {c.get('put_net_pct', 0):+.2f} %.",
                 )
             )
     return out

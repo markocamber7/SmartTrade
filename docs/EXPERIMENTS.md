@@ -4076,3 +4076,8 @@ papirnato, NEPOTVRĐENO.
 **Ishod kruga 146 (2026-12-11): oba padaju.** Zlato (75 ciklusa 2020–26): Ø +0,30 %, p 0,18, Sharpe 0,11 vs 0,17
 kupi-i-drži (zlato je samo raslo Ø +0,99 %/ciklus) → prodaja puta lošija od držanja. EUR/USD (208 ciklusa 2007–25):
 Ø −0,10 %, p 0,82 — premija na EVZ ne pokriva kretanja (isto kao krug 127).
+
+### Forward test kruga 145 (predregistrirano 2026-12-11, prije prvog ciklusa)
+U `app/services/index_vrp.py` uz straddle se prati i **samo put** u istim ciklusima (od 2026-12-11, NDX/SPX/DJIA,
+σ = 0,93 × indeks, trošak 0,10 %). **Prolaz:** ≥ 36 zatvorenih ciklusa, Ø > 0, p < 0,05; **pad:** Ø ≤ 0 nakon 36.
+Samo signal i push, nikakvi nalozi.

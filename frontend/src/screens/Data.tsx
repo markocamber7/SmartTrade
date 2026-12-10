@@ -149,12 +149,14 @@ interface Tsm {
   markets: TsmMarket[];
   summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
 }
-interface IvrpOpen { start: string; end_due: string; s0: number; iv: number; premium_pct: number; breakeven_low: number; breakeven_high: number; last: number; unrealised_pct: number }
+interface IvrpOpen { start: string; end_due: string; s0: number; iv: number; premium_pct: number; breakeven_low: number; breakeven_high: number; last: number; unrealised_pct: number; put_premium_pct?: number; put_breakeven?: number; put_unrealised_pct?: number }
 interface IvrpMarket { symbol: string; name: string; status: string; date?: string; iv_now?: number; open?: IvrpOpen | null; closed?: { net_pct: number }[]; note?: string }
 interface Ivrp {
   status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
   markets: IvrpMarket[];
   summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; worst_pct?: number; p?: number | null; state?: string; text?: string };
+  put_summary?: { n?: number; mean_pct?: number; win?: number; worst_pct?: number; p?: number | null; state?: string };
+  put_rule?: string;
 }
 interface NightPending { symbol: string; dir: number; bar: string; ref: number; stop: number; target: number | null }
 interface NightRule {
@@ -420,6 +422,7 @@ function IvrpPanel({ t }: { t: Ivrp | undefined }) {
             <span className="k">Ciklusa</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
             <span className="k">Ø neto</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest +0,39 %)</span>
             <span className="k">Najgori</span><span className="v">{s.worst_pct == null ? "—" : `${sg(s.worst_pct)} %`} (backtest −26,6 %)</span>
+            <span className="k">Samo put (krug 145)</span><span className="v" data-testid="ivrp-put">{t.markets.filter((m) => m.open?.put_premium_pct != null).map((m) => `${m.symbol}: premija ${m.open?.put_premium_pct?.toFixed(1)} %, dobit iznad ${px(m.open?.put_breakeven ?? null)}`).join(" · ") || "—"}{t.put_summary?.n ? ` · zatvoreno ${t.put_summary.n}, Ø ${sg(t.put_summary.mean_pct ?? null)} %` : ""} (backtest +0,66 %, najgori −21,7 %)</span>
           </div>
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
         </>
