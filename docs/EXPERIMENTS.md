@@ -3252,3 +3252,14 @@ bot dodaje NDX + VXN (krug 93). Pad → DVOL bot ostaje sam, s oznakom slabog do
 polovice −0,62 / +0,31 %, t+1 −0,43 %. DJIA+VXD −0,05 % (n 73), WTI+OVX −0,13 % (n 89), EURUSD+EVZ −0,32 % (n 63).
 Posljedica: "VIX stretch" radi na NDX (krug 93) i BTC/ETH (krug 101), ali ne na SPX, DJIA, nafti ni EURUSD → DVOL bot
 ostaje u papirnatom praćenju s oznakom **slab dokaz** (vjerojatno slučajnost ili osobina tržišta s jakim driftom).
+
+## Krug 103 — sektorski (industrijski) momentum u SAD-u (Moskowitz i Grinblatt 1999), predregistrirano 2026-12-10
+Podaci: FRED Nasdaq US Benchmark sektorski indeksi, dnevno, cjenovni: tehnologija (NASDAQNQUSB10), telekom (15),
+zdravstvo (20), financije (30), nekretnine (35), industrija (50), materijali (55), energija (60), komunalije (65) od
+2011-05; potrošačka diskrecijska (40) i osnovna (45) od 2020-09 (ulaze kad imaju dovoljno povijesti). Sve nakon objave.
+- Zadnji trgovinski dan u mjesecu: rangiranje sektora po povratu **6 mjeseci (MG glavni)** i **12−1 mjeseci** (K = 2 →
+  α = 0,025). Long **3 najjača**, jednake težine, drži mjesec. Trošak 0,05 % po strani na promet.
+- Mjerilo: jednako ponderirani svi dostupni sektori (bruto). **Višak** = neto strategija − mjerilo.
+**Prolaz (po varijanti):** Ø mjesečni višak > 0, jednostrani p < 0,025, godišnji Sharpe viška > 0,3, obje polovice
+> 0, bez 5 najboljih mjeseci > 0, ≥ 60 % godina višak > 0, Ø višak iznad 95. percentila kontrole (500 × nasumična 3
+sektora). Izvještava se i apsolutni prinos/DD. Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
