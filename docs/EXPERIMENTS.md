@@ -4044,3 +4044,14 @@ kumulativnom bazenu (138 + 139 + 143 = 83) nijedna ne prolazi BH.
 **Ishod kruga 144 — forex s VIX-om, carryjem i NASDAQ trendom: 0 / 2 000.** 35 do testa, bazen 54, nijedna ne prolazi.
 → Zbirno za indekse: 5 600 nasumičnih dnevnih pravila (138, 139, 143), 0 novih prolaza. Za forex: 9 600 dnevnih
 (138, 139, 141, 144) + 2 000 H4 (140), 0 prolaza.
+
+## Krug 145 — prodaja puta (= pokriveni call) na indeksima, model kao krug 127 (predregistrirano 2026-12-11, prije izračuna)
+Povod: indeksi imaju samo RSI(2) i VRP; ovo je drugačiji profil (bikovski, premija + rast indeksa). Svakih 30
+kalendarskih dana (bez preklapanja) prodaja 30-dnevnog ATM puta: premija = 0,4 × σ × √(dani/365), σ = 0,93 × indeks
+volatilnosti (kao 127), isplata = max(0, 1 − S30/S0), trošak 0,10 % od S po ciklusu. Pokriveni call (long indeks +
+kratki ATM call) ima istu isplatu (put-call paritet, bez kamata i dividendi) → jedan test (K = 1). Kamata na kolateral
+se ne računa (konzervativno). Tržišta: NDX/VXN (2001+), SPX/VIX i DJIA/VXD (2016+), skupno po ciklusima.
+**Prolaz (sve):** n ≥ 40, Ø > 0, jednostrani p < 0,05, svako tržište Ø > 0, obje polovice > 0, ≥ 60 % godina > 0,
+bez 3 najbolja > 0, **Sharpe po ciklusu > Sharpe kupi-i-drži istog indeksa u istim ciklusima**, i robusnost: uz
+σ = 0,90 × indeks i trošak 0,15 % Ø i dalje > 0. Najgori ciklus i najveći pad se objavljuju. Prolaz → papirnato
+(NEPOTVRĐENO), uz upozorenje o riziku repa.
