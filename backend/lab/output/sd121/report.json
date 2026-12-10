@@ -1,0 +1,395 @@
+{
+ "round": 121,
+ "Z1_H1": {
+  "all": {
+   "n": 9471,
+   "mean_r": -0.2727161220976087,
+   "p": 1.0,
+   "win": 0.3299545982472812,
+   "pf": 0.67992940728821,
+   "total_r": -2582.894392386452,
+   "without_top5": -0.27390916093541434,
+   "halves": [
+    -0.21181998197059368,
+    -0.33359940408692806
+   ],
+   "ctrl": -0.5545804030804405,
+   "markets": {
+    "US100": -0.176,
+    "US500": -0.223,
+    "EURUSD": -0.293,
+    "GBPUSD": -0.099,
+    "XAUUSD": -0.267,
+    "BTCUSDT": -0.388,
+    "ETHUSDT": -0.328,
+    "SOLUSDT": -0.148,
+    "BNBUSDT": -0.379
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "fx_idx_gold": {
+   "n": 3437,
+   "mean_r": -0.2109581232144544,
+   "p": 1.0,
+   "win": 0.31568228105906315,
+   "pf": 0.7350575214717807,
+   "total_r": -725.0630694880798,
+   "without_top5": -0.21415757353939882,
+   "halves": [
+    -0.20646801515220684,
+    -0.2154456192301271
+   ],
+   "ctrl": -0.4861147539755592,
+   "markets": {
+    "US100": -0.176,
+    "US500": -0.223,
+    "EURUSD": -0.293,
+    "GBPUSD": -0.099,
+    "XAUUSD": -0.267
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "crypto": {
+   "n": 6034,
+   "mean_r": -0.3078938221575029,
+   "p": 1.0,
+   "win": 0.33808418959231024,
+   "pf": 0.6516403204735858,
+   "total_r": -1857.8313228983725,
+   "without_top5": -0.30978942352109046,
+   "halves": [
+    -0.22043576534402526,
+    -0.39535187897098056
+   ],
+   "ctrl": -0.593578818057815,
+   "markets": {
+    "BTCUSDT": -0.388,
+    "ETHUSDT": -0.328,
+    "SOLUSDT": -0.148,
+    "BNBUSDT": -0.379
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  }
+ },
+ "Z2_H1": {
+  "all": {
+   "n": 5662,
+   "mean_r": -0.19805788389798037,
+   "p": 1.0,
+   "win": 0.3553514659131049,
+   "pf": 0.7592695061770088,
+   "total_r": -1121.4037386303648,
+   "without_top5": -0.1999879424257798,
+   "halves": [
+    -0.14327541937505933,
+    -0.25284034842090136
+   ],
+   "ctrl": -0.5440486998640701,
+   "markets": {
+    "US100": -0.17,
+    "US500": -0.126,
+    "EURUSD": -0.209,
+    "GBPUSD": 0.002,
+    "XAUUSD": -0.209,
+    "BTCUSDT": -0.358,
+    "ETHUSDT": -0.25,
+    "SOLUSDT": -0.014,
+    "BNBUSDT": -0.317
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "fx_idx_gold": {
+   "n": 2041,
+   "mean_r": -0.1401000526070312,
+   "p": 0.9999948671266107,
+   "win": 0.3385595296423322,
+   "pf": 0.8179042713668148,
+   "total_r": -285.94420737095066,
+   "without_top5": -0.14531699387227834,
+   "halves": [
+    -0.14813834677478893,
+    -0.13206963140123984
+   ],
+   "ctrl": -0.48110936176920654,
+   "markets": {
+    "US100": -0.17,
+    "US500": -0.126,
+    "EURUSD": -0.209,
+    "GBPUSD": 0.002,
+    "XAUUSD": -0.209
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "crypto": {
+   "n": 3621,
+   "mean_r": -0.2307261892459028,
+   "p": 1.0,
+   "win": 0.36481634907484123,
+   "pf": 0.7294532093621366,
+   "total_r": -835.459531259414,
+   "without_top5": -0.23377615103882501,
+   "halves": [
+    -0.14446162679178215,
+    -0.3169431180377075
+   ],
+   "ctrl": -0.57952486364524,
+   "markets": {
+    "BTCUSDT": -0.358,
+    "ETHUSDT": -0.25,
+    "SOLUSDT": -0.014,
+    "BNBUSDT": -0.317
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  }
+ },
+ "Z1_H4": {
+  "all": {
+   "n": 2253,
+   "mean_r": -0.09076805845075814,
+   "p": 0.9986642993552994,
+   "win": 0.34620505992010653,
+   "pf": 0.8773040966658057,
+   "total_r": -204.5004356895581,
+   "without_top5": -0.09538956995334148,
+   "halves": [
+    0.0016625795163446712,
+    -0.18311668165480233
+   ],
+   "ctrl": -0.4209793943491029,
+   "markets": {
+    "US100": -0.17,
+    "US500": 0.005,
+    "EURUSD": -0.219,
+    "GBPUSD": 0.009,
+    "XAUUSD": -0.301,
+    "BTCUSDT": -0.137,
+    "ETHUSDT": -0.046,
+    "SOLUSDT": -0.0,
+    "BNBUSDT": -0.086
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "fx_idx_gold": {
+   "n": 716,
+   "mean_r": -0.14139574369396,
+   "p": 0.9965994992858908,
+   "win": 0.31424581005586594,
+   "pf": 0.8101317906133138,
+   "total_r": -101.23935248487535,
+   "without_top5": -0.15636105565692704,
+   "halves": [
+    -0.028358653107768982,
+    -0.25443283428015095
+   ],
+   "ctrl": -0.40955216827496554,
+   "markets": {
+    "US100": -0.17,
+    "US500": 0.005,
+    "EURUSD": -0.219,
+    "GBPUSD": 0.009,
+    "XAUUSD": -0.301
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "crypto": {
+   "n": 1537,
+   "mean_r": -0.0671835284350571,
+   "p": 0.9652388651391575,
+   "win": 0.36109303838646717,
+   "pf": 0.908902068173004,
+   "total_r": -103.26108320468276,
+   "without_top5": -0.07386965072667097,
+   "halves": [
+    0.009177535176370794,
+    -0.1434452928740384
+   ],
+   "ctrl": -0.4263026824877381,
+   "markets": {
+    "BTCUSDT": -0.137,
+    "ETHUSDT": -0.046,
+    "SOLUSDT": -0.0,
+    "BNBUSDT": -0.086
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  }
+ },
+ "Z2_H4": {
+  "all": {
+   "n": 1346,
+   "mean_r": -0.03263560709431121,
+   "p": 0.7950752692833842,
+   "win": 0.3655274888558692,
+   "pf": 0.9545564598142725,
+   "total_r": -43.927527148942886,
+   "without_top5": -0.04016487030060874,
+   "halves": [
+    0.09960555532788505,
+    -0.16487676951650745
+   ],
+   "ctrl": -0.4006284754258281,
+   "markets": {
+    "US100": -0.239,
+    "US500": 0.16,
+    "EURUSD": -0.231,
+    "GBPUSD": 0.055,
+    "XAUUSD": -0.224,
+    "BTCUSDT": -0.085,
+    "ETHUSDT": 0.019,
+    "SOLUSDT": 0.08,
+    "BNBUSDT": -0.01
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "fx_idx_gold": {
+   "n": 423,
+   "mean_r": -0.10788735923513725,
+   "p": 0.9421507089979637,
+   "win": 0.32387706855791965,
+   "pf": 0.852551193314451,
+   "total_r": -45.63635295646306,
+   "without_top5": -0.13292833257641698,
+   "halves": [
+    0.1031855991097884,
+    -0.3179646904180586
+   ],
+   "ctrl": -0.43412849398691034,
+   "markets": {
+    "US100": -0.239,
+    "US500": 0.16,
+    "EURUSD": -0.231,
+    "GBPUSD": 0.055,
+    "XAUUSD": -0.224
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": false,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  },
+  "crypto": {
+   "n": 923,
+   "mean_r": 0.0018513822400002004,
+   "p": 0.4847515523230764,
+   "win": 0.38461538461538464,
+   "pf": 1.0026004252674454,
+   "total_r": 1.708825807520185,
+   "without_top5": -0.008930714489168951,
+   "halves": [
+    0.09470195871589568,
+    -0.09079821896213791
+   ],
+   "ctrl": -0.38527581253163745,
+   "markets": {
+    "BTCUSDT": -0.085,
+    "ETHUSDT": 0.019,
+    "SOLUSDT": 0.08,
+    "BNBUSDT": -0.01
+   },
+   "checks": {
+    "n>=200": true,
+    "mean>0": true,
+    "p<alpha": false,
+    "markets": false,
+    "halves>0": false,
+    "above_ctrl": true,
+    "no_top5>0": false
+   },
+   "pass": false
+  }
+ }
+}

@@ -3635,3 +3635,28 @@ za indekse i zlato Sharpe > kupi-i-drži. Prolaz → dodaje se u tjednog bota (N
 polovica −0,03 %, Sharpe 0,08 vs 0,30 kupi-i-drži, ispod kontrole (p95 0,074 %); s CFD swapom −0,06 %. Forex long/short
 (9 valuta): −0,039 %, p 0,96, 8/9 valuta < 0 (tjedni FX povrati se blago **vraćaju**, ne nastavljaju). Zlato PAXG:
 +0,12 %, p 0,12, Sharpe 0,47 vs 0,67 kupi-i-drži. Tjedni momentum je kripto-specifičan; na indeksima i FX ne postoji.
+
+## Krug 121 — supply/demand zone (RBR/DBR/RBD/DBD, „svježa zona, prvi povratak“), predregistrirano 2026-12-10
+Korisnik: „probaj i supply demand zone … sve živo“. Mehanička definicija prema uobičajenom opisu (Seiden / Online
+Trading Academy i javni TradingView indikatori), **bez podešavanja**:
+- ATR(14). **Eksplozivna svijeća:** |tijelo| ≥ 50 % raspona i raspon ≥ 1 × ATR. **Baza:** 1–4 uzastopne svijeće s
+  |tijelom| < 50 % raspona, prije nje eksplozivna svijeća (leg-in, bilo koji smjer), poslije nje eksplozivna leg-out.
+- **Demand** (leg-out gore): proksimalno = najviši vrh tijela baze, distalno = najniži low baze. **Supply** zrcalno.
+  Visina zone ≤ 1,5 × ATR. Zona vrijedi do prvog dodira, najviše 100 svijeća.
+- **Ulaz:** limit na proksimalnoj liniji pri prvom povratku (na svijeći punjenja vrijedi samo stop). Stop = distalno ∓
+  0,1 × ATR, cilj 2R, najdulje 100 svijeća pa izlaz na zatvaranju. Jedna pozicija po tržištu.
+- **Z1** sve zone; **Z2** samo u smjeru trenda (demand ako je leg-out zatvaranje iznad EMA200, supply ispod).
+- Okviri **H1 i H4** → K = 4, α = 0,0125.
+- **Tržišta:** EURUSD, GBPUSD, XAUUSD, US100, US500 (HistData M1 2022–2025, troškovi `engine.costs`) i BTC, ETH, SOL,
+  BNB (Binance 1h 2021–2026, 0,18 % po krugu). Kontrola: isti ulaz/stop/cilj s nasumičnim smjerom.
+**Prolaz (po varijanti, svi tradeovi skupa):** n ≥ 200, Ø R > 0, p < α, ≥ 6/9 tržišta Ø > 0, obje vremenske polovice
+> 0, Ø > Ø kontrole, Ø bez top 5 > 0. **Zasebno „forex+indeksi+zlato“:** isti kriteriji na 5 HistData tržišta
+(≥ 4/5 > 0). Napomena: HistData 2022–2025 već je korišten u mnogo krugova → prolaz na njemu je samo kandidat za
+potvrdu na 2012–2021 ili forward testu. PF > 2 ili win > 70 % → ručna provjera.
+
+**Ishod kruga 121 (2026-12-10): 0 od 4 prolazi (ni za forex/indekse/zlato ni za kripto).** Ø R po tradeu (sva
+tržišta): Z1 H1 −0,27 (n 9471), Z2 H1 −0,20 (n 5662), Z1 H4 −0,09 (n 2253), Z2 H4 −0,03 (n 1346, p 0,80).
+Forex+indeksi+zlato: Z1 H1 −0,21, Z2 H1 −0,14, Z1 H4 −0,14, Z2 H4 −0,11 (samo US500 i GBPUSD malo > 0); kripto Z2 H4
++0,002 (p 0,48, druga polovica −0,09). Win 31–38 % uz cilj 2R → ispod praga isplativosti (33 % bez troškova, više s
+njima). Napomena: kontrola s nasumičnim smjerom je ovdje **pristrana** (na svijeći punjenja suprotni stop je često već
+probijen), pa „iznad kontrole“ nije dokaz smjera. Svježe S/D zone s ulazom na prvom povratku ne daju prednost.
