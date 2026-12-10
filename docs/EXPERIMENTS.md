@@ -3922,3 +3922,20 @@ Svaki prolaz → papirnato praćenje (NEPOTVRĐENO). PF > 2 ili win > 70 % → r
 | H5 vol-upravljan BTC/ETH | Sharpe 0,79 vs 0,88 kupi-i-drži | 0,71 | gori od kupi-i-drži na oba coina |
 | H6 zlato kad realni prinosi padaju | 2282 dana, Ø +0,017 %/dan, Sharpe 0,50 vs 0,60 kupi-i-drži | 0,10 (0,31) | BH; Sharpe ispod kupi-i-drži |
 Napomena: H3 ima 103 mjeseca testa (ne 147) jer kombinacija traži sva tri signala za sve valute (JPY CPI zastario).
+
+## Krug 138 — noćni lov: 1 800 nasumičnih dnevnih pravila na indeksima, forexu i kriptu (predregistrirano 2026-12-10, prije izračuna)
+Povod: korisnik traži "kombiniraj, pokušavaj" cijelu noć. Gramatika Lova na strategije (krug 38, `lab/hunt.py`):
+1–3 uvjeta iz {proboj n, EMA trend, RSI ispod, RSI iznad, momentum, squeeze, pullback}, smjer long / short / oba
+(zrcalno), stop 1–4 × ATR(14), cilj 0 / 1,5 / 2 / 3 R, vremenski izlaz 3–60 dana; ulaz na idućem otvaranju.
+Ideje generira **samo** nasumični generator (sjeme 138), **600 po klasi**, dnevne svijeće:
+- **Indeksi** (FRED, samo zatvaranje → O = H = L = C, ATR iz promjena zatvaranja; ulaz/izlaz na zatvaranju):
+  NASDAQ-100 (1986+), S&P 500 (2016+), DJIA, Nikkei 225, 8 Nasdaq indeksa zemalja (2001+). Trošak 0,03 % po krugu +
+  0,02 % po kalendarskoj noći. Podjela: trening < 2010, validacija 2010–2017, **test 2018-01 → 2026-11**.
+- **Forex** (FRED, 9 valuta prema USD, od 1990., samo zatvaranje kao gore): trošak 0,02 % + 0,01 %/noć, ista podjela.
+- **Kripto** (Binance dnevni OHLC, 15 coinova s poviješću od 2017./18., uklj. ugašeni EOS): trošak 0,18 % po krugu,
+  funding se ne modelira. Podjela: trening < 2021, validacija 2021–2022, **test 2023-01 → 2026-11**.
+- **Zlato:** dugi dnevni podaci nisu dostupni (PAXG tek od 2020.) → **ne testira se**.
+**Sito (kao krug 38/43):** trening n ≥ 100 i Ø neto R > 0 → validacija n ≥ 50 i Ø > 0 → stabilnost (≥ 2/3 susjeda
+±20 % parametara Ø > 0 na treningu + validaciji) → sreća (200 premještanja signala u validaciji, p < 0,05) → **test:
+n ≥ 50, Ø > 0, BH-FDR q = 0,05 preko svih ideja te klase koje su stigle do testa**. PF > 2 ili win > 70 % → ručna
+provjera. Prolaz → papirnato praćenje, NEPOTVRĐENO. Sve ideje i rezultati u `lab/output/hunt138/`.
