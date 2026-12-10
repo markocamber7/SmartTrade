@@ -3965,3 +3965,18 @@ Gramatika, sito i podjela kao krug 139 (trening < 2010, validacija 2010–2017, 
 cijena = USD po jedinici lokalne valute (long = jača lokalna valuta), samo zatvaranje kao krug 138. Trošak 0,05 % po
 krugu + 0,02 % po kalendarskoj noći (konzervativno, carry se ne uračunava). **2 000 ideja**, sjeme 141, BH-FDR
 q = 0,05 preko ideja koje stignu do testa. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 140 (2026-12-10): zlato 2 prolaza, forex 0.**
+- **Zlato (PAXG H4), 2 000 ideja:** 1 969 palo na treningu (premalo tradeova na jednom tržištu), 4 do testa.
+  - **#186 PROLAZI:** LONG kad je EMA10 iznad EMA95; stop 3,67 × ATR, cilj 1,5 R, max 8 svijeća (≈ 1,3 dana trgovanja).
+    Trening n 200, Ø +0,001 R; validacija n 224, +0,042 R; **test 2025–26 n 212, Ø +0,094 R, p 0,0074**, win 53 %,
+    PF 1,56; stabilnost 10/10 susjeda, sreća p 0,010.
+  - **#993 PROLAZI nakon ručne provjere** (PF 2,28 > 2): LONG i SHORT na proboj najvišeg high-a / najnižeg low-a
+    zadnjih 22 svijeće; stop 3,96 × ATR, cilj 1,5 R, max 8 svijeća. Trening +0,004 R (n 123); validacija +0,073 R
+    (n 118); **test n 134, Ø +0,166 R, p 0,0001**, win 61 %. Provjera: razina proboja je iz svijeća prije signala,
+    ulaz na idućem otvaranju, SL prije TP-a u istoj svijeći → nema budućih podataka; long +0,20 R (79), short +0,12 R (55).
+  - Kontrola u testu (informativno, nakon presude): premještanje signala unutar 2025–26, 300 ×: #186 kontrola Ø +0,033 /
+    p95 +0,054 R (p 0,003); #993 kontrola −0,004 / p95 +0,059 R (p 0,003) → bolje od slučajnog tajminga, ne samo drift.
+  - **Upozorenje:** jedno tržište, test u izrazito trendovskom razdoblju (PAXG +37 % u testu); na treningu 2020–22
+    obje su ≈ 0 R. Oba pravila su ista obitelj (praćenje trenda zlata na H4). NEPOTVRĐENO, samo papirnato.
+- **Forex (EURUSDT + GBPUSDT H4), 2 000 ideja:** 49 do testa, **0 prolaza** (najbolji p 0,095).
