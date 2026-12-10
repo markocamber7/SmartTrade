@@ -3310,3 +3310,16 @@ S2: −5,5 / +3,2 / +17,9 / +13,4 / −5,6 / +4,6 / +5,0 / −1,9 / −0,2.
   a u 5 od 9 (S1) odnosno 4 od 9 (S2) godina gube. To je "kupi altcoine u bull marketu", ne stabilna prednost.
   PF > 2 kod S1 objašnjen je s nekoliko ogromnih dobitaka u 2020 (medijan tradea je −9 %) — nije greška u kodu.
 - Kriptotrend iz kruga 51 (long + short, 7 od 9 godina > 0) ostaje bolji.
+
+## Krug 106 — trend (time-series momentum) na američkim državnim obveznicama (Moskowitz, Ooi i Pedersen 2012), predregistrirano 2026-12-10
+Podaci: FRED konstantne ročnosti DGS10 (glavni), DGS2, DGS5, DGS30 (replikacija) i DTB3 (gotovina), dnevno, uzima se
+zadnji dostupni prinos u mjesecu. Mjesečni ukupni prinos obveznice (metoda par-obveznice): kupon = prinos na kraju
+prošlog mjeseca, ročnost T − 1/12, polugodišnji kuponi, cijena po prinosu na kraju mjeseca; povrat = cijena − 1 +
+kupon/12. Višak = povrat − DTB3/12. Razdoblje: od prvog mjeseca s 12 mjeseci povijesti do 2026-11.
+- **T1 long/short:** na kraju mjeseca znak zbroja viška zadnjih 12 mjeseci → long (+1) ili short (−1) idući mjesec.
+- **T2 long/flat:** isto, ali −1 zamijenjeno s 0 (gotovina, višak 0).
+- Trošak 0,05 % po strani na promjenu pozicije. K = 2 → α = 0,025.
+**Prolaz (po varijanti, na DGS10):** Ø mjesečni neto višak > 0, jednostrani p < α, obje polovice (prva/druga po broju
+mjeseci) > 0, **2010-01 → 2026-11 (poslije objave rada) Ø > 0**, ≥ 55 % kalendarskih godina > 0, bez 5 najboljih
+mjeseci > 0, Ø iznad 95. percentila kontrole (500 × nasumični predznaci s istim udjelom long mjeseci), replikacija:
+Ø > 0 na najmanje 2 od 3 (DGS2, DGS5, DGS30). Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
