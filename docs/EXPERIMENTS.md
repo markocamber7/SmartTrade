@@ -2939,3 +2939,19 @@ Povod: korisnik traži strategiju koja radi; odabrana su dva objavljena pravila 
 Sharpe > 0,5, 2022–23 i 2024–25 Ø > 0, **Z nakon objave (2024-06 → 2025-12) Ø > 0**, bez 5 najboljih dana > 0,
 Ø iznad 95. percentila kontrole nasumične strane (isti ulazi/izlazi, nasumičan smjer, 1000 permutacija). PF > 2 ili
 win > 70 % = ručna provjera. Prolaz → papirnato praćenje (NEPOTVRĐENO).
+
+**Ishod kruga 88 (2026-12-10): ne prolazi ni Z ni G — ali Z ima bruto efekt kao u radu.**
+
+| | dana s tradeom | Ø neto/dan | p | Sharpe neto | Ø bruto/dan | Sharpe bruto | 2022 / 23 / 24 / 25 (Σ neto %) | nakon objave neto |
+|---|---|---|---|---|---|---|---|---|
+| **Z US500** | 536 | +0,009 % | 0,35 | 0,21 | +0,044 % | **1,01** (p 0,03) | +10,9 / −1,1 / +2,8 / −7,6 | −0,019 % |
+| Z US100 (info) | 534 | +0,047 % | 0,066 | 0,82 | +0,075 % | **1,31** (p 0,008) | +19,6 / −1,2 / +12,6 / −6,1 | +0,016 % |
+| G US500 | 882 | −0,014 % | 0,96 | −0,92 | +0,008 % | 0,50 | −3,9 / +1,0 / −7,9 / −2,0 | −0,014 % |
+| G US100 (info) | 880 | −0,014 % | 0,92 | −0,75 | +0,004 % | 0,21 | | |
+
+- Z: 1,5–1,6 tradea po danu s tradeom; CFD trošak (US500 1,1 boda, US100 3 boda po krugu) pojede 80 % (US500)
+  odnosno 37 % (US100) bruto prednosti. Bruto Sharpe 1,0–1,3 odgovara radu (1,33 na SPY 2007–2024, uz trošak
+  ≈ 0,002 % po strani na ETF-u). Godina 2025 negativna na oba tržišta; nakon objave US500 neto < 0.
+- G (prvih pola sata → zadnjih pola sata): bez prednosti i bruto (Sharpe 0,2–0,5), neto negativno.
+- Zaključak: Z je jedini intradnevni efekt u 88 krugova čiji se **bruto** rezultat ponavlja na neovisnim podacima
+  (2022–25, autori su koristili 2007–2024 SPY). Neto ovisi o trošku: s CFD troškom ne prolazi.
