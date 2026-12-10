@@ -3819,3 +3819,14 @@ HistData već korišten → prolaz je samo kandidat za forward test.
 
 **Ishod kruga 132 (2026-12-10): 0 od 2 prolazi.** F1 FX fiksing: n 1049, −0,018 % neto (bruto ≈ 0), 0/4 godine.
 F2 zlato PM aukcija: n 690, −0,005 % neto (bruto +0,019 %, trošak ga pojede), 2/4 godine.
+
+## Krug 133 — pairs trading srodnih valuta (AUD/NZD, CAD/NOK, SEK/NOK), dnevno FRED, predregistrirano 2026-12-10
+Valute sličnih gospodarstava (robne, skandinavske) kreću se zajedno; odstupanje omjera bi se trebalo vratiti.
+Omjer = USD vrijednost valute A / USD vrijednost valute B (FRED podnevni). z = (log omjer − SMA60) / std60.
+Ulaz idući dan kad |z| ≥ 2 (short skupa strana omjera), izlaz idući dan nakon što z prijeđe 0 ili nakon 20 dana.
+Trošak 0,06 % po krugu (cross). Test **2013-01 → 2026-11**.
+**Prolaz (sva 3 para skupa, po tradeu):** n ≥ 60, Ø > 0, p < 0,05, svaki par Ø > 0, obje polovice > 0, ≥ 60 % godina
+> 0, Ø bez top 5 > 0.
+
+**Ishod kruga 133 (2026-12-10): pada.** n 211, Ø −0,09 % po tradeu, p 0,76; AUDNZD −0,11, CADNOK +0,12, SEKNOK
+−0,28 %; 6/14 godina. Omjeri srodnih valuta se nakon 2σ odstupanja ne vraćaju pouzdano.

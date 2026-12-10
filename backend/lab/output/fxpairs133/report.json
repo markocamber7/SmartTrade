@@ -1,0 +1,34 @@
+{
+ "n": 211,
+ "mean_r": -0.09010666184463074,
+ "p": 0.7608341134112587,
+ "win": 0.47393364928909953,
+ "pf": 0.8818695638875965,
+ "total_r": -19.012505649217086,
+ "without_top5": -0.1867087802475868,
+ "pairs": {
+  "AUDNZD": -0.1108,
+  "CADNOK": 0.1209,
+  "SEKNOK": -0.2755
+ },
+ "n_by": {
+  "SEKNOK": 72,
+  "CADNOK": 70,
+  "AUDNZD": 69
+ },
+ "halves": [
+  -0.0955,
+  -0.0848
+ ],
+ "years_pos": "6/14",
+ "checks": {
+  "n>=60": true,
+  "mean>0": false,
+  "p<0.05": false,
+  "pairs>0": false,
+  "halves>0": false,
+  "years60": false,
+  "no_top5>0": false
+ },
+ "pass": false
+}
