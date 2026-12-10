@@ -3540,3 +3540,18 @@ stoploss); trošak 0,1 % po strani.
 K = 5 → α = 0,01. Mjera: neto % po tradeu. **Prolaz (po strategiji):** n ≥ 100, Ø neto > 0, jednostrani p < α, obje
 polovice > 0, ≥ 3 od 4 coina Ø > 0, ≥ 4 od 6 godina Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (200 ×
 nasumični ulazi na istim coinovima s istim trajanjima). Izvještava se win i PF (tvrdnja za MultiMa: 67 % / 2,4).
+
+**Ishod kruga 116 (2026-12-10): G1 (Grok Supertrend + EMA200, 1h) formalno PROLAZI, ali je krhak; G2–G4 (Gemini) jako padaju.**
+| Bot | n | Ø neto | p | win | PF | polovice | coinovi > 0 | godine > 0 | tradeova/god. |
+|---|---|---|---|---|---|---|---|---|---|
+| G1 Grok Supertrend+EMA200 1h (%) | 2779 | **+0,28 %** | 0,0105 | 35 % | 1,18 | +0,50 / **+0,06 %** | 4/4 | 5/6 (2025 −0,14 %) | 469 |
+| G2 Gemini BB+RSI povratak 15m (R) | 10660 | **−0,44 R** | 1,0 | 39 % | 0,48 | −0,37 / −0,52 | 0/4 | 0/6 | 1801 |
+| G3 Gemini Donchian+ADX 15m (R) | 14789 | **−0,22 R** | 1,0 | 30 % | 0,75 | −0,19 / −0,26 | 0/4 | 0/6 | 2498 |
+| G4 Gemini MACD nula 15m (R) | 7130 | **−0,45 R** | 1,0 | 33 % | 0,53 | −0,41 / −0,50 | 0/4 | 0/6 | 1204 |
+- Gemini botovi na 15m gube 0,2–0,45 R po tradeu: troškovi (0,24 % po krugu) veći su od cijelog 15-minutnog pokreta.
+  S 1 % rizika po tradeu i ~1800 tradeova godišnje to je potpuni gubitak računa. Tvrdnje "winrate 55–65 %" ne vrijede.
+- **Provjera G1 (informativno, nakon izračuna):** ulaz i izlaz na otvaranju sljedeće svijeće umjesto na zatvaranju
+  signalne → Ø **+0,13 %, p 0,12** (pola prednosti nestaje jednu svijeću kasnije); po godinama 2021 +0,81 %, 2022–2026
+  +0,03 / +0,14 / +0,06 / −0,24 / +0,04 %; long +0,49 %, short −0,23 %. Dakle gotovo sva dobit je iz 2021 (bikovsko
+  tržište) i iz izvršenja točno na zatvaranju. Po predregistraciji G1 prolazi → papirnato praćenje (NEPOTVRĐENO,
+  **slab i krhak dokaz**); vjerojatno se preklapa s kriptotrendom (krug 51) koji već radi.
