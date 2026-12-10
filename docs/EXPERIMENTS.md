@@ -4072,3 +4072,7 @@ Pravilo, premija (0,4 × 0,93 × indeks volatilnosti × √(dani/365)), trošak 
 zasebno po tržištu, K = 2 → α = 0,025: **zlato** = PAXG (Binance dnevno, 2020-09+) s GVZ (FRED GVZCLS); **EUR/USD** =
 FRED DEXUSEU s EVZ (EVZCLS, 2007–2025). Kriterij "svako tržište" otpada (jedno tržište po testu). Prolaz →
 papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 146 (2026-12-11): oba padaju.** Zlato (75 ciklusa 2020–26): Ø +0,30 %, p 0,18, Sharpe 0,11 vs 0,17
+kupi-i-drži (zlato je samo raslo Ø +0,99 %/ciklus) → prodaja puta lošija od držanja. EUR/USD (208 ciklusa 2007–25):
+Ø −0,10 %, p 0,82 — premija na EVZ ne pokriva kretanja (isto kao krug 127).
