@@ -4176,3 +4176,8 @@ Zbog korelacije među coinovima p se računa iz **mjesečnih prosjeka R** (svaki
 mjesecu), jednostrano. **Prolaz po pravilu:** n ≥ 100 tradeova, Ø R > 0, BH-FDR q = 0,05 preko 90 pravila.
 Informativno: udio pravila s Ø R > 0, razdoblje 2019–2022 na istom svemiru. Prolaz → pravilo dobiva oznaku "drži i
 na drugim coinovima" (i dalje NEPOTVRĐENO); pad → pravilo vrijedi samo za svojih 15 coinova.
+
+**Ishod kruga 151 (2026-12-11): 0 / 1 500 i 0 / 1 500.** Kreditni raspon: 28 do testa, najbolja n 194, +0,32 R,
+p 0,046; krivulja: 45 do testa, najbolja n 674, +0,15 R, p 0,034 — u kumulativnom BH bazenu (≈ 300 ideja) nijedna ne
+prolazi. Zbirno indeksi kroz nasumični lov noćas: **≈ 12 000 pravila, 0 prolaza** (vrijede samo posebni testovi 81,
+127, 145).

@@ -1,0 +1,106 @@
+# ruff: noqa: E501
+"""Jutarnji pregled: sve strategije koje su prošle (ručni dio + tablica noćnog lova) → docs/NOCNI_LOV.md.
+
+PYTHONPATH=. python -m lab.night_summary
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+O = Path(__file__).parent / "output"
+DOC = Path(__file__).parents[2] / "docs" / "NOCNI_LOV.md"
+LABEL = {
+    "kripto": "Kripto (dnevno)",
+    "kripto_h4": "Kripto (4 sata)",
+    "zlato": "Zlato (4 sata)",
+    "zlato_h1": "Zlato (1 sat)",
+    "forex_h4": "Forex (4 sata)",
+    "forex_h1": "Forex (1 sat)",
+    "indeksi": "Indeksi (dnevno)",
+    "forex": "Forex (dnevno)",
+}
+
+HEAD = """# Noćni lov — sve strategije koje su prošle
+
+**NEPOTVRĐENO. Informativno, nije financijski savjet.** Sve ispod prošlo je predregistrirane testove na povijesnim
+podacima (detalji i kriteriji u `docs/EXPERIMENTS.md`). Prošlost ne jamči budućnost; svaka strategija je u
+papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatskih naloga.
+
+## 1. Glavne strategije (posebni testovi, jedna po jedna)
+
+| # | Tržište | Strategija | Ključni rezultat (neto, nakon troškova) | Napomena | Gdje u aplikaciji |
+|---|---|---|---|---|---|
+| 1 | Indeksi (US100, US500) | **RSI(2) povratak** (krug 81): long kad je RSI(2) nizak iznad SMA200, izlaz na odskoku | NDX 2009–26: n 159, Ø +0,43 %/trade, p 0,001, win 68 %; S&P 500 +0,30 % | ≈ 9 tradeova/god.; Cumulative RSI (krug 82) je 86 % isti tradeovi | Točnost → „RSI(2) povratak na indeksima“ |
+| 2 | Indeksi | **Prodaja straddlea, premija volatilnosti** (krug 127) | n 550 ciklusa, Ø +0,39 % od nominala / 30 dana, p 0,005, 19/26 god. > 0 | najgori ciklus −26,6 %; model cijene opcije | Točnost → „Premija volatilnosti indeksa“ |
+| 3 | Indeksi | **Prodaja puta / pokriveni call** (krug 145) | n 550, Ø +0,66 %/ciklus, p 1,4·10⁻⁶, win 78 %, Sharpe 0,20 vs 0,17 | uglavnom izloženost indeksu + premija; najgori −21,7 % | Točnost → „Premija volatilnosti indeksa“, red „Samo put“ |
+| 4 | Kripto (top 50 coinova) | **Dnevni trend** (krug 51, cvd_trend n 60) | 2018–26 bez pristranosti preživljavanja: n 2 734, +0,098 R, p 0,00004, 7/9 god. > 0 | 2024 −0,22 R | Točnost → „Portfelj bot“ i „Bot danas“ |
+| 5 | Kripto BTC+ETH | **Funding carry** (krug 59, cash-and-carry na Deribitu) | ~6 %/god., p < 0,00001, najgori mjesec −0,38 % (B) | tržišno neutralno, mali povrat | Točnost → „Portfelj bot“ i „Bot danas“ |
+| 6 | Kripto BTC+ETH | **Tjedni TSMOM long/flat** (krug 119) | 413 tjedana, Ø +0,81 %/tjedan, p 0,005, Sharpe 0,92 vs 0,88 | 2022 −10 %, 2026 −19 %; tek malo iznad kontrole | Točnost → „Tjedni momentum BTC/ETH“ |
+| 7 | Kripto BTC+ETH | **DVOL stretch** (krug 101) | n 74, Ø +1,02 %/trade, p 0,023, PF 2,05 | malo tradeova → slab dokaz | Točnost → „DVOL stretch BTC/ETH“ |
+| 8 | Kripto BTC/ETH/SOL/BNB 1h | **Supertrend + EMA200** (krug 116, Grok) | n 2 779, +0,28 %/trade, p 0,01 | krhak: druga polovica +0,06 % | Točnost → „Supertrend + EMA200 1h kripto“ |
+
+## 2. Noćni lov (krugovi 138–152): nasumična pravila koja su prošla sito
+
+Sito: trening → validacija → stabilnost susjednih parametara → test protiv sreće (200 premještanja) → test
+razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
+„Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
+Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno).
+
+**Važno:** gotovo sva kripto i zlatna pravila su **ista pojava — praćenje trenda, uglavnom LONG** — u razdoblju
+snažnog rasta (kripto 2023–24, zlato 2025–26). To nije N neovisnih strategija; izaberi 1–3 i prati ih.
+U aplikaciji: Točnost → „Noćni lov · pobjednici“ (filtar po klasi, poredaj po Ø R / p / padu / zadnjih 12 mj.).
+"""
+
+TAIL = """
+## 3. Što NIJE prošlo noćas
+
+- **Forex: ništa.** ≈ 18 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
+  dionice) + desetci objavljenih strategija (carry, momentum, vrijednost, fiksing, sezonalnost, COT …): nijedno ne
+  drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
+- Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
+  Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Tjedan isteka opcija (krug 149), prodaja puta na zlatu/EUR (krug 146), tjedni TSMOM na altcoinima (krug 136): pad.
+
+Informativno, nije financijski savjet. NEPOTVRĐENO.
+"""
+
+
+def main() -> None:
+    rank = json.loads((O / "night_rank.json").read_text()) if (O / "night_rank.json").exists() else []
+    xc = {}
+    if (O / "xcoin152.json").exists():
+        for r in json.loads((O / "xcoin152.json").read_text())["rules"]:
+            xc[r["key"]] = r
+    lines = [HEAD]
+    by: dict[str, list] = {}
+    for r in rank:
+        by.setdefault(r["klasa"], []).append(r)
+    order = ["zlato", "zlato_h1", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
+    for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
+        rows = sorted(by[cls], key=lambda r: -(r["test"]["mean_r"] or 0))
+        lines.append(f"\n### {LABEL.get(cls, cls)} — {len(rows)} pravila\n")
+        lines.append("| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Drugi coinovi |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        for r in rows:
+            t = r["test"]
+            x = xc.get(f"{r['krug']}-{r['id']}")
+            xs = "—"
+            if x:
+                xt = x["test"]
+                xs = f"{xt['mean_r']:+.2f} R (n {xt['n']}){' ✔' if x.get('passes') else ''}"
+            l12 = "—" if t.get("last12_mean_r") is None else f"{t['last12_mean_r']:+.2f} ({t['last12_n']})"
+            pf = "—" if t.get("pf") is None else f"{t['pf']:.2f}"
+            dbl = r.get("dvostruki_trosak_mean_r")
+            lines.append(
+                f"| {r['krug']}-{r['id']} | {r['pravilo']} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {pf} | "
+                f"{t['win'] * 100:.0f} % | −{t['max_dd_r']:.1f} R | {dbl:+.2f} | {l12} | {xs} |"
+            )
+    lines.append(TAIL)
+    DOC.write_text("\n".join(lines))
+    print(DOC, sum(len(v) for v in by.values()), "pravila")
+
+
+if __name__ == "__main__":
+    main()
