@@ -2837,3 +2837,14 @@ tradea) ili **2 R**. Izlaz na cilju, stopu (oboje u istoj svijeći: stop) ili za
 Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole nasumične strane (isti ulaz, zrcaljeni stop/cilj).
 Ostalih 11: isto uz p < 0,05/12. PF > 2 ili win > 70 % = ručna provjera. Informativno: isti signali bez SMT
 uvjeta (samo sweep) i US500 kao glavno tržište (NQ kao par).
+
+**Ishod kruga 85 (2026-12-10): PADA — 0 / 12, primarna −0,18 R.**
+- SMT sweep u 09:27–09:33 dogodio se 149 dana od ~1000 (2022–2025, US100 vs US500).
+- **Primarna** (kontekst oba + CISD + BSL): n 45, **−0,18 R**, win 29 %, PF 0,80; 2022–23 +0,03, 2024–25 −0,34;
+  bruto +0,06 R; kontrola nasumične strane p95 +0,52 (mali n). Ne zadovoljava ni n ≥ 50.
+- Ostalih 11: sve Ø < 0 (−0,04 … −0,34 R); najbolja "oba + FVG + BSL" −0,04 R (n 39). Diskont/premium kontekst
+  ne pomaže dosljedno (oba −0,04 … −0,20; jedan −0,24 … −0,29; bez −0,20 … −0,34).
+- Bez SMT uvjeta (samo sweep): CISD + BSL n 288, −0,01 R, bez 5 najboljih −0,20 → SMT ne dodaje prednost.
+- US500 kao glavno tržište: −0,42 … −1,10 R.
+- Zaključak: kao i krugovi 64–79 (Silver Bullet, SMT, CISD, CBDR), vremenski prozor + sweep + SMT nema smjer na
+  ovim podacima; bruto ≈ 0, troškovi i uski stop daju gubitak. Izlaz: `lab/output/ict369_85/report.json`.
