@@ -3958,3 +3958,10 @@ Klase: **zlato** (PAXG) i **forex** (EUR + GBP), **2 000 ideja po klasi**, sjeme
 BH-FDR q = 0,05 preko ideja klase koje stignu do testa. PF > 2 ili win > 70 % → ručna provjera. Prolaz → papirnato,
 NEPOTVRĐENO. Napomena: HistData 2022–25 (XAUUSD, EURUSD) je u ranijim krugovima korišten za druga pravila; nasumična
 pravila ovdje su nova, ali test 2025 nije potpuno "neviđeno" razdoblje.
+
+## Krug 141 — lov na valutama tržišta u razvoju, dnevno (predregistrirano 2026-12-10, prije izračuna)
+Gramatika, sito i podjela kao krug 139 (trening < 2010, validacija 2010–2017, **test 2018-01 → 2026-11**). Tržišta:
+9 valuta prema USD iz FRED-a od 1995. (BRL, INR, MYR, MXN, ZAR, SGD, TWD, THB, KRW; HKD isključen jer je vezan),
+cijena = USD po jedinici lokalne valute (long = jača lokalna valuta), samo zatvaranje kao krug 138. Trošak 0,05 % po
+krugu + 0,02 % po kalendarskoj noći (konzervativno, carry se ne uračunava). **2 000 ideja**, sjeme 141, BH-FDR
+q = 0,05 preko ideja koje stignu do testa. Prolaz → papirnato, NEPOTVRĐENO.
