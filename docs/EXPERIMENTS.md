@@ -3271,3 +3271,12 @@ sektora). Izvještava se i apsolutni prinos/DD. Prolaz → papirnati mjesečni s
 | M12−1 | 174 | +0,15 % | 0,18 | 0,24 | 0,00 / +0,30 % | 53 % | 11,0 / 9,2 % | −21 / −25 % |
 Kontrola (nasumična 3 sektora): Ø −0,06 %, p95 +0,15 %. 12−1 je blago pozitivan i iznad kontrole za dlaku (0,147 <
 0,154 — ispod), ali neznačajan. Industrijski momentum na 9–11 američkih sektora 2012–2026 nema dokazivu prednost.
+
+## Krug 104 — RSI(2) na kripto svemiru bez preživljavanja (predregistrirano 2026-12-10)
+Krug 97 (samo BTC/ETH): +0,76 %/trade, ali ne bolje od nasumičnih ulaza u uzlaznom trendu. Veći uzorak: pravilo kruga 81
+(zatvaranje > SMA200 i RSI(2) < 10 → long na zatvaranju; izlaz na prvom zatvaranju > SMA5) na svim coinovima svemira
+kruga 51 (715 Binance USDT parova, ugašeni uključeni; trade vrijedi samo ako je coin tog dana u top 50 po prometu).
+2018-01 → 2026-11, trošak 0,18 % po krugu. Ugašeni coin: zatvara se na zadnjoj cijeni.
+**Prolaz:** n ≥ 500, Ø neto > 0, jednostrani p < 0,01, obje polovice > 0, ≥ 6 od 9 godina > 0, bez 5 najboljih > 0,
+Ø iznad 95. percentila kontrole (200 × nasumični ulazi u istim coinovima iznad SMA200 dok su u svemiru, ista trajanja),
+ulaz t+1 Ø > 0. Prolaz → papirnati signali (NEPOTVRĐENO).
