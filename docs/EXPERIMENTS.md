@@ -3345,3 +3345,21 @@ IBS = (zatvaranje − najniža) / (najviša − najniža) dnevne svijeće; pozna
 **Prolaz:** n ≥ 500, Ø neto > 0, jednostrani p < 0,01, obje polovice > 0, ≥ 6 od 9 godina > 0, bez 5 najboljih > 0,
 Ø iznad 95. percentila kontrole (200 × nasumični ulazi u istim coinovima iznad SMA200 dok su u svemiru, ista trajanja),
 ulaz t+1 Ø > 0. Prolaz → papirnati signali (NEPOTVRĐENO).
+
+**Ishod kruga 107 (2026-12-10): PADA.** 322 coina, n 7069, Ø neto **−0,15 %** (bruto +0,03 %), p 0,86, win 55 %,
+PF 0,96, polovice +0,29 / −0,60 %, bez top 5 −0,26 %, kontrola Ø −0,34 / p95 −0,10 %, t+1 −0,48 %; godine 2018 −3,5,
+2019 +0,8, 2020 −0,1, 2021 +1,6, 2022 −3,4, 2023 +0,8, 2024 +0,1, 2025 −1,8, 2026 −1,9 % (4 od 9 > 0). Slabo
+zatvaranje dnevne svijeće na kriptu nema povratnog učinka koji pokriva troškove.
+
+## Krug 108 — funding carry pravilo B (krug 59) na 13 altcoina, Deribit USDC perpetuali (predregistrirano 2026-12-10)
+Carry na BTC/ETH (krug 59, pravilo B) prošao je i radi papirnato. Replikacija/proširenje bez ikakve promjene pravila na
+13 altcoina iz kruga 96 (ADA, ALGO, AVAX, BCH, DOGE, DOT, LINK, LTC, NEAR, SOL, TRX, UNI, XRP; `{COIN}_USDC-PERPETUAL`).
+Podaci: Deribit javni API (funding `interest_1h` i `index_price` iz cachea kruga 96, cijena perpetuala iz
+`get_tradingview_chart_data` 60 min), 2022-03 → 2026-11, ≤ 1 zahtjev/s.
+- Pravilo B točno kao krug 59: otvori na početku dana ako je 7-dnevni prosjek fundinga > 10 % godišnje, zatvori kad je
+  3-dnevni < 0. Pozicija long spot + short perp jednake vrijednosti; satni PnL = spot + short perp + funding.
+- **Trošak 0,2 % po strani** (spot 0,1 % + perp 0,1 %, više nego za BTC/ETH zbog slabije likvidnosti) → 0,4 % po krugu.
+- Mjera: mjesečni neto prinos, jednaka težina coinova koji taj mjesec imaju podatke (bez pozicije = 0).
+**Prolaz:** Ø mjesečni > 0, jednostrani p < 0,025, obje polovice > 0, ≥ 2 od 3 pune godine (2023–2025) > 0, godišnje
+neto ≥ 4 %, najgori mjesec > −5 %, i ≥ 8 od 13 coinova s Ø > 0. Prolaz → carry bot proširen na altcoine (NEPOTVRĐENO).
+Ograničenja: rizik burze, likvidnost USDC perpetuala na Deribitu (mali volumen), index_price kao spot.
