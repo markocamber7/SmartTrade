@@ -3090,3 +3090,16 @@ prednosti** (komponente su izabrane jer su prošle → brojke su optimistične, 
 - Raspodjela kapitala unaprijed: **1/3 svakoj**, mjesečni rebalans; zajednički period 2019-01 → 2026-11.
 Izvještava se: godišnji prinos, Sharpe (mjesečni × √12), max DD, najgori mjesec, korelacije, prinos po godini, za
 svaku komponentu i portfelj. Kriterij nema (opisno); služi kao očekivanje za forward praćenje.
+
+**Ishod kruga 94 (2026-12-10), 2019-01 → 2026-11 (95 mjeseci), backtest, NEPOTVRĐENO:**
+| | godišnje | Sharpe | max DD | najgori mjesec | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kripto trend (0,25 % rizika) | 7,2 % | 0,52 | −28,9 % | −6,7 % | 0,0 | +34,7 | +7,3 | +5,5 | +5,2 | **−21,1** | +4,2 | +31,6 |
+| Funding carry (B) | 5,9 % | 1,75 | −0,4 % | −0,4 % | +8,0 | +10,5 | +15,7 | −0,1 | +5,6 | +7,3 | +0,8 | −0,1 |
+| RSI(2) NDX | 5,0 % | 1,01 | −4,8 % | −4,8 % | +4,0 | +1,6 | +7,6 | −3,8 | +3,7 | +17,5 | +5,1 | +5,4 |
+| **Portfelj 1/3 svakoj** | **6,4 %** | **1,23** | **−3,4 %** | −1,7 % | +4,0 | +15,5 | +10,4 | +0,7 | +5,2 | +0,1 | +3,6 | +12,1 |
+Korelacije mjesečnih povrata: trend–carry −0,03, trend–RSI(2) −0,26, carry–RSI(2) −0,07.
+- Strategije su gotovo nekorelirane, pa portfelj ima manji pad (−3,4 %) od svake pojedinačne i svaku godinu ≥ 0.
+- Prinos je skroman (~6 % godišnje bez poluge); carry je 2025–26 pao blizu nule (premija ispod nerizične kamate).
+- Brojke su iz backtesta strategija izabranih nakon ~90 krugova → realno očekivanje je niže. Forward papirnato
+  praćenje odlučuje. Informativno, nije financijski savjet.
