@@ -85,3 +85,13 @@ def test_winners_file_is_valid():
     for w in S.winners():
         assert w["grammar"] in ("138", "139") and w["tf"] in S.INTERVAL and w["symbols"]
         assert w["test"]["mean_r"] > 0
+
+
+def test_run_passes_rank_and_rounds(monkeypatch):
+    df = _bars()
+    k = [[int(t.value // 10**6), str(o), str(h), str(lo), str(c)] for t, o, h, lo, c in df.itertuples()]
+    w2 = {**W, "key": "t-2", "round": 150, "rank": {"max_dd_r": 3.5, "last12_mean_r": 0.2}}
+    monkeypatch.setattr(S, "winners", lambda: [W, w2])
+    out = S.run(now=datetime(2026, 12, 20), get=lambda url, params: k)
+    assert out["rounds"] == "140–150"
+    assert out["rules"][0]["rank"] is None and out["rules"][1]["rank"]["max_dd_r"] == 3.5
