@@ -3660,3 +3660,18 @@ Forex+indeksi+zlato: Z1 H1 −0,21, Z2 H1 −0,14, Z1 H4 −0,14, Z2 H4 −0,11 
 +0,002 (p 0,48, druga polovica −0,09). Win 31–38 % uz cilj 2R → ispod praga isplativosti (33 % bez troškova, više s
 njima). Napomena: kontrola s nasumičnim smjerom je ovdje **pristrana** (na svijeći punjenja suprotni stop je često već
 probijen), pa „iznad kontrole“ nije dokaz smjera. Svježe S/D zone s ulazom na prvom povratku ne daju prednost.
+
+## Krug 122 — volatilnošću upravljani indeksi (Moreira i Muir, JF 2017), samo nakon objave, predregistrirano 2026-12-10
+Pravilo iz rada bez podešavanja: na kraju mjeseca izloženost za idući mjesec w = σ_cilj / σ_RV, σ_RV = anualizirana
+std dnevnih povrata zadnjih 21 trgovinskih dana, σ_cilj = std dnevnih povrata od početka podataka do tog dana (bez
+pogleda unaprijed), w ograničen na [0, 2]. Trošak 0,03 % × |Δw|; financiranje poluge nije uračunato (futures logika).
+Tržišta: NASDAQ100, NIKKEI225, Nasdaq DE/GB/FR/HK/AU/CA/CH/KR (FRED, lokalna valuta). **Test 2017-08 → 2026-11**
+(nakon objave), prije toga samo info.
+**Prolaz:** razlika Sharpe (upravljano − kupi-i-drži), jednaki ponderi tržišta po mjesecima: > 0 i blok-bootstrap
+(12 mj., 2000×) jednostrani p < 0,05; ≥ 60 % tržišta razlika > 0; razlika > 0 u obje polovice testa; najveći pad
+upravljanog portfelja manji od kupi-i-drži. Prolaz → dodaje se kao pravilo veličine pozicije (NEPOTVRĐENO).
+
+**Ishod kruga 122 (2026-12-10): pada.** Test 2017-08 → 2026-11 (112 mjeseci): Sharpe upravljano 0,40 vs kupi-i-drži
+0,55 (razlika −0,15, bootstrap p 0,99); samo NDX (+0,07) i N225 (+0,02) > 0, 8/10 tržišta < 0; polovice −0,19 / −0,09;
+najveći pad −36 % vs −27 % (gore). Prije objave (info) razlika je bila > 0 na **svih 10** tržišta (+0,01 do +0,18) →
+još jedan primjer da objavljena anomalija nakon objave nestaje (McLean i Pontiff).
