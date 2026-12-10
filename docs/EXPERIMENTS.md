@@ -3456,3 +3456,17 @@ polovice −6,2 / −0,4 %, 3 od 9 godina > 0, kontrola Ø −0,37 / p95 +1,18 %
 ekstremnog odmaka **nastavlja** kretati u istom smjeru (trend), ne vraća se. Napomena: obrnuto pravilo (momentum) ovdje
 bi bilo pozitivno, ali to je opažanje na istim podacima — smije se testirati samo kao nova predregistracija na
 drugim parovima, ne ovdje.
+
+## Krug 114 — FX tokovi rebalansiranja na kraju mjeseca (Melvin i Prins 2015), predregistrirano 2026-12-10
+Povod: korisnik želi strategiju koja radi i na forexu; sve dosadašnje FX ideje (trend, carry, vrijednost, momentum, RSI2,
+makro bias) nakon objave ≈ 0. Ova ideja ima mehanički razlog: strani investitori koji hedgiraju američke dionice
+moraju na kraju mjeseca **prodati USD** kad su američke dionice tijekom mjeseca nadmašile domaće (i obrnuto).
+Podaci FRED: tečajevi (noon NY) EUR, GBP, JPY, CHF, CAD, AUD (kao krug 73) i KRW (DEXKOUS); indeksi NASDAQ100 (SAD) i
+lokalni: EUR = prosjek NQDE i NQFR, GBP = NQGB, JPY = NIKKEI225, CHF = NQCH, CAD = NQCA, AUD = NQAU, KRW = NQKR.
+- Za mjesec s FX danima d_1…d_N: rel = povrat NASDAQ100 − povrat stranog indeksa od zadnjeg dana prošlog mjeseca do
+  d_{N−3} (zatvaranja na taj dan ili prije). **rel > 0 → long strana valuta / short USD** od d_{N−2} do d_N (2 dana);
+  rel < 0 → short strana valuta. Trošak 0,02 % po krugu (KRW 0,05 %).
+- **Glavni period 2015-07 → 2026-11** (poslije objave), informativno 2002–2015-06.
+**Prolaz:** skupno (svi parovi-mjeseci) Ø neto > 0, jednostrani p < 0,05; obje polovice > 0; ≥ 5 od 7 valuta Ø > 0;
+bez 5 najboljih > 0; ≥ 60 % godina > 0; Ø iznad 95. percentila kontrole (1000 × nasumični predznak, isti dani).
+Prolaz → papirnati mjesečni FX signal (NEPOTVRĐENO).
