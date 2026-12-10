@@ -3323,3 +3323,14 @@ kupon/12. Višak = povrat − DTB3/12. Razdoblje: od prvog mjeseca s 12 mjeseci 
 mjeseci) > 0, **2010-01 → 2026-11 (poslije objave rada) Ø > 0**, ≥ 55 % kalendarskih godina > 0, bez 5 najboljih
 mjeseci > 0, Ø iznad 95. percentila kontrole (500 × nasumični predznaci s istim udjelom long mjeseci), replikacija:
 Ø > 0 na najmanje 2 od 3 (DGS2, DGS5, DGS30). Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
+
+**Ishod kruga 106 (2026-12-10): 0 od 2 prolazi (DGS10 pada na uvjetu godina).**
+| DGS10 | mjeseci | Ø neto/mj. | p | Sharpe | polovice | 2010+ | godine > 0 | bez top 5 | kontrola Ø / p95 | god. | max DD |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T1 long/short | 767 | +0,19 % | 0,010 | 0,29 | +0,25 / +0,12 % | +0,14 % | **53 %** | +0,14 % | −0,04 / +0,10 % | 2,3 % | −20 % |
+| T2 long/flat | 767 | +0,15 % | 0,005 | 0,32 | +0,16 / +0,15 % | +0,10 % | **42 %** | +0,11 % | +0,04 / +0,11 % | 1,8 % | −16 % |
+Replikacija (Ø > 0) 3 od 3 za obje varijante: DGS2 T1 +0,10 % (p 0,001), DGS5 T1 +0,14 % (p 0,005), DGS30 T1 +0,30 %
+(p 0,03; 2010+ samo +0,006 %). Kupi-i-drži DGS10 višak +0,12 %/mj. — trend je iznad toga, ali jedva.
+- Svi ostali uvjeti prolaze; pada samo na ≥ 55 % godina (T1 53 %; T2 42 % jer godine u gotovini imaju višak 0).
+  Prema pravilu: ne prolazi, kriterij se ne mijenja. Učinak postoji (konzistentan na 4 ročnosti, i poslije 2010),
+  ali je malen (Sharpe ~0,3, 2 %/god. iznad gotovine) i nije dovoljno stabilan iz godine u godinu.
