@@ -3501,3 +3501,21 @@ p95 −0,05 %. Bruto: trgovanje suprotno od malih trgovaca ≈ −0,05 % tjedno,
 Mali trgovci na futuresima u prosjeku su blago u pravu (prate trend), pa "fade the retail" ne radi; ni praćenje ne
 pokriva troškove. Napomena: prvi izračun imao je grešku (izvještaji o zlatu prije početka PAXG cijena padali su na prvi
 dan cijene); popravljeno prije upisa ishoda, zaključak isti (prije −0,21 %).
+
+## Krug 116 — botovi koje su predložili Grok i Gemini (predregistrirano 2026-12-10)
+Korisnik je zalijepio dva bota iz drugih AI asistenata uz tvrdnju da "rade". Kod se **ne pokreće**; pravila su ručno
+prepisana točno kako su opisana. Podaci: Binance spot (`data-api.binance.vision`), BTC, ETH, SOL, BNB / USDT,
+**2021-01-01 → 2026-11-30** (njihovi primjeri: 52 dana odnosno 365 dana). Troškovi kako su ih sami naveli.
+- **G1 Grok — Supertrend(10, 3) + EMA200, 1h:** ATR = SMA(TR, 10); Supertrend točno po njihovoj petlji. Long kad smjer
+  prijeđe −1 → +1 i zatvaranje > EMA200; short obrnuto; ulaz na zatvaranju; izlaz na zatvaranju kad smjer prijeđe
+  ili zatvaranje prijeđe liniju. Trošak 0,1 % po strani. Mjera: neto % po tradeu.
+- **G2–G4 Gemini, 15m, ulaz na otvaranju sljedeće svijeće, SL/TP = množitelj × ATR(14, Wilder), SL prije TP-a unutar
+  svijeće, trošak 0,1 % po strani + slippage 0,02 % po strani, long i short.** Mjera: neto R po tradeu (R = SL
+  udaljenost).
+  - G2 BB(20, 2) + RSI(14) povratak: zatvaranje se vraća unutar pojasa, RSI < 38 (long) / > 62 (short), ADX < 30;
+    SL 1,5 / TP 2,1 ATR.
+  - G3 Donchian(20) + ADX > 22 + volumen > 1,1 × SMA20: proboj; SL 2,0 / TP 5,0 ATR.
+  - G4 MACD(12, 26, 9) križanje ispod/iznad nule + EMA200 + volumen > 0,8 × SMA20; SL 1,5 / TP 3,0 ATR.
+K = 4 → α = 0,0125. **Prolaz (po botu):** n ≥ 200, Ø neto > 0, jednostrani p < α, obje polovice > 0, ≥ 3 od 4 coina
+Ø > 0, ≥ 4 od 6 godina Ø > 0, bez 5 najboljih > 0. Uz to se izvještava PF (njihova tvrdnja: 1,3–1,8) i win.
+Prolaz → papirnati signali (NEPOTVRĐENO).
