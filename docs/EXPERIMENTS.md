@@ -4164,3 +4164,15 @@ Zbirno forex noćas: **18 100 pravila (dnevno, tjedno, H4, H1, EM), 0 prolaza.**
 i RSI(11) > 57,9; stop 2,4 ATR, cilj 2 R, max 8 svijeća: test n 157, +0,20 R, p 0,0028, win 55 %, PF 1,76. Ista
 obitelj kao zlato 140 (#186 EMA trend, #993 proboj): LONG trend u razdoblju snažnog rasta zlata 2025–2026 — ne
 neovisna potvrda, nego treće pravilo iste pojave.
+
+## Krug 152 — kripto prolazi (138 + 139) na DRUGIM coinovima, svemir bez preživljavanja (predregistrirano 2026-12-11, prije izračuna)
+Pitanje: vrijede li dnevna kripto pravila koja su prošla na 15 velikih coinova i na coinovima na kojima nisu
+pronađena? Pravila: svih 90 dnevnih prolaza krugova 138 (22) i 139 (68), **bez ikakve promjene**. Svemir: Binance USDT
+spot iz kruga 51 (uključeni ugašeni coinovi), svaki dan top 50 po prometu zadnjih 30 dana (poznato tog dana), **bez
+15 coinova lova** (BTC, ETH, BNB, XRP, LTC, ADA, TRX, ETC, XLM, NEO, EOS, QTUM, IOTA, ONT, VET). Trade se broji samo
+ako je coin u svemiru na dan signala; ugašen coin zatvara se na zadnjoj cijeni. Motor, trošak (0,18 % po krugu) i
+izlazi isti kao u lovu. Razdoblje **2023-01 → 2026-11** (test razdoblje lova; indikatori iz podataka od 2022-01).
+Zbog korelacije među coinovima p se računa iz **mjesečnih prosjeka R** (svaki mjesec = Ø R tradeova sa signalom u tom
+mjesecu), jednostrano. **Prolaz po pravilu:** n ≥ 100 tradeova, Ø R > 0, BH-FDR q = 0,05 preko 90 pravila.
+Informativno: udio pravila s Ø R > 0, razdoblje 2019–2022 na istom svemiru. Prolaz → pravilo dobiva oznaku "drži i
+na drugim coinovima" (i dalje NEPOTVRĐENO); pad → pravilo vrijedi samo za svojih 15 coinova.
