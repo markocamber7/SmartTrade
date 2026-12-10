@@ -3493,3 +3493,11 @@ futuresima, što je najbliža javna i besplatna mjera "retail" pozicioniranja. I
 **Prolaz:** skupno n ≥ 300, Ø neto > 0, jednostrani p < 0,05, obje polovice > 0, ≥ 5 od 8 tržišta Ø > 0, bez 5
 najboljih > 0, ≥ 60 % godina > 0, Ø iznad 95. percentila kontrole (1000 × nasumični predznak u istim tjednima).
 Prolaz → papirnati tjedni signal (NEPOTVRĐENO).
+
+**Ishod kruga 115 (2026-12-10): PADA — mali trgovci nisu "pogrešna strana".** n 2977 tjednih tradeova, Ø neto
+**−0,16 %**, p ≈ 1, win 47 %, PF 0,78, polovice −0,19 / −0,13 %, **0 od 8 tržišta > 0** (EUR −0,23, JPY −0,23, AUD −0,18,
+CAD −0,16, GBP −0,13, NDX −0,09, zlato −0,09 (n 143, od 2019-10), CHF −0,08 %), 19 % godina > 0, kontrola Ø −0,11 % /
+p95 −0,05 %. Bruto: trgovanje suprotno od malih trgovaca ≈ −0,05 % tjedno, a praćenje njih ≈ +0,05 % (neto −0,05 %).
+Mali trgovci na futuresima u prosjeku su blago u pravu (prate trend), pa "fade the retail" ne radi; ni praćenje ne
+pokriva troškove. Napomena: prvi izračun imao je grešku (izvještaji o zlatu prije početka PAXG cijena padali su na prvi
+dan cijene); popravljeno prije upisa ishoda, zaključak isti (prije −0,21 %).

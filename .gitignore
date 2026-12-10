@@ -46,3 +46,6 @@ forward/mt5/
 backend/lab/output/ict66/trades.pkl
 backend/lab/output/fund96/*.pkl
 backend/lab/output/carry108/*.pkl
+backend/lab/output/cot115/*_1d.json
+backend/lab/output/cot115/0*.json
+backend/lab/output/cot115/2*.json
