@@ -3237,3 +3237,13 @@ coinova > 0 (UNI +1,11, NEAR +0,41, DOGE +0,21, TRX +0,20 %; ADA −1,61, AVAX �
 Godine: 2022 −2,4, 2023 +1,2, 2024 +2,2, 2025 −0,5, 2026 −0,6 %. Napomena: Deribit USDC perpetuali na altcoinima su
 manje likvidni od BTC/ETH, pa je njihov funding bučniji signal. Zaključak: "negativan funding = kupi" nema dokazive
 prednosti; skoro-prolaz na BTC/ETH (krug 95) najvjerojatnije je posljedica drifta 2019–2021.
+
+## Krug 102 — "VIX stretch" na tri neovisna tržišta s vlastitim indeksom volatilnosti (predregistrirano 2026-12-10)
+Krug 101 (BTC/ETH s DVOL) prošao je s malim n; krug 93 prošao na NDX, pao na SPX. Neovisna replikacija istog pravila
+(cijena > SMA200; indeks volatilnosti ≥ 5 % iznad SMA10 tri dana zaredom → long na zatvaranju; izlaz na prvom
+zatvaranju s RSI(2) > 65) na: **Dow Jones (FRED DJIA, od 2016-12) + VXD (VXDCLS)**, **WTI nafta (DCOILWTICO) + OVX
+(OVXCLS)**, **EURUSD (DEXUSEU) + EVZ (EVZCLS, do 2025-03)**. Period 2009-01 → kraj podataka (DJIA od 2017-10 zbog SMA200).
+Trošak: indeks 0,03 % + 0,02 %/noć, nafta 0,05 % + 0,02 %/noć, FX 0,02 % + 0,01 %/noć.
+**Prolaz (skupno):** n ≥ 60, Ø neto > 0, jednostrani p < 0,05, ≥ 2 od 3 tržišta Ø > 0, obje polovice > 0, bez 5
+najboljih > 0, Ø iznad 95. percentila skupne kontrole, ulaz t+1 Ø > 0. Prolaz → obitelj pravila smatra se općom; papirnati
+bot dodaje NDX + VXN (krug 93). Pad → DVOL bot ostaje sam, s oznakom slabog dokaza.
