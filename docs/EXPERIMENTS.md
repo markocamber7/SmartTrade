@@ -2848,3 +2848,30 @@ uvjeta (samo sweep) i US500 kao glavno tržište (NQ kao par).
 - US500 kao glavno tržište: −0,42 … −1,10 R.
 - Zaključak: kao i krugovi 64–79 (Silver Bullet, SMT, CISD, CBDR), vremenski prozor + sweep + SMT nema smjer na
   ovim podacima; bruto ≈ 0, troškovi i uski stop daju gubitak. Izlaz: `lab/output/ict369_85/report.json`.
+
+## Krug 86 — ICT repozitoriji s GitHub teme "ict-concepts" (predregistrirano 2026-12-10)
+Tema ima 9 repozitorija: 5 su indikatori za crtanje ili ploča (FVG-OB indikator, Quarterly Theory ploča, HTF Po3,
+NWOG/NDOG, prvi FVG) → nema pravila za test. Ostala 4 (samo README pročitan, kod se ne pokreće, pravila prenesena
+ručno):
+- **S2 prashanthaitha24/nq-strategy-b-bot** (tvrdi: 1 MNQ 2023-01 → 2026-05, 432 tradea, win 53,5 %, PF ≈ 2,3,
+  13/14 kvartala u plusu; troškovi nenavedeni; varijante birane na istim podacima). **Primarni test.**
+- **S1 foeed/FvgGold-EA** (XAUUSD M15; tvrdi +48,7 % u 6 mj. 2026, win 45 %, 64 tradea; "optimizirani" parametri).
+- S3 nq-atb-bot-archived: autor ga je ugasio (PF 1,20), ORB ulazi već testirani u krugovima 22/49/76/77/84 → ne testira se.
+- S4 ShiTmoZ/Auto-trade: autorova vlastita sirova pravila PF 1,04 (+0,026 R), prednost tvrdi samo MLP filtar s
+  njegovim težinama (tuđi model se ne pokreće) → ne testira se.
+
+**S2 pravila (US100 = HistData NSXUSD, NY vrijeme, 2022–2025):** 15-min bikovski FVG (low[k] > high[k−2]) aktivan
+dok 15-min zatvaranje ne padne ispod njegova dna, star najviše 3 dana; 5-min bikovski FVG isto, star najviše 1 dan,
+nastao prije signalne svijeće; 5-min FVG unutar 15-min FVG-a (dno5 ≥ dno15, vrh5 ≤ vrh15 + 5 bodova). Signal:
+5-min svijeća s početkom 09:30–11:55 čiji low ≤ vrh 5-min FVG-a i close > vrh. Ulaz na otvaranju sljedeće 5-min
+svijeće, stop = dno 5-min FVG-a − 2 boda, cilj 2 R, izlaz najkasnije zatvaranje 15:44 (M1). Samo long, jedna
+pozicija istodobno, najviše 2 tradea dnevno. Trošak `COSTS['US100']`; informativno i trošak 1 bod (MNQ futures).
+Prolaz: n ≥ 100, Ø neto R > 0, p < 0,025 (2 testa), 2022–23 i 2024–25 Ø > 0, bez 5 najboljih > 0, Ø iznad
+95. percentila kontrole nasumičnog vremena (isti dan, nasumična 5-min svijeća 09:35–12:00, long, isti rizik, 2 R,
+isti izlaz; 500 permutacija). PF > 2 ili win > 70 % = ručna provjera.
+
+**S1 pravila (XAUUSD M15, GMT, 2022–2025; skor 0–100 iz EA-a nije reproduciran — aproksimacija):** bikovski
+M15 FVG nastao u killzoni (07:00–10:00 ili 12:00–16:00 GMT) dok je H1 EMA50 > EMA200 → buy limit dno + 1,5,
+stop dno − 3,0, cilj 1,5 R; nalog vrijedi do kraja te killzone; break-even kad cijena ode + 0,5 × ATR14 (M15);
+izlaz najkasnije 21:00 GMT; short zrcalno; jedna pozicija istodobno. Trošak `COSTS['XAUUSD']`. Prolaz: isti
+kriteriji kao S2 (n ≥ 100, p < 0,025, polovice, bez 5 najboljih), kontrola nasumične strane (zrcaljeni stop/cilj).
