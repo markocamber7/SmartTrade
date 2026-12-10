@@ -3150,3 +3150,16 @@ PF 1,48; polovice +0,61 / +0,91 %; BTC +0,84 %, ETH +0,68 %; bez top 5 +0,39 %; 
 (Ø ispod); t+1 +0,46 %; plato 5/10/15/20/25 sve > 0. Godine: 2018 −5,8, 2019 −0,1, 2020 +3,2, 2021 −0,1, 2022 −8,7
 (n 1), 2023 +1,4, 2024 +0,2, 2025 +1,3, 2026 +1,2 %. Kupnja preprodanog u uzlaznom trendu na kriptu je pozitivna,
 ali ne razlikuje se od nasumičnog ulaza u uzlaznom trendu (drift BTC/ETH-a): nema dokazive prednosti.
+
+## Krug 98 — presječni valutni momentum (Menkhoff, Sarno, Schmeling, Schrimpf, JFE 2012), predregistrirano 2026-12-10
+Nije testirano u krugovima 48/73 (ondje vremenski momentum i carry). Podaci kruga 73 (FRED): 9 valuta prema USD
+(EUR od 1999), 3-mjesečne kamate (IR3TIB01…, mjesečno, zadnja vrijednost se prenosi naprijed ako kasni).
+- Na zadnji trgovinski dan u mjesecu: rangiranje 9 valuta po **ukupnom povratu prema USD** (tečaj + kamatna razlika)
+  zadnjih **L mjeseci, L ∈ {1, 3, 6, 12}** (K = 4 → α = 0,0125). Long 3 najjače, short 3 najslabije, jednake težine
+  (po 1/3 na svaku stranu), drži mjesec dana.
+- Povrat valute = promjena tečaja + (kamata strane valute − kamata USD)/12. Trošak 2 bp po prometu + **0,5 % godišnje**
+  marža swapa na bruto izloženost (CFD realnost).
+- **Trening 1976–2012** (prije objave), **test 2013-01 → 2026-10**.
+**Prolaz (po L):** test Ø mjesečno > 0, jednostrani p < 0,0125, Sharpe testa > 0,3, trening Ø > 0, u testu ≥ 7 od 14
+godina > 0, bez 5 najboljih mjeseci Ø > 0, Sharpe iznad 95. percentila kontrole (200 × nasumični odabir 3 long / 3 short).
+Prolaz → papirnati signali (NEPOTVRĐENO).
