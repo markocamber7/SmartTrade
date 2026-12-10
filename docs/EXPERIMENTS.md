@@ -4004,3 +4004,15 @@ ponovno koristi. Prolaz → papirnato, NEPOTVRĐENO.
 ne prolazi BH; forex 19 do testa, nijedna. (Kripto 139 se još računa.)
 
 **Ishod kruga 141 (EM valute): 0 / 2 000** (1 ideja do testa, pala).
+
+## Krugovi 143 i 144 — lov s vanjskim uvjetima (indeksi + indeks volatilnosti; forex + VIX, carry, dionice), predregistrirano 2026-12-11, prije izračuna
+Gramatika kruga 139 + novi uvjeti (X = vanjska serija poznata na zatvaranju dana t):
+- `x_above` / `x_below`: X iznad / ispod svoje SMA(n), n 5–100 (isti za long i short — filtar režima);
+- `x_z_high` / `x_z_low`: z-vrijednost X u prozoru n (20–250) iznad z / ispod −z, z 0,5–3 (filtar režima);
+- samo forex: `carry` — smjer pozicije prema razlici 3-mj. kamata (long ako je strana kamata > USD, short ako je
+  manja; IR3TIB01 mjesečno, poznata od idućeg mjeseca); `eq_mom` — NASDAQ Composite rast zadnjih n (5–120) dana > 0.
+- **Krug 143, indeksi:** NDX + VXN (2001+), S&P 500 + VIX (2016+), DJIA + VXD (2016+); X = vlastiti indeks
+  volatilnosti. Troškovi kao krug 138. Podjela: trening < 2012, validacija 2012–2018, **test 2019-01 → 2026-11**.
+- **Krug 144, forex:** 9 valuta kao krug 138 (1990+), X = VIX. Podjela kao krug 138 (test 2018–2026).
+- **2 000 ideja po krugu**, sjeme 143 / 144; sito kao krug 139; **BH-FDR q = 0,05 kumulativno** s ranijim bazenom iste
+  klase (indeksi: 138 + 139 + 143; forex: 138 + 139 + 144). Prolaz → papirnato, NEPOTVRĐENO.
