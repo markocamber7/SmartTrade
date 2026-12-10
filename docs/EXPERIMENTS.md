@@ -3173,3 +3173,16 @@ Prolaz → papirnati signali (NEPOTVRĐENO).
 | 12 | −2,2 % / −0,23 | −1,9 % / −0,31 / 0,88 | 4/14 | −32 % |
 Na 9 glavnih valuta (rad koristi do 48, uključujući tržišta u razvoju) presječni momentum ne postoji ni prije objave;
 nakon objave negativan. Uključena marža swapa (1 % godišnje na bruto izloženost) — i bez nje test bi bio < 0.
+
+## Krug 99 — jedino kripto pravilo koje je prošlo (trend, krug 51) na neovisnim tržištima (predregistrirano 2026-12-10)
+Ako je kripto trend stvarna pojava (a ne slučajnost kripta), isto pravilo mora davati Ø > 0 i drugdje. Pravilo
+**identično** krugu 51 (`cvd_trend`, samo cijena, n = 60 dana, ulaz na promjeni predznaka 60-dnevnog povrata, long i
+short, stop 2 × ATR(20), izlaz trailing; isti motor, log cijene). Podaci FRED dnevno, samo zatvaranje (OHLC = close,
+ATR iz promjena zatvaranja — aproksimacija): NASDAQ-100, Nikkei 225, WTI, 9 valuta prema USD (EUR, GBP, JPY, CHF, CAD,
+AUD, NZD, SEK, NOK). Trošak po krugu: indeksi 0,03 %, nafta 0,05 %, FX 0,02 %; **swap po kalendarskoj noći**: indeksi i
+nafta 0,02 %, FX 0,01 % (obje strane, konzervativno), oduzet u R.
+- **Glavni period 2013-01 → 2026-11** (nakon objave TSMOM radova; krug 73 je ondje našao nestanak mjesečnog trenda).
+  Informativno: 1986–2012.
+**Prolaz:** sva tržišta skupno n ≥ 300, Ø neto R > 0, jednostrani p < 0,01, ≥ 60 % tržišta Ø R > 0, obje vremenske
+polovice > 0, bez 5 najboljih > 0, isto pravilo u suprotnom smjeru Ø R < 0. Prolaz → papirnati signali na tim
+tržištima (NEPOTVRĐENO). Pad → kripto trend ostaje "radi samo na kriptu".
