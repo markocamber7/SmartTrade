@@ -4201,3 +4201,9 @@ početak 2024.), u većini ostalih mjeseci Ø R ≤ 0. Informativno 2019–2022 
 **Ishod kruga 153 (2026-12-11): 0 / 1 500 — sve pale već na treningu.** Trening PAXG dnevno 2020-09 → 2022-12 ima
 ≈ 600 radnih dana, pa gotovo nijedno pravilo ne doseže n ≥ 100 tradeova (uvjet sita). To je **premalo podataka**, ne
 dokaz da dnevna pravila na zlatu ne rade; za zlato vrijede H4 prolazi (140 #186, #993; 150 #801).
+
+## Krug 154 — lov na 1-satnim svijećama: BTC i ETH (predregistrirano 2026-12-11, prije izračuna)
+BTCUSDT i ETHUSDT H1 (Binance data-api, 2019-01 → 2026-11, samo zatvorene svijeće), gramatika i sito kruga 139
+(max 3–60 svijeća), trošak 0,18 % po krugu (kao kripto lov), bez swapa, podjela trening < 2021, validacija 2021–2022,
+**test 2023-01 → 2026-11**. **600 ideja**, sjeme 154. **BH-FDR q = 0,05 kumulativno** s kripto bazenima 138, 139 i
+147. Prolaz → papirnato, NEPOTVRĐENO.

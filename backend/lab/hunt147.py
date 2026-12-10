@@ -24,21 +24,29 @@ from lab.hunt138 import CLASSES, MINS, Hunt
 D = Path(__file__).parent / "output" / "hunt147"
 CLASSES["kripto_h4"] = {"cost": 0.0018, "swap": 0.0, "split": ("2021-01-01", "2023-01-01", "2026-12-01")}
 CLASSES["forex_w1"] = {"cost": 0.0002, "swap": 0.0001, "split": ("2008-01-01", "2016-01-01", "2026-12-01")}
+CLASSES["kripto_h1"] = {"cost": 0.0018, "swap": 0.0, "split": ("2021-01-01", "2023-01-01", "2026-12-01")}
 CLASSES["indeksi_w1"] = {"cost": 0.0003, "swap": 0.0002, "split": ("2008-01-01", "2016-01-01", "2026-12-01")}
-SEED = {"kripto_h4": "147", "forex_w1": "148", "indeksi_w1": "148"}
+SEED = {"kripto_h1": "154", "kripto_h4": "147", "forex_w1": "148", "indeksi_w1": "148"}
 END = pd.Timestamp("2026-12-01", tz="UTC")
 # kumulativni BH bazen za kripto: krugovi 138 i 139 (isto test razdoblje, isti coinovi)
-PREV = {"kripto_h4": [K.OUT / "kripto.json", Path(__file__).parent / "output" / "hunt139" / "kripto.json"]}
+PREV = {
+    "kripto_h4": [K.OUT / "kripto.json", Path(__file__).parent / "output" / "hunt139" / "kripto.json"],
+    "kripto_h1": [
+        K.OUT / "kripto.json",
+        Path(__file__).parent / "output" / "hunt139" / "kripto.json",
+        Path(__file__).parent / "output" / "hunt147" / "kripto_h4.json",
+    ],
+}
 
 
-def fetch() -> None:
+def fetch(tf: str = "H4") -> None:
     D.mkdir(parents=True, exist_ok=True)
-    for c in K.COINS:
-        f = D / f"{c}USDT_H4.pkl"
+    for c in K.COINS if tf == "H4" else ["BTC", "ETH"]:
+        f = D / f"{c}USDT_{tf}.pkl"
         if f.exists():
             continue
         try:
-            df = H.fetch(f"{c}USDT", "H4", pd.Timestamp("2019-01-01", tz="UTC"), END)
+            df = H.fetch(f"{c}USDT", tf, pd.Timestamp("2019-01-01", tz="UTC"), END)
         except Exception as e:  # noqa: BLE001 — par možda ne postoji
             print(c, "nema podataka", e)
             continue
@@ -52,9 +60,9 @@ def _weekly(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def data(sp: Path, cls: str) -> dict[str, pd.DataFrame]:
-    if cls == "kripto_h4":
+    if cls in ("kripto_h4", "kripto_h1"):
         out = {}
-        for f in sorted(D.glob("*_H4.pkl")):
+        for f in sorted(D.glob(f"*_{cls[-2:].upper()}.pkl")):
             d = pd.read_pickle(f)[["open", "high", "low", "close"]].astype(float)
             out[f.stem.split("USDT")[0]] = d[d.index < END]
         return out
@@ -71,7 +79,7 @@ def main(scratch: str, cls: str, n: int) -> None:
     f = D / f"{cls}.json"
     rows = json.loads(f.read_text()) if f.exists() else []
     ideas = [L.random_idea(rng) for _ in range(n)]
-    tf = "H4" if cls == "kripto_h4" else "W1"
+    tf = {"kripto_h4": "H4", "kripto_h1": "H1"}.get(cls, "W1")
     for i in range(len(rows), n):
         idea = {**ideas[i], "timeframe": tf}
         rows.append({"id": i + 1, "idea": idea, "text": L.describe(idea), "result": hunt.evaluate(idea)})
@@ -95,6 +103,6 @@ def main(scratch: str, cls: str, n: int) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "fetch":
-        fetch()
+        fetch(sys.argv[2] if len(sys.argv) > 2 else "H4")
     else:
         main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1500)
