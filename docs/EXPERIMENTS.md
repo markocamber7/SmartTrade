@@ -3794,3 +3794,28 @@ Trošak 0,02 % po jedinici promjene pozicije (cross 0,03 %). Test **2013-01 → 
 **Ishod kruga 130 (2026-12-10): 0 od 2 prolazi.** L1 NDX → AUDJPY: −0,71 % mjesečno neto (bruto −0,08 %), p 0,998;
 L2 WTI → CAD: −0,54 % neto (bruto −0,13 %). Prelijevanja sljedeći dan nema (bruto ≈ 0 ili blago negativno), a
 dnevna promjena pozicije košta ~0,6 % mjesečno.
+
+## Krug 131 — prediktori iz krivulje prinosa za valute (Ang i Chen 2010), predregistrirano 2026-12-10
+Rad nije dostupan za čitanje iz ovog okruženja (host blokiran), pa je **smjer određen ekonomskom logikom prije
+izračuna**: rast kratke stope (jastrebovska centralna banka) → valuta jača; ravna krivulja (visoka kratka stopa u
+odnosu na dugu) ide uz carry → valuta jača. Mjesečno, 10 valuta (9 G10 + USD s nultim spot povratom), vrijednosti
+stopa s kašnjenjem od jednog mjeseca, povrat = spot + razlika 3-mj. stopa/12, long top 3, short bottom 3.
+- **Y1:** sortiranje po promjeni 3-mj. stope zadnja 3 mjeseca (long najveći rast).
+- **Y2:** sortiranje po nagibu (10 g. − 3 mj.; long najniži nagib).
+Trošak 0,02 % po jedinici promjene. Test **2013-01 → 2026-11**. K = 2 → α = 0,025. Prolaz kao krug 129 (Ø > 0,
+p < α, obje polovice > 0, ≥ 60 % godina > 0, iznad 95. percentila kontrole s nasumičnim 3+3, Sharpe > 0,3).
+
+**Ishod kruga 131 (2026-12-10): 0 od 2 prolazi (Y1 blizu).** Y1 promjena stope: +0,19 % mjesečno (2,2 % god.),
+p **0,051** (prag 0,025), Sharpe 0,44, iznad kontrole (p95 0,16 %), ali 8/14 godina (57 % < 60 %) i druga polovica
+samo +0,01 % → ne prolazi; nema neovisnih podataka za ponovnu provjeru. Y2 ravna krivulja: +0,03 %, p 0,40.
+
+## Krug 132 — preokret oko londonskog fiksinga (WM/R 16:00, Evans 2018; Melvin i Prins 2015), predregistrirano 2026-12-10
+Svaki radni dan (ne samo kraj mjeseca kao krug 114). HistData M1 2022–2025, troškovi `engine.costs`.
+- **F1 FX:** EURUSD i GBPUSD: pomak 15:30 → 15:59 London; na 16:01 ulaz suprotno od tog pomaka, izlaz 17:00 London.
+  Samo ako je |pomak| ≥ 0,05 %.
+- **F2 zlato:** XAUUSD isto oko LBMA PM aukcije (15:00 London): pomak 14:30 → 14:59, ulaz 15:01 suprotno, izlaz 16:00.
+K = 2 → α = 0,025. **Prolaz:** n ≥ 200, Ø neto > 0, p < α, (F1: oba para > 0), obje polovice > 0, ≥ 3/4 godine > 0.
+HistData već korišten → prolaz je samo kandidat za forward test.
+
+**Ishod kruga 132 (2026-12-10): 0 od 2 prolazi.** F1 FX fiksing: n 1049, −0,018 % neto (bruto ≈ 0), 0/4 godine.
+F2 zlato PM aukcija: n 690, −0,005 % neto (bruto +0,019 %, trošak ga pojede), 2/4 godine.
