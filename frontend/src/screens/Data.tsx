@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
@@ -132,6 +133,12 @@ interface PortfolioBot {
   allocation: string; disclaimer: string;
   backtest: { period: string[]; rows: PbRow[]; corr: Record<string, Record<string, number>> } | null;
   forward: { sleeves: PbSleeve[]; n: number; portfolio_sum_pct: number | null; text: string };
+  today?: { strategy: string; market: string; action: string; tone: string }[];
+  plan?: {
+    sleeves: { key: string; name: string; backtest_pct: number; realistic_pct: number }[];
+    scales: { k: number; backtest_pct: number; realistic_pct: number; max_dd_pct: number | null }[];
+    note: string;
+  } | null;
 }
 interface Orb5Day {
   date: string; state: string; side?: number; range_high?: number; range_low?: number; entry?: number; stop?: number; entry_time?: string;
@@ -281,6 +288,48 @@ function DvolPanel({ t }: { t: Dvol | undefined }) {
   );
 }
 /** Round 94: the three strategies that passed, as one paper portfolio — backtest expectation vs forward. */
+const TONE: Record<string, string> = { buy: "green", sell: "red", hold: "amber", none: "" };
+const eur = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v)).toLocaleString("hr-HR")} €`;
+/** "Bot danas": today's action per strategy plus a capital plan (1/3 each) at backtest and realistic returns. */
+function BotTodayPanel({ t }: { t: PortfolioBot | undefined }) {
+  const [cap, setCap] = useState(10000);
+  const [k, setK] = useState(1);
+  if (!t || (!t.today && !t.plan)) return null;
+  const sc = t.plan?.scales.find((s) => s.k === k);
+  return (
+    <Panel title="Bot danas · što napraviti i s koliko" sub="Sve strategije koje su prošle testove na jednom mjestu; ti odlučuješ i izvršavaš"
+      right={<span className="tag amber">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      <table className="t" data-testid="bot-today"><thead><tr><th>Strategija</th><th>Tržište</th><th>Danas</th></tr></thead>
+        <tbody>{(t.today ?? []).map((a, i) => (
+          <tr key={i}><td className="small">{a.strategy}</td><td>{a.market}</td>
+            <td>{TONE[a.tone] ? <span className={`tag ${TONE[a.tone]}`}>{a.action}</span> : <span className="dim">{a.action}</span>}</td></tr>
+        ))}</tbody>
+      </table>
+      {t.plan ? (
+        <>
+          <div className="row" style={{ gap: 12, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
+            <label className="small">Kapital (€) <input data-testid="bot-cap" type="number" min={0} step={1000} value={cap}
+              onChange={(e) => setCap(Math.max(0, Number(e.target.value) || 0))} style={{ width: 110 }} /></label>
+            <label className="small">Izloženost <select data-testid="bot-k" value={k} onChange={(e) => setK(Number(e.target.value))}>
+              {t.plan.scales.map((s) => <option key={s.k} value={s.k}>{s.k}×</option>)}</select></label>
+          </div>
+          <table className="t" data-testid="bot-plan" style={{ marginTop: 8 }}><thead><tr><th>Strategija</th><th className="n">Iznos</th><th className="n">Backtest / god.</th><th className="n">Realno / god.</th></tr></thead>
+            <tbody>{t.plan.sleeves.map((s) => (
+              <tr key={s.key}><td>{s.name}</td><td className="n">{eur((cap * k) / 3)}</td>
+                <td className="n">{eur((cap * k * s.backtest_pct) / 300)}</td><td className="n">{eur((cap * k * s.realistic_pct) / 300)}</td></tr>
+            ))}
+              {sc ? <tr style={{ fontWeight: 600 }}><td>Ukupno ({k}×)</td><td className="n">{eur(cap * k)}</td>
+                <td className="n">{eur((cap * sc.backtest_pct) / 100)} ({sg(sc.backtest_pct, 1)} %)</td>
+                <td className="n">{eur((cap * sc.realistic_pct) / 100)} ({sg(sc.realistic_pct, 1)} %)</td></tr> : null}
+            </tbody>
+          </table>
+          {sc?.max_dd_pct != null ? <div className="small" style={{ marginTop: 6 }}>Povijesni najveći pad pri {k}×: <span className="down">{eur((cap * sc.max_dd_pct) / 100)} ({sc.max_dd_pct.toFixed(1)} %)</span></div> : null}
+          <div className="summary info" style={{ marginTop: 8 }}>{t.plan.note} Informativno, nije financijski savjet; nema automatskih naloga.</div>
+        </>
+      ) : <div className="nodata">nema podataka (pokreni lab.combo94)</div>}
+    </Panel>
+  );
+}
 function PortfolioBotPanel({ t }: { t: PortfolioBot | undefined }) {
   if (!t) return null;
   const bt = t.backtest;
@@ -429,6 +478,7 @@ export function AccuracyScreen() {
           </table>
         ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
       </Panel>
+      <BotTodayPanel t={a?.portfolio_bot} />
       <PortfolioBotPanel t={a?.portfolio_bot} />
       <TrendH4Panel t={a?.trend_h4} />
       <Rsi2Panel t={a?.rsi2_index} />
