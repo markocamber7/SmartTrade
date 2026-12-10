@@ -3519,3 +3519,24 @@ prepisana točno kako su opisana. Podaci: Binance spot (`data-api.binance.vision
 K = 4 → α = 0,0125. **Prolaz (po botu):** n ≥ 200, Ø neto > 0, jednostrani p < α, obje polovice > 0, ≥ 3 od 4 coina
 Ø > 0, ≥ 4 od 6 godina Ø > 0, bez 5 najboljih > 0. Uz to se izvještava PF (njihova tvrdnja: 1,3–1,8) i win.
 Prolaz → papirnati signali (NEPOTVRĐENO).
+
+## Krug 117 — Freqtrade strategije (MultiMa, AverageStrategy, ReinforcedAverageStrategy, Supertrend) + Grok Supertrend 4h (predregistrirano 2026-12-10)
+Korisnik je zalijepio Grokov savjet (Freqtrade "najbolje strategije iz javnih testova", MultiMa "winrate ~67 %, PF ~2,4").
+Izvor pravila: `freqtrade/freqtrade-strategies` (javni repo, samo čitano; kod se **ne pokreće**, pravila su ručno
+prepisana; autor AverageStrategy i ReinforcedAverageStrategy u kodu sam piše "doesn't really perform that well and its
+just a proof of concept"). Podaci kao krug 116: Binance spot BTC, ETH, SOL, BNB, 2021-01 → 2026-11; 4h = 1h svijeće
+spojene u UTC 4-satne blokove. Samo long (kao u strategijama). Mehanika Freqtrade backtesta: signal na zatvaranju,
+ulaz i izlaz po signalu na otvaranju sljedeće svijeće; stoploss i ROI tablica provjeravaju se unutar svijeće (prvo
+stoploss); trošak 0,1 % po strani.
+- **F1 MultiMa 4h** (spremljeni hyperopt parametri): ulaz TEMA15 > TEMA30 > TEMA45; izlaz kad je bilo koji TEMA(68·k) >
+  TEMA(68·(k−1)) za k = 2…11; ROI {0: 52,3 %, 1553 min: 12,3 %, 2332: 7,6 %, 3169: 0}; stop −34,5 %.
+- **F2 AverageStrategy 4h:** ulaz EMA8 prijeđe iznad EMA21; izlaz EMA21 prijeđe iznad EMA8; ROI 50 %; stop −20 %.
+- **F3 ReinforcedAverageStrategy 4h:** kao F2 + zatvaranje > SMA50 na 48h svijećama (zadnja zatvorena 48h svijeća);
+  ROI 50 %; stop −20 %.
+- **F4 Supertrend 1h** (spremljeni parametri): ulaz kad su tri Supertrenda (m, p) = (4, 8), (7, 9), (1, 8) "up";
+  izlaz kad su (1, 16), (3, 18), (6, 18) "down"; ROI {0: 8,7 %, 372: 5,8 %, 861: 2,9 %, 2221: 0}; stop −26,5 %,
+  trailing 5 % nakon +14,4 %. Supertrend standardni (Wilder ATR, konačne granice).
+- **G5 Grok Supertrend(10, 3) 4h, samo long, EMA200:** pravila kao G1 iz kruga 116, samo long; izlaz kad smjer −1.
+K = 5 → α = 0,01. Mjera: neto % po tradeu. **Prolaz (po strategiji):** n ≥ 100, Ø neto > 0, jednostrani p < α, obje
+polovice > 0, ≥ 3 od 4 coina Ø > 0, ≥ 4 od 6 godina Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (200 ×
+nasumični ulazi na istim coinovima s istim trajanjima). Izvještava se win i PF (tvrdnja za MultiMa: 67 % / 2,4).
