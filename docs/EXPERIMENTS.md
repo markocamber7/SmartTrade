@@ -4081,3 +4081,6 @@ kupi-i-drži (zlato je samo raslo Ø +0,99 %/ciklus) → prodaja puta lošija od
 U `app/services/index_vrp.py` uz straddle se prati i **samo put** u istim ciklusima (od 2026-12-11, NDX/SPX/DJIA,
 σ = 0,93 × indeks, trošak 0,10 %). **Prolaz:** ≥ 36 zatvorenih ciklusa, Ø > 0, p < 0,05; **pad:** Ø ≤ 0 nakon 36.
 Samo signal i push, nikakvi nalozi.
+
+**Ishod kruga 142 — forex H1 (EUR, GBP, AUD): 0 / 2 000** (106 do testa; kumulativni bazen s H4 = 155, nijedna ne
+prolazi BH). Zbirno forex noćas: **13 600 pravila, 0 prolaza**.
