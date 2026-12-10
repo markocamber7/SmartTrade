@@ -3882,3 +3882,32 @@ tjedno, p 0,069 (> 0,05), Sharpe 0,53 vs 0,24 mjerilo, polovice +1,10 / **−0,1
 (nasumično držanje s istim udjelom) Ø +0,47 % / p95 +0,56 % → pravilo **nije bolje od nasumičnog smanjenja
 izloženosti**; najveći pad −79 % (mjerilo −98 %). Long/short (info) +0,58 %, p 0,058. Zaključak: na altcoinima
 tjedni signal ne bira tjedne bolje od slučaja; prednost kruga 119 ostaje ograničena na BTC/ETH.
+
+## Krug 137 — noćni skup 6 novih hipoteza (indeksi, forex, kripto, zlato), predregistrirano 2026-12-10, prije izračuna
+Povod: korisnik traži strategije za sve klase. Svaka hipoteza je **nova** (nije bila u krugovima 1–136), pravila su
+fiksna, bez podešavanja. Glavni p svih 6 ide u **BH-FDR q = 0,05**; prolaz = BH prolaz + sve dodatne provjere.
+- **H1 indeksi — "Turnaround Tuesday":** NASDAQ-100 (FRED) 2009-01 → 2026-11. Ponedjeljak zatvara ispod prethodnog
+  trgovinskog dana → long od zatvaranja ponedjeljka do zatvaranja utorka (samo kad je sljedeći trgovinski dan utorak).
+  Trošak 0,03 % + 0,02 % noć. Dodatno: n ≥ 100, obje polovice > 0, bez 5 najboljih > 0, Ø iznad 95. percentila
+  kontrole (1000 × isti broj nasumičnih jednodnevnih drži), S&P 500 2017–2026 Ø > 0.
+- **H2 forex — tjedni presječni preokret:** 9 valuta prema USD (FRED, krug 73), petak → petak, long 3 najveća gubitnika
+  prošlog tjedna, short 3 najveća dobitnika; povrat = promjena tečaja + razlika kamata / 52; trošak 0,02 % po strani na
+  promet. 2013-01 → 2026-11. Dodatno: Sharpe > 0,3, polovice > 0, bez 5 najboljih > 0, iznad 95. percentila 200
+  nasumičnih rangiranja.
+- **H3 forex — kombinacija carry + momentum + vrijednost** (Asness, Moskowitz, Pedersen 2013; Kroencke i sur. 2014):
+  mjesečno, težina = prosjek rang-težina (zbroj 0) triju signala: razlika kamata, 12-mjesečni ukupni povrat, −5-godišnja
+  promjena log realnog tečaja (CPI s 2 mj. kašnjenja, kao krug 82). Povrat i troškovi kao krug 98 (0,02 % po strani +
+  0,5 %/god. na bruto izloženost). Test 2013-01 → 2025-03; trening do 2012 samo Sharpe > 0. Dodatno: Sharpe > 0,3,
+  ≥ 7/12 godina > 0, bez 5 najboljih > 0, iznad 95. percentila 200 permutacija.
+- **H4 kripto — BTC vodi altcoine:** svemir kruga 136 (top 50 bez BTC/ETH, ugašeni uključeni). Ako je BTC dan t zatvorio
+  iznad dana t−1 → drži jednako ponderiranu košaru altcoina od zatvaranja t do t+1, inače gotovina. Trošak 0,09 % po
+  strani na promet. 2019-01 → 2026-11. Dodatno: Sharpe > Sharpe košare, polovice > 0, ≥ 5/8 godina > 0, bez 5 najboljih
+  > 0, iznad 95. percentila kontrole (500 × nasumični dani s istim udjelom).
+- **H5 kripto — volatilnošću upravljan BTC i ETH** (Moreira i Muir 2017, na kriptu neisprobano): težina dana t+1 =
+  min(2, medijan dosadašnje 30-dnevne varijance / trenutna 30-dnevna varijanca); trošak 0,09 % po strani na |Δtežine|,
+  financiranje 10 %/god. na dio iznad 1. 2019-01 → 2026-11. Glavni p = blok-bootstrap p (Sharpe upravljan − Sharpe
+  kupi-i-drži > 0, BTC+ETH prosjek). Dodatno: razlika Sharpea > 0 na oba coina i u obje polovice.
+- **H6 zlato — realni prinosi:** PAXG (Binance dnevno, od 2020-09) do 2026-11. Ako je 10-godišnji realni prinos (FRED
+  DFII10) pao u zadnjih 20 trgovinskih dana → drži zlato idući dan, inače gotovina. Trošak 0,05 % po strani.
+  Dodatno: Sharpe > kupi-i-drži, polovice > 0, bez 5 najboljih > 0, iznad 95. percentila kontrole (500 × nasumični dani).
+Svaki prolaz → papirnato praćenje (NEPOTVRĐENO). PF > 2 ili win > 70 % → ručna provjera.
