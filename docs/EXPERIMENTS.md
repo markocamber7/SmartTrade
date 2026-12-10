@@ -3007,3 +3007,15 @@ potrošenom HistData), SP500 i DJIA 2016-12 → 2026-12 za replikaciju. Trošak 
 **Prolaz (za T i H zasebno):** n ≥ 100, Ø neto > 0, jednostrani p < α, obje polovice glavnog perioda Ø neto > 0, bez 5
 najboljih > 0, Ø iznad 95. percentila kontrole, replikacija SP500 2016–26 Ø neto > 0. Win > 70 % ili PF > 2 → ručna
 provjera. Prolaz → papirnato praćenje (signal + push, NEPOTVRĐENO). Informativno, nije financijski savjet.
+
+**Ishod kruga 91 (2026-12-10): T i H PADAJU.**
+| | n | Ø neto | p | win | PF | polovice | bez top 5 | kontrola Ø / p95 | SPX 2016+ |
+|---|---|---|---|---|---|---|---|---|---|
+| T NDX 2009+ | 215 | **+0,26 %** | 0,058 | 55 % | 1,33 | +0,21 / +0,31 | +0,12 | +0,16 / 0,46 | +0,15 % (p 0,20) |
+| T NDX 1986–2008 (info) | 276 | +0,52 % | 0,009 | 58 % | 1,46 | +0,79 / +0,25 | +0,35 | +0,07 / 0,43 | |
+| H NDX 2009+ | 165 | +0,09 % | 0,14 | 60 % | 1,27 | +0,05 / +0,13 | +0,01 | +0,02 / 0,19 | +0,10 % (p 0,11) |
+| H NDX 1986–2008 (info) | 194 | +0,07 % | 0,29 | 54 % | 1,13 | | −0,08 | | |
+- T: pozitivan neto u obje polovice, ali p 0,058 > 0,025 i Ø je ispod 95. percentila nasumičnih 4-dnevnih ulaza
+  (velik dio je običan drift NASDAQ-a). Prije objave efekt je bio dvostruko veći (+0,52 %) — tipično slabljenje
+  nakon objave (McLean i Pontiff 2016). Godine 2014–16 i 2021–22 negativne.
+- H: malen (+0,09 %), neznačajan, prije objave još slabiji.
