@@ -4127,3 +4127,10 @@ percentila kontrole (1 000 × isti broj nasumičnih tjedana istog smjera i traja
 polovice +0,27 / −0,36 %, nasumični tjedni Ø +0,17 % (OpEx tjedan je čak lošiji); replikacija SPX+DJIA −0,31 %.
 O2 short tjedan nakon: Ø −0,78 %, p 1,0 (tjedan nakon isteka nije slab — short gubi više od nasumičnog shorta −0,51 %).
 Efekt iz literature (dionice pojedinačno, prije 2013.) na indeksima nakon objave ne postoji.
+
+## Krug 150 — nastavak lova na H4: zlato i forex, još 3 000 pravila po klasi (predregistrirano 2026-12-11, prije izračuna)
+Isto kao krug 140 (PAXGUSDT; EURUSDT + GBPUSDT, H4, vikendi izbačeni, troškovi, podjela trening < 2023, validacija
+2023–2024, test 2025-01 → 2026-11, gramatika i sito kruga 139), novo sjeme 150, **3 000 ideja po klasi**. Jer se isto
+test razdoblje koristi ponovno, **BH-FDR q = 0,05 kumulativno nad svim idejama iste klase koje su došle do testa**:
+zlato = 140 + 142 (H1) + 150; forex = 140 + 142 (H1) + 150. Prolazi iz 140 se ne preračunavaju (njihova presuda
+ostaje), ali novi prolaz mora preživjeti veći bazen. Prolaz → papirnato, NEPOTVRĐENO.
