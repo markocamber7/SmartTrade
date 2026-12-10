@@ -3435,3 +3435,18 @@ prinosa kao krug 106 (par-obveznica, FRED DGS10 / DGS5 / DGS30, gotovina DTB3).
 **Prolaz:** razlika Ø viška u "on" mjesecima − "off" mjesecima > 0 s jednostranim p < 0,05 (Welch), Sharpe strategije >
 Sharpe kupi-i-drži 10Y, Ø neto strategije > 0, obje polovice razlika > 0, replikacija razlika > 0 za DGS5 i DGS30 (isti
 nagib prema DTB3 s vlastitim dugim prinosom). Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
+
+**Ishod kruga 112 (2026-12-10): PADA (p 0,14).** DGS10 1992–2026 (419 mj., "on" 38 %): Ø višak on +0,32 % vs off
++0,08 %/mj., razlika +0,24 pp, p 0,14, polovice +0,06 / +0,38 pp, Sharpe strategije 0,28 = kupi-i-drži 0,28.
+Replikacija: DGS5 razlika +0,03 pp (p 0,41), DGS30 +0,65 pp (p 0,053). Prije objave (1972–1991) DGS10 razlika
++0,56 pp (p 0,053) — učinak je bio jači prije objave i poslije slabi; smjer dosljedan, ali neznačajan.
+
+## Krug 113 — ETH/BTC omjer: povratak prema prosjeku (pairs trading), predregistrirano 2026-12-10
+Popularna "statistička arbitraža" na YouTubeu/GitHubu. Podaci: Binance dnevno (`survivor51/d`, ETHUSDT i BTCUSDT),
+2018-01 → 2026-11. x = ln(ETH/BTC); z = (x − SMA20(x)) / std20(x).
+- **Pravilo (bez podešavanja):** z < −2 → long ETH / short BTC (jednake USD vrijednosti) na zatvaranju; z > +2 →
+  short ETH / long BTC. Izlaz na prvom zatvaranju gdje z prijeđe 0, ili nakon najviše 20 dana. Jedna pozicija.
+  Povrat = ln-promjena omjera u smjeru pozicije. Trošak 0,36 % po krugu (dvije noge po 0,18 %).
+**Prolaz:** n ≥ 40, Ø neto > 0, jednostrani p < 0,05, obje polovice > 0, ≥ 5 od 9 godina > 0, bez 5 najboljih > 0,
+Ø iznad 95. percentila kontrole (1000 × nasumični ulazi s nasumičnim smjerom i istim trajanjima), ulaz t+1 Ø > 0.
+Prolaz → papirnati signal (NEPOTVRĐENO).
