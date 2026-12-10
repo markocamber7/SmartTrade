@@ -4190,7 +4190,7 @@ papirnato, NEPOTVRĐENO.
 
 **Ishod kruga 152 (2026-12-11): 0 / 90 — dnevna kripto pravila NE prolaze na drugim coinovima po predregistriranom
 kriteriju.** 2023-01 → 2026-11, ≈ 130–290 drugih coinova po pravilu: 73 / 90 pravila ima Ø R po tradeu > 0 (medijan
-+0,05 R, na 15 coinova lova bilo je +0,3 do +1,3 R), ali **nijedno nema mjesečni p < 0,05** (najbolje #139-763
++0,05 R, na 15 coinova lova u testu +0,07 do +1,31 R), ali **nijedno nema mjesečni p < 0,05** (najbolje #139-763
 p 0,052, #139-334 p 0,11). Uzrok: dobitak dolazi iz nekoliko bikovskih mjeseci s mnogo signala (npr. kraj 2023.,
 početak 2024.), u većini ostalih mjeseci Ø R ≤ 0. Informativno 2019–2022 (isti svemir): 90 / 90 > 0, medijan
 +0,22 R, 14 s p < 0,05 → trend na altcoinima je radio ranije, a nakon 2023. je oslabio (u skladu s krugovima 136 i
