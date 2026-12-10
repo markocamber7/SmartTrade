@@ -3055,3 +3055,14 @@ SMA10 tri dana zaredom**; izlaz na prvom zatvaranju s RSI(2) indeksa > 65. Jedna
 - Uz to se izvještava **preklapanje s RSI(2)** (udio tradeova kruga 93 koji su u isto vrijeme otvoreni u RSI(2)) — ako je
   > 80 %, pravilo ne dodaje ništa novo i ne ide u bot ni kad prođe.
 Prolaz (i preklapanje ≤ 80 %) → papirnato praćenje (NEPOTVRĐENO).
+
+**Ishod kruga 93 (2026-12-10): PADA — replikacija na S&P 500 negativna.**
+| | n | Ø neto | p | win | PF | polovice | bez top 5 | kontrola p95 | t+1 | plato 3/5/7/10 % | preklapanje s RSI(2) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| NDX + VXN 2009+ | 138 | **+0,41 %** | 0,006 | 74 % | 1,88 | +0,53 / +0,30 | +0,31 | 0,32 | +0,20 | sve > 0 | 52 % |
+| SPX + VIX 2016+ (replikacija) | 74 | **−0,08 %** | 0,58 | 72 % | 0,90 | −0,54 / +0,38 | −0,27 | 0,30 | −0,12 | 1 od 4 > 0 | 61 % |
+| NASDAQ Comp. + VIX 2009+ (info) | 135 | +0,32 % | 0,059 | 72 % | 1,54 | +0,36 / +0,28 | +0,20 | 0,31 | +0,13 | sve > 0 | 50 % |
+| NDX + VXN 2001–2008 (info) | 28 | +0,20 % | 0,34 | 68 % | 1,36 | | −0,23 | | | | |
+- Na NDX pravilo zadovoljava sve pojedinačne uvjete, ali predregistrirani uvjet replikacije (SPX Ø > 0) nije ispunjen,
+  pa krug pada. Win 74 % je očekivan za povratak u srednju vrijednost (izlaz na RSI(2) > 65), ručna provjera nije
+  potrebna jer pravilo ionako pada. Kao i RSI(2) na Nikkeiju (krug 92): efekt je jak samo na tehnološkom indeksu.
