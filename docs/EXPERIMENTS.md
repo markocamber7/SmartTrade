@@ -2955,3 +2955,14 @@ win > 70 % = ručna provjera. Prolaz → papirnato praćenje (NEPOTVRĐENO).
 - G (prvih pola sata → zadnjih pola sata): bez prednosti i bruto (Sharpe 0,2–0,5), neto negativno.
 - Zaključak: Z je jedini intradnevni efekt u 88 krugova čiji se **bruto** rezultat ponavlja na neovisnim podacima
   (2022–25, autori su koristili 2007–2024 SPY). Neto ovisi o trošku: s CFD troškom ne prolazi.
+
+## Krug 89 — Zarattini "noise area" intradnevni momentum na kriptu (BTC, ETH), predregistrirano 2026-12-10
+Povod: krug 88 — bruto efekt na indeksima se ponavlja, troškovi CFD-a ga pojedu. Neovisna provjera mehanizma na
+drugom tržištu s pravim podacima: Binance BTCUSDT, ETHUSDT 1 min, 2023-01 → 2026-11 (`lab/output/orderflow44`).
+Sesija = UTC dan (open = 00:00, "jučerašnji close" = 23:59 prethodnog dana); σ(t) iz zadnjih 14 dana u istoj minuti;
+granice i VWAP stop kao krug 88, ali **VWAP pravi** (volumen postoji). Provjere: **Z30** svakih 30 min od 00:30
+do 23:30; **Z60** svaki sat od 01:00 do 23:00. Zatvaranje na 23:59. Trošak 0,18 % po krugu (pola po strani),
+izloženost 1×. BTC+ETH spojeno (Ø dnevnog prinosa po simbolu-danu). K = 2 → α 0,025.
+Prolaz: Ø dnevni neto prinos (dani s tradeom) > 0, p < 0,025, godišnji Sharpe > 0,5 (svi dani), 2023–24 i 2025–26
+Ø > 0, oba simbola Ø > 0, bez 5 najboljih dana > 0, Ø iznad 95. percentila kontrole nasumične strane.
+Prolaz → papirnato praćenje (NEPOTVRĐENO).
