@@ -3218,3 +3218,15 @@ SMA10 tri dana zaredom → long na zatvaranju; izlaz na prvom zatvaranju s RSI(2
 BTC + ETH skupno. **Prolaz:** n ≥ 25, Ø neto > 0, jednostrani p < 0,05, oba simbola Ø > 0, obje polovice > 0, bez
 3 najbolja > 0, Ø iznad 95. percentila kontrole (nasumični ulazi iznad SMA200, ista trajanja), ulaz t+1 Ø > 0.
 Mali n → i prolaz bi bio slab dokaz (samo papirnato, NEPOTVRĐENO).
+
+**Ishod kruga 101 (2026-12-10): PROLAZI (slab dokaz zbog malog n) → papirnato praćenje, NEPOTVRĐENO.**
+| n | Ø neto | p | win | PF | polovice | BTC / ETH | bez top 3 | kontrola Ø / p95 | t+1 | Ø dana |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 74 (2021-04 → 2026-11) | **+1,02 %** | 0,023 | 64 % | 2,05 | +0,98 / +1,05 % | +0,36 % (n 40) / +1,79 % (n 34) | +0,66 % | −0,03 / 0,85 % | +0,73 % | 2,0 |
+- **Ručna provjera (PF > 2):** DVOL svijeća ima oznaku početka dana (|open(D+1) − close(D)| Ø 0,05 prema |open − close|
+  Ø 1,97), pa su DVOL close(D) i cijena close(D) isti trenutak (kraj UTC dana D); RSI(2), SMA200 i SMA10 samo prošlost.
+  Nema budućih podataka. PF > 2 dolazi od nekoliko velikih dobitaka (+10,1, +8,8, +7,7 %); najveći gubitak −22 % (svibanj
+  2021). Ulaz dan kasnije i dalje +0,73 %.
+- Ograničenja: samo 74 tradea u 5,6 godina; BTC sam (+0,36 %) bio bi slab, većina prednosti je na ETH-u. p 0,023 uz
+  ~100 krugova testiranja nije dokaz → **samo papirnato**, forward start 2026-12-11, prolaz forwarda ≥ 30 tradeova,
+  Ø > 0, p < 0,05 (kao krug 81).
