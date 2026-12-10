@@ -3103,3 +3103,15 @@ Korelacije mjesečnih povrata: trend–carry −0,03, trend–RSI(2) −0,26, ca
 - Prinos je skroman (~6 % godišnje bez poluge); carry je 2025–26 pao blizu nule (premija ispod nerizične kamate).
 - Brojke su iz backtesta strategija izabranih nakon ~90 krugova → realno očekivanje je niže. Forward papirnato
   praćenje odlučuje. Informativno, nije financijski savjet.
+
+## Krug 95 — funding kao pokazatelj raspoloženja: kontra-signali na BTC/ETH (predregistrirano 2026-12-10)
+Ideja (česta na X/YouTubeu i u radovima o kripto derivatima): kad su long pozicije pretjerane, funding je visok i slijedi
+pad; kad shortovi plaćaju (funding < 0), slijedi rast. Podaci: Deribit BTC/ETH perpetual, sat po sat, 2019-05 → 2026-11
+(cache kruga 59, bez novih zahtjeva). Signal na kraju UTC dana iz prosjeka fundinga **zadnjih 7 dana** (godišnje, APY).
+- **F1 kontra long:** APY7 < 0 → long spot (index cijena) na zatvaranju dana, drži 7 dana. Trošak 0,18 % po krugu.
+- **F2 kontra short:** APY7 > 50 % → short perpetual na zatvaranju dana, drži 7 dana; short **prima** funding tog
+  razdoblja. Trošak 0,18 % po krugu.
+- Tradeovi se ne preklapaju (novi ulaz tek nakon izlaza). BTC i ETH skupno po pravilu. K = 2 → **α = 0,025**.
+**Prolaz (po pravilu):** n ≥ 30, Ø neto > 0, jednostrani p < α, obje polovice (po vremenu) > 0, oba simbola Ø > 0,
+bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (1000 × isti broj tradeova istog smjera i trajanja u nasumične
+dane), plato pragova (F1: −5 %, 0, +5 %; F2: 30, 50, 70 %) ≥ 2 od 3 Ø > 0. Prolaz → papirnato (NEPOTVRĐENO).
