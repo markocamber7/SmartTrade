@@ -118,6 +118,7 @@ interface Acc {
   dvol_stretch?: Dvol;
   supertrend_1h?: St1h;
   tsmom_weekly?: Tsm;
+  index_vrp?: Ivrp;
 }
 interface DvolMarket {
   symbol: string; status: string; date?: string; price?: number; sma200?: number; trend_up?: boolean; rsi2?: number | null;
@@ -146,6 +147,13 @@ interface Tsm {
   status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
   markets: TsmMarket[];
   summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
+}
+interface IvrpOpen { start: string; end_due: string; s0: number; iv: number; premium_pct: number; breakeven_low: number; breakeven_high: number; last: number; unrealised_pct: number }
+interface IvrpMarket { symbol: string; name: string; status: string; date?: string; iv_now?: number; open?: IvrpOpen | null; closed?: { net_pct: number }[]; note?: string }
+interface Ivrp {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
+  markets: IvrpMarket[];
+  summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; worst_pct?: number; p?: number | null; state?: string; text?: string };
 }
 interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
 interface PbSleeve { key: string; name: string; n: number; since: string | null; sum_pct: number | null }
@@ -376,6 +384,40 @@ function TsmPanel({ t }: { t: Tsm | undefined }) {
     </Panel>
   );
 }
+/** Round 127: index volatility risk premium (short 30-day ATM straddle), paper only, fragile and with tail risk. */
+function IvrpPanel({ t }: { t: Ivrp | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="Premija volatilnosti indeksa · papirnato (krug 127)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="ivrp-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/36` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO i krhko: backtest +0,39 % nominala po ciklusu (p 0,005), ali uz malo skuplje opcije p 0,06; najgori ciklus −27 %.</div>
+          <table className="t" data-testid="ivrp-table"><thead><tr><th>Indeks</th><th>Ciklus</th><th className="n">Premija</th><th className="n">Dobit između</th><th className="n">Sada</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}<div className="small dim">{m.name}</div></td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span> : m.open ? `${m.open.start} → ${m.open.end_due}` : <span className="dim">{m.note ?? "nema podataka"}</span>}</td>
+                <td className="n">{m.open ? `${m.open.premium_pct.toFixed(1)} %` : "—"}</td>
+                <td className="n">{m.open ? `${px(m.open.breakeven_low)} – ${px(m.open.breakeven_high)}` : "—"}</td>
+                <td className="n">{m.open ? `${px(m.open.last)} (${sg(m.open.unrealised_pct)} %)` : "—"}</td>
+                <td className="n">{m.closed?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Ciklusa</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest +0,39 %)</span>
+            <span className="k">Najgori</span><span className="v">{s.worst_pct == null ? "—" : `${sg(s.worst_pct)} %`} (backtest −26,6 %)</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
 /** Round 94: the three strategies that passed, as one paper portfolio — backtest expectation vs forward. */
 const TONE: Record<string, string> = { buy: "green", sell: "red", hold: "amber", none: "" };
 const eur = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v)).toLocaleString("hr-HR")} €`;
@@ -574,6 +616,7 @@ export function AccuracyScreen() {
       <DvolPanel t={a?.dvol_stretch} />
       <St1hPanel t={a?.supertrend_1h} />
       <TsmPanel t={a?.tsmom_weekly} />
+      <IvrpPanel t={a?.index_vrp} />
       <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>

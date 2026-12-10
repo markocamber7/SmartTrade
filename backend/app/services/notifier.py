@@ -69,6 +69,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "Sharpe 0,92 vs 0,88 kupi-i-drži; tek malo iznad nasumične izloženosti → papirnato u tijeku.",
         "status": "prošao backtest · papirnato u tijeku",
     },
+    "INDEX_VRP": {
+        "name": "Premija volatilnosti indeksa (krug 127)",
+        "desc": "Svakih 30 dana prodaja 30-dnevnog ATM straddlea na Nasdaq 100, S&P 500 i Dow Jones (VXN/VIX/VXD). "
+        "Backtest +0,39 % nominala po ciklusu (n 550, p 0,005), ali krhko (uz 0,90 × indeks p 0,06) i s rizikom repa "
+        "(najgori −27 %) → papirnato u tijeku.",
+        "status": "krhak prolaz · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

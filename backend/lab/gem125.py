@@ -20,7 +20,10 @@ def main(scratch: str) -> None:
     me = lambda s: s.resample("ME").last().dropna()  # noqa: E731
     ndx = me(read(sp / "fred81", "NASDAQ100"))
     intl = pd.concat(
-        {c: me(read(sp / "fred100", f"NASDAQNQ{c}LC")).pct_change() for c in ("DE", "GB", "FR", "HK", "AU", "CA", "CH", "KR")},
+        {
+            c: me(read(sp / "fred100", f"NASDAQNQ{c}LC")).pct_change()
+            for c in ("DE", "GB", "FR", "HK", "AU", "CA", "CH", "KR")
+        },
         axis=1,
         sort=True,
     ).mean(axis=1)

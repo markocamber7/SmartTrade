@@ -348,6 +348,12 @@ def _supertrend_1h() -> dict:
     return supertrend_1h.view()
 
 
+def _index_vrp() -> dict:
+    from app.services import index_vrp
+
+    return index_vrp.view()
+
+
 def _tsmom_weekly() -> dict:
     from app.services import tsmom_weekly
 
@@ -440,5 +446,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "dvol_stretch": _dvol(),
         "supertrend_1h": _supertrend_1h(),
         "tsmom_weekly": _tsmom_weekly(),
+        "index_vrp": _index_vrp(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

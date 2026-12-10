@@ -3727,3 +3727,30 @@ godina > 0, Ø iznad 95. percentila kontrole (1000 × nasumični predznak, ista 
 
 **Ishod kruga 126 (2026-12-10): pada.** 152 mjeseca: Ø +0,024 % mjesečno (0,3 % godišnje), p 0,45, Sharpe 0,04,
 polovice −0,05 / +0,10 %, 7/13 godina > 0, kontrola p95 0,29 %. Signal je 80 % vremena bio „long USD“.
+
+## Krug 127 — premija volatilnosti na indeksima, forexu, zlatu i nafti (CBOE indeksi volatilnosti), predregistrirano 2026-12-10
+Isto kao krug 118, ali tradicionalna tržišta (Carr i Wu 2009: implicitna > ostvarena volatilnost). Svakih 30
+kalendarskih dana (bez preklapanja) prodaja 30-dnevnog ATM straddlea: premija = 0,8 × σ × √(30/365), σ = **0,93 ×**
+indeks volatilnosti (ATM je ispod razine indeksa zbog skewa), isplata = |S30/S0 − 1|, trošak **0,15 %** od S.
+Izlaz na prvom zatvaranju na ili nakon +30 dana. Parovi (FRED): NASDAQ100/VXN (2001+), SP500/VIX i DJIA/VXD (2016+),
+EURUSD/EVZ (2007–2025), WTI/OVX (2007+, samo S0 > 5), zlato PAXG/GVZ (2019+).
+Grupe: **indeksi** (NDX, SPX, DJIA), **forex** (EUR), **robe** (zlato, nafta) → K = 3, α = 0,0167.
+**Prolaz (po grupi):** n ≥ 40, Ø > 0, jednostrani p < α, svako tržište grupe Ø > 0, obje polovice > 0, ≥ 60 % godina
+> 0, Ø bez top 3 > 0. Najgori trade i najveći pad (1× nominala) se objavljuju. Prolaz → papirnati signal
+(NEPOTVRĐENO), uz upozorenje o riziku repa.
+
+**Ishod kruga 127 (2026-12-10): indeksi PROLAZE (7/7), forex i robe padaju.**
+- **Indeksi:** n 550, Ø **+0,39 % od S** po 30 dana (premija Ø 4,7 %), p **0,0051**, win 61 %, PF 1,37 (provjereno:
+  realno za kratke opcije — mnogo malih dobitaka, rijetki veliki gubici), NDX +0,23 / SPX +0,62 / DJIA +0,57 %,
+  polovice +0,24 / +0,54 %, 19/26 godina > 0, bez top 3 +0,34 %, najgori trade **−26,6 %** (NDX, 2001-04), najveći pad
+  ≈ −16 % (1/3 nominala po tržištu).
+- **Forex (EUR/EVZ):** −0,04 %, p 0,64. **Robe:** nafta −0,32 %, zlato −0,34 %, najgori −41 % (nafta 2020).
+- **Osjetljivost (info, nakon prolaza, ne mijenja odluku):** σ = 0,90 × indeks → +0,24 %, p 0,06; 0,85 × → −0,02 %;
+  trošak 0,30 % → +0,24 %, p 0,06. NDX sam p 0,16; SPX i DJIA su gotovo isti trade (od 2016.) pa je stvarna
+  neovisnost manja nego što n sugerira. **Ocjena:** formalni prolaz, ali **krhak** — ovisi o tome koliko je stvarna
+  ATM cijena ispod indeksa volatilnosti i o trošku. Bez stvarnih cijena opcija to je model, ne dokaz. NEPOTVRĐENO.
+
+### Forward test kruga 127 (predregistrirano 2026-12-10, prije prvog ciklusa)
+`app/services/index_vrp.py`, pravilo nepromijenjeno (σ = 0,93 × VXN/VIX/VXD, trošak 0,15 %). Ciklusi od prvog
+zatvaranja na ili nakon 2026-12-11, zatim svakih 30 dana, NDX, SPX, DJIA. **Prolaz:** ≥ 36 zatvorenih ciklusa
+(skupno), Ø > 0, p < 0,05. **Pad:** Ø ≤ 0 nakon 36. Samo signal i push, nikakvi nalozi.

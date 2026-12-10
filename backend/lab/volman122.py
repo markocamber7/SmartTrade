@@ -60,7 +60,7 @@ def main(scratch: str) -> None:
     for k, (d, sid) in MKT.items():
         df = managed(read(sp / d, sid))
         t = df.loc[TEST0:TEST1]
-        p0 = df.loc[: "2017-07-31"]
+        p0 = df.loc[:"2017-07-31"]
         per[k] = round(sharpe(t.vm) - sharpe(t.bh), 3)
         pre[k] = round(sharpe(p0.vm) - sharpe(p0.bh), 3) if len(p0) > 24 else None
         cols_vm[k], cols_bh[k] = t.vm, t.bh

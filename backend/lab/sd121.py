@@ -63,7 +63,9 @@ def zones(df: pd.DataFrame) -> list[dict[str, Any]]:
         height = abs(prox - dist)
         if height <= 0 or height > 1.5 * a[j - 1]:
             continue
-        out.append({"j": j, "side": side, "prox": prox, "dist": dist, "atr": a[j - 1], "trend": (c[j] > ema[j]) == (side == 1)})
+        out.append(
+            {"j": j, "side": side, "prox": prox, "dist": dist, "atr": a[j - 1], "trend": (c[j] > ema[j]) == (side == 1)}
+        )
     return out
 
 

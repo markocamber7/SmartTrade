@@ -71,6 +71,7 @@ register("orb5_paper", "app.services.orb5_paper.run_and_notify")
 register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("supertrend_1h", "app.services.supertrend_1h.run_and_notify")
 register("tsmom_weekly", "app.services.tsmom_weekly.run_and_notify")
+register("index_vrp", "app.services.index_vrp.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
@@ -148,6 +149,10 @@ async def supertrend_1h(ctx: dict) -> Any:
 
 async def tsmom_weekly(ctx: dict) -> Any:
     return await _job(JOBS["tsmom_weekly"])
+
+
+async def index_vrp(ctx: dict) -> Any:
+    return await _job(JOBS["index_vrp"])
 
 
 async def vol_forecast(ctx: dict) -> Any:
@@ -272,6 +277,7 @@ class WorkerSettings:
         dvol_stretch,
         supertrend_1h,
         tsmom_weekly,
+        index_vrp,
         vol_forecast,
         strategy_hunt,
         hunt_track,
@@ -325,6 +331,8 @@ class WorkerSettings:
         cron(supertrend_1h, minute={2}, run_at_startup=True),
         # round 119 M1 (passed): weekly BTC/ETH momentum, decided at the Sunday close; daily run keeps the view fresh
         cron(tsmom_weekly, hour={0}, minute={7}, run_at_startup=True),
+        # round 127 (passed, fragile): index volatility risk premium, after FRED publishes the previous close (paper)
+        cron(index_vrp, hour={14}, minute={13}, run_at_startup=True),
         cron(vol_forecast, minute={23}, run_at_startup=True),
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),

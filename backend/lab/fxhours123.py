@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from engine.costs import COSTS
@@ -53,7 +52,10 @@ def main() -> None:
             pairs_gross={k: float(parts[k]["gross"].mean() * 100) for k in ("EURUSD", "GBPUSD")},
             halves=[float(r[:h].mean()), float(r[h:].mean())],
             years={int(y): round(v * 100, 4) for y, v in years.items()},
-            info_xau={"net": float(parts["XAUUSD"]["net"].mean() * 100), "gross": float(parts["XAUUSD"]["gross"].mean() * 100)},
+            info_xau={
+                "net": float(parts["XAUUSD"]["net"].mean() * 100),
+                "gross": float(parts["XAUUSD"]["gross"].mean() * 100),
+            },
         )
         checks = {
             "mean>0": s["mean_r"] > 0,

@@ -1,0 +1,113 @@
+{
+ "indeksi": {
+  "n": 550,
+  "mean_r": 0.3870084185808586,
+  "p": 0.005101196818213743,
+  "win": 0.6090909090909091,
+  "pf": 1.3687837964494731,
+  "total_r": 212.85463021947223,
+  "without_top5": 0.30737104481178,
+  "markets": {
+   "NDX": 0.226,
+   "SPX": 0.617,
+   "DJIA": 0.572
+  },
+  "n_by": {
+   "NDX": 310,
+   "DJIA": 120,
+   "SPX": 120
+  },
+  "halves": [
+   0.237,
+   0.537
+  ],
+  "years_pos": "19/26",
+  "without_top3": 0.335,
+  "worst": -26.56,
+  "worst_t": "2001-04-04",
+  "premium_mean": 4.72,
+  "maxdd_approx_pct": -16.4,
+  "checks": {
+   "n>=40": true,
+   "mean>0": true,
+   "p<alpha": true,
+   "all_markets>0": true,
+   "halves>0": true,
+   "years60": true,
+   "no_top3>0": true
+  },
+  "pass": true
+ },
+ "forex": {
+  "n": 208,
+  "mean_r": -0.03948505612683676,
+  "p": 0.6389020709917185,
+  "win": 0.5721153846153846,
+  "pf": 0.937330868559001,
+  "total_r": -8.212891674382046,
+  "without_top5": -0.1258728237667824,
+  "markets": {
+   "EUR": -0.039
+  },
+  "n_by": {
+   "EUR": 208
+  },
+  "halves": [
+   -0.082,
+   0.003
+  ],
+  "years_pos": "10/19",
+  "without_top3": -0.098,
+  "worst": -6.87,
+  "worst_t": "2010-09-07",
+  "premium_mean": 2.09,
+  "maxdd_approx_pct": -24.6,
+  "checks": {
+   "n>=40": true,
+   "mean>0": false,
+   "p<alpha": false,
+   "all_markets>0": false,
+   "halves>0": false,
+   "years60": false,
+   "no_top3>0": false
+  },
+  "pass": false
+ },
+ "robe": {
+  "n": 309,
+  "mean_r": -0.3207259468073709,
+  "p": 0.8044145476790789,
+  "win": 0.5242718446601942,
+  "pf": 0.8688233758706075,
+  "total_r": -99.1043175634776,
+  "without_top5": -0.6089238514229818,
+  "markets": {
+   "WTI": -0.315,
+   "GOLD": -0.339
+  },
+  "n_by": {
+   "WTI": 234,
+   "GOLD": 75
+  },
+  "halves": [
+   -0.674,
+   0.03
+  ],
+  "years_pos": "9/20",
+  "without_top3": -0.516,
+  "worst": -40.91,
+  "worst_t": "2020-05-06",
+  "premium_mean": 7.34,
+  "maxdd_approx_pct": -62.5,
+  "checks": {
+   "n>=40": true,
+   "mean>0": false,
+   "p<alpha": false,
+   "all_markets>0": false,
+   "halves>0": false,
+   "years60": false,
+   "no_top3>0": false
+  },
+  "pass": false
+ }
+}
