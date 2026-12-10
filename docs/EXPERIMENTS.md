@@ -2992,3 +2992,18 @@ preživjelim coinovima; ovdje je svemir **bez pristranosti preživljavanja** iz 
 tjedni višak); Ø višak > 0 u treningu, validaciji i testu zasebno; bez 5 najboljih tjedana Ø višak > 0; ukupni neto
 apsolutni prinos portfelja > 0 i u cijelom uzorku i u testu; Ø višak iznad 95. percentila kontrole.
 Prolaz → papirnato praćenje (NEPOTVRĐENO). Pad → objavljuje se negativan rezultat.
+
+## Krug 91 — prijelaz mjeseca i dan prije praznika na 40 godina NASDAQ-100, nakon objave (predregistrirano 2026-12-10)
+Povod: krug 47 H4 (prijelaz mjeseca) bio je bruto +0,14 %/trade, ali n = 82 (2022–25) — premalo za ikakav zaključak.
+Mali promet (12–21 trade godišnje) pa trošak ne dominira. Podaci: FRED NASDAQ100 dnevno 1986 → 2026-12 (neovisno o
+potrošenom HistData), SP500 i DJIA 2016-12 → 2026-12 za replikaciju. Trošak kao krug 81: 0,03 % po krugu + swap
+0,02 % po kalendarskoj noći (CFD long, konzervativno). Dani trgovanja = dani s vrijednošću u FRED-u.
+- **T (prijelaz mjeseca)** — Lakonishok i Smidt 1988, McConnell i Xu 2008: long na zatvaranju predzadnjeg dana
+  trgovanja u mjesecu (dan −2), izlaz na zatvaranju 3. dana trgovanja idućeg mjeseca (dani −1 … +3).
+- **H (dan prije praznika)** — Ariel 1990: long na zatvaranju dana prije "pred-blagdanskog" dana, izlaz na zatvaranju
+  pred-blagdanskog dana. Pred-blagdanski dan = dan trgovanja nakon kojeg slijedi radni dan (pon–pet) bez trgovanja.
+- Glavni period **2009-01 → 2026-12** (nakon objave obaju radova). 1986–2008 samo informativno. K = 2 → **α = 0,025**.
+- Kontrola: 1000 × nasumični ulazi u istom periodu s istim trajanjem i brojem tradeova.
+**Prolaz (za T i H zasebno):** n ≥ 100, Ø neto > 0, jednostrani p < α, obje polovice glavnog perioda Ø neto > 0, bez 5
+najboljih > 0, Ø iznad 95. percentila kontrole, replikacija SP500 2016–26 Ø neto > 0. Win > 70 % ili PF > 2 → ručna
+provjera. Prolaz → papirnato praćenje (signal + push, NEPOTVRĐENO). Informativno, nije financijski savjet.
