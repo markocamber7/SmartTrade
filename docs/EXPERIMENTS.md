@@ -3298,3 +3298,15 @@ signala), dnevno 2018-01 → 2026-11, **samo long** (spot), trošak 0,18 % po kr
 K = 2 → α = 0,025. **Prolaz (po pravilu):** n ≥ 300, Ø neto po tradeu > 0, jednostrani p < α, obje polovice > 0, ≥ 6 od
 9 godina > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (200 × nasumični ulazi dok je coin u svemiru, ista
 trajanja). Prolaz → papirnati signali (NEPOTVRĐENO); usporedba korelacije s kriptotrendom (krug 51).
+
+**Ishod kruga 105 (2026-12-10): 0 od 2 prolazi (pada na uvjetu godina).**
+| | n | Ø neto/trade | medijan | p | win | PF | polovice | godine > 0 | kontrola Ø / p95 | Ø dana |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S1 Supertrend | 1243 | +17,8 % | −9,3 % | < 0,0001 | 36 % | 2,56 | +35,1 / **+0,5 %** | **4 od 9** | +9,3 / 14,1 % | 41 |
+| S2 Ichimoku | 1980 | +5,8 % | −3,5 % | < 0,0001 | 34 % | 1,98 | +10,0 / +1,5 % | **5 od 9** | +2,0 / 3,3 % | 13 |
+Godine (Ø %/trade) S1: 2018 −1,6, 2019 −3,1, **2020 +119**, 2021 +31, 2022 −15, 2023 +13, 2024 +1,4, 2025 −5,8, 2026 −2,9;
+S2: −5,5 / +3,2 / +17,9 / +13,4 / −5,6 / +4,6 / +5,0 / −1,9 / −0,2.
+- Oba su bolja od nasumičnog ulaza, ali gotovo sva dobit je iz bikovskog tržišta 2020–2021; druga polovica blizu nule,
+  a u 5 od 9 (S1) odnosno 4 od 9 (S2) godina gube. To je "kupi altcoine u bull marketu", ne stabilna prednost.
+  PF > 2 kod S1 objašnjen je s nekoliko ogromnih dobitaka u 2020 (medijan tradea je −9 %) — nije greška u kodu.
+- Kriptotrend iz kruga 51 (long + short, 7 od 9 godina > 0) ostaje bolji.
