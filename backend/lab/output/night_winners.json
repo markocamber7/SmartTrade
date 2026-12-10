@@ -1,0 +1,1610 @@
+[
+ {
+  "key": "138-kripto-27",
+  "round": 138,
+  "class": "Kripto",
+  "id": 27,
+  "text": "LONG: RSI(13) iznad 70.22",
+  "idea": {
+   "name": "LONG: RSI(13) iznad 70.22",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 13,
+     "level": 70.22
+    }
+   ],
+   "stop_atr": 2.08,
+   "target_r": 3.0,
+   "max_bars": 37
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 231,
+   "mean_r": 0.3753827050714295,
+   "p": 0.0008258682030819102,
+   "win": 0.38095238095238093,
+   "pf": 1.6158439566400937
+  },
+  "valid": {
+   "n": 150,
+   "mean_r": 0.1887861187253767,
+   "p": 0.09503238541461523,
+   "win": 0.34,
+   "pf": 1.2848752268102974
+  },
+  "test": {
+   "n": 272,
+   "mean_r": 0.5609231557594258,
+   "p": 3.2502131212396547e-07,
+   "win": 0.4375,
+   "pf": 1.9999613474125628
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-68",
+  "round": 138,
+  "class": "Kripto",
+  "id": 68,
+  "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 55 svije\u0107a",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 55 svije\u0107a",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 55
+    }
+   ],
+   "stop_atr": 3.97,
+   "target_r": 0.0,
+   "max_bars": 6
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 416,
+   "mean_r": 0.1404316560859065,
+   "p": 3.4043327608504487e-07,
+   "win": 0.5120192307692307,
+   "pf": 2.0811100596637044
+  },
+  "valid": {
+   "n": 279,
+   "mean_r": 0.0721084336814825,
+   "p": 0.028234378605493066,
+   "win": 0.4910394265232975,
+   "pf": 1.40706873983655
+  },
+  "test": {
+   "n": 538,
+   "mean_r": 0.09817330183505196,
+   "p": 0.00011132588555861618,
+   "win": 0.5353159851301115,
+   "pf": 1.651127440431718
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-70",
+  "round": 138,
+  "class": "Kripto",
+  "id": 70,
+  "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 15 svije\u0107a",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 15 svije\u0107a",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 15
+    }
+   ],
+   "stop_atr": 1.84,
+   "target_r": 3.0,
+   "max_bars": 54
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 494,
+   "mean_r": 0.34544016626911017,
+   "p": 5.809298547169975e-06,
+   "win": 0.3967611336032389,
+   "pf": 1.5780339556943312
+  },
+  "valid": {
+   "n": 360,
+   "mean_r": 0.20451448740333406,
+   "p": 0.01128901116310465,
+   "win": 0.35833333333333334,
+   "pf": 1.319599698872094
+  },
+  "test": {
+   "n": 685,
+   "mean_r": 0.1743214594189001,
+   "p": 0.0036387765191874407,
+   "win": 0.35474452554744523,
+   "pf": 1.2677887053837473
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-124",
+  "round": 138,
+  "class": "Kripto",
+  "id": 124,
+  "text": "LONG i SHORT (zrcalno): RSI(13) iznad 58.43",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): RSI(13) iznad 58.43",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 13,
+     "level": 58.43
+    }
+   ],
+   "stop_atr": 1.96,
+   "target_r": 3.0,
+   "max_bars": 53
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 604,
+   "mean_r": 0.2327480306492127,
+   "p": 0.00036917238772353245,
+   "win": 0.3675496688741722,
+   "pf": 1.379603153299097
+  },
+  "valid": {
+   "n": 431,
+   "mean_r": 0.17580991425390502,
+   "p": 0.01401213291181885,
+   "win": 0.37122969837587005,
+   "pf": 1.2793333470635428
+  },
+  "test": {
+   "n": 845,
+   "mean_r": 0.14621946631121707,
+   "p": 0.005014851646441491,
+   "win": 0.35502958579881655,
+   "pf": 1.2300696105749445
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-150",
+  "round": 138,
+  "class": "Kripto",
+  "id": 150,
+  "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 42 svije\u0107a i rast zadnjih 19 svije\u0107a ve\u0107i od 16.12 %",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 42 svije\u0107a i rast zadnjih 19 svije\u0107a ve\u0107i od 16.12 %",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 42
+    },
+    {
+     "kind": "momentum",
+     "n": 19,
+     "pct": 16.12
+    }
+   ],
+   "stop_atr": 3.83,
+   "target_r": 1.5,
+   "max_bars": 43
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 282,
+   "mean_r": 0.30462363237825335,
+   "p": 2.393254318632705e-07,
+   "win": 0.599290780141844,
+   "pf": 1.9629451135977498
+  },
+  "valid": {
+   "n": 201,
+   "mean_r": 0.18216338976820212,
+   "p": 0.005574636470977898,
+   "win": 0.5323383084577115,
+   "pf": 1.5006211617099408
+  },
+  "test": {
+   "n": 304,
+   "mean_r": 0.14541809045474666,
+   "p": 0.005500079285860632,
+   "win": 0.5197368421052632,
+   "pf": 1.391925293310978
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-152",
+  "round": 138,
+  "class": "Kripto",
+  "id": 152,
+  "text": "LONG: rast zadnjih 45 svije\u0107a ve\u0107i od 0.74 %",
+  "idea": {
+   "name": "LONG: rast zadnjih 45 svije\u0107a ve\u0107i od 0.74 %",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "momentum",
+     "n": 45,
+     "pct": 0.74
+    }
+   ],
+   "stop_atr": 2.81,
+   "target_r": 0.0,
+   "max_bars": 32
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 357,
+   "mean_r": 0.39420069024876353,
+   "p": 2.574396500611921e-05,
+   "win": 0.42857142857142855,
+   "pf": 1.8477394713123834
+  },
+  "valid": {
+   "n": 235,
+   "mean_r": 0.3776439061717575,
+   "p": 0.0029381412362893713,
+   "win": 0.4340425531914894,
+   "pf": 1.8341419983008425
+  },
+  "test": {
+   "n": 497,
+   "mean_r": 0.26915257563031214,
+   "p": 0.003429963525850238,
+   "win": 0.4225352112676056,
+   "pf": 1.5769747978747308
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-157",
+  "round": 138,
+  "class": "Kripto",
+  "id": 157,
+  "text": "LONG: rast zadnjih 32 svije\u0107a ve\u0107i od 6.74 %",
+  "idea": {
+   "name": "LONG: rast zadnjih 32 svije\u0107a ve\u0107i od 6.74 %",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "momentum",
+     "n": 32,
+     "pct": 6.74
+    }
+   ],
+   "stop_atr": 1.12,
+   "target_r": 0.0,
+   "max_bars": 42
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 437,
+   "mean_r": 0.8087545011175947,
+   "p": 9.894453939842058e-05,
+   "win": 0.2379862700228833,
+   "pf": 2.0440855670245957
+  },
+  "valid": {
+   "n": 273,
+   "mean_r": 0.8984786876472972,
+   "p": 0.004480192748966788,
+   "win": 0.23443223443223443,
+   "pf": 2.152752417564857
+  },
+  "test": {
+   "n": 507,
+   "mean_r": 0.6798361295322275,
+   "p": 0.00234950888124966,
+   "win": 0.24260355029585798,
+   "pf": 1.8757977249865578
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-169",
+  "round": 138,
+  "class": "Kripto",
+  "id": 169,
+  "text": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 16.61 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a i EMA7 iznad EMA29",
+  "idea": {
+   "name": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 16.61 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a i EMA7 iznad EMA29",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "momentum",
+     "n": 57,
+     "pct": 16.61
+    },
+    {
+     "kind": "breakout",
+     "n": 22
+    },
+    {
+     "kind": "ema_trend",
+     "fast": 7,
+     "slow": 29
+    }
+   ],
+   "stop_atr": 3.69,
+   "target_r": 0.0,
+   "max_bars": 21
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 157,
+   "mean_r": 0.4393428197037629,
+   "p": 5.580940103026194e-05,
+   "win": 0.5095541401273885,
+   "pf": 2.476470381952818
+  },
+  "valid": {
+   "n": 112,
+   "mean_r": 0.2561624751102998,
+   "p": 0.0875528642967561,
+   "win": 0.49107142857142855,
+   "pf": 1.654569863975289
+  },
+  "test": {
+   "n": 187,
+   "mean_r": 0.5092165045075082,
+   "p": 0.007573255394851247,
+   "win": 0.46524064171123,
+   "pf": 2.361764922892625
+  },
+  "manual_check": true,
+  "control": null
+ },
+ {
+  "key": "138-kripto-178",
+  "round": 138,
+  "class": "Kripto",
+  "id": 178,
+  "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 26 svije\u0107a",
+  "idea": {
+   "name": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 26 svije\u0107a",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 26
+    }
+   ],
+   "stop_atr": 3.0,
+   "target_r": 2.0,
+   "max_bars": 53
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 224,
+   "mean_r": 0.5274181320435133,
+   "p": 2.3535392357975573e-08,
+   "win": 0.5223214285714286,
+   "pf": 2.1739945602966526
+  },
+  "valid": {
+   "n": 160,
+   "mean_r": 0.3894362576613132,
+   "p": 0.00039309815049457897,
+   "win": 0.475,
+   "pf": 1.7526019821247822
+  },
+  "test": {
+   "n": 294,
+   "mean_r": 0.24827286471412593,
+   "p": 0.001338912889725176,
+   "win": 0.43197278911564624,
+   "pf": 1.4617752394769172
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-187",
+  "round": 138,
+  "class": "Kripto",
+  "id": 187,
+  "text": "LONG i SHORT (zrcalno): RSI(12) iznad 68.87",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): RSI(12) iznad 68.87",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 12,
+     "level": 68.87
+    }
+   ],
+   "stop_atr": 3.38,
+   "target_r": 0.0,
+   "max_bars": 28
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 372,
+   "mean_r": 0.35656665384093905,
+   "p": 4.420732320265824e-07,
+   "win": 0.5403225806451613,
+   "pf": 2.090871512347904
+  },
+  "valid": {
+   "n": 242,
+   "mean_r": 0.22862279391316065,
+   "p": 0.013585990950694541,
+   "win": 0.512396694214876,
+   "pf": 1.6821129785324138
+  },
+  "test": {
+   "n": 461,
+   "mean_r": 0.3265184998278212,
+   "p": 0.0017507409298874526,
+   "win": 0.49023861171366595,
+   "pf": 1.8248251081445408
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-215",
+  "round": 138,
+  "class": "Kripto",
+  "id": 215,
+  "text": "LONG: RSI(11) iznad 62.31",
+  "idea": {
+   "name": "LONG: RSI(11) iznad 62.31",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 11,
+     "level": 62.31
+    }
+   ],
+   "stop_atr": 3.62,
+   "target_r": 3.0,
+   "max_bars": 37
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 279,
+   "mean_r": 0.3961744369670796,
+   "p": 3.991846975630115e-06,
+   "win": 0.48028673835125446,
+   "pf": 1.9677808185702843
+  },
+  "valid": {
+   "n": 181,
+   "mean_r": 0.24284645206261946,
+   "p": 0.013659274656896142,
+   "win": 0.4088397790055249,
+   "pf": 1.4987612953740608
+  },
+  "test": {
+   "n": 362,
+   "mean_r": 0.33984160695859406,
+   "p": 4.449258542657693e-06,
+   "win": 0.4613259668508287,
+   "pf": 1.8260413634784443
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-223",
+  "round": 138,
+  "class": "Kripto",
+  "id": 223,
+  "text": "LONG: rast zadnjih 30 svije\u0107a ve\u0107i od 4.04 % i RSI(3) iznad 89.18",
+  "idea": {
+   "name": "LONG: rast zadnjih 30 svije\u0107a ve\u0107i od 4.04 % i RSI(3) iznad 89.18",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "momentum",
+     "n": 30,
+     "pct": 4.04
+    },
+    {
+     "kind": "rsi_above",
+     "n": 3,
+     "level": 89.18
+    }
+   ],
+   "stop_atr": 2.88,
+   "target_r": 2.0,
+   "max_bars": 60
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 224,
+   "mean_r": 0.3345326224449497,
+   "p": 0.0003045334931848695,
+   "win": 0.45535714285714285,
+   "pf": 1.629772872981866
+  },
+  "valid": {
+   "n": 167,
+   "mean_r": 0.20585280888490107,
+   "p": 0.03172689148195968,
+   "win": 0.41317365269461076,
+   "pf": 1.3598153895840872
+  },
+  "test": {
+   "n": 303,
+   "mean_r": 0.2610319775110334,
+   "p": 0.0007748532526932865,
+   "win": 0.4389438943894389,
+   "pf": 1.4753573171166021
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-241",
+  "round": 138,
+  "class": "Kripto",
+  "id": 241,
+  "text": "LONG i SHORT (zrcalno): RSI(8) iznad 73.83 i volatilnost (ATR %) ispod 14. percentila zadnjih 69 svije\u0107a",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): RSI(8) iznad 73.83 i volatilnost (ATR %) ispod 14. percentila zadnjih 69 svije\u0107a",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 8,
+     "level": 73.83
+    },
+    {
+     "kind": "squeeze",
+     "n": 69,
+     "pctile": 14
+    }
+   ],
+   "stop_atr": 2.96,
+   "target_r": 2.0,
+   "max_bars": 28
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 142,
+   "mean_r": 0.1964387167023623,
+   "p": 0.02808913712440602,
+   "win": 0.45774647887323944,
+   "pf": 1.4524080526715906
+  },
+  "valid": {
+   "n": 124,
+   "mean_r": 0.17782005203577236,
+   "p": 0.06973394501424564,
+   "win": 0.4112903225806452,
+   "pf": 1.3423402496120242
+  },
+  "test": {
+   "n": 167,
+   "mean_r": 0.2952953049911468,
+   "p": 0.0018446498394280924,
+   "win": 0.49700598802395207,
+   "pf": 1.6579986332963068
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-283",
+  "round": 138,
+  "class": "Kripto",
+  "id": 283,
+  "text": "LONG i SHORT (zrcalno): RSI(9) iznad 71.76",
+  "idea": {
+   "name": "LONG i SHORT (zrcalno): RSI(9) iznad 71.76",
+   "timeframe": "D",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "rsi_above",
+     "n": 9,
+     "level": 71.76
+    }
+   ],
+   "stop_atr": 2.27,
+   "target_r": 2.0,
+   "max_bars": 11
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 671,
+   "mean_r": 0.13286702014080085,
+   "p": 0.00043066653653913854,
+   "win": 0.46348733233979134,
+   "pf": 1.3780397933647914
+  },
+  "valid": {
+   "n": 419,
+   "mean_r": 0.10344973029756814,
+   "p": 0.019180528322504636,
+   "win": 0.477326968973747,
+   "pf": 1.28296292166695
+  },
+  "test": {
+   "n": 823,
+   "mean_r": 0.0833713538367252,
+   "p": 0.011330810102663114,
+   "win": 0.44471445929526127,
+   "pf": 1.216121908803901
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-382",
+  "round": 138,
+  "class": "Kripto",
+  "id": 382,
+  "text": "LONG: EMA9 iznad EMA63 i RSI(15) iznad 73.17",
+  "idea": {
+   "name": "LONG: EMA9 iznad EMA63 i RSI(15) iznad 73.17",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "ema_trend",
+     "fast": 9,
+     "slow": 63
+    },
+    {
+     "kind": "rsi_above",
+     "n": 15,
+     "level": 73.17
+    }
+   ],
+   "stop_atr": 3.57,
+   "target_r": 3.0,
+   "max_bars": 8
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 174,
+   "mean_r": 0.13289184998110312,
+   "p": 0.018876583377312184,
+   "win": 0.5,
+   "pf": 1.5673028395941615
+  },
+  "valid": {
+   "n": 98,
+   "mean_r": 0.15613831221881896,
+   "p": 0.0633043977429139,
+   "win": 0.45918367346938777,
+   "pf": 1.5099145424416311
+  },
+  "test": {
+   "n": 190,
+   "mean_r": 0.21077542223810336,
+   "p": 0.0010286277648099528,
+   "win": 0.4842105263157895,
+   "pf": 1.8886313315419279
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-387",
+  "round": 138,
+  "class": "Kripto",
+  "id": 387,
+  "text": "LONG: EMA17 iznad EMA33",
+  "idea": {
+   "name": "LONG: EMA17 iznad EMA33",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "ema_trend",
+     "fast": 17,
+     "slow": 33
+    }
+   ],
+   "stop_atr": 3.95,
+   "target_r": 1.5,
+   "max_bars": 10
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 721,
+   "mean_r": 0.12436055874475016,
+   "p": 5.855798708302655e-08,
+   "win": 0.49514563106796117,
+   "pf": 1.7163475654790685
+  },
+  "valid": {
+   "n": 485,
+   "mean_r": 0.09087345508512974,
+   "p": 0.001801262678936169,
+   "win": 0.5072164948453608,
+   "pf": 1.4195705266359784
+  },
+  "test": {
+   "n": 987,
+   "mean_r": 0.07247988467860879,
+   "p": 0.00012661885251844847,
+   "win": 0.46605876393110435,
+   "pf": 1.3659139546736574
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-417",
+  "round": 138,
+  "class": "Kripto",
+  "id": 417,
+  "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 35 svije\u0107a",
+  "idea": {
+   "name": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 35 svije\u0107a",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 35
+    }
+   ],
+   "stop_atr": 3.06,
+   "target_r": 3.0,
+   "max_bars": 57
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 172,
+   "mean_r": 0.585379369102546,
+   "p": 1.4048727048167198e-05,
+   "win": 0.436046511627907,
+   "pf": 2.122632357652122
+  },
+  "valid": {
+   "n": 125,
+   "mean_r": 0.2513085746013596,
+   "p": 0.053350771308706205,
+   "win": 0.368,
+   "pf": 1.4077260046330387
+  },
+  "test": {
+   "n": 224,
+   "mean_r": 0.37566216105869804,
+   "p": 0.0006750535617780674,
+   "win": 0.4017857142857143,
+   "pf": 1.6570992399772215
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-456",
+  "round": 138,
+  "class": "Kripto",
+  "id": 456,
+  "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 16 svije\u0107a i rast zadnjih 23 svije\u0107a ve\u0107i od 7.22 %",
+  "idea": {
+   "name": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 16 svije\u0107a i rast zadnjih 23 svije\u0107a ve\u0107i od 7.22 %",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 16
+    },
+    {
+     "kind": "momentum",
+     "n": 23,
+     "pct": 7.22
+    }
+   ],
+   "stop_atr": 3.07,
+   "target_r": 1.5,
+   "max_bars": 41
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 251,
+   "mean_r": 0.39325359874763377,
+   "p": 3.7808120761224925e-08,
+   "win": 0.5856573705179283,
+   "pf": 2.02108460850607
+  },
+  "valid": {
+   "n": 175,
+   "mean_r": 0.2531466026581891,
+   "p": 0.0030812948983125273,
+   "win": 0.5028571428571429,
+   "pf": 1.5304177809615236
+  },
+  "test": {
+   "n": 313,
+   "mean_r": 0.16770281280226582,
+   "p": 0.005878943345909982,
+   "win": 0.4728434504792332,
+   "pf": 1.3511148722330724
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-506",
+  "round": 138,
+  "class": "Kripto",
+  "id": 506,
+  "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 79 svije\u0107a",
+  "idea": {
+   "name": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 79 svije\u0107a",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 79
+    }
+   ],
+   "stop_atr": 2.78,
+   "target_r": 3.0,
+   "max_bars": 54
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 123,
+   "mean_r": 0.3865931240566402,
+   "p": 0.00943676563004084,
+   "win": 0.37398373983739835,
+   "pf": 1.638947102434899
+  },
+  "valid": {
+   "n": 81,
+   "mean_r": 0.2557975011604728,
+   "p": 0.09406576013886271,
+   "win": 0.35802469135802467,
+   "pf": 1.4200422478380477
+  },
+  "test": {
+   "n": 151,
+   "mean_r": 0.39915101239379486,
+   "p": 0.0026581181696798168,
+   "win": 0.4304635761589404,
+   "pf": 1.69866089795207
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-526",
+  "round": 138,
+  "class": "Kripto",
+  "id": 526,
+  "text": "LONG: volatilnost (ATR %) ispod 20. percentila zadnjih 146 svije\u0107a",
+  "idea": {
+   "name": "LONG: volatilnost (ATR %) ispod 20. percentila zadnjih 146 svije\u0107a",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "squeeze",
+     "n": 146,
+     "pctile": 20
+    }
+   ],
+   "stop_atr": 3.32,
+   "target_r": 0.0,
+   "max_bars": 38
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 207,
+   "mean_r": 0.45057302145401473,
+   "p": 0.00033556540183321,
+   "win": 0.4492753623188406,
+   "pf": 2.0063343946513617
+  },
+  "valid": {
+   "n": 174,
+   "mean_r": 0.2681197727651821,
+   "p": 0.10732770160664196,
+   "win": 0.40804597701149425,
+   "pf": 1.544301680549216
+  },
+  "test": {
+   "n": 323,
+   "mean_r": 0.3138151598678705,
+   "p": 0.006438626923138524,
+   "win": 0.4148606811145511,
+   "pf": 1.6094963850064508
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-586",
+  "round": 138,
+  "class": "Kripto",
+  "id": 586,
+  "text": "LONG: rast zadnjih 37 svije\u0107a ve\u0107i od 20.78 % i RSI(15) iznad 59.32",
+  "idea": {
+   "name": "LONG: rast zadnjih 37 svije\u0107a ve\u0107i od 20.78 % i RSI(15) iznad 59.32",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "momentum",
+     "n": 37,
+     "pct": 20.78
+    },
+    {
+     "kind": "rsi_above",
+     "n": 15,
+     "level": 59.32
+    }
+   ],
+   "stop_atr": 3.78,
+   "target_r": 2.0,
+   "max_bars": 17
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 267,
+   "mean_r": 0.2788813640109452,
+   "p": 3.302226816271086e-07,
+   "win": 0.5580524344569289,
+   "pf": 2.223582370049385
+  },
+  "valid": {
+   "n": 197,
+   "mean_r": 0.13113664412959034,
+   "p": 0.038883475065244956,
+   "win": 0.467005076142132,
+   "pf": 1.3709022006944331
+  },
+  "test": {
+   "n": 256,
+   "mean_r": 0.14507326037027915,
+   "p": 0.007125811684012263,
+   "win": 0.44921875,
+   "pf": 1.4810938106573877
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "138-kripto-587",
+  "round": 138,
+  "class": "Kripto",
+  "id": 587,
+  "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 74 svije\u0107a",
+  "idea": {
+   "name": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 74 svije\u0107a",
+   "timeframe": "D",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 74
+    }
+   ],
+   "stop_atr": 3.21,
+   "target_r": 1.5,
+   "max_bars": 39
+  },
+  "grammar": "138",
+  "tf": "D",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "EOSUSDT",
+   "QTUMUSDT",
+   "IOTAUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0018,
+  "swap": 0.0,
+  "train": {
+   "n": 144,
+   "mean_r": 0.3658177836932619,
+   "p": 0.00011955404276400643,
+   "win": 0.5625,
+   "pf": 1.879279725637467
+  },
+  "valid": {
+   "n": 93,
+   "mean_r": 0.16064973764605336,
+   "p": 0.0936095459565203,
+   "win": 0.4838709677419355,
+   "pf": 1.3353502470573748
+  },
+  "test": {
+   "n": 175,
+   "mean_r": 0.22713492627284032,
+   "p": 0.005591690687075246,
+   "win": 0.5028571428571429,
+   "pf": 1.4994408199404665
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "140-zlato-186",
+  "round": 140,
+  "class": "Zlato",
+  "id": 186,
+  "text": "LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 dana",
+  "idea": {
+   "timeframe": "H4",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "ema_trend",
+     "fast": 10,
+     "slow": 95
+    }
+   ],
+   "stop_atr": 3.67,
+   "target_r": 1.5,
+   "max_bars": 8
+  },
+  "grammar": "139",
+  "tf": "H4",
+  "symbols": [
+   "PAXGUSDT"
+  ],
+  "weekdays_only": true,
+  "cost": 0.00025,
+  "swap": 0.0002,
+  "train": {
+   "n": 200,
+   "mean_r": 0.0009616375595327331,
+   "p": 0.4869579188006533,
+   "win": 0.485,
+   "pf": 1.0062377056825544
+  },
+  "valid": {
+   "n": 224,
+   "mean_r": 0.0415722960940357,
+   "p": 0.09106068589889199,
+   "win": 0.5044642857142857,
+   "pf": 1.2707311638258418
+  },
+  "test": {
+   "n": 212,
+   "mean_r": 0.0944467674608141,
+   "p": 0.007360473216509391,
+   "win": 0.5330188679245284,
+   "pf": 1.5557176427340373
+  },
+  "manual_check": false,
+  "control": null
+ },
+ {
+  "key": "140-zlato-993",
+  "round": 140,
+  "class": "Zlato",
+  "id": 993,
+  "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a; stop 3.96 ATR, cilj 1.5 R, max 8 dana",
+  "idea": {
+   "timeframe": "H4",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "breakout",
+     "n": 22
+    }
+   ],
+   "stop_atr": 3.96,
+   "target_r": 1.5,
+   "max_bars": 8
+  },
+  "grammar": "139",
+  "tf": "H4",
+  "symbols": [
+   "PAXGUSDT"
+  ],
+  "weekdays_only": true,
+  "cost": 0.00025,
+  "swap": 0.0002,
+  "train": {
+   "n": 123,
+   "mean_r": 0.0036169442932511143,
+   "p": 0.4640723810706353,
+   "win": 0.4715447154471545,
+   "pf": 1.0224173994233328
+  },
+  "valid": {
+   "n": 118,
+   "mean_r": 0.07250394244534444,
+   "p": 0.03415251088796773,
+   "win": 0.5423728813559322,
+   "pf": 1.5759875710520583
+  },
+  "test": {
+   "n": 134,
+   "mean_r": 0.16563013393494802,
+   "p": 0.00010834702339226635,
+   "win": 0.6119402985074627,
+   "pf": 2.277614406114344
+  },
+  "manual_check": true,
+  "control": null
+ }
+]

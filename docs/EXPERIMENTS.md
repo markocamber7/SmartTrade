@@ -4028,3 +4028,10 @@ Gramatika kruga 139 + novi uvjeti (X = vanjska serija poznata na zatvaranju dana
   čisti slučaj uz trošak — strategije u prosjeku gube i na neviđenim godinama.
 - **Zaključak:** na podacima koje nitko nije vidio (2021. i 2026.) potvrđeno je ono što su pokazali krugovi 1–134 —
   Markova strategija, ICT/SMC modeli i Quarterly Theory na forexu i zlatu nemaju prednost nakon troškova.
+
+### Forward test noćnih pobjednika (predregistrirano 2026-12-11, prije prvog signala)
+`app/services/night_hunt.py` prati **svako** pravilo s popisa `lab/output/night_winners.json` (generira
+`lab/night_winners.py` iz krugova 138–144; samo pravila na Binance podacima — kripto dnevno, PAXG i EURUSDT 4 h / 1 h),
+pravila nepromijenjena, troškovi kao u lovu. Papirnati tradeovi od signala na ili nakon **2026-12-12**; svaki sat u :11.
+**Prolaz po pravilu:** ≥ 30 zatvorenih papirnatih tradeova, Ø neto R > 0, jednostrani p < 0,05; **pad:** Ø ≤ 0 nakon 30.
+Push: jedan zbirni po klasi i svijeći. Samo signal i push, nikakvi nalozi. NEPOTVRĐENO.

@@ -354,6 +354,12 @@ def _index_vrp() -> dict:
     return index_vrp.view()
 
 
+def _night_hunt() -> dict:
+    from app.services import night_hunt
+
+    return night_hunt.view()
+
+
 def _tsmom_weekly() -> dict:
     from app.services import tsmom_weekly
 
@@ -447,5 +453,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "supertrend_1h": _supertrend_1h(),
         "tsmom_weekly": _tsmom_weekly(),
         "index_vrp": _index_vrp(),
+        "night_hunt": _night_hunt(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

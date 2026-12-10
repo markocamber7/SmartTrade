@@ -55,6 +55,7 @@ EXPECT: dict[str, tuple[str, int]] = {
     "supertrend_1h": ("Supertrend 1h kripto (krug 116, papirnato)", 3 * H),
     "tsmom_weekly": ("Tjedni momentum BTC/ETH (krug 119, papirnato)", 26 * H),
     "index_vrp": ("Premija volatilnosti indeksa (krug 127, papirnato)", 26 * H),
+    "night_hunt": ("Noćni lov: pobjednici 138–144 (papirnato)", 2 * H + 30 * M),
     "vol_forecast": ("TimesFM volatilnost (krug 37)", 2 * H + 30 * M),
     "strategy_hunt": ("Lov na strategije (krug 38)", 26 * H),
     "news_bot": ("Bot za vijesti (krug 40)", 26 * H),

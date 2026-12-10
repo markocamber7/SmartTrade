@@ -1,0 +1,72 @@
+"""Popis noćnih pobjednika (krugovi 138–144) za papirnato praćenje: samo pravila na Binance podacima.
+
+PYTHONPATH=. python -m lab.night_winners  → lab/output/night_winners.json
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from lab.hunt138 import CLASSES, COINS
+
+O = Path(__file__).parent / "output"
+SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
+    (138, "kripto", O / "hunt138" / "kripto.json", "138", "D", [f"{c}USDT" for c in COINS], False),
+    (139, "kripto", O / "hunt139" / "kripto.json", "139", "D", [f"{c}USDT" for c in COINS], False),
+    (140, "zlato", O / "hunt140" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
+    (140, "forex_h4", O / "hunt140" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
+    (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139", "H1", ["PAXGUSDT"], True),
+    (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139", "H1", ["EURUSDT"], True),
+]
+COST = {
+    "zlato_h1": (0.00025, 0.0002),
+    "forex_h1": (0.00016, 0.0001),
+    "zlato": (0.00025, 0.0002),
+    "forex_h4": (0.00016, 0.0001),
+}
+LABEL = {"kripto": "Kripto", "zlato": "Zlato", "forex_h4": "Forex", "zlato_h1": "Zlato", "forex_h1": "Forex"}
+
+
+def main() -> None:
+    ctrl = {}
+    rep = O / "night_report.json"
+    if rep.exists():
+        for r in json.loads(rep.read_text()):
+            if "id" in r:
+                ctrl[(r["krug"], r["klasa"], r["id"])] = r["kontrola_test"]
+    out = []
+    for rnd, cls, f, gram, tf, syms, wd in SRC:
+        if not f.exists():
+            continue
+        cost, swap = COST.get(cls, (CLASSES.get(cls, {}).get("cost"), CLASSES.get(cls, {}).get("swap")))
+        for r in json.loads(f.read_text()):
+            if r["result"]["verdict"] not in ("prošao", "sumnja na grešku"):
+                continue
+            out.append(
+                {
+                    "key": f"{rnd}-{cls}-{r['id']}",
+                    "round": rnd,
+                    "class": LABEL[cls],
+                    "id": r["id"],
+                    "text": r["text"],
+                    "idea": r["idea"],
+                    "grammar": gram,
+                    "tf": tf,
+                    "symbols": syms,
+                    "weekdays_only": wd,
+                    "cost": cost,
+                    "swap": swap,
+                    "train": r["result"]["train"],
+                    "valid": r["result"]["valid"],
+                    "test": r["result"]["test"],
+                    "manual_check": r["result"]["verdict"] == "sumnja na grešku",
+                    "control": ctrl.get((rnd, cls, r["id"])),
+                }
+            )
+    (O / "night_winners.json").write_text(json.dumps(out, indent=1, default=float))
+    print(len(out), "pobjednika")
+
+
+if __name__ == "__main__":
+    main()

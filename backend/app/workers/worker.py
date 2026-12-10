@@ -72,6 +72,7 @@ register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("supertrend_1h", "app.services.supertrend_1h.run_and_notify")
 register("tsmom_weekly", "app.services.tsmom_weekly.run_and_notify")
 register("index_vrp", "app.services.index_vrp.run_and_notify")
+register("night_hunt", "app.services.night_hunt.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
@@ -153,6 +154,10 @@ async def tsmom_weekly(ctx: dict) -> Any:
 
 async def index_vrp(ctx: dict) -> Any:
     return await _job(JOBS["index_vrp"])
+
+
+async def night_hunt(ctx: dict) -> Any:
+    return await _job(JOBS["night_hunt"])
 
 
 async def vol_forecast(ctx: dict) -> Any:
@@ -278,6 +283,7 @@ class WorkerSettings:
         supertrend_1h,
         tsmom_weekly,
         index_vrp,
+        night_hunt,
         vol_forecast,
         strategy_hunt,
         hunt_track,
@@ -333,6 +339,8 @@ class WorkerSettings:
         cron(tsmom_weekly, hour={0}, minute={7}, run_at_startup=True),
         # round 127 (passed, fragile): index volatility risk premium, after FRED publishes the previous close (paper)
         cron(index_vrp, hour={14}, minute={13}, run_at_startup=True),
+        # rounds 138–144: paper signals of every night-hunt winner after each H1 close (never orders)
+        cron(night_hunt, minute={11}, run_at_startup=True),
         cron(vol_forecast, minute={23}, run_at_startup=True),
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),

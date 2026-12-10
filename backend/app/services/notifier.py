@@ -76,6 +76,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "(najgori −27 %) → papirnato u tijeku.",
         "status": "krhak prolaz · papirnato u tijeku",
     },
+    "NIGHT_HUNT": {
+        "name": "Noćni lov (krugovi 138–144)",
+        "desc": "Pravila koja su prošla noćni lov (tisuće nasumičnih pravila, sito trening → validacija → stabilnost → "
+        "sreća → test uz BH korekciju): kripto trend/momentum (dnevno, 15 coinova) i zlato trend (PAXG, 4 h). Jedan "
+        "zbirni push po klasi i svijeći → papirnato u tijeku.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

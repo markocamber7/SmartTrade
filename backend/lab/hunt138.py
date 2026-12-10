@@ -57,6 +57,50 @@ def data(sp: Path, cls: str) -> dict[str, pd.DataFrame]:
     return out
 
 
+def trade_list(df: pd.DataFrame, idea: dict[str, Any], cost: float, swap: float, sig: np.ndarray) -> list[dict]:
+    """Trades: signal on close t, entry on open t+1, ATR stop, optional R target, time exit; SL before TP in one bar;
+    gaps fill at the open. Net R after cost (fraction of entry per round trip) and swap per calendar night."""
+    o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    a = H.atr(h, lo, c)
+    idx = df.index
+    out, t, n = [], 0, len(df)
+    while t < n - 1:
+        d = sig[t]
+        if d == 0 or not np.isfinite(a[t]) or a[t] <= 0:
+            t += 1
+            continue
+        e = t + 1
+        entry, risk = o[e], idea["stop_atr"] * a[t]
+        sl = entry - d * risk
+        tp = entry + d * idea["target_r"] * risk if idea["target_r"] > 0 else None
+        last = min(e + idea["max_bars"] - 1, n - 1)
+        px, xi, why = c[last], last, "vrijeme"
+        for i in range(e, last + 1):
+            if (lo[i] <= sl) if d > 0 else (h[i] >= sl):
+                px, xi, why = (min(sl, o[i]) if d > 0 else max(sl, o[i])), i, "SL"
+                break
+            if tp is not None and ((h[i] >= tp) if d > 0 else (lo[i] <= tp)):
+                px, xi, why = (max(tp, o[i]) if d > 0 else min(tp, o[i])), i, "TP"
+                break
+        nights = (idx[xi] - idx[e]).days
+        net = ((px - entry) * d - (cost + swap * nights) * entry) / risk
+        out.append(
+            {
+                "signal_ts": idx[t],
+                "entry_ts": idx[e],
+                "exit_ts": idx[xi],
+                "dir": int(d),
+                "entry": float(entry),
+                "exit": float(px),
+                "net_r": float(net),
+                "why": why,
+                "open": xi == n - 1 and why == "vrijeme" and xi < e + idea["max_bars"] - 1,
+            }
+        )
+        t = xi + 1 if xi > t else t + 1
+    return out
+
+
 class Hunt:
     def __init__(self, cls: str, sets: dict[str, pd.DataFrame]):
         self.cls, self.sets = cls, sets
@@ -66,34 +110,8 @@ class Hunt:
         self.sigfn, self.nbfn = H.signals, H.neighbours
 
     def backtest(self, df: pd.DataFrame, idea: dict[str, Any], sig: np.ndarray | None = None) -> list[tuple]:
-        o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
-        a = H.atr(h, lo, c)
         sig = self.sigfn(df, idea) if sig is None else sig
-        idx = df.index
-        out, t, n = [], 0, len(df)
-        while t < n - 1:
-            d = sig[t]
-            if d == 0 or not np.isfinite(a[t]) or a[t] <= 0:
-                t += 1
-                continue
-            e = t + 1
-            entry, risk = o[e], idea["stop_atr"] * a[t]
-            sl = entry - d * risk
-            tp = entry + d * idea["target_r"] * risk if idea["target_r"] > 0 else None
-            last = min(e + idea["max_bars"] - 1, n - 1)
-            px, xi = c[last], last
-            for i in range(e, last + 1):
-                if (lo[i] <= sl) if d > 0 else (h[i] >= sl):
-                    px, xi = (min(sl, o[i]) if d > 0 else max(sl, o[i])), i
-                    break
-                if tp is not None and ((h[i] >= tp) if d > 0 else (lo[i] <= tp)):
-                    px, xi = (max(tp, o[i]) if d > 0 else min(tp, o[i])), i
-                    break
-            nights = (idx[xi] - idx[e]).days
-            net = ((px - entry) * d - (self.cost + self.swap * nights) * entry) / risk
-            out.append((idx[t], float(net)))
-            t = xi + 1 if xi > t else t + 1
-        return out
+        return [(t["signal_ts"], t["net_r"]) for t in trade_list(df, idea, self.cost, self.swap, sig)]
 
     def parts(self, idea: dict[str, Any]) -> dict[str, list[float]]:
         p: dict[str, list[float]] = {"train": [], "valid": [], "test": []}

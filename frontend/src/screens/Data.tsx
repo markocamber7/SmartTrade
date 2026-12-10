@@ -119,6 +119,7 @@ interface Acc {
   supertrend_1h?: St1h;
   tsmom_weekly?: Tsm;
   index_vrp?: Ivrp;
+  night_hunt?: Night;
 }
 interface DvolMarket {
   symbol: string; status: string; date?: string; price?: number; sma200?: number; trend_up?: boolean; rsi2?: number | null;
@@ -155,6 +156,14 @@ interface Ivrp {
   markets: IvrpMarket[];
   summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; worst_pct?: number; p?: number | null; state?: string; text?: string };
 }
+interface NightPending { symbol: string; dir: number; bar: string; ref: number; stop: number; target: number | null }
+interface NightRule {
+  key: string; round: number; class: string; tf: string; text: string; symbols: string[];
+  backtest: { n: number; mean_r: number; p: number; win: number; pf: number };
+  control?: { mean: number; ctrl_mean: number; ctrl_p95: number; p: number } | null; manual_check?: boolean;
+  pending: NightPending[]; open: unknown[]; n: number; mean_r: number | null; p: number | null; state: string; error?: string;
+}
+interface Night { status: string; message?: string; criteria?: string; forward_start?: string; updated_at?: string; rules: NightRule[]; winners?: number }
 interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
 interface PbSleeve { key: string; name: string; n: number; since: string | null; sum_pct: number | null }
 interface PortfolioBot {
@@ -418,6 +427,39 @@ function IvrpPanel({ t }: { t: Ivrp | undefined }) {
     </Panel>
   );
 }
+/** Rounds 138–144: every rule that passed the night hunt, its backtest, live paper record and today's signals. */
+function NightPanel({ t }: { t: Night | undefined }) {
+  const [cls, setCls] = useState<string>("sve");
+  if (!t) return null;
+  const rules = t.rules ?? [];
+  const classes = ["sve", ...Array.from(new Set(rules.map((r) => r.class)))];
+  const shown = rules.filter((r) => cls === "sve" || r.class === cls);
+  return (
+    <Panel title="Noćni lov · pobjednici (krugovi 138–144)" sub={t.forward_start ? `papirnato od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className="tag amber">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}{t.winners ? ` Pravila na popisu: ${t.winners}.` : ""}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>Tisuće nasumičnih pravila prošlo je sito trening → validacija → stabilnost → sreća → test (BH korekcija). Ovo su ona koja su prošla. Mnoga su ista pojava (trend), pa nisu neovisne strategije. Samo signal i push, ništa se ne trguje.</div>
+          <div className="row" style={{ gap: 6, marginBottom: 8, flexWrap: "wrap" }}>{classes.map((c) => (
+            <button key={c} className={`btn ${c === cls ? "primary" : ""}`} onClick={() => setCls(c)}>{c}</button>))}</div>
+          <table className="t" data-testid="night-table"><thead><tr><th>Pravilo</th><th>TF</th><th className="n">Test n / Ø R / p</th><th className="n">Kontrola</th><th className="n">Papirnato</th><th>Signal sada</th></tr></thead>
+            <tbody>{shown.map((r) => (
+              <tr key={r.key}>
+                <td className="small"><b>#{r.key}</b> {r.manual_check ? <span className="tag amber">ručno provjereno</span> : null}<div className="dim">{r.text}</div><div className="dim">{r.symbols.join(", ")}</div></td>
+                <td>{r.tf}</td>
+                <td className="n small">{r.backtest.n} / {sg(r.backtest.mean_r)} / {r.backtest.p < 0.001 ? r.backtest.p.toExponential(1) : r.backtest.p.toFixed(3)}</td>
+                <td className="n small">{r.control ? `${sg(r.control.ctrl_mean)} R (p ${r.control.p.toFixed(3)})` : "—"}</td>
+                <td className="n small">{r.n} · {r.mean_r == null ? "—" : `${sg(r.mean_r)} R`}<div className="dim">{r.state}</div></td>
+                <td className="small">{r.pending.length ? r.pending.map((q) => `${q.symbol.replace("USDT", "")} ${q.dir > 0 ? "LONG" : "SHORT"} · stop ${px(q.stop)}`).join("; ") : <span className="dim">—</span>}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="summary info" style={{ marginTop: 8 }}>Pravila: {rules.length}. Prolaz pravila uživo: ≥ 30 zatvorenih papirnatih tradeova, Ø R &gt; 0, p &lt; 0,05.{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""} Informativno, nije financijski savjet.</div>
+        </>
+      )}
+    </Panel>
+  );
+}
 /** Round 94: the three strategies that passed, as one paper portfolio — backtest expectation vs forward. */
 const TONE: Record<string, string> = { buy: "green", sell: "red", hold: "amber", none: "" };
 const eur = (v: number) => `${v >= 0 ? "" : "−"}${Math.abs(Math.round(v)).toLocaleString("hr-HR")} €`;
@@ -617,6 +659,7 @@ export function AccuracyScreen() {
       <St1hPanel t={a?.supertrend_1h} />
       <TsmPanel t={a?.tsmom_weekly} />
       <IvrpPanel t={a?.index_vrp} />
+      <NightPanel t={a?.night_hunt} />
       <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
