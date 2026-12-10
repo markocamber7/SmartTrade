@@ -30,7 +30,7 @@ def trades(m1: pd.DataFrame, sym: str, a: str, b: str, e: str, x: str) -> list[d
             continue
         gd = g.index
 
-        def at(hhmm: str, s=g):
+        def at(hhmm: str, s=g, gd=gd, day=day):
             t = pd.Timestamp(f"{day} {hhmm}", tz=TZ)
             v = s[(gd >= t) & (gd < t + pd.Timedelta(minutes=1))]
             return float(v.iloc[0]) if len(v) else None
