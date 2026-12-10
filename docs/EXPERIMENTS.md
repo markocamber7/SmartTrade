@@ -3066,3 +3066,16 @@ Prolaz (i preklapanje ≤ 80 %) → papirnato praćenje (NEPOTVRĐENO).
 - Na NDX pravilo zadovoljava sve pojedinačne uvjete, ali predregistrirani uvjet replikacije (SPX Ø > 0) nije ispunjen,
   pa krug pada. Win 74 % je očekivan za povratak u srednju vrijednost (izlaz na RSI(2) > 65), ručna provjera nije
   potrebna jer pravilo ionako pada. Kao i RSI(2) na Nikkeiju (krug 92): efekt je jak samo na tehnološkom indeksu.
+
+**Ishod kruga 90 (2026-12-10): 0 od 4 prolazi.** 453 tjedna (2018-01 → 2026-11).
+| L | Ø tjedni višak | p | trening / val / test višak | bez top 5 | ukupno neto | mjerilo (EW top 50) | test ukupno | promet/tj. |
+|---|---|---|---|---|---|---|---|---|
+| 7 | −0,02 % | 0,53 | +0,70 / −0,87 / −0,39 % | −0,30 % | −95 % | −89 % | −93 % | 1,52 |
+| 14 | −0,15 % | 0,68 | +0,65 / −1,33 / −0,37 % | −0,47 % | −98 % | −89 % | −94 % | 1,11 |
+| 21 | +0,06 % | 0,42 | +1,27 / −1,02 / −0,75 % | −0,26 % | −94 % | −89 % | −96 % | 0,93 |
+| 28 | −0,28 % | 0,82 | +0,58 / −0,83 / −1,02 % | −0,62 % | −98 % | −89 % | −97 % | 0,82 |
+Kontrola (nasumičnih 10, L = 28): Ø višak −0,12 %, p95 +0,23 %.
+- Presječni momentum radio je u 2018–2021 (kao u radu LTW, čiji uzorak završava 2018/19), a od 2022. je negativan.
+- Jednako ponderirani top 50 altcoina izgubio je 89 % od 2018. — long-only košarica altcoina je gubitnička bez obzira
+  na odabir. Filtar trenda (info) pomaže u 2018–21, ali test 2024–26 je i s njim −29 do −56 %.
+- Zaključak: od kripto pravila prolaze samo vremenski trend (krug 51) i funding carry (krug 59), nijedno presječno.
