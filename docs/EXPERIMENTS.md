@@ -4108,3 +4108,22 @@ satu na tim podacima **se ne radi** (bio bi prilagođen već viđenom).
 (Ø −0,37 R). Indeksi: 10 do testa, najbolja LONG nakon rasta 12 tjedana > 9,7 % (n 276, +0,015 R, p 0,45), ostale
 negativne. Tjedne svijeće ne mijenjaju sliku: na zatvaranjima iz FRED-a ni forex ni indeksi nemaju nasumično
 pronađeno pravilo koje drži izvan uzorka.
+
+## Krug 149 — tjedan isteka opcija na indeksima (OpEx tjedan), predregistrirano 2026-12-11, prije izračuna
+Literatura: Stivers i Sun (2013, *Returns and option activity over the option-expiration week*) — povrati u tjednu
+isteka mjesečnih opcija viši, tjedan nakon niži. Datum isteka = treći petak u mjesecu (ako nije trgovinski dan,
+zadnji trgovinski dan prije njega). Podaci FRED zatvaranja.
+- **O1 long OpEx tjedan:** ulaz na zatvaranju zadnjeg trgovinskog dana ≤ (treći petak − 7 dana), izlaz na zatvaranju
+  dana isteka.
+- **O2 short tjedan nakon:** ulaz na zatvaranju dana isteka, izlaz na zatvaranju zadnjeg trgovinskog dana ≤ (treći
+  petak + 7 dana).
+Glavni test **NASDAQ-100 2014-01 → 2026-11** (nakon objave); replikacija S&P 500 i DJIA (FRED, 2016-12+) mora imati
+Ø > 0 (skupno). Trošak kao krug 82: 0,03 % + 0,02 %/kalendarska noć. α = 0,05/2 = 0,025.
+**Prolaz:** n ≥ 100, Ø neto > 0, jednostrani p < 0,025, obje vremenske polovice > 0, bez 5 najboljih > 0, Ø iznad 95.
+percentila kontrole (1 000 × isti broj nasumičnih tjedana istog smjera i trajanja u istom razdoblju), replikacija
+Ø > 0. Win > 70 % ili PF > 2 → ručna provjera. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 149 (2026-12-11): oba padaju.** O1 long OpEx tjedan NDX 2014–26: n 155, Ø neto −0,05 %, p 0,57,
+polovice +0,27 / −0,36 %, nasumični tjedni Ø +0,17 % (OpEx tjedan je čak lošiji); replikacija SPX+DJIA −0,31 %.
+O2 short tjedan nakon: Ø −0,78 %, p 1,0 (tjedan nakon isteka nije slab — short gubi više od nasumičnog shorta −0,51 %).
+Efekt iz literature (dionice pojedinačno, prije 2013.) na indeksima nakon objave ne postoji.
