@@ -2688,3 +2688,70 @@ nijedna značajna.
 - Zaključak: prednost je u samom dnevnom RSI(2) tradeu (ulaz na zatvaranju, izlaz iznad SMA5), ne u intradnevnim
   ICT/ORB/CRT ulazima; intradnevni ulaz s uskim stopom pretvara malu dnevnu prednost u gubitak troškova i stopova.
   Izlazi: `lab/output/combo83/{report,table}.json`.
+
+## Krug 84 — 8 oblika volume profila s footprint potvrdom (@orderflowsimple) + ORB s TikTok videa + kombinacije (predregistrirano 2026-12-10)
+Povod: 10 slika "8 Volume Profile Shapes & Entries with exact footprint confirmations" i 3 TikTok videa
+(ORB 5/15/30/60 min s kontrolom nasumičnog ulaza; ORB 09:30–09:45; Kelly kriterij). Zahtjev: prvo svaku strategiju
+samu, zatim kombinacije s ICT-om, Markovom strategijom, QT-om i biasima.
+**Ograničenje podataka:** HistData FX/indeksi/zlato nemaju volumen (stupac = 0) → volume profil i footprint za
+EURUSD, GBPUSD, XAUUSD, US500, US100 = **nema podataka**. Oblici se testiraju samo na BTCUSDT i ETHUSDT (Binance
+1 min s pravim volumenom i taker-buy volumenom, `lab/output/orderflow44`, 2023-01 → 2026-11). Footprint je procjena:
+delta 5-min svijeće = 2 × taker_buy − volumen (ne po cijenama unutar svijeće).
+
+**A1. Profil (prethodni UTC dan):** 1-min svijeće, volumen svake raspoređen jednoliko po binovima između low i high,
+60 binova na rasponu dana, izglađeno pomičnim prosjekom 3. POC = najveći bin; value area 70 % širenjem od POC-a
+(VAH/VAL). Položaj = (cijena − low) / raspon. Oznake oblika (ne isključuju se):
+- **D:** POC položaj 0,35–0,65 i nema drugog vrha (lokalni maksimum ≥ 50 % POC-a udaljen ≥ 0,25 raspona).
+- **P:** POC ≥ 0,65 i donja polovica ≤ 35 % volumena. **b:** POC ≤ 0,35 i gornja polovica ≤ 35 % volumena.
+- **B:** drugi vrh ≥ 50 % POC-a udaljen ≥ 0,25 raspona i najniži bin između njih ≤ 50 % manjeg vrha (srednji LVN).
+- **Tanki I:** |close − open| ≥ 0,6 raspona i VA ≥ 0,6 raspona; smjer = predznak close − open.
+- **Ravni vrh:** gornjih 10 % raspona ima ≥ 15 % volumena (ravno dno zrcalno).
+- **Dijamant:** POC 0,4–0,6, VA ≤ 0,4 raspona, gornjih i donjih 20 % raspona svaki ≤ 10 % volumena.
+- **Višak (excess) vrh:** rep od high-a do cijene gdje kumulativni volumen odozgo dosegne 2 % ≥ 0,15 raspona; baza
+  repa = ta cijena (dno zrcalno).
+LVN ispod = najniži izglađeni bin između low + 0,1 raspona i POC-a; LVN iznad zrcalno; mikro HVN za tanki I =
+najveći bin u trećini raspona u smjeru trenda.
+
+**A2. Footprint potvrde na 5-min svijećama tekućeg UTC dana** (dr = delta / volumen, cp = (close − low)/(high − low),
+veliki = volumen ≥ 1,5 × prosjek prethodnih 288 svijeća):
+- **apsorpcija long** na razini L: low ≤ L, close > L, dr ≤ −0,10, cp ≥ 0,5, veliki (zrcalno **zarobljeni short**:
+  high ≥ L, close < L, dr ≥ +0,10, cp ≤ 0,5, veliki).
+- **složeni kupci** (stacked): dr ≥ +0,25, cp ≥ 0,6, veliki (zrcalno prodavači).
+
+**A3. Pravila (prema slikama; zrcalna strana uključena gdje je oblik simetričan):**
+1. **D:** cijena probije ispod VAL-a, apsorpcija long na VAL → long, cilj POC (zrcalno VAH, zarobljeni short).
+2. **P:** apsorpcija long na LVN-u ispod → long, cilj high prethodnog dana. 3. **b:** zarobljeni short na LVN-u
+   iznad → short, cilj low prethodnog dana.
+4. **B:** apsorpcija long na srednjem LVN-u → long, cilj gornji vrh (zrcalno zarobljeni short, cilj donji vrh).
+5. **Tanki I:** u smjeru trenda: svijeća dotakne mikro HVN, zatvori s njegove strane trenda i ima složene kupce
+   (prodavače) → ulaz, cilj 2 R.
+6. **Ravni vrh:** složeni kupci i close > high prethodnog dana → long, cilj 2 R (ravno dno zrcalno).
+7. **Dijamant:** 5-min close iznad VAH-a, kasnije apsorpcija long na VAH-u → long, cilj 2 R (zrcalno VAL).
+8. **Višak:** zarobljeni short na bazi gornjeg repa → short, stop iznad max(high prethodnog dana, high svijeće),
+   cilj POC (zrcalno donji rep, long).
+Ulaz na otvaranju sljedeće 5-min svijeće, signali 00:05–22:00 UTC, prvi signal po pravilu, simbolu i danu. Stop =
+ekstrem signalne svijeće (osim 8), najmanje 0,15 % cijene (uži se širi na 0,15 %). Strukturni cilj mora biti ≥ 1 R,
+inače nema tradea. Izlaz na cilju, stopu (ako oboje u istoj 1-min svijeći: stop) ili zatvaranju 23:59 UTC. Trošak
+0,18 % po krugu (kao krug 44). Informativno ista pravila **bez footprint uvjeta** (samo razina + smjer svijeće).
+**Podjela kao krug 44:** IS 2023-01 → 2024-06, validacija 2024-07 → 2024-12, OOS 2025-01 → 2026-11.
+**Prolaz pravila (K = 8, BTC+ETH spojeno):** IS Ø > 0, validacija Ø > 0, OOS n ≥ 30, Ø neto R > 0, p < 0,05/8,
+bez 5 najboljih > 0, OOS Ø iznad 95. percentila kontrole nasumične strane (isti ulaz, zrcaljeni stop/cilj,
+2000 permutacija). PF > 2 ili win > 70 % = ručna provjera.
+
+**A4. ORB s videa 2 (točna replikacija):** US100 (HistData NSXUSD) 2022–2025, raspon prvih {5, 15, 30, 60} min od
+09:30 NY; prvi proboj (stop nalog na rubu, gap → otvaranje svijeće) do 15:30, svijeća koja probije obje strane =
+nema tradea; stop suprotna strana raspona; izlaz 15:59 zatvaranje; 1 trade dnevno; trošak `COSTS['US100']`.
+Prolaz (K = 4): n ≥ 200, Ø neto R > 0, p < 0,05/4, 2022–23 i 2024–25 Ø > 0, bez 5 najboljih > 0, ukupni R iznad
+95. percentila kontrole nasumične strane (video tvrdi 30 min +137 R vs nasumično +3 R na 7 godina NASDAQ-a).
+US500 informativno. Napomena: ti podaci korišteni u krugovima 22/49/76/77 (slab dokaz).
+
+**B. Kombinacije:** 16 baza (8 pravila A3 BTC+ETH, 4 ORB US100, 4 ORB US100→US500) × 37 filtara: bez filtra,
+8 biasa u smjeru tradea i 28 parova (oba u smjeru). Biasi (poznati u trenutku signala): **sma20** (dnevni close vs
+SMA20), **pdclose** (jučerašnja svijeća gore/dolje), **crt_d**, **crt_h4** (CRT krug 79), **irl_h4**, **irl_d**
+(Markov IRL→ERL bias, `ict70.Htf` "marko"), **qt** (Quarterly Theory: signal u Q2 ili Q3 dana, 00:00–12:00 NY;
+smjer se ne traži), **ict_fvg** (5-min FVG u smjeru tradea u zadnjih 6 svijeća uključujući signalnu). K = 592.
+Odabir: trening (kripto IS, indeksi 2022–23) n ≥ 30, Ø > 0, BH-FDR q 0,10 → validacija Ø > 0, p < 0,05 → test
+n ≥ 30, Ø > 0, p < 0,05/k, bez 5 najboljih > 0. Prolaz = kandidat za papirnato praćenje, NEPOTVRĐENO.
+
+**C. Kelly (video 3, informativno, nije test):** f* = (b·p − q)/b iz backtest tradeova RSI(2) NDX (krug 81) i
+kripto trenda (krug 51 ako postoji popis tradeova); prikaz punog, ½ i ¼ Kellyja.
