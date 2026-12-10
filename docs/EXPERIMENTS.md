@@ -4066,3 +4066,9 @@ SPX +0,82 / DJIA +0,70 %; polovice +0,50 / +0,83 %; 22/26 godina > 0; bez 3 najb
 - **Ocjena:** to je uglavnom **izloženost indeksu** (beta) uz premiju volatilnosti: manji prosječni povrat od samog
   indeksa, ali nešto bolji omjer povrata i rizika. Nije neovisno od kruga 127 (ista premija). Model cijene opcije, ne
   stvarne cijene → NEPOTVRĐENO.
+
+## Krug 146 — prodaja puta na zlatu i EUR/USD (isti model kao 145), predregistrirano 2026-12-11, prije izračuna
+Pravilo, premija (0,4 × 0,93 × indeks volatilnosti × √(dani/365)), trošak 0,10 % i provjere **identični krugu 145**,
+zasebno po tržištu, K = 2 → α = 0,025: **zlato** = PAXG (Binance dnevno, 2020-09+) s GVZ (FRED GVZCLS); **EUR/USD** =
+FRED DEXUSEU s EVZ (EVZCLS, 2007–2025). Kriterij "svako tržište" otpada (jedno tržište po testu). Prolaz →
+papirnato, NEPOTVRĐENO.
