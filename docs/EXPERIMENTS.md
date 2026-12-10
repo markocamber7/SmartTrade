@@ -3875,3 +3875,10 @@ po 30-dnevnom prometu, ≥ 120 dana povijesti), **bez BTCUSDT i ETHUSDT**. Ugaš
 godina > 0, bez 5 najboljih tjedana Ø > 0, Ø iznad 95. percentila kontrole (500 × nasumično držanje svakog coina s
 istim udjelom držanih coinova taj tjedan). Informativno: long/short varijanta, najveći pad. Prolaz → papirnati tjedni
 signal (NEPOTVRĐENO).
+
+**Ishod kruga 136 (2026-12-10): PADA.** 412 tjedana, Ø ≈ 45 altcoina u svemiru, izloženost 47 %: Ø neto **+0,49 %**
+tjedno, p 0,069 (> 0,05), Sharpe 0,53 vs 0,24 mjerilo, polovice +1,10 / **−0,13 %**, godine 2019 +16, 2020 +120,
+2021 +160, **2022 −68**, 2023 +29, 2024 +47, **2025 −44, 2026 −57 %** (5/8 > 0), bez top 5 +0,14 %, kontrola
+(nasumično držanje s istim udjelom) Ø +0,47 % / p95 +0,56 % → pravilo **nije bolje od nasumičnog smanjenja
+izloženosti**; najveći pad −79 % (mjerilo −98 %). Long/short (info) +0,58 %, p 0,058. Zaključak: na altcoinima
+tjedni signal ne bira tjedne bolje od slučaja; prednost kruga 119 ostaje ograničena na BTC/ETH.
