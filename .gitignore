@@ -51,3 +51,4 @@ backend/lab/output/cot115/*_1d.json
 backend/lab/output/cot115/0*.json
 backend/lab/output/cot115/2*.json
 backend/lab/output/fresh135/*.pkl
+backend/lab/output/hunt140/*.pkl

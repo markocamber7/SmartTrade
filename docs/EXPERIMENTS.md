@@ -3947,3 +3947,14 @@ signala (pon–pet); sve zrcalno za short. **3 000 ideja po klasi** (indeksi, fo
 sjeme 139. **BH-FDR q = 0,05 kumulativno** preko svih ideja te klase koje su stigle do testa u krugovima 138 i 139
 (test razdoblje se ponovno koristi, pa se popravak računa na cijelom bazenu, ne samo unutar kruga). Ostalo isto:
 n ≥ 50 na testu, Ø > 0; PF > 2 ili win > 70 % → ručna provjera; prolaz → papirnato, NEPOTVRĐENO.
+
+## Krug 140 — lov na 4-satnim svijećama: zlato (PAXG) i forex (EURUSDT, GBPUSDT), predregistrirano 2026-12-10, prije izračuna
+Zlato i forex nemaju duge dnevne OHLC podatke, ali Binance ima 4-satne svijeće PAXGUSDT (od 2020-08), EURUSDT (od
+2020-01) i GBPUSDT (2020-07 → 2023-12, ugašen). Subote i nedjelje (UTC) se izbacuju (broker je zatvoren).
+Gramatika i sito kao krug 139 (11 uvjeta, stop 1–4 × ATR(14), cilj 0/1,5/2/3 R, max 3–60 svijeća, ulaz na idućem
+otvaranju). Troškovi kao broker (`engine.costs`): zlato 0,025 % po krugu + 0,02 % po noći, EUR/GBP 0,016 % + 0,01 % po
+noći. Podjela: trening < 2023, validacija 2023–2024, **test 2025-01 → 2026-11** (GBP samo trening/validacija).
+Klase: **zlato** (PAXG) i **forex** (EUR + GBP), **2 000 ideja po klasi**, sjeme 140; minimum tradeova 100 / 50 / 50;
+BH-FDR q = 0,05 preko ideja klase koje stignu do testa. PF > 2 ili win > 70 % → ručna provjera. Prolaz → papirnato,
+NEPOTVRĐENO. Napomena: HistData 2022–25 (XAUUSD, EURUSD) je u ranijim krugovima korišten za druga pravila; nasumična
+pravila ovdje su nova, ali test 2025 nije potpuno "neviđeno" razdoblje.
