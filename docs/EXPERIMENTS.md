@@ -2920,3 +2920,22 @@ kontrole nasumične strane (zrcaljeni stop/cilj). Informativno: 2025-01 → 2025
 - **US100 (informativno):** n 232, −0,17 R; bez troškova −0,08 R.
 - Medijan trajanja 4,7 h (US500). Zaključak: Turtle Soup na dnevnim bazenima likvidnosti s SMA75 filtrom ≈ 0 prije
   troškova, kao krugovi 66/68/78/79. Izlazi: `lab/output/tsoup87/`.
+
+## Krug 88 — objavljeni intradnevni momentum na indeksima: Zarattini, Aziz i Barbon 2024 + Gao i sur. 2018 (predregistrirano 2026-12-10)
+Povod: korisnik traži strategiju koja radi; odabrana su dva objavljena pravila s najjačim dokazima koja nisu testirana.
+- **Z — "Beat the Market: An Effective Intraday Momentum Strategy for SPY"** (SSRN 4824172, svibanj 2024; autori:
+  2007–2024 neto Sharpe 1,33). Pravila: σ(t) = prosjek |close(t)/open(09:30) − 1| u istoj minuti dana zadnjih 14
+  dana; gornja granica = max(open, jučerašnji close 16:00) × (1 + σ(t)), donja = min(open, jučerašnji close) ×
+  (1 − σ(t)). Provjera u HH:00 i HH:30 od 10:00 do 15:30 (zatvaranje M1 svijeće te minute): close > gornja → long,
+  < donja → short (okret ako se prijeđe suprotna). Trailing stop provjeren u istim točkama: long izlazi ako close
+  < max(gornja, VWAP), short ako > min(donja, VWAP). **VWAP = prosjek tipične cijene od 09:30 (TWAP; HistData nema
+  volumen)**. Sve se zatvara na zatvaranju 15:59. Izloženost 1× (bez ciljanja volatilnosti). Trošak po ulazu/izlazu
+  pola `COSTS[...]` round trip u bodovima.
+- **G — Gao, Han, Li i Zhou (JFE 2018) intradnevni momentum:** r1 = close(10:00) / jučerašnji close 16:00 − 1;
+  ulaz u 15:30 u smjeru predznaka r1, izlaz na zatvaranju 15:59. Trošak round trip.
+**Podaci:** HistData US500 (SPXUSD ≈ SPY) primarno, US100 (NSXUSD ≈ QQQ, autori ga također koriste) informativno,
+2022–2025 (NY vrijeme). **Mjerna jedinica:** dnevni neto prinos u % cijene pri 1× izloženosti.
+**Prolaz (svaki, K = 2 → α 0,025):** na US500 Ø dnevni neto prinos (dani s pozicijom) > 0, p < 0,025, godišnji
+Sharpe > 0,5, 2022–23 i 2024–25 Ø > 0, **Z nakon objave (2024-06 → 2025-12) Ø > 0**, bez 5 najboljih dana > 0,
+Ø iznad 95. percentila kontrole nasumične strane (isti ulazi/izlazi, nasumičan smjer, 1000 permutacija). PF > 2 ili
+win > 70 % = ručna provjera. Prolaz → papirnato praćenje (NEPOTVRĐENO).
