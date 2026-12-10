@@ -3406,3 +3406,16 @@ indeksa: Sharpe timing **0,36** vs kupi-i-drži 0,32, max DD **−21,6 %** vs �
 (0,74× — pada na ≥ 0,8×), tržišta s boljim Sharpeom **2 od 10** (NQKR, NQDE jedva), razlika Sharpea +0,04 < kontrola
 p95 +0,08, polovice timing 0,15 / 0,56 vs 0,10 / 0,58. Faberov timing poslije objave smanjuje pad kapitala (gotovo
 samo zbog 2008), ali ne popravlja omjer prinosa i rizika i košta četvrtinu prinosa. Ne prolazi.
+
+## Krug 111 — VIX term structure: inverzija VIX/VIX3M ≥ 1 kao signal za kupnju (predregistrirano 2026-12-10)
+Tvrdnja (česta na YouTubeu i u blogovima o volatilnosti): kad kratkoročni strah nadmaši tromjesečni (VIX ≥ VIX3M,
+"backwardation"), tržište je u panici i idućih tjedana se oporavlja. Podaci FRED: VIXCLS, VXVCLS (VIX3M od 2007-12),
+NASDAQ100, SP500 i DJIA (od 2016-12). Signal i cijena na istom dnevnom zatvaranju.
+- **Pravilo (bez podešavanja):** ulaz long na zatvaranju prvog dana kad je VIX/VIX3M ≥ 1,00, a dan prije nije bio;
+  drži **20 trgovinskih dana**, izlaz na zatvaranju. Dok je pozicija otvorena, novi signali se ignoriraju.
+  Trošak kao krug 81: 0,03 % po krugu + 0,02 % po kalendarskoj noći.
+- **Glavni:** NASDAQ100 2008-01 → 2026-11. **Replikacija:** SP500 i DJIA 2016-12 → 2026-11 (Ø neto > 0 na oba).
+**Prolaz:** n ≥ 30, Ø neto > 0, jednostrani p < 0,05, obje polovice > 0, bez 3 najbolja > 0, Ø iznad 95. percentila
+kontrole (1000 × nasumični ulazi bilo koji dan, isto trajanje 20 dana, isti broj), ulaz t+1 Ø > 0, plato praga
+0,95 / 1,00 / 1,05 / 1,10 ≥ 3 od 4 Ø > 0, replikacija. Izvještava se preklapanje s krugom 93 i RSI(2) (krug 81).
+Prolaz → papirnati signal (NEPOTVRĐENO).
