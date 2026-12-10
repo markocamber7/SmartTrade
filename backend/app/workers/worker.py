@@ -70,6 +70,7 @@ register("rsi2_index", "app.services.rsi2_index.run_and_notify")
 register("orb5_paper", "app.services.orb5_paper.run_and_notify")
 register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("supertrend_1h", "app.services.supertrend_1h.run_and_notify")
+register("tsmom_weekly", "app.services.tsmom_weekly.run_and_notify")
 register("vol_forecast", "app.services.vol_forecast.run")
 register("strategy_hunt", "app.services.hunt.job")
 register("hunt_track", "app.services.hunt.track_only")
@@ -143,6 +144,10 @@ async def dvol_stretch(ctx: dict) -> Any:
 
 async def supertrend_1h(ctx: dict) -> Any:
     return await _job(JOBS["supertrend_1h"])
+
+
+async def tsmom_weekly(ctx: dict) -> Any:
+    return await _job(JOBS["tsmom_weekly"])
 
 
 async def vol_forecast(ctx: dict) -> Any:
@@ -266,6 +271,7 @@ class WorkerSettings:
         orb5_paper,
         dvol_stretch,
         supertrend_1h,
+        tsmom_weekly,
         vol_forecast,
         strategy_hunt,
         hunt_track,
@@ -317,6 +323,8 @@ class WorkerSettings:
         cron(dvol_stretch, hour={0, 6}, minute={17}, run_at_startup=True),
         # round 116 G1 (passed formally, fragile): Supertrend + EMA200 on 1h crypto after each hourly close (paper)
         cron(supertrend_1h, minute={2}, run_at_startup=True),
+        # round 119 M1 (passed): weekly BTC/ETH momentum, decided at the Sunday close; daily run keeps the view fresh
+        cron(tsmom_weekly, hour={0}, minute={7}, run_at_startup=True),
         cron(vol_forecast, minute={23}, run_at_startup=True),
         # round 38: one round of strategy ideas a day; winners tracked on paper after every H4 close (never orders)
         cron(strategy_hunt, hour={3}, minute={41}),

@@ -62,6 +62,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "sva dobit iz 2021 → slab i krhak dokaz; papirnato u tijeku.",
         "status": "slab dokaz · papirnato u tijeku",
     },
+    "TSMOM_WEEKLY": {
+        "name": "Tjedni momentum BTC/ETH (krug 119)",
+        "desc": "Liu i Tsyvinski (2021): drži BTC/ETH idući tjedan samo ako je zadnjih 7 dana rastao, inače gotovina. "
+        "Test samo poslije objave rada (2019–2026): +0,81 % neto tjedno, p 0,005, obje polovice > 0, 6/8 godina > 0, "
+        "Sharpe 0,92 vs 0,88 kupi-i-drži; tek malo iznad nasumične izloženosti → papirnato u tijeku.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

@@ -3604,3 +3604,34 @@ dnevno (`survivor51/d`), tjedni ciklus na zatvaranju nedjelje (UTC).
 **Prolaz (po varijanti, BTC+ETH skupno po tjednima):** Ø tjedni neto > 0, jednostrani p < α, oba coina Ø > 0, obje
 polovice > 0, ≥ 5 od 8 godina > 0, Sharpe > Sharpe kupi-i-drži (za M1), Ø iznad 95. percentila kontrole (1000 ×
 nasumična izloženost s istim udjelom tjedana u poziciji). Prolaz → papirnati tjedni signal (NEPOTVRĐENO).
+
+**Ishod kruga 119 (2026-12-10): M1 PROLAZI (7/7), M2 pada.** M1 long/flat: 413 tjedana BTC+ETH, Ø **+0,81 %** neto
+tjedno, p **0,0048**, BTC +0,64 / ETH +0,98 %, polovice +1,20 / +0,43 %, godine 2019 +28, 2020 +108, 2021 +121,
+**2022 −10**, 2023 +46, 2024 +51, 2025 +10, **2026 −19 %** (6/8 > 0), Sharpe 0,92 vs 0,88 kupi-i-drži, izloženost 52 %,
+najveći pad −36 %; kontrola (nasumična izloženost) Ø 0,49 %, 95. percentil 0,77 % → M1 je **tek malo** iznad.
+M2 long/short: +0,53 %, p 0,09, Sharpe 0,47 → pada. Robusnost (info, nakon prolaza): isto pravilo s tjednom koji
+završava bilo kojim danom: Ø +0,44 do +0,83 %, sve 7 > 0, p 0,005–0,10, druga polovica uvijek > 0 → nije artefakt
+nedjelje. Ocjena: stvaran, ali skroman učinak koji uglavnom dolazi od izbjegavanja dijela medvjeđih tjedana; srodan
+kripto trendu iz kruga 51 (nije neovisan izvor zarade). **NEPOTVRĐENO.**
+
+### Forward test kruga 119 M1 (predregistrirano 2026-12-10, prije prvog signala)
+`app/services/tsmom_weekly.py`, pravilo nepromijenjeno; prvi držani tjedan 2026-12-14 → 12-20 (odluka na zatvaranju
+nedjelje 12-13), trošak 0,18 % po promjeni. Mjera: Ø dnevno BTC+ETH neto po tjednu. **Prolaz:** ≥ 52 tjedna, Ø > 0,
+jednostrani p < 0,05. **Pad:** Ø ≤ 0 nakon 52 tjedna. Samo push, nikakvi nalozi.
+
+## Krug 120 — isto tjedno pravilo (krug 119) na indeksima, forexu i zlatu, predregistrirano 2026-12-10
+Korisnik: „nađi i za forex i za indekse“. Pravilo **nepromijenjeno**: povrat zadnjeg tjedna > 0 → drži idući tjedan.
+- **Indeksi (long/flat, tjedan do petka):** NASDAQ100, SP500, DJIA, NIKKEI225, Nasdaq DE/GB/FR/HK/AU/CA/CH/KR (FRED).
+  Trošak 0,03 % po promjeni; CFD swap (0,02 %/noć × 7) samo kao info.
+- **Forex (long/short, tjedan do petka):** EUR, GBP, JPY, CHF, CAD, AUD, NZD, SEK, NOK prema USD (FRED, samo cjenovni
+  povrat). Trošak 0,02 % po jedinici promjene.
+- **Zlato (long/flat, nedjelja):** PAXGUSDT Binance od 2019-09, trošak 0,1 %.
+Razdoblje: sve dostupno od 2000-01 do 2026-11. K = 3 grupe → α = 0,0167.
+**Prolaz (po grupi, tjedni prosjek jednakih težina):** Ø > 0, p < α, ≥ 60 % tržišta Ø > 0, obje polovice > 0,
+≥ 60 % godina > 0, Ø iznad 95. percentila kontrole (1000 × nasumična izloženost istog udjela; FX nasumični predznak),
+za indekse i zlato Sharpe > kupi-i-drži. Prolaz → dodaje se u tjednog bota (NEPOTVRĐENO).
+
+**Ishod kruga 120 (2026-12-10): 0 od 3 prolazi.** Indeksi (12, 1404 tjedna): Ø +0,015 % tjedno, p 0,35, prva
+polovica −0,03 %, Sharpe 0,08 vs 0,30 kupi-i-drži, ispod kontrole (p95 0,074 %); s CFD swapom −0,06 %. Forex long/short
+(9 valuta): −0,039 %, p 0,96, 8/9 valuta < 0 (tjedni FX povrati se blago **vraćaju**, ne nastavljaju). Zlato PAXG:
++0,12 %, p 0,12, Sharpe 0,47 vs 0,67 kupi-i-drži. Tjedni momentum je kripto-specifičan; na indeksima i FX ne postoji.

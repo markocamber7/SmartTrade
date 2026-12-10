@@ -117,6 +117,7 @@ interface Acc {
   portfolio_bot?: PortfolioBot;
   dvol_stretch?: Dvol;
   supertrend_1h?: St1h;
+  tsmom_weekly?: Tsm;
 }
 interface DvolMarket {
   symbol: string; status: string; date?: string; price?: number; sma200?: number; trend_up?: boolean; rsi2?: number | null;
@@ -135,6 +136,15 @@ interface St1hMarket {
 interface St1h {
   status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
   backtest_mean_pct?: Record<string, number>; markets: St1hMarket[];
+  summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
+}
+interface TsmMarket {
+  symbol: string; status: string; week_end?: string; close?: number; ret7_pct?: number | null; signal?: string; price?: number;
+  weeks?: { week_end: string; held: number; net_pct: number }[];
+}
+interface Tsm {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string;
+  markets: TsmMarket[];
   summary?: { n?: number; mean_pct?: number; win?: number; sum_pct?: number; p?: number | null; state?: string; text?: string };
 }
 interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
@@ -325,6 +335,39 @@ function St1hPanel({ t }: { t: St1h | undefined }) {
           <div className="kv small" style={{ marginTop: 8 }}>
             <span className="k">Zatvoreno</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
             <span className="k">Ø neto po tradeu</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest {sg(t.backtest_mean_pct?.all ?? null)} %)</span>
+            <span className="k">Σ</span><span className="v">{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
+/** Round 119 M1: weekly BTC/ETH time-series momentum (long or cash), paper only. */
+function TsmPanel({ t }: { t: Tsm | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  return (
+    <Panel title="Tjedni momentum BTC/ETH · papirnato (krug 119)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="tsm-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/52` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO: backtest 2019–2026 +0,81 % neto tjedno (p 0,005), Sharpe 0,92 vs 0,88 kupi-i-drži, najveći pad −36 %, 2022 −10 % i 2026 −19 %.</div>
+          <table className="t" data-testid="tsm-table"><thead><tr><th>Coin</th><th>Tjedan do</th><th className="n">Povrat 7 d</th><th>Idući tjedan</th><th className="n">Tjedana</th></tr></thead>
+            <tbody>{t.markets.map((m) => (
+              <tr key={m.symbol}>
+                <td>{m.symbol}</td>
+                <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span> : m.week_end}</td>
+                <td className="n">{m.ret7_pct == null ? "—" : `${sg(m.ret7_pct)} %`}</td>
+                <td>{m.signal ? <span className={`tag ${m.signal === "DRŽI" ? "green" : ""}`}>{m.signal}</span> : <span className="dim">nema podataka</span>}</td>
+                <td className="n">{m.weeks?.length ?? 0}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <div className="kv small" style={{ marginTop: 8 }}>
+            <span className="k">Tjedana</span><span className="v">{s.n ?? 0} · win {pc(s.win)}</span>
+            <span className="k">Ø neto tjedno</span><span className="v">{s.mean_pct == null ? "—" : `${sg(s.mean_pct)} %`} (backtest +0,81 %)</span>
             <span className="k">Σ</span><span className="v">{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</span>
           </div>
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
@@ -530,6 +573,7 @@ export function AccuracyScreen() {
       <Rsi2Panel t={a?.rsi2_index} />
       <DvolPanel t={a?.dvol_stretch} />
       <St1hPanel t={a?.supertrend_1h} />
+      <TsmPanel t={a?.tsmom_weekly} />
       <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
         <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>

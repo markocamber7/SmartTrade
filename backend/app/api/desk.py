@@ -348,6 +348,12 @@ def _supertrend_1h() -> dict:
     return supertrend_1h.view()
 
 
+def _tsmom_weekly() -> dict:
+    from app.services import tsmom_weekly
+
+    return tsmom_weekly.view()
+
+
 def _portfolio_bot() -> dict:
     from app.services import portfolio_bot
 
@@ -433,5 +439,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "portfolio_bot": _portfolio_bot(),
         "dvol_stretch": _dvol(),
         "supertrend_1h": _supertrend_1h(),
+        "tsmom_weekly": _tsmom_weekly(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }
