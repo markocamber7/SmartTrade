@@ -3286,3 +3286,15 @@ PF 1,10, polovice +0,63 / +0,13 %, bez top 5 +0,14 %, kontrola Ø −0,42 / p95 
 2018 −3,1, 2019 −1,6, 2020 +0,8, 2021 +2,9, 2022 −5,2, 2023 +0,8, 2024 +0,2, 2025 +0,7, 2026 −1,3 % (5 od 9 > 0).
 Pravilo je bolje od nasumičnog ulaza (kontrola je negativna), ali p > 0,01 i samo 5 od 9 godina pozitivno; slabi u
 drugoj polovici. Ne prolazi.
+
+## Krug 105 — YouTube trend indikatori: Supertrend i Ichimoku na kripto svemiru (predregistrirano 2026-12-10)
+Najčešće reklamirani indikatori na YouTubeu koji u labu nisu testirani (nema ih u krugovima 1–104). Testiraju se ondje
+gdje je trend jedini prošao (kripto, krug 51): svemir kruga 51 (715 parova, ugašeni uključeni, top 50 po prometu na dan
+signala), dnevno 2018-01 → 2026-11, **samo long** (spot), trošak 0,18 % po krugu, ugašeni coin zatvara se na zadnjoj cijeni.
+- **S1 Supertrend(10, 3)** (ATR Wilder 10, množitelj 3): ulaz na zatvaranju kad linija prijeđe u uzlazni smjer; izlaz na
+  zatvaranju kad prijeđe u silazni.
+- **S2 Ichimoku (9, 26, 52):** ulaz na zatvaranju kad je zatvaranje iznad oblaka (max(Senkou A, B) pomaknut 26 dana
+  naprijed, dakle poznat) i Tenkan > Kijun, a dan prije uvjet nije vrijedio; izlaz na prvom zatvaranju ispod Kijuna.
+K = 2 → α = 0,025. **Prolaz (po pravilu):** n ≥ 300, Ø neto po tradeu > 0, jednostrani p < α, obje polovice > 0, ≥ 6 od
+9 godina > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole (200 × nasumični ulazi dok je coin u svemiru, ista
+trajanja). Prolaz → papirnati signali (NEPOTVRĐENO); usporedba korelacije s kriptotrendom (krug 51).
