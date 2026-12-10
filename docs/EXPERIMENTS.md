@@ -2813,3 +2813,27 @@ Podaci: US100 M1 s MT5 DEMO mosta (samo čitanje), inače živi 1m izvor; DEMO p
 `COSTS['US100']`. Početak: dani od **2026-12-11**. Kriteriji (ne mijenjaju se): na 100 zatvorenih tradeova Ø neto
 R ≤ 0 → **pad** (gasi se); prolaz tek na ≥ 250 tradeova uz Ø > 0 i p < 0,05; između → nejasno. Zbog niskog win-a
 (≈ 21 %) i rijetkih velikih dobitaka očekuje se da odluka traje > 1 godinu.
+
+## Krug 85 — ICT "3-6-9" vremenski model na NQ (TikTok ICT4F), predregistrirano 2026-12-10
+Video (prijepis + sličice): NY jutro 07:20–10:45 podijeljeno u 3 ciklusa (07:20–08:25, 08:25–09:29, 09:29–10:45);
+"vremenski Fibonacci" 0,315 / 0,63 / 0,81 → 0,63 ≈ 09:29. Kontekst: cijena ispod otvaranja 00:00 i/ili 08:22 =
+diskont (iznad = premium); to nije ulaz. Ulaz: sweep relevantnog prethodnog low-a (high-a), **SMT NQ vs ES između
+09:27 i 09:33** (NQ niži low, ES viši low), zatim CISD ili povlačenje u OB/FVG; cilj BSL (SSL). Brojke uspjeha nisu
+navedene.
+**Podaci:** HistData M1 US100 (NSXUSD) = NQ, US500 (SPXUSD) = ES, 2022–2025, trošak `COSTS['US100']`. Ti su podaci
+korišteni u 80+ krugova → slab dokaz; prolaz = samo kandidat za papirnato praćenje (NEPOTVRĐENO).
+**Pravila (long; short zrcalno):** prethodni low = najniži low US100 u ciklusu 2 do 09:26 (08:25–09:26); isto za
+US500. Sweep + SMT: u 09:27–09:33 US100 low < svoj prethodni low, a US500 low ≥ svoj prethodni low (oba uvjeta u
+prozoru). Kontekst u 09:26 (zatvaranje): **oba** = ispod otvaranja 00:00 i 08:22 (short: iznad oba), **jedan** = ispod
+barem jednog, **bez** = bez konteksta. Potvrda (od svijeće sweepa do 10:30):
+- **CISD:** prvo M1 zatvaranje iznad otvaranja zadnje medvjeđe svijeće prije najnižeg low-a od 09:27; ulaz na
+  otvaranju sljedeće svijeće.
+- **FVG:** prva bikovska M1 FVG (low[k] > high[k−2]) nakon najnižeg low-a; ulaz limitom na vrhu FVG-a ako se cijena
+  vrati do 10:30 (ne na svijeći koja ju je stvorila).
+Stop = najniži low od 09:27 do ulaza. Cilj: **BSL** = najviši high US100 u ciklusu 2 (mora biti ≥ 1 R, inače nema
+tradea) ili **2 R**. Izlaz na cilju, stopu (oboje u istoj svijeći: stop) ili zatvaranju 10:45. Jedan trade dnevno
+(prvi signal). Mreža 3 konteksta × 2 potvrde × 2 cilja = 12.
+**Primarna (vjerno videu):** kontekst oba + CISD + BSL. Prolaz: n ≥ 50, Ø neto R > 0, p < 0,05, 2022–23 i 2024–25
+Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila kontrole nasumične strane (isti ulaz, zrcaljeni stop/cilj).
+Ostalih 11: isto uz p < 0,05/12. PF > 2 ili win > 70 % = ručna provjera. Informativno: isti signali bez SMT
+uvjeta (samo sweep) i US500 kao glavno tržište (NQ kao par).
