@@ -2875,3 +2875,17 @@ M15 FVG nastao u killzoni (07:00–10:00 ili 12:00–16:00 GMT) dok je H1 EMA50 
 stop dno − 3,0, cilj 1,5 R; nalog vrijedi do kraja te killzone; break-even kad cijena ode + 0,5 × ATR14 (M15);
 izlaz najkasnije 21:00 GMT; short zrcalno; jedna pozicija istodobno. Trošak `COSTS['XAUUSD']`. Prolaz: isti
 kriteriji kao S2 (n ≥ 100, p < 0,025, polovice, bez 5 najboljih), kontrola nasumične strane (zrcaljeni stop/cilj).
+
+**Ishod kruga 86 (2026-12-10): PADA — S2 i S1 ne prolaze.**
+- **S2 NQ strategija B (US100 2022–2025):** n 888, **−0,27 R** neto, win 33 %, PF 0,68; bruto −0,03 R (prije
+  troškova nula); s troškom futuresa 1 bod −0,11 R. Svaka godina negativna (−0,31 / −0,28 / −0,25 / −0,23 R).
+  Kontrola nasumičnog vremena p95 −0,18 R → pravilo je lošije od nasumičnog long ulaza s istim stopom. Medijan
+  stopa 18 bodova. Informativno: 1 trade dnevno n 577, −0,24 R (bruto 0,00); samo 2023–25 (autorovo razdoblje)
+  n 705, −0,25 R. Autorova tvrdnja (win 53,5 %, PF 2,3) se ne reproducira: mi imamo win 33 % uz cilj 2 R, što
+  odgovara nuli prije troškova. Razlike mogu biti u definicijama (aktivnost FVG-a, MNQ vs CFD podaci), ali ne mogu
+  objasniti razliku od PF 0,7 do 2,3; autorovi brojevi nemaju troškove ni test izvan uzorka (varijante birane na
+  istim podacima) i sam README ima dvije različite neto brojke.
+- **S1 FvgGold (XAUUSD 2022–2025, aproksimacija bez EA skora):** n 1569, **−0,07 R**, win 19 % (break-even pretvara
+  mnoge u ≈ 0 − trošak), PF 0,79; bruto +0,05 R; 2022–23 −0,16, 2024–25 +0,01 (2025 +0,03). Ne prolazi.
+- Zaključak: kao krugovi 64–79 i 85 — FVG/IFVG retest ulazi nemaju smjer; troškovi i uski stop daju gubitak.
+  Izlazi: `lab/output/ictgh86/{report.json,s2_trades.csv}`.
