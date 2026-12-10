@@ -3186,3 +3186,9 @@ nafta 0,02 %, FX 0,01 % (obje strane, konzervativno), oduzet u R.
 **Prolaz:** sva tržišta skupno n ≥ 300, Ø neto R > 0, jednostrani p < 0,01, ≥ 60 % tržišta Ø R > 0, obje vremenske
 polovice > 0, bez 5 najboljih > 0, isto pravilo u suprotnom smjeru Ø R < 0. Prolaz → papirnati signali na tim
 tržištima (NEPOTVRĐENO). Pad → kripto trend ostaje "radi samo na kriptu".
+
+**Ishod kruga 99 (2026-12-10): PADA.** 2013–2026: n 1245, Ø neto **−0,24 R** (bez swapa −0,07 R), win 29 %, PF 0,70,
+polovice −0,25 / −0,23 R, 3 od 12 tržišta > 0 (NDX +0,02, Nikkei +0,13, WTI +0,02 R; sve valute < 0), suprotno pravilo
+−0,12 R. 1986–2012 (info): −0,11 R. Napomena: ATR iz samih zatvaranja manji je od pravog pa su stopovi uži nego na
+kriptu (aproksimacija na štetu pravila), ali i bez swapa valute su negativne. Zaključak: prednost trend pravila je
+**specifična za kripto** (krug 51); na FX-u i indeksima nakon 2013. je nema, isto kao krug 73.
