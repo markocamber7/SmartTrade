@@ -3363,3 +3363,12 @@ Podaci: Deribit javni API (funding `interest_1h` i `index_price` iz cachea kruga
 **Prolaz:** Ø mjesečni > 0, jednostrani p < 0,025, obje polovice > 0, ≥ 2 od 3 pune godine (2023–2025) > 0, godišnje
 neto ≥ 4 %, najgori mjesec > −5 %, i ≥ 8 od 13 coinova s Ø > 0. Prolaz → carry bot proširen na altcoine (NEPOTVRĐENO).
 Ograničenja: rizik burze, likvidnost USDC perpetuala na Deribitu (mali volumen), index_price kao spot.
+
+**Ishod kruga 108 (2026-12-10): PADA (druga polovica −0,05 %/mj.).** 58 mjeseci, Ø **+1,03 %/mj.**, p 0,004,
+godišnje 12,5 %, najgori mjesec −3,1 %, 12 od 13 coinova Ø > 0 (samo ALGO negativan), pune godine 2023 +55 %,
+2024 +23 %, 2025 −4,1 % (2 od 3), 2022 −2,2 %, 2026 −1,6 %. Polovice **+2,10 / −0,05 %**.
+- Sva dobit je iz 2023–2024 (bikovsko tržište altcoina, visok funding; NEAR sam Ø +6,8 %/mj.). Od 2025 funding na
+  altcoinima je pao i carry nakon troška 0,4 % po krugu gubi. Pojedinačni coinovi imaju mjesece do −23 % (ALGO) —
+  "neutralna" pozicija na nelikvidnim USDC perpetualima nije neutralna.
+- Usporedba: BTC/ETH carry (krug 59, papirnato) godine 2025 +0,8 %, 2026 −0,1 % — isti pad prinosa. Carry ostaje u
+  papirnatom praćenju, ali očekivanje treba spustiti: premija je ciklička i trenutno je blizu nule.

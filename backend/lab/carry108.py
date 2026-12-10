@@ -73,7 +73,7 @@ def run() -> dict[str, Any]:
         on = C.rule_b(df)
         on[-1] = False
         r = hourly_pnl(df, on)
-        mo = r.groupby(r.index.to_period("M")).apply(lambda x: float((1 + x).prod() - 1))
+        mo = r.groupby(r.index.tz_localize(None).to_period("M")).apply(lambda x: float((1 + x).prod() - 1))
         mo.index = mo.index.to_timestamp()
         legs[coin] = mo
         per[coin] = {
