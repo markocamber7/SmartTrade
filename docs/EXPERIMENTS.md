@@ -2972,3 +2972,23 @@ Prolaz → papirnato praćenje (NEPOTVRĐENO).
 Sharpe 0,57). Svaka godina i oba simbola negativni neto. Mehanizam (bruto momentum izvan "noise area") postoji i
 na kriptu, ali je malen u odnosu na trošak od 0,18 % po krugu. Zaključak krugova 88–89: intradnevni momentum ima
 stvaran bruto efekt, ali ga isplativim čini samo trošak blizu ETF/futures razine (≈ 0,005 % po strani).
+
+## Krug 90 — presječni kripto momentum, tjedni rebalans, svemir bez preživljavanja (predregistrirano 2026-12-10)
+Povod: krugovi 84–89 — intradnevne prednosti pojede trošak; treba mali promet. Izvor: Liu, Tsyvinski i Wu,
+"Common Risk Factors in Cryptocurrency", Journal of Finance 2022 (momentum 1–4 tjedna); Fieberg i sur. JFQA 2025
+(CTREND) samo kao motivacija — njegova ML konstrukcija se ne kopira. Krug 23 testirao je presječni momentum na
+preživjelim coinovima; ovdje je svemir **bez pristranosti preživljavanja** iz kruga 51 (715 Binance USDT spot parova,
+192 ugašena; svaki dan top 50 po prosjeku dnevnog prometa u USDT zadnjih 30 dana, ≥ 120 dana povijesti).
+- Rebalans svake nedjelje na dnevnom zatvaranju (UTC); signal = povrat zadnjih L dana, **L ∈ {7, 14, 21, 28}** (K = 4).
+- Portfelj: **long** top 20 % (10 coinova) jednako ponderirano, drži se tjedan close → close. Shortova nema (spot).
+  Ugašeni coin: zatvara se na zadnjoj cijeni, ostatak tjedna gotovina.
+- Trošak: 0,09 % po strani na stvarni promet (zbroj |Δ težine|).
+- Mjerilo: jednako ponderirani cijeli svemir (top 50), bruto, isti tjedni rebalans. **Višak** = neto portfelj − mjerilo.
+- Periodi: trening 2018–2021, validacija 2022–2023, **test 2024-01 → 2026-11** (nakon objave LTW 2022).
+- Kontrola: 200 nasumičnih portfelja od 10 coinova iz istog svemira svaki tjedan, isti trošak.
+- Informativno (ne odlučuje): bottom 20 %, long–short razlika, varijanta s filtrom (drži samo kad je mjerilo iznad
+  svojeg 20-tjednog prosjeka).
+**Prolaz za L** (sve): Ø tjedni višak > 0 na cijelom uzorku, BH-FDR p < 0,05 preko K = 4 (jednostrani t-test na
+tjedni višak); Ø višak > 0 u treningu, validaciji i testu zasebno; bez 5 najboljih tjedana Ø višak > 0; ukupni neto
+apsolutni prinos portfelja > 0 i u cijelom uzorku i u testu; Ø višak iznad 95. percentila kontrole.
+Prolaz → papirnato praćenje (NEPOTVRĐENO). Pad → objavljuje se negativan rezultat.
