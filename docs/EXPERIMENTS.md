@@ -3419,3 +3419,19 @@ NASDAQ100, SP500 i DJIA (od 2016-12). Signal i cijena na istom dnevnom zatvaranj
 kontrole (1000 × nasumični ulazi bilo koji dan, isto trajanje 20 dana, isti broj), ulaz t+1 Ø > 0, plato praga
 0,95 / 1,00 / 1,05 / 1,10 ≥ 3 od 4 Ø > 0, replikacija. Izvještava se preklapanje s krugom 93 i RSI(2) (krug 81).
 Prolaz → papirnati signal (NEPOTVRĐENO).
+
+**Ishod kruga 111 (2026-12-10): PADA — nema prednosti nad nasumičnim ulazom.** NDX 2008–2026: n 64, Ø neto **+0,71 %**
+po 20 dana, p 0,16, win 63 %, PF 1,40, polovice +0,56 / +0,86 %, bez top 3 +0,18 % (bez top 5 −0,03 %), **kontrola
+(nasumični dani) Ø +0,72 % / p95 +1,84 %**, t+1 +1,00 %, plato 0,95–1,10 sve > 0, replikacija SPX +0,80 % i DJIA
++0,86 % (n 27). Kupnja nakon inverzije VIX/VIX3M zarađuje točno onoliko koliko i kupnja bilo kojeg dana — to je drift
+indeksa, ne signal.
+
+## Krug 112 — nagib krivulje prinosa kao signal za obveznice (Fama-Bliss 1987, Campbell-Shiller 1991), predregistrirano 2026-12-10
+Teorija: strmija krivulja (dugi prinos − kratki) predviđa veći višak prinosa dugih obveznica. Podaci i mjesečni višak
+prinosa kao krug 106 (par-obveznica, FRED DGS10 / DGS5 / DGS30, gotovina DTB3).
+- Nagib_t = DGS10 − DTB3 na kraju mjeseca. **Pravilo:** long 10Y idući mjesec ako je nagib > medijan nagiba zadnjih 120
+  mjeseci (bez tekućeg), inače gotovina (višak 0). Trošak 0,05 % po strani.
+- **Glavni period 1992-01 → 2026-11** (poslije objave), informativno 1972–1991.
+**Prolaz:** razlika Ø viška u "on" mjesecima − "off" mjesecima > 0 s jednostranim p < 0,05 (Welch), Sharpe strategije >
+Sharpe kupi-i-drži 10Y, Ø neto strategije > 0, obje polovice razlika > 0, replikacija razlika > 0 za DGS5 i DGS30 (isti
+nagib prema DTB3 s vlastitim dugim prinosom). Prolaz → papirnati mjesečni signal (NEPOTVRĐENO).
