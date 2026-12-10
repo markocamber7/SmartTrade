@@ -63,11 +63,12 @@ class Hunt:
         c = CLASSES[cls]
         self.cost, self.swap = c["cost"], c["swap"]
         self.split = [pd.Timestamp(x, tz="UTC") for x in c["split"]]
+        self.sigfn, self.nbfn = H.signals, H.neighbours
 
     def backtest(self, df: pd.DataFrame, idea: dict[str, Any], sig: np.ndarray | None = None) -> list[tuple]:
         o, h, lo, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
         a = H.atr(h, lo, c)
-        sig = H.signals(df, idea) if sig is None else sig
+        sig = self.sigfn(df, idea) if sig is None else sig
         idx = df.index
         out, t, n = [], 0, len(df)
         while t < n - 1:
@@ -112,7 +113,7 @@ class Hunt:
         return p
 
     def stability(self, idea: dict[str, Any]) -> dict[str, Any]:
-        nbs = H.neighbours(idea)
+        nbs = self.nbfn(idea)
         good = 0
         for nb in nbs:
             p = self.parts(nb)
@@ -130,7 +131,7 @@ class Hunt:
             if hi - lo <= 31:
                 continue
             seg = df.iloc[lo:hi]
-            sig = H.signals(df, idea)[lo:hi].copy()
+            sig = self.sigfn(df, idea)[lo:hi].copy()
             sig[:30] = 0
             segs.append((seg, sig))
         worse = 0

@@ -3939,3 +3939,11 @@ Ideje generira **samo** nasumični generator (sjeme 138), **600 po klasi**, dnev
 ±20 % parametara Ø > 0 na treningu + validaciji) → sreća (200 premještanja signala u validaciji, p < 0,05) → **test:
 n ≥ 50, Ø > 0, BH-FDR q = 0,05 preko svih ideja te klase koje su stigle do testa**. PF > 2 ili win > 70 % → ručna
 provjera. Prolaz → papirnato praćenje, NEPOTVRĐENO. Sve ideje i rezultati u `lab/output/hunt138/`.
+
+## Krug 139 — noćni lov 2: proširena gramatika, 3 000 pravila po klasi (predregistrirano 2026-12-10, prije izračuna)
+Isto kao krug 138 (podaci, troškovi, podjele, sito), ali: gramatika dodaje **4 nova uvjeta** — n (2–6) uzastopnih
+nižih zatvaranja, zatvaranje = najniže zatvaranje zadnjih n (5–60) dana, zatvaranje iznad SMA n (20–250), dan u tjednu
+signala (pon–pet); sve zrcalno za short. **3 000 ideja po klasi** (indeksi, forex; kripto 1 500 jer je sporiji),
+sjeme 139. **BH-FDR q = 0,05 kumulativno** preko svih ideja te klase koje su stigle do testa u krugovima 138 i 139
+(test razdoblje se ponovno koristi, pa se popravak računa na cijelom bazenu, ne samo unutar kruga). Ostalo isto:
+n ≥ 50 na testu, Ø > 0; PF > 2 ili win > 70 % → ručna provjera; prolaz → papirnato, NEPOTVRĐENO.
