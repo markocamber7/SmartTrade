@@ -3247,3 +3247,8 @@ Trošak: indeks 0,03 % + 0,02 %/noć, nafta 0,05 % + 0,02 %/noć, FX 0,02 % + 0,
 **Prolaz (skupno):** n ≥ 60, Ø neto > 0, jednostrani p < 0,05, ≥ 2 od 3 tržišta Ø > 0, obje polovice > 0, bez 5
 najboljih > 0, Ø iznad 95. percentila skupne kontrole, ulaz t+1 Ø > 0. Prolaz → obitelj pravila smatra se općom; papirnati
 bot dodaje NDX + VXN (krug 93). Pad → DVOL bot ostaje sam, s oznakom slabog dokaza.
+
+**Ishod kruga 102 (2026-12-10): PADA — pravilo nije opće.** n 225, Ø neto **−0,16 %** (bruto −0,03 %), p 0,75, PF 0,85,
+polovice −0,62 / +0,31 %, t+1 −0,43 %. DJIA+VXD −0,05 % (n 73), WTI+OVX −0,13 % (n 89), EURUSD+EVZ −0,32 % (n 63).
+Posljedica: "VIX stretch" radi na NDX (krug 93) i BTC/ETH (krug 101), ali ne na SPX, DJIA, nafti ni EURUSD → DVOL bot
+ostaje u papirnatom praćenju s oznakom **slab dokaz** (vjerojatno slučajnost ili osobina tržišta s jakim driftom).

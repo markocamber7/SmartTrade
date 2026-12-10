@@ -51,8 +51,9 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "DVOL_STRETCH": {
         "name": "DVOL stretch BTC/ETH (krug 101)",
         "desc": "Long BTC/ETH kad je cijena iznad SMA200, a Deribit DVOL tri dana zaredom ≥ 5 % iznad SMA10; izlaz kad "
-        "RSI(2) > 65. Backtest 2021–2026 +1,02 % po tradeu (n 74, p 0,023), mali uzorak; papirnato u tijeku.",
-        "status": "prošao backtest (mali n) · papirnato u tijeku",
+        "RSI(2) > 65. Backtest 2021–2026 +1,02 % po tradeu (n 74, p 0,023), mali uzorak; na DJIA, nafti i EURUSD isto "
+        "pravilo ne radi (krug 102) → slab dokaz; papirnato u tijeku.",
+        "status": "slab dokaz · papirnato u tijeku",
     },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",

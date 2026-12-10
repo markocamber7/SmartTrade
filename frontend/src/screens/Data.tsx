@@ -251,7 +251,7 @@ function DvolPanel({ t }: { t: Dvol | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="dvol-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/30` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO (backtest n 74, mali uzorak).</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO, slab dokaz: backtest n 74 (mali uzorak), a na DJIA, nafti i EURUSD isto pravilo ne radi (krug 102).</div>
           <table className="t" data-testid="dvol-table"><thead><tr><th>Coin</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">SMA200</th><th className="n">DVOL</th><th className="n">vs SMA10</th><th className="n">RSI(2)</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
