@@ -1,0 +1,1990 @@
+{
+ "summary": {
+  "rules": 90,
+  "passes": 0,
+  "test_mean_pos": 73,
+  "rano_mean_pos": 90
+ },
+ "rules": [
+  {
+   "key": "138-27",
+   "text": "LONG: RSI(13) iznad 70.22",
+   "hunt_test_mean_r": 0.5609231557594258,
+   "test": {
+    "n": 764,
+    "mean_r": 0.1927861113896292,
+    "p_monthly": 0.8140900417921118,
+    "months": 46,
+    "coins": 174,
+    "win": 0.3324607329842932
+   },
+   "rano": {
+    "n": 665,
+    "mean_r": 0.2562545800004037,
+    "p_monthly": 0.8630799170296941,
+    "months": 44,
+    "coins": 138,
+    "win": 0.34285714285714286
+   },
+   "passes": false
+  },
+  {
+   "key": "138-68",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 55 svije\u0107a",
+   "hunt_test_mean_r": 0.09817330183505196,
+   "test": {
+    "n": 1417,
+    "mean_r": 0.04762431589692686,
+    "p_monthly": 0.35982027341922546,
+    "months": 47,
+    "coins": 208,
+    "win": 0.4876499647141849
+   },
+   "rano": {
+    "n": 1172,
+    "mean_r": 0.09153806514270535,
+    "p_monthly": 0.0044306693554807515,
+    "months": 46,
+    "coins": 135,
+    "win": 0.4931740614334471
+   },
+   "passes": false
+  },
+  {
+   "key": "138-70",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 15 svije\u0107a",
+   "hunt_test_mean_r": 0.1743214594189001,
+   "test": {
+    "n": 1866,
+    "mean_r": 0.09164276948919639,
+    "p_monthly": 0.2700922255973764,
+    "months": 47,
+    "coins": 278,
+    "win": 0.36977491961414793
+   },
+   "rano": {
+    "n": 1460,
+    "mean_r": 0.23649568029539877,
+    "p_monthly": 0.05576123039370863,
+    "months": 48,
+    "coins": 165,
+    "win": 0.38767123287671235
+   },
+   "passes": false
+  },
+  {
+   "key": "138-124",
+   "text": "LONG i SHORT (zrcalno): RSI(13) iznad 58.43",
+   "hunt_test_mean_r": 0.14621946631121707,
+   "test": {
+    "n": 2394,
+    "mean_r": 0.06965306803101287,
+    "p_monthly": 0.35831106433811777,
+    "months": 47,
+    "coins": 274,
+    "win": 0.36006683375104426
+   },
+   "rano": {
+    "n": 1867,
+    "mean_r": 0.15959385121538747,
+    "p_monthly": 0.04984361569896072,
+    "months": 48,
+    "coins": 176,
+    "win": 0.3797536154258168
+   },
+   "passes": false
+  },
+  {
+   "key": "138-150",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 42 svije\u0107a i rast zadnjih 19 svije\u0107a ve\u0107i od 16.12 %",
+   "hunt_test_mean_r": 0.14541809045474666,
+   "test": {
+    "n": 999,
+    "mean_r": 0.024776218964645068,
+    "p_monthly": 0.7606014614867921,
+    "months": 47,
+    "coins": 189,
+    "win": 0.4804804804804805
+   },
+   "rano": {
+    "n": 862,
+    "mean_r": 0.13173658453377204,
+    "p_monthly": 0.15138804222914162,
+    "months": 47,
+    "coins": 131,
+    "win": 0.525522041763341
+   },
+   "passes": false
+  },
+  {
+   "key": "138-152",
+   "text": "LONG: rast zadnjih 45 svije\u0107a ve\u0107i od 0.74 %",
+   "hunt_test_mean_r": 0.26915257563031214,
+   "test": {
+    "n": 1448,
+    "mean_r": 0.030623901537794384,
+    "p_monthly": 0.6316600321454412,
+    "months": 47,
+    "coins": 259,
+    "win": 0.3494475138121547
+   },
+   "rano": {
+    "n": 1072,
+    "mean_r": 0.2757107709745082,
+    "p_monthly": 0.05264608938629346,
+    "months": 48,
+    "coins": 167,
+    "win": 0.41324626865671643
+   },
+   "passes": false
+  },
+  {
+   "key": "138-157",
+   "text": "LONG: rast zadnjih 32 svije\u0107a ve\u0107i od 6.74 %",
+   "hunt_test_mean_r": 0.6798361295322275,
+   "test": {
+    "n": 1522,
+    "mean_r": 0.16501438361598775,
+    "p_monthly": 0.6483043734971097,
+    "months": 47,
+    "coins": 228,
+    "win": 0.18462549277266754
+   },
+   "rano": {
+    "n": 1325,
+    "mean_r": 0.6536332268208598,
+    "p_monthly": 0.051876598731143406,
+    "months": 48,
+    "coins": 154,
+    "win": 0.21358490566037736
+   },
+   "passes": false
+  },
+  {
+   "key": "138-169",
+   "text": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 16.61 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a i EMA7 iznad EMA29",
+   "hunt_test_mean_r": 0.5092165045075082,
+   "test": {
+    "n": 493,
+    "mean_r": 0.18860119612518664,
+    "p_monthly": 0.8992226347450782,
+    "months": 46,
+    "coins": 133,
+    "win": 0.42190669371196754
+   },
+   "rano": {
+    "n": 463,
+    "mean_r": 0.2851252516569531,
+    "p_monthly": 0.21681857524899842,
+    "months": 41,
+    "coins": 115,
+    "win": 0.42116630669546434
+   },
+   "passes": false
+  },
+  {
+   "key": "138-178",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 26 svije\u0107a",
+   "hunt_test_mean_r": 0.24827286471412593,
+   "test": {
+    "n": 749,
+    "mean_r": 0.05778754563265897,
+    "p_monthly": 0.9717417644565679,
+    "months": 47,
+    "coins": 153,
+    "win": 0.3671562082777036
+   },
+   "rano": {
+    "n": 609,
+    "mean_r": 0.2804348268945161,
+    "p_monthly": 0.4504465331971383,
+    "months": 44,
+    "coins": 121,
+    "win": 0.4548440065681445
+   },
+   "passes": false
+  },
+  {
+   "key": "138-187",
+   "text": "LONG i SHORT (zrcalno): RSI(12) iznad 68.87",
+   "hunt_test_mean_r": 0.3265184998278212,
+   "test": {
+    "n": 1160,
+    "mean_r": 0.11892072920220098,
+    "p_monthly": 0.20424459541937112,
+    "months": 47,
+    "coins": 203,
+    "win": 0.5008620689655172
+   },
+   "rano": {
+    "n": 969,
+    "mean_r": 0.17508641770498745,
+    "p_monthly": 0.03888441660047985,
+    "months": 48,
+    "coins": 141,
+    "win": 0.45717234262125905
+   },
+   "passes": false
+  },
+  {
+   "key": "138-215",
+   "text": "LONG: RSI(11) iznad 62.31",
+   "hunt_test_mean_r": 0.33984160695859406,
+   "test": {
+    "n": 944,
+    "mean_r": 0.12113227433786022,
+    "p_monthly": 0.7963022527954595,
+    "months": 46,
+    "coins": 188,
+    "win": 0.3866525423728814
+   },
+   "rano": {
+    "n": 790,
+    "mean_r": 0.26292615292158006,
+    "p_monthly": 0.43833983351644734,
+    "months": 46,
+    "coins": 145,
+    "win": 0.4177215189873418
+   },
+   "passes": false
+  },
+  {
+   "key": "138-223",
+   "text": "LONG: rast zadnjih 30 svije\u0107a ve\u0107i od 4.04 % i RSI(3) iznad 89.18",
+   "hunt_test_mean_r": 0.2610319775110334,
+   "test": {
+    "n": 805,
+    "mean_r": 0.14091703902520136,
+    "p_monthly": 0.8431378920515529,
+    "months": 46,
+    "coins": 180,
+    "win": 0.4012422360248447
+   },
+   "rano": {
+    "n": 694,
+    "mean_r": 0.30535748724044137,
+    "p_monthly": 0.3143346806607647,
+    "months": 45,
+    "coins": 136,
+    "win": 0.45821325648414984
+   },
+   "passes": false
+  },
+  {
+   "key": "138-241",
+   "text": "LONG i SHORT (zrcalno): RSI(8) iznad 73.83 i volatilnost (ATR %) ispod 14. percentila zadnjih 69 svije\u0107a",
+   "hunt_test_mean_r": 0.2952953049911468,
+   "test": {
+    "n": 428,
+    "mean_r": 0.1604264513860344,
+    "p_monthly": 0.8255471393441776,
+    "months": 39,
+    "coins": 109,
+    "win": 0.4532710280373832
+   },
+   "rano": {
+    "n": 447,
+    "mean_r": 0.13643982014105102,
+    "p_monthly": 0.4902041822566042,
+    "months": 44,
+    "coins": 108,
+    "win": 0.42953020134228187
+   },
+   "passes": false
+  },
+  {
+   "key": "138-283",
+   "text": "LONG i SHORT (zrcalno): RSI(9) iznad 71.76",
+   "hunt_test_mean_r": 0.0833713538367252,
+   "test": {
+    "n": 2194,
+    "mean_r": 0.022168549222983613,
+    "p_monthly": 0.8383973822765989,
+    "months": 47,
+    "coins": 246,
+    "win": 0.4471285323609845
+   },
+   "rano": {
+    "n": 1754,
+    "mean_r": 0.06595372129410239,
+    "p_monthly": 0.24608728022155785,
+    "months": 48,
+    "coins": 158,
+    "win": 0.44982896237172176
+   },
+   "passes": false
+  },
+  {
+   "key": "138-382",
+   "text": "LONG: EMA9 iznad EMA63 i RSI(15) iznad 73.17",
+   "hunt_test_mean_r": 0.21077542223810336,
+   "test": {
+    "n": 540,
+    "mean_r": 0.08688938555440799,
+    "p_monthly": 0.9521218754846263,
+    "months": 45,
+    "coins": 154,
+    "win": 0.45
+   },
+   "rano": {
+    "n": 467,
+    "mean_r": 0.2667395781706404,
+    "p_monthly": 0.42202709933622046,
+    "months": 38,
+    "coins": 113,
+    "win": 0.4753747323340471
+   },
+   "passes": false
+  },
+  {
+   "key": "138-387",
+   "text": "LONG: EMA17 iznad EMA33",
+   "hunt_test_mean_r": 0.07247988467860879,
+   "test": {
+    "n": 2956,
+    "mean_r": 0.0002883203275645682,
+    "p_monthly": 0.9785726694306464,
+    "months": 47,
+    "coins": 285,
+    "win": 0.40899864682002707
+   },
+   "rano": {
+    "n": 2373,
+    "mean_r": 0.0578909266361162,
+    "p_monthly": 0.7474348040926725,
+    "months": 47,
+    "coins": 182,
+    "win": 0.4664981036662453
+   },
+   "passes": false
+  },
+  {
+   "key": "138-417",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 35 svije\u0107a",
+   "hunt_test_mean_r": 0.37566216105869804,
+   "test": {
+    "n": 569,
+    "mean_r": 0.02640960477630705,
+    "p_monthly": 0.9823577228019222,
+    "months": 47,
+    "coins": 138,
+    "win": 0.29701230228471004
+   },
+   "rano": {
+    "n": 478,
+    "mean_r": 0.429177156095765,
+    "p_monthly": 0.11633244079065641,
+    "months": 42,
+    "coins": 115,
+    "win": 0.40585774058577406
+   },
+   "passes": false
+  },
+  {
+   "key": "138-456",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 16 svije\u0107a i rast zadnjih 23 svije\u0107a ve\u0107i od 7.22 %",
+   "hunt_test_mean_r": 0.16770281280226582,
+   "test": {
+    "n": 868,
+    "mean_r": 0.0613222293023112,
+    "p_monthly": 0.9280905388134956,
+    "months": 46,
+    "coins": 158,
+    "win": 0.4228110599078341
+   },
+   "rano": {
+    "n": 742,
+    "mean_r": 0.2443962040129552,
+    "p_monthly": 0.41868563656805907,
+    "months": 46,
+    "coins": 135,
+    "win": 0.5121293800539084
+   },
+   "passes": false
+  },
+  {
+   "key": "138-506",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 79 svije\u0107a",
+   "hunt_test_mean_r": 0.39915101239379486,
+   "test": {
+    "n": 413,
+    "mean_r": -0.01991295486500099,
+    "p_monthly": 0.9987064791312397,
+    "months": 46,
+    "coins": 134,
+    "win": 0.2857142857142857
+   },
+   "rano": {
+    "n": 358,
+    "mean_r": 0.39940629205062395,
+    "p_monthly": 0.2997866127295911,
+    "months": 38,
+    "coins": 100,
+    "win": 0.3854748603351955
+   },
+   "passes": false
+  },
+  {
+   "key": "138-526",
+   "text": "LONG: volatilnost (ATR %) ispod 20. percentila zadnjih 146 svije\u0107a",
+   "hunt_test_mean_r": 0.3138151598678705,
+   "test": {
+    "n": 760,
+    "mean_r": 0.03748673358483066,
+    "p_monthly": 0.5025621998446038,
+    "months": 44,
+    "coins": 132,
+    "win": 0.3394736842105263
+   },
+   "rano": {
+    "n": 625,
+    "mean_r": 0.30001782266101584,
+    "p_monthly": 0.07140069471073186,
+    "months": 44,
+    "coins": 116,
+    "win": 0.4192
+   },
+   "passes": false
+  },
+  {
+   "key": "138-586",
+   "text": "LONG: rast zadnjih 37 svije\u0107a ve\u0107i od 20.78 % i RSI(15) iznad 59.32",
+   "hunt_test_mean_r": 0.14507326037027915,
+   "test": {
+    "n": 1074,
+    "mean_r": 0.04806557866696745,
+    "p_monthly": 0.9935921859039984,
+    "months": 47,
+    "coins": 214,
+    "win": 0.4022346368715084
+   },
+   "rano": {
+    "n": 966,
+    "mean_r": 0.14100962546324566,
+    "p_monthly": 0.7997500210485008,
+    "months": 44,
+    "coins": 155,
+    "win": 0.4409937888198758
+   },
+   "passes": false
+  },
+  {
+   "key": "138-587",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 74 svije\u0107a",
+   "hunt_test_mean_r": 0.22713492627284032,
+   "test": {
+    "n": 502,
+    "mean_r": -0.04824209216595954,
+    "p_monthly": 0.9998983643008592,
+    "months": 45,
+    "coins": 141,
+    "win": 0.3804780876494024
+   },
+   "rano": {
+    "n": 436,
+    "mean_r": 0.2437694873799294,
+    "p_monthly": 0.42412803532258336,
+    "months": 38,
+    "coins": 105,
+    "win": 0.5114678899082569
+   },
+   "passes": false
+  },
+  {
+   "key": "139-7",
+   "text": "LONG: RSI(8) iznad 66.71; stop 3.36 ATR, cilj 1.5 R, max 56 dana",
+   "hunt_test_mean_r": 0.1518488192033064,
+   "test": {
+    "n": 1212,
+    "mean_r": 0.023671256051955157,
+    "p_monthly": 0.9913883125756625,
+    "months": 47,
+    "coins": 210,
+    "win": 0.4166666666666667
+   },
+   "rano": {
+    "n": 981,
+    "mean_r": 0.21746145088376165,
+    "p_monthly": 0.34213346683791884,
+    "months": 46,
+    "coins": 148,
+    "win": 0.49337410805300713
+   },
+   "passes": false
+  },
+  {
+   "key": "139-16",
+   "text": "LONG: zatvaranje iznad SMA79 i RSI(3) iznad 73.41; stop 3.24 ATR, cilj 2.0 R, max 54 dana",
+   "hunt_test_mean_r": 0.20185911664593564,
+   "test": {
+    "n": 1078,
+    "mean_r": 0.0019826641531162205,
+    "p_monthly": 0.9450731905092984,
+    "months": 47,
+    "coins": 224,
+    "win": 0.349721706864564
+   },
+   "rano": {
+    "n": 906,
+    "mean_r": 0.2057252360815699,
+    "p_monthly": 0.37648957565389174,
+    "months": 47,
+    "coins": 163,
+    "win": 0.4260485651214128
+   },
+   "passes": false
+  },
+  {
+   "key": "139-37",
+   "text": "LONG: EMA45 iznad EMA47 i zatvaranje iznad SMA107 i dan petak; stop 3.79 ATR, cilj 3.0 R, max 14 dana",
+   "hunt_test_mean_r": 0.09923071007517724,
+   "test": {
+    "n": 1473,
+    "mean_r": 0.007340592681101611,
+    "p_monthly": 0.9290090607519841,
+    "months": 47,
+    "coins": 260,
+    "win": 0.3693143245078072
+   },
+   "rano": {
+    "n": 1090,
+    "mean_r": 0.09035167284857124,
+    "p_monthly": 0.4747023071617308,
+    "months": 45,
+    "coins": 159,
+    "win": 0.44128440366972477
+   },
+   "passes": false
+  },
+  {
+   "key": "139-50",
+   "text": "LONG: EMA23 iznad EMA24; stop 2.9 ATR, cilj 1.5 R, max 53 dana",
+   "hunt_test_mean_r": 0.14767310342066656,
+   "test": {
+    "n": 1530,
+    "mean_r": -0.008657666259440814,
+    "p_monthly": 0.9651865658364364,
+    "months": 47,
+    "coins": 238,
+    "win": 0.39477124183006534
+   },
+   "rano": {
+    "n": 1268,
+    "mean_r": 0.13688731924418646,
+    "p_monthly": 0.31662095204240004,
+    "months": 47,
+    "coins": 155,
+    "win": 0.4558359621451104
+   },
+   "passes": false
+  },
+  {
+   "key": "139-53",
+   "text": "LONG: RSI(5) iznad 65.41 i zatvaranje iznad SMA100; stop 1.74 ATR, cilj 3.0 R, max 20 dana",
+   "hunt_test_mean_r": 0.16769548744474494,
+   "test": {
+    "n": 1793,
+    "mean_r": 0.004518587969865447,
+    "p_monthly": 0.9911672648345301,
+    "months": 47,
+    "coins": 245,
+    "win": 0.31678750697155605
+   },
+   "rano": {
+    "n": 1415,
+    "mean_r": 0.13747199454301784,
+    "p_monthly": 0.7702840264238691,
+    "months": 47,
+    "coins": 170,
+    "win": 0.3462897526501767
+   },
+   "passes": false
+  },
+  {
+   "key": "139-80",
+   "text": "LONG i SHORT (zrcalno): RSI(8) iznad 63.03; stop 3.97 ATR, cilj 3.0 R, max 9 dana",
+   "hunt_test_mean_r": 0.03493212091418238,
+   "test": {
+    "n": 4524,
+    "mean_r": 0.013596698871346385,
+    "p_monthly": 0.39321954407256327,
+    "months": 47,
+    "coins": 309,
+    "win": 0.47789566755083995
+   },
+   "rano": {
+    "n": 3538,
+    "mean_r": 0.05825856282546754,
+    "p_monthly": 0.010605689075041069,
+    "months": 48,
+    "coins": 191,
+    "win": 0.4963256076879593
+   },
+   "passes": false
+  },
+  {
+   "key": "139-81",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad SMA213 i RSI(18) iznad 58.93; stop 2.25 ATR, cilj 2.0 R, max 18 dana",
+   "hunt_test_mean_r": 0.08700900064361643,
+   "test": {
+    "n": 2199,
+    "mean_r": 0.06037715396559793,
+    "p_monthly": 0.4941835877469548,
+    "months": 47,
+    "coins": 232,
+    "win": 0.4638472032742155
+   },
+   "rano": {
+    "n": 1673,
+    "mean_r": 0.04868924758102115,
+    "p_monthly": 0.7132441687827711,
+    "months": 48,
+    "coins": 149,
+    "win": 0.43335325762104004
+   },
+   "passes": false
+  },
+  {
+   "key": "139-83",
+   "text": "LONG: rast zadnjih 41 svije\u0107a ve\u0107i od 2.0 %; stop 1.84 ATR, cilj 3.0 R, max 22 dana",
+   "hunt_test_mean_r": 0.12975113734551585,
+   "test": {
+    "n": 2490,
+    "mean_r": -0.029317415691705973,
+    "p_monthly": 0.9522207603894616,
+    "months": 47,
+    "coins": 285,
+    "win": 0.3220883534136546
+   },
+   "rano": {
+    "n": 2004,
+    "mean_r": 0.14256669260945345,
+    "p_monthly": 0.3981959618068607,
+    "months": 48,
+    "coins": 180,
+    "win": 0.37624750499001997
+   },
+   "passes": false
+  },
+  {
+   "key": "139-118",
+   "text": "LONG: dan srijeda i zatvaranje iznad SMA160; stop 3.5 ATR, bez cilja, max 45 dana",
+   "hunt_test_mean_r": 0.3906368616198915,
+   "test": {
+    "n": 751,
+    "mean_r": -0.0443044224080413,
+    "p_monthly": 0.8768018609847938,
+    "months": 47,
+    "coins": 200,
+    "win": 0.3129161118508655
+   },
+   "rano": {
+    "n": 558,
+    "mean_r": 0.3780588423508133,
+    "p_monthly": 0.07687773495775704,
+    "months": 45,
+    "coins": 125,
+    "win": 0.4050179211469534
+   },
+   "passes": false
+  },
+  {
+   "key": "139-234",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 20 svije\u0107a; stop 1.88 ATR, bez cilja, max 46 dana",
+   "hunt_test_mean_r": 1.0612750161831686,
+   "test": {
+    "n": 695,
+    "mean_r": 0.3972663143349035,
+    "p_monthly": 0.44704557300961417,
+    "months": 47,
+    "coins": 131,
+    "win": 0.260431654676259
+   },
+   "rano": {
+    "n": 559,
+    "mean_r": 0.802272989729704,
+    "p_monthly": 0.08420989895447621,
+    "months": 46,
+    "coins": 122,
+    "win": 0.2772808586762075
+   },
+   "passes": false
+  },
+  {
+   "key": "139-236",
+   "text": "LONG: zatvaranje iznad SMA64; stop 3.3 ATR, bez cilja, max 44 dana",
+   "hunt_test_mean_r": 0.4231180167749603,
+   "test": {
+    "n": 993,
+    "mean_r": 0.04884169170208867,
+    "p_monthly": 0.6961342245965424,
+    "months": 47,
+    "coins": 211,
+    "win": 0.34843907351460224
+   },
+   "rano": {
+    "n": 747,
+    "mean_r": 0.4155820235533856,
+    "p_monthly": 0.12904440473686024,
+    "months": 48,
+    "coins": 148,
+    "win": 0.38821954484605087
+   },
+   "passes": false
+  },
+  {
+   "key": "139-295",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 31 svije\u0107a; stop 2.23 ATR, cilj 2.0 R, max 27 dana",
+   "hunt_test_mean_r": 0.21142340809926005,
+   "test": {
+    "n": 817,
+    "mean_r": 0.06257055775448164,
+    "p_monthly": 0.9990170251781232,
+    "months": 47,
+    "coins": 157,
+    "win": 0.3733170134638923
+   },
+   "rano": {
+    "n": 701,
+    "mean_r": 0.22361750234949176,
+    "p_monthly": 0.7511774499320389,
+    "months": 43,
+    "coins": 119,
+    "win": 0.43509272467902993
+   },
+   "passes": false
+  },
+  {
+   "key": "139-322",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 77 svije\u0107a i RSI(9) iznad 77.33 i zatvaranje iznad SMA81; stop 3.72 ATR, cilj 2.0 R, max 53 dana",
+   "hunt_test_mean_r": 0.20072747118107145,
+   "test": {
+    "n": 535,
+    "mean_r": 0.027290655084506954,
+    "p_monthly": 0.8933511245208319,
+    "months": 47,
+    "coins": 143,
+    "win": 0.4542056074766355
+   },
+   "rano": {
+    "n": 444,
+    "mean_r": 0.17732499149654155,
+    "p_monthly": 0.10164643887399699,
+    "months": 46,
+    "coins": 108,
+    "win": 0.45495495495495497
+   },
+   "passes": false
+  },
+  {
+   "key": "139-334",
+   "text": "LONG i SHORT (zrcalno): RSI(8) iznad 55.54; stop 3.11 ATR, bez cilja, max 38 dana",
+   "hunt_test_mean_r": 0.29620859779259545,
+   "test": {
+    "n": 1812,
+    "mean_r": 0.10246470584824825,
+    "p_monthly": 0.11093527034093219,
+    "months": 47,
+    "coins": 264,
+    "win": 0.48620309050772625
+   },
+   "rano": {
+    "n": 1416,
+    "mean_r": 0.19730574040185483,
+    "p_monthly": 0.01075575920542434,
+    "months": 48,
+    "coins": 165,
+    "win": 0.4632768361581921
+   },
+   "passes": false
+  },
+  {
+   "key": "139-466",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a; stop 3.49 ATR, bez cilja, max 31 dana",
+   "hunt_test_mean_r": 0.27814124646733274,
+   "test": {
+    "n": 911,
+    "mean_r": 0.11125301134914954,
+    "p_monthly": 0.3124701538040626,
+    "months": 47,
+    "coins": 180,
+    "win": 0.4818880351262349
+   },
+   "rano": {
+    "n": 734,
+    "mean_r": 0.2710702532572572,
+    "p_monthly": 0.00513855433494232,
+    "months": 46,
+    "coins": 126,
+    "win": 0.49727520435967304
+   },
+   "passes": false
+  },
+  {
+   "key": "139-473",
+   "text": "LONG: EMA25 iznad EMA34; stop 3.33 ATR, bez cilja, max 22 dana",
+   "hunt_test_mean_r": 0.21899360536044754,
+   "test": {
+    "n": 1569,
+    "mean_r": -0.025107519262140943,
+    "p_monthly": 0.9103621726854372,
+    "months": 47,
+    "coins": 272,
+    "win": 0.3658381134480561
+   },
+   "rano": {
+    "n": 1240,
+    "mean_r": 0.16978401083965575,
+    "p_monthly": 0.10687186676096241,
+    "months": 47,
+    "coins": 171,
+    "win": 0.42258064516129035
+   },
+   "passes": false
+  },
+  {
+   "key": "139-479",
+   "text": "LONG: zatvaranje iznad SMA216; stop 3.49 ATR, cilj 3.0 R, max 49 dana",
+   "hunt_test_mean_r": 0.18166598505117454,
+   "test": {
+    "n": 852,
+    "mean_r": -0.04726525010300604,
+    "p_monthly": 0.9344054328911968,
+    "months": 47,
+    "coins": 192,
+    "win": 0.31103286384976525
+   },
+   "rano": {
+    "n": 654,
+    "mean_r": 0.1689958649629473,
+    "p_monthly": 0.5503132561699291,
+    "months": 46,
+    "coins": 124,
+    "win": 0.37155963302752293
+   },
+   "passes": false
+  },
+  {
+   "key": "139-486",
+   "text": "LONG: dan petak i volatilnost (ATR %) ispod 7. percentila zadnjih 100 svije\u0107a; stop 3.16 ATR, cilj 1.5 R, max 49 dana",
+   "hunt_test_mean_r": 0.20560648628665085,
+   "test": {
+    "n": 398,
+    "mean_r": -0.043177705736607085,
+    "p_monthly": 0.9442339468966827,
+    "months": 37,
+    "coins": 109,
+    "win": 0.3693467336683417
+   },
+   "rano": {
+    "n": 370,
+    "mean_r": 0.31948649235466053,
+    "p_monthly": 0.025466034427721683,
+    "months": 36,
+    "coins": 107,
+    "win": 0.5297297297297298
+   },
+   "passes": false
+  },
+  {
+   "key": "139-534",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad SMA190 i zatvaranje iznad najvi\u0161eg high-a zadnjih 24 svije\u0107a; stop 3.72 ATR, cilj 2.0 R, max 36 dana",
+   "hunt_test_mean_r": 0.1501293471566623,
+   "test": {
+    "n": 1068,
+    "mean_r": 0.043954397396126346,
+    "p_monthly": 0.37770623997487096,
+    "months": 47,
+    "coins": 194,
+    "win": 0.48314606741573035
+   },
+   "rano": {
+    "n": 810,
+    "mean_r": 0.10216930514281719,
+    "p_monthly": 0.2625194596838735,
+    "months": 45,
+    "coins": 128,
+    "win": 0.4901234567901235
+   },
+   "passes": false
+  },
+  {
+   "key": "139-586",
+   "text": "LONG: RSI(16) iznad 57.25; stop 3.8 ATR, cilj 1.5 R, max 60 dana",
+   "hunt_test_mean_r": 0.1659850066373247,
+   "test": {
+    "n": 1062,
+    "mean_r": 0.05752266998283632,
+    "p_monthly": 0.9619565988527263,
+    "months": 47,
+    "coins": 206,
+    "win": 0.4190207156308851
+   },
+   "rano": {
+    "n": 880,
+    "mean_r": 0.23258638173692892,
+    "p_monthly": 0.36240023064287996,
+    "months": 48,
+    "coins": 148,
+    "win": 0.49886363636363634
+   },
+   "passes": false
+  },
+  {
+   "key": "139-644",
+   "text": "LONG i SHORT (zrcalno): EMA21 iznad EMA22; stop 3.29 ATR, cilj 3.0 R, max 30 dana",
+   "hunt_test_mean_r": 0.08604991164509661,
+   "test": {
+    "n": 2369,
+    "mean_r": 0.03587833097296208,
+    "p_monthly": 0.21469127944577904,
+    "months": 47,
+    "coins": 274,
+    "win": 0.46559729843815956
+   },
+   "rano": {
+    "n": 1876,
+    "mean_r": 0.09919005530011418,
+    "p_monthly": 0.010528886077856642,
+    "months": 48,
+    "coins": 172,
+    "win": 0.4626865671641791
+   },
+   "passes": false
+  },
+  {
+   "key": "139-678",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a i zatvaranje iznad SMA54; stop 3.38 ATR, cilj 2.0 R, max 43 dana",
+   "hunt_test_mean_r": 0.31947271460252147,
+   "test": {
+    "n": 516,
+    "mean_r": 0.03952652343268939,
+    "p_monthly": 0.9993907196254864,
+    "months": 47,
+    "coins": 138,
+    "win": 0.36046511627906974
+   },
+   "rano": {
+    "n": 443,
+    "mean_r": 0.2898223659437159,
+    "p_monthly": 0.3720579373222811,
+    "months": 39,
+    "coins": 110,
+    "win": 0.46952595936794583
+   },
+   "passes": false
+  },
+  {
+   "key": "139-681",
+   "text": "LONG: RSI(3) iznad 75.18 i zatvaranje iznad SMA64; stop 3.68 ATR, cilj 2.0 R, max 60 dana",
+   "hunt_test_mean_r": 0.20631953918138052,
+   "test": {
+    "n": 995,
+    "mean_r": -0.025070579027808394,
+    "p_monthly": 0.9899908959207622,
+    "months": 47,
+    "coins": 219,
+    "win": 0.34673366834170855
+   },
+   "rano": {
+    "n": 837,
+    "mean_r": 0.1934557410144537,
+    "p_monthly": 0.3461526351041164,
+    "months": 48,
+    "coins": 157,
+    "win": 0.43010752688172044
+   },
+   "passes": false
+  },
+  {
+   "key": "139-684",
+   "text": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 20.52 %; stop 3.83 ATR, cilj 2.0 R, max 17 dana",
+   "hunt_test_mean_r": 0.10735486706575117,
+   "test": {
+    "n": 1634,
+    "mean_r": 0.024088287495480396,
+    "p_monthly": 0.9518059724437751,
+    "months": 47,
+    "coins": 256,
+    "win": 0.3935128518971848
+   },
+   "rano": {
+    "n": 1374,
+    "mean_r": 0.08592752515240461,
+    "p_monthly": 0.5180726125719625,
+    "months": 47,
+    "coins": 178,
+    "win": 0.4294032023289665
+   },
+   "passes": false
+  },
+  {
+   "key": "139-690",
+   "text": "LONG: zatvaranje iznad SMA173; stop 3.19 ATR, bez cilja, max 40 dana",
+   "hunt_test_mean_r": 0.4129054321229665,
+   "test": {
+    "n": 930,
+    "mean_r": -0.023449710231383567,
+    "p_monthly": 0.7940012058313171,
+    "months": 47,
+    "coins": 197,
+    "win": 0.33763440860215055
+   },
+   "rano": {
+    "n": 689,
+    "mean_r": 0.3046514552562527,
+    "p_monthly": 0.1747694398419416,
+    "months": 45,
+    "coins": 131,
+    "win": 0.37445573294629897
+   },
+   "passes": false
+  },
+  {
+   "key": "139-691",
+   "text": "LONG i SHORT (zrcalno): EMA22 iznad EMA23 i RSI(3) iznad 77.31; stop 2.64 ATR, cilj 2.0 R, max 45 dana",
+   "hunt_test_mean_r": 0.15207677647688977,
+   "test": {
+    "n": 2013,
+    "mean_r": 0.05859181054447971,
+    "p_monthly": 0.3146359834958594,
+    "months": 47,
+    "coins": 276,
+    "win": 0.43318430203676106
+   },
+   "rano": {
+    "n": 1596,
+    "mean_r": 0.12928868569387203,
+    "p_monthly": 0.09614380218901267,
+    "months": 48,
+    "coins": 179,
+    "win": 0.4605263157894737
+   },
+   "passes": false
+  },
+  {
+   "key": "139-736",
+   "text": "LONG: RSI(20) iznad 73.51; stop 3.24 ATR, cilj 3.0 R, max 22 dana",
+   "hunt_test_mean_r": 0.344801749046596,
+   "test": {
+    "n": 299,
+    "mean_r": 0.18484911316670857,
+    "p_monthly": 0.9258352422215689,
+    "months": 38,
+    "coins": 130,
+    "win": 0.41471571906354515
+   },
+   "rano": {
+    "n": 276,
+    "mean_r": 0.319732042398925,
+    "p_monthly": 0.41913292253611534,
+    "months": 35,
+    "coins": 98,
+    "win": 0.42028985507246375
+   },
+   "passes": false
+  },
+  {
+   "key": "139-763",
+   "text": "LONG i SHORT (zrcalno): RSI(8) iznad 59.65; stop 2.77 ATR, bez cilja, max 35 dana",
+   "hunt_test_mean_r": 0.25454392904436357,
+   "test": {
+    "n": 1951,
+    "mean_r": 0.11853471564089174,
+    "p_monthly": 0.05219380108905228,
+    "months": 47,
+    "coins": 284,
+    "win": 0.4823167606355715
+   },
+   "rano": {
+    "n": 1507,
+    "mean_r": 0.2108287629746475,
+    "p_monthly": 0.012330049691207231,
+    "months": 48,
+    "coins": 165,
+    "win": 0.47179827471798275
+   },
+   "passes": false
+  },
+  {
+   "key": "139-797",
+   "text": "LONG: RSI(13) iznad 67.13; stop 2.05 ATR, cilj 3.0 R, max 60 dana",
+   "hunt_test_mean_r": 0.3085868041539759,
+   "test": {
+    "n": 901,
+    "mean_r": 0.16950342102856256,
+    "p_monthly": 0.9690301131849036,
+    "months": 47,
+    "coins": 185,
+    "win": 0.3118756936736959
+   },
+   "rano": {
+    "n": 806,
+    "mean_r": 0.2179782212021478,
+    "p_monthly": 0.6919554589513276,
+    "months": 44,
+    "coins": 144,
+    "win": 0.3188585607940447
+   },
+   "passes": false
+  },
+  {
+   "key": "139-799",
+   "text": "LONG: EMA37 iznad EMA86 i zatvaranje iznad SMA82 i RSI(20) iznad 56.89; stop 3.64 ATR, bez cilja, max 32 dana",
+   "hunt_test_mean_r": 0.3329810933877574,
+   "test": {
+    "n": 617,
+    "mean_r": 0.16379013661143624,
+    "p_monthly": 0.8278136794275204,
+    "months": 46,
+    "coins": 173,
+    "win": 0.39708265802269044
+   },
+   "rano": {
+    "n": 514,
+    "mean_r": 0.3517685332632413,
+    "p_monthly": 0.21592879703145187,
+    "months": 44,
+    "coins": 128,
+    "win": 0.42412451361867703
+   },
+   "passes": false
+  },
+  {
+   "key": "139-814",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 70 svije\u0107a; stop 2.85 ATR, bez cilja, max 36 dana",
+   "hunt_test_mean_r": 0.6644563864419863,
+   "test": {
+    "n": 349,
+    "mean_r": 0.20835216462537462,
+    "p_monthly": 0.9263306938565142,
+    "months": 45,
+    "coins": 114,
+    "win": 0.3209169054441261
+   },
+   "rano": {
+    "n": 302,
+    "mean_r": 0.7476557804344436,
+    "p_monthly": 0.1428582829601104,
+    "months": 38,
+    "coins": 93,
+    "win": 0.3675496688741722
+   },
+   "passes": false
+  },
+  {
+   "key": "139-821",
+   "text": "LONG: zatvaranje iznad SMA68; stop 3.08 ATR, bez cilja, max 29 dana",
+   "hunt_test_mean_r": 0.3362327142269319,
+   "test": {
+    "n": 1350,
+    "mean_r": 0.016444714318264896,
+    "p_monthly": 0.7894896767705816,
+    "months": 47,
+    "coins": 253,
+    "win": 0.3562962962962963
+   },
+   "rano": {
+    "n": 1056,
+    "mean_r": 0.2642482654904493,
+    "p_monthly": 0.1990828087859517,
+    "months": 48,
+    "coins": 163,
+    "win": 0.4147727272727273
+   },
+   "passes": false
+  },
+  {
+   "key": "139-822",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 29 svije\u0107a; stop 2.0 ATR, bez cilja, max 31 dana",
+   "hunt_test_mean_r": 0.7844021465985435,
+   "test": {
+    "n": 613,
+    "mean_r": 0.29381170754337577,
+    "p_monthly": 0.8353890596894431,
+    "months": 46,
+    "coins": 129,
+    "win": 0.30505709624796085
+   },
+   "rano": {
+    "n": 524,
+    "mean_r": 0.6877850547735496,
+    "p_monthly": 0.09394708741414112,
+    "months": 44,
+    "coins": 112,
+    "win": 0.33587786259541985
+   },
+   "passes": false
+  },
+  {
+   "key": "139-830",
+   "text": "LONG i SHORT (zrcalno): volatilnost (ATR %) ispod 18. percentila zadnjih 145 svije\u0107a; stop 1.72 ATR, bez cilja, max 39 dana",
+   "hunt_test_mean_r": 0.6236157939436328,
+   "test": {
+    "n": 906,
+    "mean_r": 0.1349252111763659,
+    "p_monthly": 0.24271112788012347,
+    "months": 42,
+    "coins": 131,
+    "win": 0.24613686534216336
+   },
+   "rano": {
+    "n": 771,
+    "mean_r": 0.5001604548778152,
+    "p_monthly": 0.07676991017148288,
+    "months": 44,
+    "coins": 117,
+    "win": 0.2840466926070039
+   },
+   "passes": false
+  },
+  {
+   "key": "139-831",
+   "text": "LONG: dan petak i RSI(18) iznad 58.14; stop 3.63 ATR, bez cilja, max 37 dana",
+   "hunt_test_mean_r": 0.45088083005989715,
+   "test": {
+    "n": 570,
+    "mean_r": 0.17879029127388477,
+    "p_monthly": 0.6988607062432742,
+    "months": 44,
+    "coins": 163,
+    "win": 0.3736842105263158
+   },
+   "rano": {
+    "n": 452,
+    "mean_r": 0.532475023869558,
+    "p_monthly": 0.037731872004325255,
+    "months": 44,
+    "coins": 124,
+    "win": 0.44026548672566373
+   },
+   "passes": false
+  },
+  {
+   "key": "139-844",
+   "text": "LONG: RSI(20) iznad 58.09 i rast zadnjih 43 svije\u0107a ve\u0107i od 5.62 %; stop 3.24 ATR, cilj 1.5 R, max 14 dana",
+   "hunt_test_mean_r": 0.11830910452821752,
+   "test": {
+    "n": 1473,
+    "mean_r": 0.05398774456260771,
+    "p_monthly": 0.9924052370228418,
+    "months": 47,
+    "coins": 226,
+    "win": 0.42362525458248473
+   },
+   "rano": {
+    "n": 1234,
+    "mean_r": 0.11633860808739858,
+    "p_monthly": 0.7300207381413417,
+    "months": 45,
+    "coins": 159,
+    "win": 0.4586709886547812
+   },
+   "passes": false
+  },
+  {
+   "key": "139-849",
+   "text": "LONG: RSI(4) iznad 85.72; stop 2.47 ATR, cilj 2.0 R, max 9 dana",
+   "hunt_test_mean_r": 0.1663996311785258,
+   "test": {
+    "n": 1174,
+    "mean_r": 0.04907312533566226,
+    "p_monthly": 0.9961283118930844,
+    "months": 47,
+    "coins": 191,
+    "win": 0.42078364565587734
+   },
+   "rano": {
+    "n": 955,
+    "mean_r": 0.14016256990044942,
+    "p_monthly": 0.9092547980455633,
+    "months": 47,
+    "coins": 139,
+    "win": 0.45759162303664924
+   },
+   "passes": false
+  },
+  {
+   "key": "139-863",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad SMA237 i zatvaranje iznad najvi\u0161eg high-a zadnjih 80 svije\u0107a; stop 3.63 ATR, cilj 3.0 R, max 7 dana",
+   "hunt_test_mean_r": 0.10447956105867948,
+   "test": {
+    "n": 883,
+    "mean_r": 0.042428256098903855,
+    "p_monthly": 0.8027777332956475,
+    "months": 47,
+    "coins": 152,
+    "win": 0.4711211778029445
+   },
+   "rano": {
+    "n": 644,
+    "mean_r": 0.13179800083270168,
+    "p_monthly": 0.1341682445757197,
+    "months": 43,
+    "coins": 105,
+    "win": 0.48757763975155277
+   },
+   "passes": false
+  },
+  {
+   "key": "139-883",
+   "text": "LONG: RSI(7) iznad 62.88 i zatvaranje ispod EMA67; stop 2.31 ATR, cilj 2.0 R, max 57 dana",
+   "hunt_test_mean_r": 0.23553228649649643,
+   "test": {
+    "n": 481,
+    "mean_r": 0.014054454631680792,
+    "p_monthly": 0.8078250808737182,
+    "months": 41,
+    "coins": 113,
+    "win": 0.3492723492723493
+   },
+   "rano": {
+    "n": 401,
+    "mean_r": 0.17777477168797967,
+    "p_monthly": 0.2506092621501606,
+    "months": 33,
+    "coins": 106,
+    "win": 0.4164588528678304
+   },
+   "passes": false
+  },
+  {
+   "key": "139-898",
+   "text": "LONG: volatilnost (ATR %) ispod 27. percentila zadnjih 135 svije\u0107a i RSI(17) iznad 60.75; stop 3.99 ATR, cilj 1.5 R, max 15 dana",
+   "hunt_test_mean_r": 0.22295823628552747,
+   "test": {
+    "n": 522,
+    "mean_r": 0.0932399730278856,
+    "p_monthly": 0.9432006519406495,
+    "months": 41,
+    "coins": 108,
+    "win": 0.4501915708812261
+   },
+   "rano": {
+    "n": 553,
+    "mean_r": 0.15896629578937174,
+    "p_monthly": 0.3909322626954291,
+    "months": 40,
+    "coins": 109,
+    "win": 0.49547920433996384
+   },
+   "passes": false
+  },
+  {
+   "key": "139-900",
+   "text": "LONG: RSI(12) iznad 74.33 i rast zadnjih 10 svije\u0107a ve\u0107i od 2.18 %; stop 3.08 ATR, cilj 1.5 R, max 45 dana",
+   "hunt_test_mean_r": 0.2838411806404841,
+   "test": {
+    "n": 631,
+    "mean_r": 0.09658940417807994,
+    "p_monthly": 0.9914317569384784,
+    "months": 44,
+    "coins": 166,
+    "win": 0.4358161648177496
+   },
+   "rano": {
+    "n": 540,
+    "mean_r": 0.22812051452029636,
+    "p_monthly": 0.39049252062378387,
+    "months": 42,
+    "coins": 128,
+    "win": 0.48703703703703705
+   },
+   "passes": false
+  },
+  {
+   "key": "139-909",
+   "text": "LONG: dan \u010detvrtak i rast zadnjih 22 svije\u0107a ve\u0107i od 4.85 %; stop 3.87 ATR, cilj 3.0 R, max 5 dana",
+   "hunt_test_mean_r": 0.04141974766928587,
+   "test": {
+    "n": 3344,
+    "mean_r": 0.01825506757716425,
+    "p_monthly": 0.9232218472452,
+    "months": 47,
+    "coins": 285,
+    "win": 0.44228468899521534
+   },
+   "rano": {
+    "n": 2846,
+    "mean_r": 0.04127064919118789,
+    "p_monthly": 0.6818413004411286,
+    "months": 48,
+    "coins": 184,
+    "win": 0.44413211524947294
+   },
+   "passes": false
+  },
+  {
+   "key": "139-928",
+   "text": "LONG: zatvaranje iznad SMA43; stop 3.81 ATR, cilj 2.0 R, max 24 dana",
+   "hunt_test_mean_r": 0.14424014135284222,
+   "test": {
+    "n": 1769,
+    "mean_r": 0.003529229987624771,
+    "p_monthly": 0.9623707868818357,
+    "months": 47,
+    "coins": 264,
+    "win": 0.3787450537026569
+   },
+   "rano": {
+    "n": 1438,
+    "mean_r": 0.13053601802546713,
+    "p_monthly": 0.3736508931282627,
+    "months": 48,
+    "coins": 176,
+    "win": 0.4513212795549374
+   },
+   "passes": false
+  },
+  {
+   "key": "139-935",
+   "text": "LONG: zatvaranje iznad SMA72 i zatvaranje iznad najvi\u0161eg high-a zadnjih 43 svije\u0107a; stop 3.26 ATR, cilj 3.0 R, max 59 dana",
+   "hunt_test_mean_r": 0.4052078916300529,
+   "test": {
+    "n": 502,
+    "mean_r": -0.004920013365987303,
+    "p_monthly": 0.9994479538264572,
+    "months": 47,
+    "coins": 140,
+    "win": 0.30278884462151395
+   },
+   "rano": {
+    "n": 428,
+    "mean_r": 0.4516688932633231,
+    "p_monthly": 0.12207333118461397,
+    "months": 42,
+    "coins": 112,
+    "win": 0.4205607476635514
+   },
+   "passes": false
+  },
+  {
+   "key": "139-936",
+   "text": "LONG: RSI(8) iznad 77.43; stop 3.58 ATR, cilj 1.5 R, max 38 dana",
+   "hunt_test_mean_r": 0.346223516146443,
+   "test": {
+    "n": 720,
+    "mean_r": 0.11381428578159195,
+    "p_monthly": 0.9919664238677177,
+    "months": 47,
+    "coins": 168,
+    "win": 0.45
+   },
+   "rano": {
+    "n": 615,
+    "mean_r": 0.24008788519104865,
+    "p_monthly": 0.6690455782234825,
+    "months": 44,
+    "coins": 132,
+    "win": 0.5008130081300813
+   },
+   "passes": false
+  },
+  {
+   "key": "139-996",
+   "text": "LONG: RSI(6) iznad 82.38; stop 3.07 ATR, cilj 1.5 R, max 43 dana",
+   "hunt_test_mean_r": 0.2951628597208233,
+   "test": {
+    "n": 751,
+    "mean_r": 0.07987716146808388,
+    "p_monthly": 0.9941108694912658,
+    "months": 47,
+    "coins": 165,
+    "win": 0.4340878828229028
+   },
+   "rano": {
+    "n": 626,
+    "mean_r": 0.24909436799160045,
+    "p_monthly": 0.7203753108872025,
+    "months": 45,
+    "coins": 136,
+    "win": 0.5063897763578274
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1000",
+   "text": "LONG: rast zadnjih 29 svije\u0107a ve\u0107i od 7.11 %; stop 3.79 ATR, cilj 2.0 R, max 10 dana",
+   "hunt_test_mean_r": 0.05983253143374524,
+   "test": {
+    "n": 2821,
+    "mean_r": 0.014891237540614156,
+    "p_monthly": 0.9520845753813862,
+    "months": 47,
+    "coins": 287,
+    "win": 0.4172279333569656
+   },
+   "rano": {
+    "n": 2397,
+    "mean_r": 0.07092379886016728,
+    "p_monthly": 0.7192731795648653,
+    "months": 48,
+    "coins": 185,
+    "win": 0.45765540258656656
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1008",
+   "text": "LONG: rast zadnjih 53 svije\u0107a ve\u0107i od 11.54 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 88 svije\u0107a; stop 3.19 ATR, cilj 3.0 R, max 46 dana",
+   "hunt_test_mean_r": 0.38309658969545407,
+   "test": {
+    "n": 370,
+    "mean_r": 0.019718486438333346,
+    "p_monthly": 0.9986381304182758,
+    "months": 45,
+    "coins": 130,
+    "win": 0.3
+   },
+   "rano": {
+    "n": 317,
+    "mean_r": 0.4752511761205561,
+    "p_monthly": 0.079087384144579,
+    "months": 38,
+    "coins": 97,
+    "win": 0.42902208201892744
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1013",
+   "text": "LONG: RSI(8) iznad 71.65; stop 1.4 ATR, bez cilja, max 23 dana",
+   "hunt_test_mean_r": 1.0805065101855826,
+   "test": {
+    "n": 913,
+    "mean_r": 0.37109041764438183,
+    "p_monthly": 0.7669139544641047,
+    "months": 47,
+    "coins": 163,
+    "win": 0.2552026286966046
+   },
+   "rano": {
+    "n": 805,
+    "mean_r": 0.4107966171836848,
+    "p_monthly": 0.27690039520659054,
+    "months": 46,
+    "coins": 133,
+    "win": 0.23229813664596274
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1056",
+   "text": "LONG: zatvaranje iznad SMA37; stop 2.26 ATR, cilj 3.0 R, max 36 dana",
+   "hunt_test_mean_r": 0.2624217811047177,
+   "test": {
+    "n": 1714,
+    "mean_r": 0.04795608398314409,
+    "p_monthly": 0.9447880483809654,
+    "months": 47,
+    "coins": 236,
+    "win": 0.3220536756126021
+   },
+   "rano": {
+    "n": 1379,
+    "mean_r": 0.22038453049090426,
+    "p_monthly": 0.23365554385093765,
+    "months": 48,
+    "coins": 161,
+    "win": 0.3778100072516316
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1057",
+   "text": "LONG: EMA6 iznad EMA45; stop 2.55 ATR, cilj 3.0 R, max 10 dana",
+   "hunt_test_mean_r": 0.08923049583340507,
+   "test": {
+    "n": 3036,
+    "mean_r": -0.016135435512912587,
+    "p_monthly": 0.9932799481805383,
+    "months": 47,
+    "coins": 288,
+    "win": 0.38603425559947296
+   },
+   "rano": {
+    "n": 2454,
+    "mean_r": 0.08870243024962426,
+    "p_monthly": 0.649877816505172,
+    "months": 47,
+    "coins": 179,
+    "win": 0.45273023634881826
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1101",
+   "text": "LONG: zatvaranje iznad SMA44; stop 2.97 ATR, cilj 1.5 R, max 21 dana",
+   "hunt_test_mean_r": 0.10821226366527475,
+   "test": {
+    "n": 2226,
+    "mean_r": -0.009427706987896635,
+    "p_monthly": 0.9870741738585596,
+    "months": 47,
+    "coins": 266,
+    "win": 0.3926325247079964
+   },
+   "rano": {
+    "n": 1807,
+    "mean_r": 0.09705621106703846,
+    "p_monthly": 0.6775850209171514,
+    "months": 48,
+    "coins": 178,
+    "win": 0.4465965688987272
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1134",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 25 svije\u0107a; stop 2.24 ATR, bez cilja, max 33 dana",
+   "hunt_test_mean_r": 0.7862996796122624,
+   "test": {
+    "n": 609,
+    "mean_r": 0.38701731602629047,
+    "p_monthly": 0.5926122833905446,
+    "months": 46,
+    "coins": 128,
+    "win": 0.36288998357963875
+   },
+   "rano": {
+    "n": 523,
+    "mean_r": 0.7741657118211349,
+    "p_monthly": 0.10425175292755118,
+    "months": 45,
+    "coins": 116,
+    "win": 0.35564053537284895
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1144",
+   "text": "LONG: zatvaranje iznad SMA167; stop 3.72 ATR, cilj 2.0 R, max 32 dana",
+   "hunt_test_mean_r": 0.15310240840514222,
+   "test": {
+    "n": 1236,
+    "mean_r": -0.005938009617179828,
+    "p_monthly": 0.96569338769053,
+    "months": 47,
+    "coins": 220,
+    "win": 0.3616504854368932
+   },
+   "rano": {
+    "n": 929,
+    "mean_r": 0.1167053069665558,
+    "p_monthly": 0.3953287678748732,
+    "months": 46,
+    "coins": 135,
+    "win": 0.426264800861141
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1163",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 29 svije\u0107a i zatvaranje iznad SMA141; stop 2.67 ATR, cilj 1.5 R, max 57 dana",
+   "hunt_test_mean_r": 0.21168597679678217,
+   "test": {
+    "n": 677,
+    "mean_r": 0.04395268759602483,
+    "p_monthly": 0.9939440487443494,
+    "months": 46,
+    "coins": 149,
+    "win": 0.4254062038404727
+   },
+   "rano": {
+    "n": 573,
+    "mean_r": 0.16931083570564942,
+    "p_monthly": 0.6773394059531797,
+    "months": 40,
+    "coins": 109,
+    "win": 0.47294938917975565
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1173",
+   "text": "LONG: dan \u010detvrtak i EMA28 iznad EMA65; stop 3.03 ATR, cilj 3.0 R, max 4 dana",
+   "hunt_test_mean_r": 0.034009444578021304,
+   "test": {
+    "n": 4208,
+    "mean_r": 0.008214257803068295,
+    "p_monthly": 0.845901113355207,
+    "months": 47,
+    "coins": 282,
+    "win": 0.4467680608365019
+   },
+   "rano": {
+    "n": 3120,
+    "mean_r": 0.03649882793344671,
+    "p_monthly": 0.4444584242095842,
+    "months": 45,
+    "coins": 177,
+    "win": 0.47115384615384615
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1196",
+   "text": "LONG: RSI(19) iznad 57.51; stop 3.87 ATR, cilj 3.0 R, max 33 dana",
+   "hunt_test_mean_r": 0.29447038620727706,
+   "test": {
+    "n": 883,
+    "mean_r": 0.12597915831286477,
+    "p_monthly": 0.7803171597123482,
+    "months": 47,
+    "coins": 186,
+    "win": 0.4099660249150623
+   },
+   "rano": {
+    "n": 746,
+    "mean_r": 0.24575785844594544,
+    "p_monthly": 0.5340483582903393,
+    "months": 47,
+    "coins": 146,
+    "win": 0.43297587131367293
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1240",
+   "text": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 32 svije\u0107a; stop 2.95 ATR, cilj 2.0 R, max 37 dana",
+   "hunt_test_mean_r": 0.2634436966261673,
+   "test": {
+    "n": 703,
+    "mean_r": 0.04181617287213754,
+    "p_monthly": 0.9944576541811166,
+    "months": 47,
+    "coins": 147,
+    "win": 0.3684210526315789
+   },
+   "rano": {
+    "n": 594,
+    "mean_r": 0.2562567829545997,
+    "p_monthly": 0.34088118904456965,
+    "months": 42,
+    "coins": 119,
+    "win": 0.44276094276094274
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1278",
+   "text": "LONG i SHORT (zrcalno): rast zadnjih 43 svije\u0107a ve\u0107i od 2.7 % i zatvaranje iznad SMA49 i RSI(6) iznad 69.27; stop 2.37 ATR, cilj 2.0 R, max 17 dana",
+   "hunt_test_mean_r": 0.10356271714050191,
+   "test": {
+    "n": 2664,
+    "mean_r": 0.0896753805884882,
+    "p_monthly": 0.19920184135282082,
+    "months": 47,
+    "coins": 273,
+    "win": 0.47822822822822825
+   },
+   "rano": {
+    "n": 2130,
+    "mean_r": 0.1046700535970598,
+    "p_monthly": 0.03214567143896255,
+    "months": 48,
+    "coins": 175,
+    "win": 0.4652582159624413
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1286",
+   "text": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a; stop 3.73 ATR, cilj 3.0 R, max 46 dana",
+   "hunt_test_mean_r": 0.16450602316751264,
+   "test": {
+    "n": 875,
+    "mean_r": 0.07623751405086167,
+    "p_monthly": 0.4700945731864437,
+    "months": 47,
+    "coins": 185,
+    "win": 0.4662857142857143
+   },
+   "rano": {
+    "n": 703,
+    "mean_r": 0.22383865774459652,
+    "p_monthly": 0.017470123789420696,
+    "months": 46,
+    "coins": 127,
+    "win": 0.4779516358463727
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1290",
+   "text": "LONG: RSI(14) iznad 64.68; stop 1.25 ATR, bez cilja, max 26 dana",
+   "hunt_test_mean_r": 1.060164618575789,
+   "test": {
+    "n": 872,
+    "mean_r": 0.36971251697842655,
+    "p_monthly": 0.7634682942565931,
+    "months": 47,
+    "coins": 159,
+    "win": 0.22362385321100917
+   },
+   "rano": {
+    "n": 830,
+    "mean_r": 0.44287414352807847,
+    "p_monthly": 0.3846488633876639,
+    "months": 46,
+    "coins": 137,
+    "win": 0.2036144578313253
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1344",
+   "text": "LONG: zatvaranje iznad SMA183; stop 3.93 ATR, cilj 2.0 R, max 21 dana",
+   "hunt_test_mean_r": 0.10507850511636131,
+   "test": {
+    "n": 1611,
+    "mean_r": -0.035305381026074695,
+    "p_monthly": 0.9652928051509942,
+    "months": 47,
+    "coins": 244,
+    "win": 0.3612662942271881
+   },
+   "rano": {
+    "n": 1190,
+    "mean_r": 0.07935526299155343,
+    "p_monthly": 0.3691588144439294,
+    "months": 46,
+    "coins": 144,
+    "win": 0.42521008403361343
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1353",
+   "text": "LONG: zatvaranje iznad SMA86 i RSI(6) iznad 78.07; stop 1.12 ATR, bez cilja, max 37 dana",
+   "hunt_test_mean_r": 1.3078753059086528,
+   "test": {
+    "n": 746,
+    "mean_r": 0.47090962508002726,
+    "p_monthly": 0.8122906168524925,
+    "months": 46,
+    "coins": 158,
+    "win": 0.1769436997319035
+   },
+   "rano": {
+    "n": 627,
+    "mean_r": 1.1964503493394543,
+    "p_monthly": 0.06795278374084525,
+    "months": 45,
+    "coins": 126,
+    "win": 0.15151515151515152
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1368",
+   "text": "LONG: RSI(10) iznad 59.09; stop 2.96 ATR, bez cilja, max 44 dana",
+   "hunt_test_mean_r": 0.5231810817414891,
+   "test": {
+    "n": 925,
+    "mean_r": 0.13347003598091667,
+    "p_monthly": 0.6549501341327191,
+    "months": 47,
+    "coins": 178,
+    "win": 0.31891891891891894
+   },
+   "rano": {
+    "n": 727,
+    "mean_r": 0.5879547470820984,
+    "p_monthly": 0.04486438567672911,
+    "months": 47,
+    "coins": 132,
+    "win": 0.3920220082530949
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1429",
+   "text": "LONG: EMA21 iznad EMA88; stop 3.08 ATR, cilj 3.0 R, max 10 dana",
+   "hunt_test_mean_r": 0.06730601134120887,
+   "test": {
+    "n": 2884,
+    "mean_r": -0.023737414617090342,
+    "p_monthly": 0.9788254285953156,
+    "months": 47,
+    "coins": 269,
+    "win": 0.40048543689320387
+   },
+   "rano": {
+    "n": 2163,
+    "mean_r": 0.07104533145525892,
+    "p_monthly": 0.4483025690248965,
+    "months": 45,
+    "coins": 172,
+    "win": 0.444290337494221
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1441",
+   "text": "LONG: zatvaranje iznad SMA108 i EMA21 iznad EMA36 i rast zadnjih 16 svije\u0107a ve\u0107i od 8.51 %; stop 3.16 ATR, cilj 3.0 R, max 51 dana",
+   "hunt_test_mean_r": 0.3071248514931277,
+   "test": {
+    "n": 819,
+    "mean_r": 0.04554926853326209,
+    "p_monthly": 0.8738904306340648,
+    "months": 46,
+    "coins": 193,
+    "win": 0.32234432234432236
+   },
+   "rano": {
+    "n": 693,
+    "mean_r": 0.2882238810129102,
+    "p_monthly": 0.1096425257856864,
+    "months": 46,
+    "coins": 140,
+    "win": 0.38816738816738816
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1481",
+   "text": "LONG: zatvaranje iznad SMA150; stop 3.51 ATR, cilj 2.0 R, max 12 dana",
+   "hunt_test_mean_r": 0.06813457502938615,
+   "test": {
+    "n": 2602,
+    "mean_r": -0.015757091146080177,
+    "p_monthly": 0.9752412650129116,
+    "months": 47,
+    "coins": 265,
+    "win": 0.3996925441967717
+   },
+   "rano": {
+    "n": 1932,
+    "mean_r": 0.05266576116824342,
+    "p_monthly": 0.6353943358824542,
+    "months": 46,
+    "coins": 163,
+    "win": 0.427536231884058
+   },
+   "passes": false
+  },
+  {
+   "key": "139-1490",
+   "text": "LONG i SHORT (zrcalno): RSI(19) iznad 58.51 i zatvaranje iznad najvi\u0161eg high-a zadnjih 59 svije\u0107a; stop 3.8 ATR, cilj 2.0 R, max 53 dana",
+   "hunt_test_mean_r": 0.20224719279764958,
+   "test": {
+    "n": 832,
+    "mean_r": 0.07504557277367675,
+    "p_monthly": 0.5762293584899508,
+    "months": 47,
+    "coins": 180,
+    "win": 0.46875
+   },
+   "rano": {
+    "n": 697,
+    "mean_r": 0.18438358615561115,
+    "p_monthly": 0.03168056832488237,
+    "months": 46,
+    "coins": 126,
+    "win": 0.4921090387374462
+   },
+   "passes": false
+  }
+ ]
+}
