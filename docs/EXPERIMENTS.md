@@ -3754,3 +3754,13 @@ Grupe: **indeksi** (NDX, SPX, DJIA), **forex** (EUR), **robe** (zlato, nafta) �
 `app/services/index_vrp.py`, pravilo nepromijenjeno (σ = 0,93 × VXN/VIX/VXD, trošak 0,15 %). Ciklusi od prvog
 zatvaranja na ili nakon 2026-12-11, zatim svakih 30 dana, NDX, SPX, DJIA. **Prolaz:** ≥ 36 zatvorenih ciklusa
 (skupno), Ø > 0, p < 0,05. **Pad:** Ø ≤ 0 nakon 36. Samo signal i push, nikakvi nalozi.
+
+## Krug 128 — carry valuta tržišta u razvoju (MXN, ZAR, KRW), samo nakon objave, predregistrirano 2026-12-10
+Krug 73 R3 (G10 carry) je pao. Literatura (Burnside i sur. 2011; Lustig, Roussanov, Verdelhan 2011) nalazi veći carry
+kod valuta u razvoju. Mjesečno: za svaku valutu, ako je njezina 3-mj. stopa (FRED IR3TIB01, vrijednost prošlog
+mjeseca) > američke → long valuta prema USD idući mjesec, inače short. Povrat = spot + razlika stopa/12. Trošak 0,05 %
+po jedinici promjene + 0,02 % mjesečno (roll/swap spread). Košara jednakih pondera. Test **2014-01 → 2026-11**.
+**Prolaz:** Ø > 0, jednostrani p < 0,05, ≥ 2/3 valute Ø > 0, obje polovice > 0, ≥ 60 % godina > 0, Sharpe > 0,3.
+
+**Ishod kruga 128 (2026-12-10): pada.** 155 mjeseci: Ø +0,11 % mjesečno (1,4 % godišnje), p 0,26, Sharpe 0,18;
+MXN +0,18 / ZAR +0,10 / KRW +0,06 %; polovice −0,03 / +0,25 %; 7/13 godina > 0; najgori mjesec −8,9 %.
