@@ -55,6 +55,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "pravilo ne radi (krug 102) → slab dokaz; papirnato u tijeku.",
         "status": "slab dokaz · papirnato u tijeku",
     },
+    "SUPERTREND_1H": {
+        "name": "Supertrend + EMA200 1h kripto (krug 116)",
+        "desc": "Grokov bot: Supertrend(10, 3) okret uz EMA200 na satnim svijećama BTC/ETH/SOL/BNB, long i short. "
+        "Backtest 2021–2026 +0,28 % po tradeu (n 2779, p 0,0105), ali samo +0,13 % s ulazom svijeću kasnije i gotovo "
+        "sva dobit iz 2021 → slab i krhak dokaz; papirnato u tijeku.",
+        "status": "slab dokaz · papirnato u tijeku",
+    },
     "COUNCIL": {
         "name": "Vijeće 7 agenata (krug 39)",
         "desc": "Za svaki novi signal: Atlas (makro), Lumen (vijesti ±15 min), Hydra (ocjena), Sentinel (rizik), "

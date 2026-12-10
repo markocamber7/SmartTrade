@@ -3569,3 +3569,6 @@ nasumični ulazi na istim coinovima s istim trajanjima). Izvještava se win i PF
   skoro sva iz 2021 (+10,9 %/trade), 2022 −2,5 %. PF > 2 (G5): provjereno — EMA200 i Supertrend koriste samo zatvorene
   svijeće, ulaz na zatvaranju signalne; visok PF dolazi od nekoliko velikih trendova u 2021 (bez top 5 +0,89 %).
 - MultiMa parametri su hyperopt na prošlim podacima (prenaučeni); na 2021–2026 gubi na sva 4 coina.
+- **Forward test G1 (predregistrirano 2026-12-10, prije prvog signala):** `app/services/supertrend_1h.py`, BTC/ETH/SOL/BNB
+  Binance 1h, svaki sat nakon zatvaranja (radnik u :02), tradeovi s ulazom od 2026-12-11 00:00 UTC. Pravilo identično
+  `lab/aibots116.py` (test ekvivalencije). Prolaz: ≥ 100 zatvorenih tradeova, Ø neto > 0, p < 0,05. Samo push, bez naloga.

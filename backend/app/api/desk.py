@@ -342,6 +342,12 @@ def _dvol() -> dict:
     return dvol_stretch.view()
 
 
+def _supertrend_1h() -> dict:
+    from app.services import supertrend_1h
+
+    return supertrend_1h.view()
+
+
 def _portfolio_bot() -> dict:
     from app.services import portfolio_bot
 
@@ -426,5 +432,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "orb5": _orb5(),
         "portfolio_bot": _portfolio_bot(),
         "dvol_stretch": _dvol(),
+        "supertrend_1h": _supertrend_1h(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }

@@ -136,6 +136,7 @@ def test_signal_sources_switch_off_shared_strategy_pushes(client, db):
         "RSI2_INDEX": True,
         "ORB5": True,
         "DVOL_STRETCH": True,
+        "SUPERTREND_1H": True,
         "COUNCIL": False,
         "QT": False,
         "NEWS": True,
