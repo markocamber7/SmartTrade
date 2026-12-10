@@ -3372,3 +3372,14 @@ godišnje 12,5 %, najgori mjesec −3,1 %, 12 od 13 coinova Ø > 0 (samo ALGO ne
   "neutralna" pozicija na nelikvidnim USDC perpetualima nije neutralna.
 - Usporedba: BTC/ETH carry (krug 59, papirnato) godine 2025 +0,8 %, 2026 −0,1 % — isti pad prinosa. Carry ostaje u
   papirnatom praćenju, ali očekivanje treba spustiti: premija je ciklička i trenutno je blizu nule.
+
+## Krug 109 — "Halloween" / Sell in May (Bouman i Jacobsen 2002), samo poslije objave, predregistrirano 2026-12-10
+Tvrdnja: dionice zarađuju studeni–travanj ("zima"), a svibanj–listopad ("ljeto") ≈ 0. Rad objavljen 2002 → test samo
+ciklusi **2002-11 → 2026-10 (24 godine)**. Tržišta (FRED, cjenovni indeksi, lokalna valuta): NASDAQ100, NIKKEI225 i 8
+Nasdaq indeksa (NQDE, NQGB, NQFR, NQHK, NQAU, NQCA, NQCH, NQKR) = 10. Mjesečna zatvaranja = zadnje dostupno u mjesecu.
+- Za svaku godinu ciklusa g i tržište: razlika D = povrat zime (kraj listopada → kraj travnja) − povrat ljeta (kraj
+  travnja → kraj listopada). Strategija: long zimi, gotovina ljeti (signal 2× godišnje).
+- Glavna mjera: D̄_g = prosjek D preko 10 tržišta po godini (24 opažanja).
+**Prolaz:** Ø D̄ > 0, jednostrani p < 0,05, ≥ 60 % godina D̄ > 0, obje polovice (2002–2013 / 2014–2025) Ø > 0, bez 3
+najbolje godine Ø > 0, ≥ 8 od 10 tržišta Ø D > 0, i Sharpe (godišnji, 2 polugodišta) strategije "samo zima" ≥ Sharpe
+kupi-i-drži na prosjeku tržišta. Prolaz → papirnati polugodišnji signal (NEPOTVRĐENO).
