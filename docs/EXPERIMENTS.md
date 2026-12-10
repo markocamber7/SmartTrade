@@ -3476,3 +3476,20 @@ p 0,69, win 48 %, PF 0,96, polovice −0,016 / −0,006 %, valute > 0: 4 od 7 (C
 42 % godina > 0, kontrola p95 +0,016 %. Prije objave (2002–2015, info): −0,027 %, n 1134 — učinka nema ni prije.
 Ograničenja: FRED noon tečajevi (ne London 16:00 fix), NASDAQ100 kao zamjena za MSCI SAD; ako učinak postoji, živi
 unutar fixing prozora i nije dohvatljiv dnevnim podacima.
+
+## Krug 115 — CFTC COT: suprotno od malih trgovaca (forex, zlato, indeksi), predregistrirano 2026-12-10
+Povod: korisnik želi strategiju za forex, indekse i zlato i predložio je praćenje kako trguju drugi (Myfxbook). Myfxbook
+nije dostupan besplatno ni bez prijave, a CFTC tjedno objavljuje pozicije **malih (nereportabilnih) trgovaca** na
+futuresima, što je najbliža javna i besplatna mjera "retail" pozicioniranja. Izvor: CFTC Public Reporting API
+(`publicreporting.cftc.gov`, Legacy Futures Only `6dca-aqww`); www.cftc.gov vraća Cloudflare provjeru → ne koristi se.
+- Tržišta (8): EUR 099741, GBP 096742, JPY 097741, CHF 092741, CAD 090741, AUD 232741 (cijene FRED, kao krug 73);
+  zlato COMEX 088691 (cijena Binance PAXGUSDT dnevno, od 2019-09); Nasdaq-100 e-mini 209742 (FRED NASDAQ100).
+- Neto mali trgovci = (nonrept long − nonrept short) / open interest; z = (neto − prosjek 156 tjedana) / std 156
+  tjedana (samo prošli izvještaji). Izvještaj je za utorak, objava petak → **ulaz na zatvaranju prvog trgovinskog dana
+  nakon petka objave (obično ponedjeljak), drži do idućeg takvog dana** (tjedan).
+- **Pravilo:** z > +1 (mali trgovci jako long) → short; z < −1 → long; inače bez pozicije.
+- Trošak po tjednom tradeu: FX 0,02 % + 0,01 %/noć; zlato 0,18 %; Nasdaq 0,03 % + 0,02 %/noć.
+- Razdoblje: 2006-01 → 2026-11 (zlato od 2019-10).
+**Prolaz:** skupno n ≥ 300, Ø neto > 0, jednostrani p < 0,05, obje polovice > 0, ≥ 5 od 8 tržišta Ø > 0, bez 5
+najboljih > 0, ≥ 60 % godina > 0, Ø iznad 95. percentila kontrole (1000 × nasumični predznak u istim tjednima).
+Prolaz → papirnati tjedni signal (NEPOTVRĐENO).
