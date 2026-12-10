@@ -3163,3 +3163,13 @@ Nije testirano u krugovima 48/73 (ondje vremenski momentum i carry). Podaci krug
 **Prolaz (po L):** test Ø mjesečno > 0, jednostrani p < 0,0125, Sharpe testa > 0,3, trening Ø > 0, u testu ≥ 7 od 14
 godina > 0, bez 5 najboljih mjeseci Ø > 0, Sharpe iznad 95. percentila kontrole (200 × nasumični odabir 3 long / 3 short).
 Prolaz → papirnati signali (NEPOTVRĐENO).
+
+**Ishod kruga 98 (2026-12-10): 0 od 4 prolazi.**
+| L | trening 1976–2012 god. / Sharpe | test 2013–2026 god. / Sharpe / p | godine > 0 | max DD testa |
+|---|---|---|---|---|
+| 1 | +0,6 % / 0,11 | −3,6 % / −0,61 / 0,99 | 2/14 | −42 % |
+| 3 | −1,4 % / −0,14 | −4,9 % / −0,82 / 1,00 | 2/14 | −57 % |
+| 6 | −2,2 % / −0,23 | −2,4 % / −0,42 / 0,94 | 5/14 | −40 % |
+| 12 | −2,2 % / −0,23 | −1,9 % / −0,31 / 0,88 | 4/14 | −32 % |
+Na 9 glavnih valuta (rad koristi do 48, uključujući tržišta u razvoju) presječni momentum ne postoji ni prije objave;
+nakon objave negativan. Uključena marža swapa (1 % godišnje na bruto izloženost) — i bez nje test bi bio < 0.
