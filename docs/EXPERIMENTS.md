@@ -3029,3 +3029,14 @@ zatvaranju > SMA5; glavni period **2009-01 → 2026-12**; n ≥ 100, Ø neto > 0
 bez 5 najboljih > 0, Ø iznad 95. percentila kontrole, ulaz t+1 Ø > 0, plato praga 5/10/15/20/25 ≥ 4 od 5 > 0.
 Informativno: Nikkei 1986–2008 (prije objave), NASDAQ Composite 2009+ (nije neovisan o NDX).
 Prolaz → JP225 se dodaje u papirnati RSI(2) bot (NEPOTVRĐENO). Pad → objavljuje se, RSI(2) ostaje samo na SAD indeksima.
+
+**Ishod kruga 92 (2026-12-10): Nikkei PADA — RSI(2) se ne prenosi na japanski indeks.**
+| | n | Ø neto | p | win | PF | polovice | kontrola p95 | t+1 | plato 5/10/15/20/25 |
+|---|---|---|---|---|---|---|---|---|---|
+| Nikkei 2009+ | 125 | +0,27 % | 0,11 | 67 % | 1,34 | **−0,02** / +0,56 | 0,33 | +0,16 | +0,43/+0,27/+0,13/+0,06/+0,08 |
+| Nikkei 1986–2008 (info) | 130 | −0,09 % | 0,67 | 65 % | 0,89 | −0,08 / −0,10 | 0,31 | +0,17 | sve < 0 |
+| NASDAQ Composite 2009+ (info, nije neovisan) | 150 | +0,56 % | 0,00004 | 75 % | 2,35 | +0,51 / +0,61 | 0,33 | +0,49 | sve > 0 |
+- Pad: p 0,11, prva polovica negativna, Ø ispod 95. percentila kontrole. Prije objave na Nikkeiju negativno.
+- Posljedica za krug 81: prednost RSI(2) postoji na američkim indeksima (NDX, SPX, NASDAQ Composite), ali **ne na
+  neovisnom tržištu**. To slabi tumačenje "općeg" efekta; papirnati bot ostaje samo na SAD indeksima i ostaje
+  NEPOTVRĐENO do forward testa.
