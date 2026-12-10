@@ -3230,3 +3230,10 @@ Mali n → i prolaz bi bio slab dokaz (samo papirnato, NEPOTVRĐENO).
 - Ograničenja: samo 74 tradea u 5,6 godina; BTC sam (+0,36 %) bio bi slab, većina prednosti je na ETH-u. p 0,023 uz
   ~100 krugova testiranja nije dokaz → **samo papirnato**, forward start 2026-12-11, prolaz forwarda ≥ 30 tradeova,
   Ø > 0, p < 0,05 (kao krug 81).
+
+**Ishod kruga 96 (2026-12-10): PADA — F1 se ne prenosi na druge coinove.** 13 coinova, 2022-03 → 2026-11:
+n 1775, Ø neto **−0,31 %** po 7 dana (bruto −0,13 %), p 0,87, win 46 %, PF 0,93; polovice −0,34 / −0,27 %; 4 od 13
+coinova > 0 (UNI +1,11, NEAR +0,41, DOGE +0,21, TRX +0,20 %; ADA −1,61, AVAX −1,69 %); kontrola Ø +0,13 / p95 +0,62 %.
+Godine: 2022 −2,4, 2023 +1,2, 2024 +2,2, 2025 −0,5, 2026 −0,6 %. Napomena: Deribit USDC perpetuali na altcoinima su
+manje likvidni od BTC/ETH, pa je njihov funding bučniji signal. Zaključak: "negativan funding = kupi" nema dokazive
+prednosti; skoro-prolaz na BTC/ETH (krug 95) najvjerojatnije je posljedica drifta 2019–2021.
