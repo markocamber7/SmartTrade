@@ -3280,3 +3280,9 @@ kruga 51 (715 Binance USDT parova, ugašeni uključeni; trade vrijedi samo ako j
 **Prolaz:** n ≥ 500, Ø neto > 0, jednostrani p < 0,01, obje polovice > 0, ≥ 6 od 9 godina > 0, bez 5 najboljih > 0,
 Ø iznad 95. percentila kontrole (200 × nasumični ulazi u istim coinovima iznad SMA200 dok su u svemiru, ista trajanja),
 ulaz t+1 Ø > 0. Prolaz → papirnati signali (NEPOTVRĐENO).
+
+**Ishod kruga 104 (2026-12-10): PADA.** 288 coinova, n 2698, Ø neto **+0,38 %** (bruto +0,56 %), p 0,073, win 60 %,
+PF 1,10, polovice +0,63 / +0,13 %, bez top 5 +0,14 %, kontrola Ø −0,42 / p95 +0,09 % (Ø iznad), t+1 +0,15 %; godine
+2018 −3,1, 2019 −1,6, 2020 +0,8, 2021 +2,9, 2022 −5,2, 2023 +0,8, 2024 +0,2, 2025 +0,7, 2026 −1,3 % (5 od 9 > 0).
+Pravilo je bolje od nasumičnog ulaza (kontrola je negativna), ali p > 0,01 i samo 5 od 9 godina pozitivno; slabi u
+drugoj polovici. Ne prolazi.
