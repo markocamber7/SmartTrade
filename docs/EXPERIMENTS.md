@@ -2889,3 +2889,23 @@ kriteriji kao S2 (n ≥ 100, p < 0,025, polovice, bez 5 najboljih), kontrola nas
   mnoge u ≈ 0 − trošak), PF 0,79; bruto +0,05 R; 2022–23 −0,16, 2024–25 +0,01 (2025 +0,03). Ne prolazi.
 - Zaključak: kao krugovi 64–79 i 85 — FVG/IFVG retest ulazi nemaju smjer; troškovi i uski stop daju gubitak.
   Izlazi: `lab/output/ictgh86/{report.json,s2_trades.csv}`.
+
+## Krug 87 — islero/ICT-NT Turtle Soup (NautilusTrader, ES), predregistrirano 2026-12-10
+Autor: ESZ5 2025-01-01 → 2025-10-20, 79 pozicija, win 35,4 %, PF 1,34, +13,5 %, Sharpe 1,87; komisije 0, bez
+slippagea, jedno razdoblje. Pravila ručno prenesena iz koda (`strategies/turtle_soup/turtle_soup_strategy.py` +
+`notebooks/turtle_soup_strategy_backtest.ipynb`), kod se ne pokreće. Aktivna pravila: liquidity pool, SMA filtar,
+TurtleSoupMultiTF, reuse, ulaz; izlazi (SMA exit, trailing, BE, partial) **nisu** uključeni u autorovoj strategiji.
+**Pravila (US500 = HistData SPXUSD ≈ ES, UTC dani, 2022–2025):**
+- Bazeni za dan d: gornji = najviši high dnevnih svijeća d−3…d−1, donji = najniži low (extremums 1, prozor 3).
+- Okidač na zatvaranju svake 1H, 15M i 5M svijeće (tim redom kad se zatvaraju istodobno), zadnje 4 svijeće tog TF-a
+  (najnovija prva): **short** ako najnovija close < gornji bazen, neka od 3 prethodne ima close > bazen, a ona ili
+  starija ima open < bazen (zrcalno long na donjem bazenu). Prvo gornji, zatim donji.
+- Stop short = max(high zadnje 4 svijeće okidnog TF-a, high zadnje 4 svijeće 1H) + 4 boda (long zrcalno).
+- Filtar: zadnje dnevno zatvaranje > SMA75 dnevnih → samo long; inače samo short.
+- Reuse (tumačenje): bazen se ne koristi ako je neka završena 1H svijeća od početka dana d, prije prozora od 4
+  svijeće okidača, **zatvorila** iza bazena.
+- Najviše 3 pokušaja po bazenu po danu; nema novog ulaza dok je pozicija otvorena (netting).
+- Ulaz na zatvaranju okidne svijeće, cilj 2 R, izlaz samo na stopu ili cilju (može trajati danima; stop prvi kad su
+  oba u istoj M1 svijeći). Trošak `COSTS['US500']`; informativno trošak 0 (kao autor).
+**Prolaz:** n ≥ 100, Ø neto R > 0, p < 0,05, 2022–23 i 2024–25 Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila
+kontrole nasumične strane (zrcaljeni stop/cilj). Informativno: 2025-01 → 2025-10 (autorovo razdoblje), US100.
