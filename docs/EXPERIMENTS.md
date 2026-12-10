@@ -4084,3 +4084,18 @@ Samo signal i push, nikakvi nalozi.
 
 **Ishod kruga 142 — forex H1 (EUR, GBP, AUD): 0 / 2 000** (106 do testa; kumulativni bazen s H4 = 155, nijedna ne
 prolazi BH). Zbirno forex noćas: **13 600 pravila, 0 prolaza**.
+
+## Krug 147 — lov na 4-satnim svijećama: kripto (15 coinova kruga 138), predregistrirano 2026-12-11, prije izračuna
+Gramatika i sito kruga 139 (trening n ≥ 100 i Ø > 0 → validacija n ≥ 50 i Ø > 0 → stabilnost ≥ 2/3 susjeda → sreća
+200 miješanja, p < 0,05 → test), H4 svijeće s Binance data-api (2019-01 → 2026-11, samo zatvorene), 15 coinova kao
+krug 138 (gdje postoji par). Trošak 0,18 % po krugu (kao kripto dnevno), bez swapa. Podjela kao kripto 138: trening
+< 2021, validacija 2021–2022, **test 2023-01 → 2026-11**. **600 ideja** (H4 je 6× sporiji od dnevnog), sjeme 147. **BH-FDR q = 0,05 kumulativno**
+s kriptom 138 i 139 (isto test razdoblje, isti coinovi). PF > 2 ili win > 70 % → ručna provjera. Prolaz →
+papirnato, NEPOTVRĐENO. Unaprijed očekivanje: prolazi, ako ih bude, bit će ista trend obitelj kao 138 (nije neovisno).
+
+## Krug 148 — tjedni lov: forex (9 G10 valuta, FRED) i indeksi (12 indeksa kruga 138), predregistrirano 2026-12-11, prije izračuna
+Iste serije kao krug 138, pretvorene u **tjedne svijeće** (zatvaranje petka, O=H=L=C jer FRED daje samo zatvaranje;
+signal na zatvaranju tjedna t, ulaz po cijeni svijeće t+1, tj. zatvaranje sljedećeg tjedna — isti mehanizam kao krug 138). Gramatika i sito kruga 139, max 3–60 tjedana.
+Forex: 1990+ (kao krug 138; EUR 1999+), trošak 0,02 %, swap 0,01 %/noć; podjela trening < 2008, validacija 2008–2015, **test 2016-01 → 2026-11**.
+Indeksi: trošak 0,03 %, swap 0,02 %/noć; podjela trening < 2008, validacija 2008–2015, **test 2016-01 → 2026-11**.
+**1 500 ideja po klasi**, sjeme 148, BH-FDR q = 0,05 unutar klase. Prolaz → papirnato, NEPOTVRĐENO.
