@@ -3203,3 +3203,9 @@ Pravilo, trošak (0,03 % + 0,02 %/noć) i ispitivanja **identični** krugu 81 P1
 skupno. **Prolaz:** n ≥ 300, Ø neto > 0, jednostrani p < 0,01, ≥ 6 od 8 tržišta Ø > 0, obje vremenske polovice > 0,
 bez 5 najboljih > 0, Ø iznad 95. percentila skupne kontrole, ulaz t+1 Ø > 0, plato 5/10/15/20/25 ≥ 4 od 5 > 0.
 Prolaz → RSI(2) bot dobiva tržišta s Ø > 0 (GER40, UK100, FRA40 …), NEPOTVRĐENO. Pad → RSI(2) ostaje "samo SAD".
+
+**Ishod kruga 100 (2026-12-10): PADA.** 8 tržišta 2009–2026: n 981, Ø neto **+0,10 %** (bruto +0,25 %), p 0,09, win 64 %,
+PF 1,14, polovice +0,07 / +0,13 %, bez top 5 +0,05 %, kontrola Ø −0,07 / p95 +0,05 % (Ø iznad), t+1 +0,11 %, plato
+sve > 0 — ali p > 0,01 i samo 5 od 8 tržišta > 0. Po tržištu (Ø neto %): Njemačka +0,34 (n 129), UK +0,29, Francuska
++0,22, Koreja +0,62, Kanada +0,03, Hong Kong −0,06, Švicarska −0,18, Australija −0,49. Efekt postoji izvan SAD-a, ali je
+oko 4× slabiji nego na NDX (+0,43 %) i neujednačen. Pojedinačna tržišta se ne biraju naknadno (bila bi pristranost).
