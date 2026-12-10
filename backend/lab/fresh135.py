@@ -15,7 +15,7 @@ import pandas as pd
 
 from engine.costs import cost_for
 from engine.data import Bars, drop_weekend, resample
-from engine.stats import benjamini_hochberg, p_value_positive_mean
+from engine.stats import benjamini_hochberg
 from engine.strategies.context import Context
 from lab.orb49 import stats
 
