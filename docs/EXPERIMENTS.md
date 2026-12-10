@@ -3689,3 +3689,41 @@ polovice > 0, ≥ 3/4 godine > 0. HistData 2022–2025 je već korišten → pro
 (bruto −0,003 %, efekt je u 2022–25 obrnut), 0/4 godine > 0. R2 (long u američki dan): n 1933, −0,012 % neto (bruto
 +0,006 %, trošak 0,017 % ga pojede), p 0,93. Zlato (info): R2 bruto +0,02 %, neto −0,004 %. Učinak iz rada je ili
 nestao ili je manji od spreada.
+
+## Krug 124 — dionice ↔ valute (Hau i Rey 2006) i presječni momentum država (Asness, Moskowitz, Pedersen 2013), predregistrirano 2026-12-10
+Mjesečno, FRED, cjenovni povrati, samo nakon objave.
+- **C1 Hau–Rey (FX):** za EUR (prosjek DE i FR), GBP (GB), CHF (CH), AUD (AU), CAD (CA), JPY (N225), KRW (KR):
+  ako je lokalni indeks prošli mjesec nadmašio NASDAQ100 (oboje u lokalnoj valuti), **short** tu valutu prema USD
+  idući mjesec, inače **long** (rad: priljev u bolje dionice se zaštićuje prodajom valute → valuta slabi). Trošak
+  0,02 % po promjeni (KRW 0,1 %). Test **2007-01 → 2026-11**.
+- **C2 momentum država (indeksi):** 10 indeksa (NDX, N225, DE, GB, FR, HK, AU, CA, CH, KR, lokalna valuta), povrat
+  12 mjeseci bez zadnjeg; long top 3, short bottom 3, jednaki ponderi, mjesečno; trošak 0,03 % po promjeni.
+  Test **2014-01 → 2026-11** (nakon objave).
+K = 2 → α = 0,025. **Prolaz (po pravilu):** Ø mjesečno > 0, jednostrani p < α, obje polovice > 0, ≥ 60 % godina > 0,
+Ø iznad 95. percentila kontrole (1000 × nasumični predznak / nasumičan izbor 3+3), C1: ≥ 5/7 valuta Ø > 0.
+
+**Ishod kruga 124 (2026-12-10): 0 od 2 prolazi.** C1 Hau–Rey: −0,15 % mjesečno, p 0,94, 6/20 godina > 0, 5/7 valuta
+< 0 → u 2007–2026 vrijedi **suprotno** od rada (valuta prati vlastite dionice); obrnuto pravilo se ne smije uzeti s
+istih podataka (bilo bi namještanje). C2 momentum država: +0,26 % mjesečno, p 0,21, Sharpe 0,22, 6/13 godina, ispod
+kontrole (p95 0,36 %).
+
+## Krug 125 — Antonacci „Global Equities Momentum“ (dual momentum, 2014), samo nakon objave, predregistrirano 2026-12-10
+Mjesečno: ako je 12-mjesečni povrat NASDAQ100 > 12-mjesečni povrat T-billa (DTB3), drži bolji od {NASDAQ100,
+prosjek 8 stranih Nasdaq indeksa (lokalna valuta)} po 12-mjesečnom povratu; inače 10-godišnju obveznicu (DGS10,
+ukupni povrat kao krug 106). Trošak 0,05 % po zamjeni. Usporedba: kupi-i-drži NASDAQ100 (cjenovno, isto kao GEM).
+Test **2014-06 → 2026-11**. **Prolaz:** Sharpe GEM > Sharpe kupi-i-drži uz blok-bootstrap p < 0,05, najveći pad
+manji, razlika Sharpea > 0 u obje polovice.
+
+**Ishod kruga 125 (2026-12-10): pada.** 150 mjeseci: GEM Sharpe 0,83 vs NASDAQ100 0,96 (p 0,83), godišnje 13,8 % vs
+17,6 %; najveći pad −28 % vs −33 % (jedino bolje); razlika Sharpea u polovicama −0,27 / −0,04. Dual momentum je
+smanjio pad, ali je izgubio više povrata nego što je uštedio.
+
+## Krug 126 — „dollar carry“ (Lustig, Roussanov, Verdelhan, JFE 2014), samo nakon objave, predregistrirano 2026-12-10
+Mjesečno: signal = prosjek 3-mj. kamatnih stopa 9 zemalja (EZ, GB, JP, CH, CA, AU, NZ, SE, NO; FRED IR3TIB01) minus
+američka, **vrijednost od prethodnog mjeseca** (kašnjenje objave). Signal > 0 → long košara 9 valuta prema USD idući
+mjesec, < 0 → short (long USD). Povrat = spot + kamatna razlika/12 (FX terminski ekvivalent). Trošak 0,02 % po
+jedinici promjene. Test **2014-01 → 2026-11**. **Prolaz:** Ø > 0, jednostrani p < 0,05, obje polovice > 0, ≥ 60 %
+godina > 0, Ø iznad 95. percentila kontrole (1000 × nasumični predznak, ista učestalost promjena nije uvjet).
+
+**Ishod kruga 126 (2026-12-10): pada.** 152 mjeseca: Ø +0,024 % mjesečno (0,3 % godišnje), p 0,45, Sharpe 0,04,
+polovice −0,05 / +0,10 %, 7/13 godina > 0, kontrola p95 0,29 %. Signal je 80 % vremena bio „long USD“.

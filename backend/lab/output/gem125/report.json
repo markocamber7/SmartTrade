@@ -1,0 +1,26 @@
+{
+ "months": 150,
+ "sharpe_gem": 0.833,
+ "sharpe_bh": 0.959,
+ "ann_gem_pct": 13.76,
+ "ann_bh_pct": 17.61,
+ "p": 0.8305,
+ "maxdd_gem": -0.276,
+ "maxdd_bh": -0.33,
+ "halves": [
+  -0.267,
+  -0.037
+ ],
+ "time_in": {
+  "US": 0.78,
+  "BOND": 0.13,
+  "INTL": 0.09
+ },
+ "checks": {
+  "sharpe>bh": false,
+  "p<0.05": false,
+  "dd_better": true,
+  "halves>0": false
+ },
+ "pass": false
+}
