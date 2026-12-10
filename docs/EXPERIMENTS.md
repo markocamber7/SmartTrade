@@ -3572,3 +3572,20 @@ nasumični ulazi na istim coinovima s istim trajanjima). Izvještava se win i PF
 - **Forward test G1 (predregistrirano 2026-12-10, prije prvog signala):** `app/services/supertrend_1h.py`, BTC/ETH/SOL/BNB
   Binance 1h, svaki sat nakon zatvaranja (radnik u :02), tradeovi s ulazom od 2026-12-11 00:00 UTC. Pravilo identično
   `lab/aibots116.py` (test ekvivalencije). Prolaz: ≥ 100 zatvorenih tradeova, Ø neto > 0, p < 0,05. Samo push, bez naloga.
+
+## Krug 118 — premija volatilnosti (VRP): prodaja 30-dnevnog straddlea na BTC/ETH (predregistrirano 2026-12-10)
+Teorija: implicirana volatilnost opcija u prosjeku je veća od kasnije ostvarene (premija za osiguranje; Carr i Wu
+2009; za kripto Alexander i Imeraj 2021 i dr.). Ovo nije predviđanje smjera nego naplata premije — s rizikom repa.
+Podaci: Deribit DVOL (30-dnevna implicirana vol, dnevno od 2021-03-24, cache kruga 101), cijene Binance dnevno
+(`survivor51/d`). Ekonomska aproksimacija tradea (bez povijesnih cijena opcija, koje nisu besplatno dostupne):
+- **Kratki ATM straddle na 30 dana, bez delta-hedgea**, otvoren na dnevnom zatvaranju dana t: premija ≈ 0,8 · S · σ ·
+  √(30/365) (Brenner–Subrahmanyam), gdje je σ = (DVOL − **2 vol boda** umanjenja za skew, jer je DVOL indeks tipa VIX,
+  viši od ATM vol). Isplata na kraju = |S_{t+30} − S_t|. Neto povrat po tradeu u % od S = premija − isplata −
+  **0,20 %** (naknade i spread za dvije opcije, konzervativno).
+- **V1 (uvijek):** novi straddle svakih 30 dana (nepreklapajući), početak 2021-04-01.
+- **V2 (filtar):** isti kalendar, ali se prodaje samo ako je DVOL − 2 > ostvarena vol zadnjih 30 dana (godišnja, iz
+  dnevnih log-povrata); inače bez pozicije.
+- K = 2 → α = 0,025. BTC i ETH skupno.
+**Prolaz (po varijanti):** n ≥ 60, Ø neto > 0, jednostrani p < α, oba coina Ø > 0, obje polovice > 0, ≥ 4 od 6 godina
+Ø > 0, bez 3 najbolja > 0. Izvještava se najgori trade (rizik repa) i win. Informativno: dnevni preklapajući početci.
+Prolaz → papirnati signal "prodaj volatilnost" (NEPOTVRĐENO), s jasnim upozorenjem o neograničenom riziku.
