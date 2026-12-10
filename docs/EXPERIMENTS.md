@@ -4207,3 +4207,9 @@ BTCUSDT i ETHUSDT H1 (Binance data-api, 2019-01 → 2026-11, samo zatvorene svij
 (max 3–60 svijeća), trošak 0,18 % po krugu (kao kripto lov), bez swapa, podjela trening < 2021, validacija 2021–2022,
 **test 2023-01 → 2026-11**. **600 ideja**, sjeme 154. **BH-FDR q = 0,05 kumulativno** s kripto bazenima 138, 139 i
 147. Prolaz → papirnato, NEPOTVRĐENO.
+
+### Dodatak forward testu noćnih pobjednika (2026-12-11, prije prvog signala 2026-12-12)
+Popis se proširuje na prolaze krugova **138–154** (kripto dnevno i H4/H1, zlato H4); pravila i troškovi nepromijenjeni.
+Jer se prati ≈ 100 pravila, oko 5 bi uživo "prošlo" slučajno → **pooštrenje:** forward prolaz pravila traži ≥ 30
+zatvorenih tradeova, Ø R > 0 i da njegov p preživi **BH-FDR q = 0,05 preko svih pravila s ≥ 30 tradeova**. Pad ostaje
+Ø ≤ 0 nakon 30.

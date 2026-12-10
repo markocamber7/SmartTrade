@@ -160,6 +160,15 @@ def run(now: datetime | None = None, get: Any = None) -> dict[str, Any]:
                 "state": state(tr["n"], tr["mean_r"], tr["p"]),
             }
         )
+    # dodatak predregistraciji: forward prolaz mora preživjeti BH-FDR preko svih pravila s >= MIN_TRADES
+    ready = [r for r in rows if r["n"] >= MIN_TRADES and r["p"] is not None]
+    if ready:
+        from engine.stats import benjamini_hochberg
+
+        mask, _ = benjamini_hochberg(np.array([r["p"] for r in ready]), 0.05)
+        for r, ok in zip(ready, mask, strict=True):
+            if r["state"] == "prolaz" and not ok:
+                r["state"] = "nejasno (BH)"
     data_ok = sum(len(v) > 0 for v in cache.values())
     return {
         "rounds": f"{min(w['round'] for w in ws)}–{max(w['round'] for w in ws)}" if ws else "—",

@@ -95,3 +95,19 @@ def test_run_passes_rank_and_rounds(monkeypatch):
     out = S.run(now=datetime(2026, 12, 20), get=lambda url, params: k)
     assert out["rounds"] == "140–150"
     assert out["rules"][0]["rank"] is None and out["rules"][1]["rank"]["max_dd_r"] == 3.5
+
+
+def test_forward_pass_needs_bh_across_rules(monkeypatch):
+    df = _bars()
+    k = [[int(t.value // 10**6), str(o), str(h), str(lo), str(c)] for t, o, h, lo, c in df.itertuples()]
+    ws = [{**W, "key": f"t-{i}"} for i in range(20)]
+    monkeypatch.setattr(S, "winners", lambda: ws)
+    fake = iter([0.04] + [0.9] * 19)
+
+    def track(w, frames):
+        p = next(fake)
+        return {"closed": [], "open": [], "pending": [], "n": 40, "mean_r": 0.1, "p": p}
+
+    monkeypatch.setattr(S, "track", track)
+    out = S.run(now=datetime(2026, 12, 20), get=lambda url, params: k)
+    assert out["rules"][0]["state"] == "nejasno (BH)"  # 0.04 alone passes, but not after BH over 20 rules
