@@ -3450,3 +3450,9 @@ Popularna "statistička arbitraža" na YouTubeu/GitHubu. Podaci: Binance dnevno 
 **Prolaz:** n ≥ 40, Ø neto > 0, jednostrani p < 0,05, obje polovice > 0, ≥ 5 od 9 godina > 0, bez 5 najboljih > 0,
 Ø iznad 95. percentila kontrole (1000 × nasumični ulazi s nasumičnim smjerom i istim trajanjima), ulaz t+1 Ø > 0.
 Prolaz → papirnati signal (NEPOTVRĐENO).
+
+**Ishod kruga 113 (2026-12-10): PADA jako.** n 118, Ø neto **−3,26 %** po tradeu (bruto −2,90 %), p 0,9995, PF 0,40,
+polovice −6,2 / −0,4 %, 3 od 9 godina > 0, kontrola Ø −0,37 / p95 +1,18 %, t+1 −2,79 %. Omjer ETH/BTC se nakon
+ekstremnog odmaka **nastavlja** kretati u istom smjeru (trend), ne vraća se. Napomena: obrnuto pravilo (momentum) ovdje
+bi bilo pozitivno, ali to je opažanje na istim podacima — smije se testirati samo kao nova predregistracija na
+drugim parovima, ne ovdje.
