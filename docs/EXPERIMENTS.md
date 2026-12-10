@@ -3135,3 +3135,12 @@ satu i index (spot) cijena; od prvog dostupnog dana do 2026-11-30. Pravilo: APY7
 **Prolaz (α = 0,05, jedan test):** n ≥ 50 ukupno, Ø neto > 0, jednostrani p < 0,05, obje vremenske polovice > 0, bez
 5 najboljih > 0, Ø iznad 95. percentila kontrole (1000 × nasumični 7-dnevni longovi, isti broj po coinu), ≥ 60 %
 coinova (s ≥ 5 tradeova) Ø > 0. Prolaz → F1 u papirnato praćenje na BTC/ETH + ovih 13 (NEPOTVRĐENO).
+
+## Krug 97 — Connorsov RSI(2) na kriptu (BTC, ETH dnevno), predregistrirano 2026-12-10
+Neovisna provjera pravila kruga 81 na tržištu koje nije dioničko: Binance BTCUSDT i ETHUSDT dnevno (UTC zatvaranje,
+`lab/output/survivor51/d`, 2017-08 → 2026-11; sve nakon objave 2008). Pravilo **identično** krugu 81 P1 (long kad je
+zatvaranje > SMA200 i RSI(2) < 10, izlaz na prvom zatvaranju > SMA5). Trošak 0,18 % po krugu, bez swapa (spot).
+BTC i ETH skupno, K = 1 → α = 0,0125 (isti prag kao krug 81, konzervativno).
+**Prolaz:** n ≥ 60, Ø neto > 0, p < 0,0125, obje polovice > 0, oba simbola Ø > 0, bez 5 najboljih > 0, Ø iznad 95.
+percentila kontrole (nasumični ulazi iznad SMA200, ista trajanja), ulaz t+1 Ø > 0, plato 5/10/15/20/25 ≥ 4 od 5 > 0.
+Prolaz → BTC/ETH u RSI(2) papirnati bot (NEPOTVRĐENO).
