@@ -3040,3 +3040,18 @@ Prolaz → JP225 se dodaje u papirnati RSI(2) bot (NEPOTVRĐENO). Pad → objavl
 - Posljedica za krug 81: prednost RSI(2) postoji na američkim indeksima (NDX, SPX, NASDAQ Composite), ali **ne na
   neovisnom tržištu**. To slabi tumačenje "općeg" efekta; papirnati bot ostaje samo na SAD indeksima i ostaje
   NEPOTVRĐENO do forward testa.
+
+## Krug 93 — Connorsovo "VIX stretch" pravilo, nakon objave (predregistrirano 2026-12-10)
+Izvor: Connors i Alvarez, *Short Term Trading Strategies That Work* (2008), poglavlje o VIX-u (ista knjiga kao RSI(2)
+iz kruga 81). Logika: kad strah (implicirana volatilnost) naglo poraste u uzlaznom trendu, indeks se kratkoročno vraća.
+**Pravilo (bez podešavanja):** long na zatvaranju kad je indeks > SMA200 i indeks volatilnosti je **≥ 5 % iznad svoje
+SMA10 tri dana zaredom**; izlaz na prvom zatvaranju s RSI(2) indeksa > 65. Jedna pozicija. Trošak kao krug 81
+(0,03 % + 0,02 % po kalendarskoj noći).
+- **Glavni:** NASDAQ-100 + VXN (FRED VXNCLS) 2009-01 → 2026-12. **Replikacija:** S&P 500 + VIX 2016-12 → 2026-12
+  (Ø neto > 0). Informativno: NASDAQ Composite + VIX 2009+, NDX + VXN 2001–2008 (prije objave).
+- **Prolaz:** n ≥ 60, Ø neto > 0, jednostrani p < 0,025, obje polovice > 0, bez 5 najboljih > 0, Ø iznad 95. percentila
+  kontrole (1000 × nasumični ulazi u danima iznad SMA200 s istim trajanjima), ulaz t+1 Ø > 0, plato praga 3/5/7/10 %
+  ≥ 3 od 4 Ø > 0, replikacija SPX Ø > 0. Win > 70 % ili PF > 2 → ručna provjera.
+- Uz to se izvještava **preklapanje s RSI(2)** (udio tradeova kruga 93 koji su u isto vrijeme otvoreni u RSI(2)) — ako je
+  > 80 %, pravilo ne dodaje ništa novo i ne ide u bot ni kad prođe.
+Prolaz (i preklapanje ≤ 80 %) → papirnato praćenje (NEPOTVRĐENO).
