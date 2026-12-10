@@ -3764,3 +3764,33 @@ po jedinici promjene + 0,02 % mjesečno (roll/swap spread). Košara jednakih pon
 
 **Ishod kruga 128 (2026-12-10): pada.** 155 mjeseci: Ø +0,11 % mjesečno (1,4 % godišnje), p 0,26, Sharpe 0,18;
 MXN +0,18 / ZAR +0,10 / KRW +0,06 %; polovice −0,03 / +0,25 %; 7/13 godina > 0; najgori mjesec −8,9 %.
+
+## Krug 129 — forex: carry samo u mirnom tržištu (VIX filtar) i trend dolarske košare, predregistrirano 2026-12-10
+Korisnik: „nastavi tražiti za forex“. Dva nova pravila, 9 G10 valuta prema USD (FRED), test **2013-01 → 2026-11**.
+- **K1 carry + VIX** (Menkhoff, Sarno, Schmeling, Schrimpf 2012: carry gubi kad volatilnost skoči): na kraju mjeseca
+  rang po 3-mj. stopi (vrijednost prošlog mjeseca); long top 3, short bottom 3 (USD kao 10. valuta s povratom 0),
+  povrat = spot + razlika stopa/12. Drži se **samo ako je VIX na kraju mjeseca ispod medijana zadnjih 252 dana**,
+  inače gotovina. Trošak 0,02 % po jedinici promjene.
+- **K2 trend dolara:** indeks = jednako ponderirana košara 9 valuta (USD po valuti); dnevno: ako je zatvaranje
+  košare ispod SMA200 → short košara (long USD) idući dan, iznad → long košara. FRED tečaj je podnevni NY, signal se
+  primjenjuje od idućeg dana. Trošak 0,02 % po jedinici promjene.
+K = 2 → α = 0,025. **Prolaz:** Ø > 0, jednostrani p < α (mjesečni povrati), obje polovice > 0, ≥ 60 % godina > 0,
+Ø iznad 95. percentila kontrole (K1: ista izloženost u nasumičnim mjesecima; K2: 1000 × nasumični predznak po
+mjesecima), Sharpe > 0,3.
+
+**Ishod kruga 129 (2026-12-10): 0 od 2 prolazi.** K1 carry + VIX: −0,09 % mjesečno, p 0,86, 5/14 godina (carry bez
+filtra +0,01 %: u 2013–26 G10 carry ne postoji, filtar ga ne spašava). K2 trend dolara: −0,01 %, p 0,52, polovice
++0,20 / −0,22 %.
+
+## Krug 130 — prelijevanje s dionica i nafte na valute sljedeći dan (dnevno, FRED), predregistrirano 2026-12-10
+Zatvaranje NASDAQ100 i WTI (16:00 / 14:30 NY) poznato je prije podnevnog NY tečaja sljedećeg dana (FRED H.10).
+- **L1 rizik:** ako je NDX dnevni povrat dana t > 0 → long AUDJPY (DEXUSAL × DEXJPUS) od podneva t+1 do podneva
+  t+2, inače short.
+- **L2 nafta:** ako je WTI dnevni povrat dana t > 0 → long CAD prema USD od podneva t+1 do podneva t+2, inače short.
+Trošak 0,02 % po jedinici promjene pozicije (cross 0,03 %). Test **2013-01 → 2026-11**. K = 2 → α = 0,025.
+**Prolaz (po pravilu, mjesečni zbroj):** Ø > 0, jednostrani p < α, obje polovice > 0, ≥ 60 % godina > 0, Sharpe > 0,3,
+Ø iznad 95. percentila kontrole (nasumični dnevni predznak).
+
+**Ishod kruga 130 (2026-12-10): 0 od 2 prolazi.** L1 NDX → AUDJPY: −0,71 % mjesečno neto (bruto −0,08 %), p 0,998;
+L2 WTI → CAD: −0,54 % neto (bruto −0,13 %). Prelijevanja sljedeći dan nema (bruto ≈ 0 ili blago negativno), a
+dnevna promjena pozicije košta ~0,6 % mjesečno.
