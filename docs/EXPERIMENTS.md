@@ -3555,3 +3555,17 @@ nasumični ulazi na istim coinovima s istim trajanjima). Izvještava se win i PF
   +0,03 / +0,14 / +0,06 / −0,24 / +0,04 %; long +0,49 %, short −0,23 %. Dakle gotovo sva dobit je iz 2021 (bikovsko
   tržište) i iz izvršenja točno na zatvaranju. Po predregistraciji G1 prolazi → papirnato praćenje (NEPOTVRĐENO,
   **slab i krhak dokaz**); vjerojatno se preklapa s kriptotrendom (krug 51) koji već radi.
+
+**Ishod kruga 117 (2026-12-10): 0 od 5 prolazi.**
+| Strategija | n | Ø neto | p | win | PF | polovice | godine > 0 | kontrola Ø / p95 | razlog pada |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 MultiMa 4h | 8717 | **−0,10 %** | 1,0 | 40 % | 0,85 | −0,02 / −0,17 % | 1/6 | −0,16 / −0,12 % | gubi (tvrdnja "win 67 %, PF 2,4" ne vrijedi) |
+| F2 AverageStrategy 4h | 1199 | +0,50 % | 0,025 | 28 % | 1,24 | +0,96 / +0,04 % | 3/6 | +0,41 / +0,86 % | p, godine, ispod kontrole |
+| F3 ReinforcedAverage 4h | 612 | +0,31 % | 0,18 | 27 % | 1,15 | −0,04 / +0,66 % | 3/6 | +0,35 / +1,02 % | p, polovica, ispod kontrole |
+| F4 Supertrend 1h | 2730 | +0,17 % | 0,021 | 53 % | 1,11 | +0,34 / −0,00 % | 3/6 | +0,06 / +0,22 % | p, druga polovica, godine |
+| G5 Grok Supertrend 4h long | 329 | +3,13 % | **0,0127** | 35 % | 2,03 | +4,70 / +1,57 % | 4/6 | +1,06 / +2,49 % | p > 0,01 (za dlaku) |
+- Sve long strategije na kriptu "zarađuju" uglavnom zato što je kripto 2021–2026 rastao: nasumični long ulazi s istim
+  trajanjima (kontrola) daju sličan prosjek. Jedino G5 je iznad kontrole, ali p 0,0127 ne prolazi α 0,01; dobit je
+  skoro sva iz 2021 (+10,9 %/trade), 2022 −2,5 %. PF > 2 (G5): provjereno — EMA200 i Supertrend koriste samo zatvorene
+  svijeće, ulaz na zatvaranju signalne; visok PF dolazi od nekoliko velikih trendova u 2021 (bez top 5 +0,89 %).
+- MultiMa parametri su hyperopt na prošlim podacima (prenaučeni); na 2021–2026 gubi na sva 4 coina.
