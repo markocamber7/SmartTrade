@@ -2909,3 +2909,14 @@ TurtleSoupMultiTF, reuse, ulaz; izlazi (SMA exit, trailing, BE, partial) **nisu*
   oba u istoj M1 svijeći). Trošak `COSTS['US500']`; informativno trošak 0 (kao autor).
 **Prolaz:** n ≥ 100, Ø neto R > 0, p < 0,05, 2022–23 i 2024–25 Ø > 0, bez 5 najboljih > 0, Ø iznad 95. percentila
 kontrole nasumične strane (zrcaljeni stop/cilj). Informativno: 2025-01 → 2025-10 (autorovo razdoblje), US100.
+
+**Ishod kruga 87 (2026-12-10): PADA.**
+- **US500 2022–2025:** n 201, **−0,01 R** neto, win 36 %, PF 0,98; bez troškova +0,08 R (p 0,23); 2022–23
+  −0,005, 2024–25 −0,02; po godinama −0,05 / +0,02 / +0,18 / −0,22 R; kontrola nasumične strane p95 +0,14 →
+  pravilo nije bolje od slučajnog smjera. Po TF-u: 5 min +0,11 R (n 103, p 0,22), 15 min −0,20, 1H −0,09.
+- **Autorovo razdoblje 2025-01 → 2025-10:** n 30 (autor 79), −0,17 R; bez troškova −0,10 R. Autorov rezultat
+  (PF 1,34) se ne reproducira; razlika u broju tradeova dolazi od ES futures podataka i tumačenja reuse/retry
+  pravila, ali smjer je isti kao drugdje: bez prednosti.
+- **US100 (informativno):** n 232, −0,17 R; bez troškova −0,08 R.
+- Medijan trajanja 4,7 h (US500). Zaključak: Turtle Soup na dnevnim bazenima likvidnosti s SMA75 filtrom ≈ 0 prije
+  troškova, kao krugovi 66/68/78/79. Izlazi: `lab/output/tsoup87/`.
