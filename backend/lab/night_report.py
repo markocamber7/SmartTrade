@@ -28,6 +28,8 @@ SOURCES = [  # (krug, klasa, json, gramatika)
     (140, "zlato", O / "hunt140" / "zlato.json", "139"),
     (140, "forex_h4", O / "hunt140" / "forex_h4.json", "139"),
     (141, "forex_em", O / "hunt141" / "forex_em.json", "139"),
+    (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139"),
+    (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139"),
 ]
 
 
@@ -38,6 +40,10 @@ def sets_for(cls: str, sp: Path) -> dict[str, pd.DataFrame]:
         from lab.hunt140 import data
 
         return data(cls)
+    if cls in ("zlato_h1", "forex_h1"):
+        from lab.hunt142 import data as data142
+
+        return data142(cls)
     from lab.hunt138 import _close_only
     from lab.hunt141 import EM
     from lab.rsi81 import read
@@ -86,6 +92,7 @@ def main(scratch: str) -> None:
             continue
         from lab.hunt140 import CLASSES as _  # noqa: F401  (registrira klase 140)
         from lab.hunt141 import CLASSES as __  # noqa: F401
+        from lab.hunt142 import CLASSES as ___  # noqa: F401
 
         h = Hunt(cls, sets_for(cls, sp))
         if gram == "139":

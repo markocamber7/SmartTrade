@@ -3987,3 +3987,20 @@ AUDUSDT 2020-08 → 2023-06; ugašeni parovi samo trening/validacija). Subote i 
 Podjela: trening < 2023, validacija 2023–2024, **test 2025-01 → 2026-11**. **2 000 ideja po klasi**, sjeme 142.
 **BH-FDR q = 0,05 kumulativno** s krugom 140 iste klase (zlato H1 + H4; forex H1 + H4), jer se isto test razdoblje
 ponovno koristi. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 138 (2026-12-11): indeksi 0 / 600, forex 0 / 600, kripto 22 / 600 (21 prolaz + 1 nakon ručne provjere).**
+- Indeksi: 8 ideja do sreće/testa, 4 do testa, sve pale. Forex: 2 do testa, obje pale.
+- Kripto (test 2023-01 → 2026-11, 15 coinova): **svih 22 su ista obitelj — praćenje trenda / momentum, uglavnom LONG**
+  (rast zadnjih n dana > x %, RSI(8–15) iznad 58–74, proboj najvišeg high-a 15–79 dana, EMA17 > EMA33, niska
+  volatilnost). Najbolji po testu: #157 LONG kad je rast zadnjih 32 dana > 6,7 % (test n 507, +0,68 R, p 0,002,
+  win 24 %, PF 1,88); #27 LONG kad je RSI(13) > 70 (n 272, +0,56 R, p 3·10⁻⁷, PF 2,0); #417 proboj 35-dnevnog high-a
+  (n 224, +0,38 R, p 0,0007); #387 EMA17 > EMA33 (n 987, +0,07 R, p 0,0001). Popis svih: `lab/output/hunt138/kripto.json`.
+- #169 (PF 2,36) ručna provjera: momentum, proboj i EMA koriste samo svijeće ≤ t, ulaz na otvaranju t+1 → bez budućih
+  podataka → prolaz.
+- Ocjena: potvrđuje krug 51 (kripto trend) s drugim pravilima; to **nije 22 neovisne strategije** nego jedna pojava.
+  Kontrola tajminga u testu: vidi noćni pregled (`lab/output/night_report.json`).
+
+**Ishod kruga 139 (indeksi, forex): 0 / 3 000 i 0 / 3 000.** Indeksi: 73 ideje do testa u bazenu 138+139, nijedna
+ne prolazi BH; forex 19 do testa, nijedna. (Kripto 139 se još računa.)
+
+**Ishod kruga 141 (EM valute): 0 / 2 000** (1 ideja do testa, pala).
