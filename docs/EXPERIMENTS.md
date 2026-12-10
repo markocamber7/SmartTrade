@@ -3830,3 +3830,18 @@ Trošak 0,06 % po krugu (cross). Test **2013-01 → 2026-11**.
 
 **Ishod kruga 133 (2026-12-10): pada.** n 211, Ø −0,09 % po tradeu, p 0,76; AUDNZD −0,11, CADNOK +0,12, SEKNOK
 −0,28 %; 6/14 godina. Omjeri srodnih valuta se nakon 2σ odstupanja ne vraćaju pouzdano.
+
+## Krug 134 — strojno učenje na forexu: walk-forward ridge model, 9 G10 valuta dnevno, predregistrirano 2026-12-10
+„AI bot“ pristup, jedan unaprijed zaključan model (bez biranja). Cilj: sutrašnji povrat valute prema USD (podne →
+podne). Značajke (poznate prije podneva t+1, standardizirane na trening skupu): povrat valute 1/5/20/60 dana,
+razlika 3-mj. stopa i njezina promjena 3 mj. (mjesečno, s kašnjenjem), VIX razina i promjena 5 dana, NDX povrat
+1/5 dana, WTI povrat 5 dana, dan u tjednu (4 dummyja). Jedan zajednički (panel) ridge model, λ = 10 × broj uzoraka
+× 1e-3, učenje na svim podacima od 2000. do kraja prethodne godine, ponovno učenje svake godine.
+Pozicija: sign(predikcija) ako |predikcija| > 20. percentil |predikcija| treninga, inače bez pozicije.
+Trošak 0,02 % po jedinici promjene. Test **2013-01 → 2026-11**.
+**Prolaz (portfelj 9 valuta, mjesečno):** Ø > 0, p < 0,05, obje polovice > 0, ≥ 60 % godina > 0, Sharpe > 0,3,
+≥ 6/9 valuta Ø > 0.
+
+**Ishod kruga 134 (2026-12-10): pada.** Walk-forward ridge 2013–2026: −0,37 % mjesečno (−4,5 % god.), p 0,998,
+Sharpe −0,79, 3/14 godina, pogodak smjera 49,2 %, svih 9 valuta < 0. Model ne nalazi ništa iznad šuma; troškovi
+dnevnog trgovanja ga guraju u minus.
