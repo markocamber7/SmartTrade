@@ -3334,3 +3334,14 @@ Replikacija (Ø > 0) 3 od 3 za obje varijante: DGS2 T1 +0,10 % (p 0,001), DGS5 T
 - Svi ostali uvjeti prolaze; pada samo na ≥ 55 % godina (T1 53 %; T2 42 % jer godine u gotovini imaju višak 0).
   Prema pravilu: ne prolazi, kriterij se ne mijenja. Učinak postoji (konzistentan na 4 ročnosti, i poslije 2010),
   ali je malen (Sharpe ~0,3, 2 %/god. iznad gotovine) i nije dovoljno stabilan iz godine u godinu.
+
+## Krug 107 — IBS (internal bar strength) na kripto svemiru (predregistrirano 2026-12-10)
+IBS = (zatvaranje − najniža) / (najviša − najniža) dnevne svijeće; poznat povratni efekt na dioničkim indeksima
+(Pagonidis 2013). Ovdje kao neovisna mjera "slabog zatvaranja" (krug 104 koristio RSI(2)). Svemir i uvjeti kao u krugu
+104 (715 Binance USDT parova, ugašeni uključeni, trade vrijedi samo ako je coin na dan signala u top 50, 2018-01 →
+2026-11, trošak 0,18 % po krugu, ugašeni coin zatvara se na zadnjoj cijeni).
+- Ulaz na zatvaranju kad je zatvaranje > SMA200 i IBS < 0,2 (svijeća s H = L se preskače); izlaz na prvom zatvaranju s
+  IBS > 0,7 ili nakon najviše 5 dana (na zatvaranju 5. dana).
+**Prolaz:** n ≥ 500, Ø neto > 0, jednostrani p < 0,01, obje polovice > 0, ≥ 6 od 9 godina > 0, bez 5 najboljih > 0,
+Ø iznad 95. percentila kontrole (200 × nasumični ulazi u istim coinovima iznad SMA200 dok su u svemiru, ista trajanja),
+ulaz t+1 Ø > 0. Prolaz → papirnati signali (NEPOTVRĐENO).
