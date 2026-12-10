@@ -20,7 +20,10 @@ LABEL = {
     "forex_h1": "Forex (1 sat)",
     "indeksi": "Indeksi (dnevno)",
     "forex": "Forex (dnevno)",
+    "kripto_h1": "Kripto BTC/ETH (1 sat)",
+    "zlato_d": "Zlato (dnevno)",
 }
+TF = {"kripto_h4": "H4", "kripto_h1": "H1", "zlato": "H4", "zlato_h1": "H1", "forex_h4": "H4", "forex_h1": "H1"}
 
 HEAD = """# Noćni lov — sve strategije koje su prošle
 
@@ -46,7 +49,10 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 Sito: trening → validacija → stabilnost susjednih parametara → test protiv sreće (200 premještanja) → test
 razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
 „Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
-Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno).
+Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
+prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova
+istodobno): uz rizik 0,25 % kapitala po tradeu pad od −48 R znači ≈ −12 % kapitala, uz 1 % ≈ −48 %. Zato za kripto
+pravila rizik po tradeu drži malim.
 
 **Važno:** gotovo sva kripto i zlatna pravila su **ista pojava — praćenje trenda, uglavnom LONG** — u razdoblju
 snažnog rasta (kripto 2023–24, zlato 2025–26). To nije N neovisnih strategija; izaberi 1–3 i prati ih.
@@ -81,8 +87,10 @@ def main() -> None:
     for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
         rows = sorted(by[cls], key=lambda r: -(r["test"]["mean_r"] or 0))
         lines.append(f"\n### {LABEL.get(cls, cls)} — {len(rows)} pravila\n")
-        lines.append("| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Drugi coinovi |")
-        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.append(
+            "| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |"
+        )
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rows:
             t = r["test"]
             x = xc.get(f"{r['krug']}-{r['id']}")
@@ -93,9 +101,11 @@ def main() -> None:
             l12 = "—" if t.get("last12_mean_r") is None else f"{t['last12_mean_r']:+.2f} ({t['last12_n']})"
             pf = "—" if t.get("pf") is None else f"{t['pf']:.2f}"
             dbl = r.get("dvostruki_trosak_mean_r")
+            txt = r["pravilo"].replace(" dana", f" svijeća ({TF[cls]})") if cls in TF else r["pravilo"]
+            yrs = " ".join(f"{y[2:]}: {v['mean_r']:+.2f}" for y, v in t.get("years", {}).items())
             lines.append(
-                f"| {r['krug']}-{r['id']} | {r['pravilo']} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {pf} | "
-                f"{t['win'] * 100:.0f} % | −{t['max_dd_r']:.1f} R | {dbl:+.2f} | {l12} | {xs} |"
+                f"| {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {pf} | "
+                f"{t['win'] * 100:.0f} % | −{t['max_dd_r']:.1f} R | {dbl:+.2f} | {l12} | {yrs} | {xs} |"
             )
     lines.append(TAIL)
     DOC.write_text("\n".join(lines))

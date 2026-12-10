@@ -38,7 +38,11 @@ def describe_r(tr: list[tuple[pd.Timestamp, float]], months: float) -> dict:
     dd = float(np.max(np.maximum.accumulate(np.r_[0.0, eq])[1:] - eq))
     pos, neg = r[r > 0].sum(), -r[r < 0].sum()
     last = [x for ts, x in tr if ts >= LAST12]
+    years: dict[str, list[float]] = {}
+    for ts, x in tr:
+        years.setdefault(str(ts.year), []).append(x)
     return {
+        "years": {y: {"n": len(v), "mean_r": float(np.mean(v))} for y, v in sorted(years.items())},
         "n": int(len(r)),
         "mean_r": float(r.mean()),
         "sum_r": float(r.sum()),

@@ -1,0 +1,147 @@
+# Noćni lov — sve strategije koje su prošle
+
+**NEPOTVRĐENO. Informativno, nije financijski savjet.** Sve ispod prošlo je predregistrirane testove na povijesnim
+podacima (detalji i kriteriji u `docs/EXPERIMENTS.md`). Prošlost ne jamči budućnost; svaka strategija je u
+papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatskih naloga.
+
+## 1. Glavne strategije (posebni testovi, jedna po jedna)
+
+| # | Tržište | Strategija | Ključni rezultat (neto, nakon troškova) | Napomena | Gdje u aplikaciji |
+|---|---|---|---|---|---|
+| 1 | Indeksi (US100, US500) | **RSI(2) povratak** (krug 81): long kad je RSI(2) nizak iznad SMA200, izlaz na odskoku | NDX 2009–26: n 159, Ø +0,43 %/trade, p 0,001, win 68 %; S&P 500 +0,30 % | ≈ 9 tradeova/god.; Cumulative RSI (krug 82) je 86 % isti tradeovi | Točnost → „RSI(2) povratak na indeksima“ |
+| 2 | Indeksi | **Prodaja straddlea, premija volatilnosti** (krug 127) | n 550 ciklusa, Ø +0,39 % od nominala / 30 dana, p 0,005, 19/26 god. > 0 | najgori ciklus −26,6 %; model cijene opcije | Točnost → „Premija volatilnosti indeksa“ |
+| 3 | Indeksi | **Prodaja puta / pokriveni call** (krug 145) | n 550, Ø +0,66 %/ciklus, p 1,4·10⁻⁶, win 78 %, Sharpe 0,20 vs 0,17 | uglavnom izloženost indeksu + premija; najgori −21,7 % | Točnost → „Premija volatilnosti indeksa“, red „Samo put“ |
+| 4 | Kripto (top 50 coinova) | **Dnevni trend** (krug 51, cvd_trend n 60) | 2018–26 bez pristranosti preživljavanja: n 2 734, +0,098 R, p 0,00004, 7/9 god. > 0 | 2024 −0,22 R | Točnost → „Portfelj bot“ i „Bot danas“ |
+| 5 | Kripto BTC+ETH | **Funding carry** (krug 59, cash-and-carry na Deribitu) | ~6 %/god., p < 0,00001, najgori mjesec −0,38 % (B) | tržišno neutralno, mali povrat | Točnost → „Portfelj bot“ i „Bot danas“ |
+| 6 | Kripto BTC+ETH | **Tjedni TSMOM long/flat** (krug 119) | 413 tjedana, Ø +0,81 %/tjedan, p 0,005, Sharpe 0,92 vs 0,88 | 2022 −10 %, 2026 −19 %; tek malo iznad kontrole | Točnost → „Tjedni momentum BTC/ETH“ |
+| 7 | Kripto BTC+ETH | **DVOL stretch** (krug 101) | n 74, Ø +1,02 %/trade, p 0,023, PF 2,05 | malo tradeova → slab dokaz | Točnost → „DVOL stretch BTC/ETH“ |
+| 8 | Kripto BTC/ETH/SOL/BNB 1h | **Supertrend + EMA200** (krug 116, Grok) | n 2 779, +0,28 %/trade, p 0,01 | krhak: druga polovica +0,06 % | Točnost → „Supertrend + EMA200 1h kripto“ |
+
+## 2. Noćni lov (krugovi 138–152): nasumična pravila koja su prošla sito
+
+Sito: trening → validacija → stabilnost susjednih parametara → test protiv sreće (200 premještanja) → test
+razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
+„Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
+Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
+prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova
+istodobno): uz rizik 0,25 % kapitala po tradeu pad od −48 R znači ≈ −12 % kapitala, uz 1 % ≈ −48 %. Zato za kripto
+pravila rizik po tradeu drži malim.
+
+**Važno:** gotovo sva kripto i zlatna pravila su **ista pojava — praćenje trenda, uglavnom LONG** — u razdoblju
+snažnog rasta (kripto 2023–24, zlato 2025–26). To nije N neovisnih strategija; izaberi 1–3 i prati ih.
+U aplikaciji: Točnost → „Noćni lov · pobjednici“ (filtar po klasi, poredaj po Ø R / p / padu / zadnjih 12 mj.).
+
+
+### Zlato (4 sata) — 3 pravila
+
+| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 150-801 | LONG: zatvaranje iznad SMA107 i RSI(11) iznad 57.89; stop 2.4 ATR, cilj 2.0 R, max 8 svijeća (H4) | 157 | +0.20 | 2.8e-03 | 1.76 | 55 % | −4.5 R | +0.17 | +0.09 (62) | 25: +0.23 26: +0.12 | — |
+| 140-993 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 22 svijeća; stop 3.96 ATR, cilj 1.5 R, max 8 svijeća (H4) | 134 | +0.17 | 1.1e-04 | 2.28 | 61 % | −2.8 R | +0.15 | +0.19 (64) | 25: +0.15 26: +0.19 | — |
+| 140-186 | LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 svijeća (H4) | 212 | +0.09 | 7.4e-03 | 1.56 | 53 % | −5.0 R | +0.07 | +0.06 (83) | 25: +0.12 26: +0.05 | — |
+
+### Kripto (dnevno) — 90 pravila
+
+| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 139-1353 | LONG: zatvaranje iznad SMA86 i RSI(6) iznad 78.07; stop 1.12 ATR, bez cilja, max 37 dana | 308 | +1.31 | 1.9e-03 | 2.63 | 22 % | −48.3 R | +1.27 | +0.51 (55) | 23: +0.86 24: +2.81 25: +0.34 26: +0.51 | +0.47 R (n 746) |
+| 139-1013 | LONG: RSI(8) iznad 71.65; stop 1.4 ATR, bez cilja, max 23 dana | 380 | +1.08 | 1.9e-03 | 2.50 | 29 % | −47.8 R | +1.05 | -0.02 (72) | 23: +0.72 24: +2.93 25: -0.17 26: -0.01 | +0.37 R (n 913) |
+| 139-234 | LONG: zatvaranje iznad najvišeg high-a zadnjih 20 svijeća; stop 1.88 ATR, bez cilja, max 46 dana | 301 | +1.06 | 2.8e-05 | 2.61 | 34 % | −43.0 R | +1.04 | +0.41 (59) | 23: +1.19 24: +1.58 25: +0.61 26: +0.44 | +0.40 R (n 695) |
+| 139-1290 | LONG: RSI(14) iznad 64.68; stop 1.25 ATR, bez cilja, max 26 dana | 356 | +1.06 | 3.4e-03 | 2.42 | 26 % | −47.5 R | +1.02 | -0.24 (70) | 23: +0.67 24: +2.74 25: +0.32 26: -0.24 | +0.37 R (n 872) |
+| 139-1134 | LONG: zatvaranje iznad najvišeg high-a zadnjih 25 svijeća; stop 2.24 ATR, bez cilja, max 33 dana | 286 | +0.79 | 9.7e-04 | 2.35 | 39 % | −36.5 R | +0.77 | -0.07 (59) | 23: +0.41 24: +2.24 25: +0.26 26: -0.05 | +0.39 R (n 609) |
+| 139-822 | LONG: zatvaranje iznad najvišeg high-a zadnjih 29 svijeća; stop 2.0 ATR, bez cilja, max 31 dana | 279 | +0.78 | 5.1e-03 | 2.21 | 33 % | −37.2 R | +0.76 | -0.21 (56) | 23: +0.25 24: +2.68 25: +0.02 26: -0.21 | +0.29 R (n 613) |
+| 138-157 | LONG: rast zadnjih 32 svijeća veći od 6.74 % | 507 | +0.68 | 2.3e-03 | 1.88 | 24 % | −58.5 R | +0.64 | -0.04 (105) | 23: +0.47 24: +1.72 25: +0.18 26: -0.03 | +0.17 R (n 1522) |
+| 139-814 | LONG: zatvaranje iznad najvišeg high-a zadnjih 70 svijeća; stop 2.85 ATR, bez cilja, max 36 dana | 143 | +0.66 | 7.8e-03 | 2.27 | 43 % | −13.6 R | +0.65 | -0.13 (28) | 23: +0.23 24: +1.78 25: +0.25 26: -0.13 | +0.21 R (n 349) |
+| 139-830 | LONG i SHORT (zrcalno): volatilnost (ATR %) ispod 18. percentila zadnjih 145 svijeća; stop 1.72 ATR, bez cilja, max 39 dana | 417 | +0.62 | 8.9e-03 | 1.87 | 28 % | −51.9 R | +0.60 | +0.22 (92) | 23: +0.29 24: +1.89 25: -0.03 26: +0.29 | +0.13 R (n 906) |
+| 138-27 | LONG: RSI(13) iznad 70.22 | 272 | +0.56 | 3.3e-07 | 2.00 | 44 % | −17.7 R | +0.54 | +0.24 (46) | 23: +0.79 24: +0.68 25: +0.19 26: +0.24 | +0.19 R (n 764) |
+| 139-1368 | LONG: RSI(10) iznad 59.09; stop 2.96 ATR, bez cilja, max 44 dana | 384 | +0.52 | 2.0e-03 | 1.94 | 35 % | −49.8 R | +0.51 | +0.08 (85) | 23: +0.72 24: +1.27 25: -0.21 26: +0.13 | +0.13 R (n 925) |
+| 138-169 | LONG: rast zadnjih 57 svijeća veći od 16.61 % i zatvaranje iznad najvišeg high-a zadnjih 22 svijeća i EMA7 iznad EMA29 | 187 | +0.51 | 7.6e-03 | 2.36 | 47 % | −20.8 R | +0.50 | -0.15 (34) | 23: +0.28 24: +1.59 25: -0.21 26: -0.15 | +0.19 R (n 493) |
+| 139-831 | LONG: dan petak i RSI(18) iznad 58.14; stop 3.63 ATR, bez cilja, max 37 dana | 222 | +0.45 | 2.9e-03 | 2.13 | 48 % | −21.8 R | +0.44 | -0.19 (43) | 23: +0.50 24: +1.19 25: -0.03 26: -0.19 | +0.18 R (n 570) |
+| 139-236 | LONG: zatvaranje iznad SMA64; stop 3.3 ATR, bez cilja, max 44 dana | 373 | +0.42 | 9.8e-04 | 1.85 | 40 % | −35.3 R | +0.41 | +0.02 (72) | 23: +0.52 24: +0.91 25: -0.09 26: +0.05 | +0.05 R (n 993) |
+| 139-690 | LONG: zatvaranje iznad SMA173; stop 3.19 ATR, bez cilja, max 40 dana | 335 | +0.41 | 7.1e-03 | 1.88 | 41 % | −31.8 R | +0.40 | -0.23 (47) | 23: +0.43 24: +1.23 25: -0.22 26: -0.23 | -0.02 R (n 930) |
+| 139-935 | LONG: zatvaranje iznad SMA72 i zatvaranje iznad najvišeg high-a zadnjih 43 svijeća; stop 3.26 ATR, cilj 3.0 R, max 59 dana | 198 | +0.41 | 4.7e-04 | 1.75 | 43 % | −17.6 R | +0.39 | -0.18 (37) | 23: +0.49 24: +0.85 25: +0.09 26: -0.18 | -0.00 R (n 502) |
+| 138-506 | LONG: zatvaranje iznad najvišeg high-a zadnjih 79 svijeća | 151 | +0.40 | 2.7e-03 | 1.70 | 43 % | −14.6 R | +0.38 | -0.30 (27) | 23: +0.16 24: +0.93 25: +0.27 26: -0.30 | -0.02 R (n 413) |
+| 139-118 | LONG: dan srijeda i zatvaranje iznad SMA160; stop 3.5 ATR, bez cilja, max 45 dana | 258 | +0.39 | 8.6e-03 | 1.89 | 45 % | −22.5 R | +0.38 | -0.18 (38) | 23: +0.33 24: +1.29 25: -0.20 26: -0.19 | -0.04 R (n 751) |
+| 139-1008 | LONG: rast zadnjih 53 svijeća veći od 11.54 % i zatvaranje iznad najvišeg high-a zadnjih 88 svijeća; stop 3.19 ATR, cilj 3.0 R, max 46 dana | 131 | +0.38 | 4.6e-03 | 1.72 | 43 % | −12.6 R | +0.37 | -0.47 (20) | 23: +0.29 24: +0.84 25: +0.17 26: -0.47 | +0.02 R (n 370) |
+| 138-417 | LONG: zatvaranje iznad najvišeg high-a zadnjih 35 svijeća | 224 | +0.38 | 6.8e-04 | 1.66 | 40 % | −21.3 R | +0.36 | -0.23 (43) | 23: +0.52 24: +0.87 25: -0.03 26: -0.23 | +0.03 R (n 569) |
+| 139-936 | LONG: RSI(8) iznad 77.43; stop 3.58 ATR, cilj 1.5 R, max 38 dana | 256 | +0.35 | 3.0e-07 | 1.97 | 54 % | −14.9 R | +0.33 | +0.05 (45) | 23: +0.46 24: +0.56 25: +0.07 26: +0.05 | +0.11 R (n 720) |
+| 139-736 | LONG: RSI(20) iznad 73.51; stop 3.24 ATR, cilj 3.0 R, max 22 dana | 98 | +0.34 | 9.8e-03 | 1.86 | 47 % | −11.8 R | +0.33 | -0.17 (12) | 23: +0.39 24: +0.62 25: -0.17 26: -0.17 | +0.18 R (n 299) |
+| 138-215 | LONG: RSI(11) iznad 62.31 | 362 | +0.34 | 4.4e-06 | 1.83 | 46 % | −27.9 R | +0.33 | +0.08 (75) | 23: +0.46 24: +0.65 25: -0.07 26: +0.10 | +0.12 R (n 944) |
+| 139-821 | LONG: zatvaranje iznad SMA68; stop 3.08 ATR, bez cilja, max 29 dana | 482 | +0.34 | 7.9e-04 | 1.79 | 43 % | −37.8 R | +0.32 | -0.06 (86) | 23: +0.35 24: +0.92 25: -0.14 26: -0.06 | +0.02 R (n 1350) |
+| 139-799 | LONG: EMA37 iznad EMA86 i zatvaranje iznad SMA82 i RSI(20) iznad 56.89; stop 3.64 ATR, bez cilja, max 32 dana | 235 | +0.33 | 7.9e-03 | 1.83 | 45 % | −19.5 R | +0.32 | -0.13 (33) | 23: +0.21 24: +1.15 25: -0.28 26: -0.13 | +0.16 R (n 617) |
+| 138-187 | LONG i SHORT (zrcalno): RSI(12) iznad 68.87 | 461 | +0.33 | 1.8e-03 | 1.82 | 49 % | −30.6 R | +0.31 | +0.08 (111) | 23: +0.09 24: +1.21 25: -0.05 26: +0.12 | +0.12 R (n 1160) |
+| 139-678 | LONG: zatvaranje iznad najvišeg high-a zadnjih 54 svijeća i zatvaranje iznad SMA54; stop 3.38 ATR, cilj 2.0 R, max 43 dana | 199 | +0.32 | 4.9e-04 | 1.67 | 47 % | −16.1 R | +0.31 | +0.02 (37) | 23: +0.51 24: +0.48 25: -0.04 26: +0.02 | +0.04 R (n 516) |
+| 138-526 | LONG: volatilnost (ATR %) ispod 20. percentila zadnjih 146 svijeća | 323 | +0.31 | 6.4e-03 | 1.61 | 41 % | −38.3 R | +0.30 | +0.05 (68) | 23: +0.25 24: +0.86 25: -0.03 26: +0.12 | +0.04 R (n 760) |
+| 139-797 | LONG: RSI(13) iznad 67.13; stop 2.05 ATR, cilj 3.0 R, max 60 dana | 339 | +0.31 | 1.0e-03 | 1.47 | 35 % | −29.0 R | +0.29 | +0.02 (60) | 23: +0.48 24: +0.49 25: -0.09 26: +0.02 | +0.17 R (n 901) |
+| 139-1441 | LONG: zatvaranje iznad SMA108 i EMA21 iznad EMA36 i rast zadnjih 16 svijeća veći od 8.51 %; stop 3.16 ATR, cilj 3.0 R, max 51 dana | 272 | +0.31 | 1.0e-03 | 1.58 | 40 % | −31.8 R | +0.29 | -0.06 (38) | 23: +0.57 24: +0.47 25: -0.11 26: -0.06 | +0.05 R (n 819) |
+| 139-334 | LONG i SHORT (zrcalno): RSI(8) iznad 55.54; stop 3.11 ATR, bez cilja, max 38 dana | 665 | +0.30 | 2.3e-03 | 1.71 | 48 % | −26.1 R | +0.28 | +0.23 (161) | 23: +0.21 24: +0.59 25: +0.07 26: +0.27 | +0.10 R (n 1812) |
+| 138-241 | LONG i SHORT (zrcalno): RSI(8) iznad 73.83 i volatilnost (ATR %) ispod 14. percentila zadnjih 69 svijeća | 167 | +0.30 | 1.8e-03 | 1.66 | 50 % | −20.1 R | +0.28 | -0.31 (36) | 23: +0.60 24: +0.42 25: +0.24 26: -0.24 | +0.16 R (n 428) |
+| 139-996 | LONG: RSI(6) iznad 82.38; stop 3.07 ATR, cilj 1.5 R, max 43 dana | 279 | +0.30 | 1.7e-05 | 1.68 | 52 % | −21.9 R | +0.28 | +0.10 (49) | 23: +0.46 24: +0.34 25: +0.11 26: +0.10 | +0.08 R (n 751) |
+| 139-1196 | LONG: RSI(19) iznad 57.51; stop 3.87 ATR, cilj 3.0 R, max 33 dana | 340 | +0.29 | 4.5e-05 | 1.74 | 45 % | −25.3 R | +0.28 | +0.05 (59) | 23: +0.36 24: +0.57 25: -0.05 26: +0.07 | +0.13 R (n 883) |
+| 139-900 | LONG: RSI(12) iznad 74.33 i rast zadnjih 10 svijeća veći od 2.18 %; stop 3.08 ATR, cilj 1.5 R, max 45 dana | 226 | +0.28 | 2.2e-04 | 1.62 | 51 % | −17.0 R | +0.27 | +0.16 (34) | 23: +0.42 24: +0.48 25: -0.18 26: +0.16 | +0.10 R (n 631) |
+| 139-466 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 54 svijeća; stop 3.49 ATR, bez cilja, max 31 dana | 351 | +0.28 | 4.4e-03 | 1.70 | 49 % | −24.7 R | +0.27 | +0.13 (95) | 23: +0.10 24: +0.95 25: -0.09 26: +0.21 | +0.11 R (n 911) |
+| 138-152 | LONG: rast zadnjih 45 svijeća veći od 0.74 % | 497 | +0.27 | 3.4e-03 | 1.58 | 42 % | −35.8 R | +0.25 | -0.10 (96) | 23: +0.26 24: +0.82 25: -0.15 26: -0.11 | +0.03 R (n 1448) |
+| 139-1240 | LONG: zatvaranje iznad najvišeg high-a zadnjih 32 svijeća; stop 2.95 ATR, cilj 2.0 R, max 37 dana | 274 | +0.26 | 7.4e-04 | 1.52 | 46 % | −25.8 R | +0.25 | -0.06 (48) | 23: +0.35 24: +0.50 25: -0.02 26: -0.06 | +0.04 R (n 703) |
+| 139-1056 | LONG: zatvaranje iznad SMA37; stop 2.26 ATR, cilj 3.0 R, max 36 dana | 621 | +0.26 | 3.1e-05 | 1.47 | 40 % | −50.8 R | +0.25 | +0.09 (123) | 23: +0.51 24: +0.38 25: -0.05 26: +0.10 | +0.05 R (n 1714) |
+| 138-223 | LONG: rast zadnjih 30 svijeća veći od 4.04 % i RSI(3) iznad 89.18 | 303 | +0.26 | 7.7e-04 | 1.48 | 44 % | −24.5 R | +0.25 | +0.04 (60) | 23: +0.29 24: +0.60 25: -0.04 26: +0.00 | +0.14 R (n 805) |
+| 139-763 | LONG i SHORT (zrcalno): RSI(8) iznad 59.65; stop 2.77 ATR, bez cilja, max 35 dana | 722 | +0.25 | 1.4e-03 | 1.56 | 46 % | −51.5 R | +0.24 | +0.25 (174) | 23: +0.12 24: +0.55 25: +0.02 26: +0.31 | +0.12 R (n 1951) |
+| 138-178 | LONG: zatvaranje iznad najvišeg high-a zadnjih 26 svijeća | 294 | +0.25 | 1.3e-03 | 1.46 | 43 % | −23.6 R | +0.23 | -0.07 (55) | 23: +0.28 24: +0.53 25: +0.05 26: -0.07 | +0.06 R (n 749) |
+| 139-883 | LONG: RSI(7) iznad 62.88 i zatvaranje ispod EMA67; stop 2.31 ATR, cilj 2.0 R, max 57 dana | 188 | +0.24 | 1.2e-02 | 1.42 | 42 % | −25.5 R | +0.22 | +0.12 (59) | 23: +0.54 24: -0.21 25: +0.43 26: +0.18 | +0.01 R (n 481) |
+| 138-587 | LONG: zatvaranje iznad najvišeg high-a zadnjih 74 svijeća | 175 | +0.23 | 5.6e-03 | 1.50 | 50 % | −13.7 R | +0.21 | -0.32 (33) | 23: +0.29 24: +0.47 25: +0.18 26: -0.32 | -0.05 R (n 502) |
+| 139-898 | LONG: volatilnost (ATR %) ispod 27. percentila zadnjih 135 svijeća i RSI(17) iznad 60.75; stop 3.99 ATR, cilj 1.5 R, max 15 dana | 213 | +0.22 | 1.3e-04 | 1.81 | 52 % | −15.1 R | +0.21 | -0.00 (37) | 23: +0.42 24: +0.31 25: +0.10 26: -0.00 | +0.09 R (n 522) |
+| 139-473 | LONG: EMA25 iznad EMA34; stop 3.33 ATR, bez cilja, max 22 dana | 522 | +0.22 | 1.6e-03 | 1.62 | 44 % | −43.6 R | +0.21 | -0.12 (89) | 23: +0.24 24: +0.62 25: -0.13 26: -0.12 | -0.03 R (n 1569) |
+| 139-1163 | LONG: zatvaranje iznad najvišeg high-a zadnjih 29 svijeća i zatvaranje iznad SMA141; stop 2.67 ATR, cilj 1.5 R, max 57 dana | 266 | +0.21 | 2.6e-03 | 1.42 | 49 % | −27.0 R | +0.20 | -0.10 (38) | 23: +0.23 24: +0.47 25: -0.08 26: -0.10 | +0.04 R (n 677) |
+| 139-295 | LONG: zatvaranje iznad najvišeg high-a zadnjih 31 svijeća; stop 2.23 ATR, cilj 2.0 R, max 27 dana | 318 | +0.21 | 3.7e-03 | 1.38 | 43 % | −27.8 R | +0.19 | -0.15 (58) | 23: +0.28 24: +0.40 25: +0.08 26: -0.15 | +0.06 R (n 817) |
+| 138-382 | LONG: EMA9 iznad EMA63 i RSI(15) iznad 73.17 | 190 | +0.21 | 1.0e-03 | 1.89 | 48 % | −8.3 R | +0.20 | -0.01 (23) | 23: +0.16 24: +0.47 25: -0.11 26: -0.01 | +0.09 R (n 540) |
+| 139-681 | LONG: RSI(3) iznad 75.18 i zatvaranje iznad SMA64; stop 3.68 ATR, cilj 2.0 R, max 60 dana | 342 | +0.21 | 1.8e-03 | 1.43 | 44 % | −30.9 R | +0.19 | +0.00 (59) | 23: +0.30 24: +0.44 25: -0.09 26: -0.01 | -0.03 R (n 995) |
+| 139-486 | LONG: dan petak i volatilnost (ATR %) ispod 7. percentila zadnjih 100 svijeća; stop 3.16 ATR, cilj 1.5 R, max 49 dana | 182 | +0.21 | 9.5e-03 | 1.44 | 48 % | −20.0 R | +0.19 | +0.38 (38) | 23: +0.17 24: +0.09 25: +0.24 26: +0.35 | -0.04 R (n 398) |
+| 139-1490 | LONG i SHORT (zrcalno): RSI(19) iznad 58.51 i zatvaranje iznad najvišeg high-a zadnjih 59 svijeća; stop 3.8 ATR, cilj 2.0 R, max 53 dana | 312 | +0.20 | 1.3e-03 | 1.47 | 52 % | −22.2 R | +0.19 | +0.16 (82) | 23: +0.18 24: +0.46 25: +0.02 26: +0.13 | +0.08 R (n 832) |
+| 139-16 | LONG: zatvaranje iznad SMA79 i RSI(3) iznad 73.41; stop 3.24 ATR, cilj 2.0 R, max 54 dana | 379 | +0.20 | 1.7e-03 | 1.40 | 45 % | −29.5 R | +0.19 | +0.10 (65) | 23: +0.32 24: +0.35 25: -0.13 26: +0.10 | +0.00 R (n 1078) |
+| 139-322 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 77 svijeća i RSI(9) iznad 77.33 i zatvaranje iznad SMA81; stop 3.72 ATR, cilj 2.0 R, max 53 dana | 212 | +0.20 | 5.5e-03 | 1.51 | 54 % | −16.2 R | +0.19 | +0.16 (59) | 23: +0.07 24: +0.44 25: -0.03 26: +0.18 | +0.03 R (n 535) |
+| 139-479 | LONG: zatvaranje iznad SMA216; stop 3.49 ATR, cilj 3.0 R, max 49 dana | 316 | +0.18 | 1.1e-02 | 1.39 | 42 % | −40.5 R | +0.17 | -0.29 (36) | 23: +0.24 24: +0.61 25: -0.25 26: -0.29 | -0.05 R (n 852) |
+| 138-70 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 15 svijeća | 685 | +0.17 | 3.6e-03 | 1.27 | 35 % | −48.3 R | +0.15 | +0.39 (145) | 23: +0.12 24: +0.26 25: -0.11 26: +0.43 | +0.09 R (n 1866) |
+| 138-456 | LONG: zatvaranje iznad najvišeg high-a zadnjih 16 svijeća i rast zadnjih 23 svijeća veći od 7.22 % | 313 | +0.17 | 5.9e-03 | 1.35 | 47 % | −32.7 R | +0.15 | -0.11 (58) | 23: +0.24 24: +0.29 25: +0.12 26: -0.11 | +0.06 R (n 868) |
+| 139-53 | LONG: RSI(5) iznad 65.41 i zatvaranje iznad SMA100; stop 1.74 ATR, cilj 3.0 R, max 20 dana | 616 | +0.17 | 5.7e-03 | 1.27 | 35 % | −55.5 R | +0.14 | +0.04 (92) | 23: +0.23 24: +0.38 25: -0.13 26: +0.04 | +0.00 R (n 1793) |
+| 139-849 | LONG: RSI(4) iznad 85.72; stop 2.47 ATR, cilj 2.0 R, max 9 dana | 465 | +0.17 | 4.2e-04 | 1.46 | 46 % | −22.5 R | +0.15 | +0.07 (91) | 23: +0.23 24: +0.33 25: -0.02 26: +0.05 | +0.05 R (n 1174) |
+| 139-586 | LONG: RSI(16) iznad 57.25; stop 3.8 ATR, cilj 1.5 R, max 60 dana | 389 | +0.17 | 2.4e-03 | 1.36 | 48 % | −34.4 R | +0.16 | +0.11 (67) | 23: +0.27 24: +0.28 25: -0.12 26: +0.11 | +0.06 R (n 1062) |
+| 139-1286 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 54 svijeća; stop 3.73 ATR, cilj 3.0 R, max 46 dana | 330 | +0.16 | 9.7e-03 | 1.39 | 48 % | −23.2 R | +0.15 | +0.15 (91) | 23: +0.23 24: +0.32 25: -0.06 26: +0.15 | +0.08 R (n 875) |
+| 139-1144 | LONG: zatvaranje iznad SMA167; stop 3.72 ATR, cilj 2.0 R, max 32 dana | 441 | +0.15 | 1.9e-03 | 1.40 | 45 % | −24.0 R | +0.14 | -0.09 (59) | 23: +0.21 24: +0.38 25: -0.13 26: -0.09 | -0.01 R (n 1236) |
+| 139-691 | LONG i SHORT (zrcalno): EMA22 iznad EMA23 i RSI(3) iznad 77.31; stop 2.64 ATR, cilj 2.0 R, max 45 dana | 700 | +0.15 | 1.0e-03 | 1.30 | 44 % | −39.3 R | +0.14 | +0.20 (163) | 23: +0.16 24: +0.19 25: -0.01 26: +0.26 | +0.06 R (n 2013) |
+| 139-7 | LONG: RSI(8) iznad 66.71; stop 3.36 ATR, cilj 1.5 R, max 56 dana | 438 | +0.15 | 3.5e-03 | 1.31 | 47 % | −39.0 R | +0.14 | +0.12 (80) | 23: +0.21 24: +0.21 25: +0.00 26: +0.10 | +0.02 R (n 1212) |
+| 139-534 | LONG i SHORT (zrcalno): zatvaranje iznad SMA190 i zatvaranje iznad najvišeg high-a zadnjih 24 svijeća; stop 3.72 ATR, cilj 2.0 R, max 36 dana | 414 | +0.15 | 3.1e-03 | 1.37 | 50 % | −30.5 R | +0.14 | +0.33 (85) | 23: +0.08 24: +0.26 25: -0.10 26: +0.37 | +0.04 R (n 1068) |
+| 139-50 | LONG: EMA23 iznad EMA24; stop 2.9 ATR, cilj 1.5 R, max 53 dana | 487 | +0.15 | 2.8e-03 | 1.30 | 47 % | −28.8 R | +0.13 | -0.06 (81) | 23: +0.25 24: +0.22 25: +0.03 26: -0.06 | -0.01 R (n 1530) |
+| 138-124 | LONG i SHORT (zrcalno): RSI(13) iznad 58.43 | 845 | +0.15 | 5.0e-03 | 1.23 | 36 % | −58.0 R | +0.13 | +0.32 (186) | 23: +0.17 24: +0.13 25: -0.06 26: +0.38 | +0.07 R (n 2394) |
+| 138-150 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 42 svijeća i rast zadnjih 19 svijeća veći od 16.12 % | 304 | +0.15 | 5.5e-03 | 1.39 | 52 % | −19.6 R | +0.14 | +0.35 (72) | 23: +0.08 24: +0.23 25: -0.13 26: +0.44 | +0.02 R (n 999) |
+| 138-586 | LONG: rast zadnjih 37 svijeća veći od 20.78 % i RSI(15) iznad 59.32 | 256 | +0.15 | 7.1e-03 | 1.48 | 45 % | −20.4 R | +0.14 | +0.14 (37) | 23: +0.01 24: +0.50 25: -0.18 26: +0.14 | +0.05 R (n 1074) |
+| 139-928 | LONG: zatvaranje iznad SMA43; stop 3.81 ATR, cilj 2.0 R, max 24 dana | 639 | +0.14 | 1.4e-04 | 1.44 | 47 % | −37.9 R | +0.13 | -0.02 (127) | 23: +0.27 24: +0.25 25: -0.03 26: -0.02 | +0.00 R (n 1769) |
+| 139-83 | LONG: rast zadnjih 41 svijeća veći od 2.0 %; stop 1.84 ATR, cilj 3.0 R, max 22 dana | 818 | +0.13 | 7.3e-03 | 1.23 | 38 % | −59.3 R | +0.11 | +0.00 (152) | 23: +0.20 24: +0.25 25: -0.07 26: +0.00 | -0.03 R (n 2490) |
+| 139-844 | LONG: RSI(20) iznad 58.09 i rast zadnjih 43 svijeća veći od 5.62 %; stop 3.24 ATR, cilj 1.5 R, max 14 dana | 503 | +0.12 | 1.6e-03 | 1.37 | 47 % | −25.0 R | +0.11 | +0.02 (93) | 23: +0.15 24: +0.20 25: +0.02 26: +0.02 | +0.05 R (n 1473) |
+| 139-1101 | LONG: zatvaranje iznad SMA44; stop 2.97 ATR, cilj 1.5 R, max 21 dana | 782 | +0.11 | 1.2e-03 | 1.28 | 45 % | −42.1 R | +0.09 | +0.01 (156) | 23: +0.25 24: +0.15 25: -0.07 26: +0.01 | -0.01 R (n 2226) |
+| 139-684 | LONG: rast zadnjih 57 svijeća veći od 20.52 %; stop 3.83 ATR, cilj 2.0 R, max 17 dana | 390 | +0.11 | 5.2e-03 | 1.41 | 48 % | −16.1 R | +0.10 | -0.06 (60) | 23: +0.09 24: +0.28 25: -0.03 26: -0.06 | +0.02 R (n 1634) |
+| 139-1344 | LONG: zatvaranje iznad SMA183; stop 3.93 ATR, cilj 2.0 R, max 21 dana | 562 | +0.11 | 3.2e-03 | 1.36 | 44 % | −29.6 R | +0.10 | -0.12 (70) | 23: +0.13 24: +0.32 25: -0.10 26: -0.12 | -0.04 R (n 1611) |
+| 139-863 | LONG i SHORT (zrcalno): zatvaranje iznad SMA237 i zatvaranje iznad najvišeg high-a zadnjih 80 svijeća; stop 3.63 ATR, cilj 3.0 R, max 7 dana | 350 | +0.10 | 2.7e-03 | 1.51 | 49 % | −11.4 R | +0.09 | +0.06 (98) | 23: +0.05 24: +0.27 25: -0.09 26: +0.11 | +0.04 R (n 883) |
+| 139-1278 | LONG i SHORT (zrcalno): rast zadnjih 43 svijeća veći od 2.7 % i zatvaranje iznad SMA49 i RSI(6) iznad 69.27; stop 2.37 ATR, cilj 2.0 R, max 17 dana | 1001 | +0.10 | 1.7e-03 | 1.25 | 45 % | −47.9 R | +0.09 | +0.19 (238) | 23: +0.07 24: +0.11 25: +0.03 26: +0.22 | +0.09 R (n 2664) |
+| 139-37 | LONG: EMA45 iznad EMA47 i zatvaranje iznad SMA107 i dan petak; stop 3.79 ATR, cilj 3.0 R, max 14 dana | 453 | +0.10 | 3.9e-03 | 1.43 | 48 % | −21.8 R | +0.09 | -0.10 (61) | 23: +0.10 24: +0.31 25: -0.07 26: -0.10 | +0.01 R (n 1473) |
+| 138-68 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 55 svijeća | 538 | +0.10 | 1.1e-04 | 1.65 | 54 % | −10.9 R | +0.09 | +0.10 (154) | 23: +0.09 24: +0.21 25: -0.05 26: +0.13 | +0.05 R (n 1417) |
+| 139-1057 | LONG: EMA6 iznad EMA45; stop 2.55 ATR, cilj 3.0 R, max 10 dana | 1046 | +0.09 | 1.8e-03 | 1.28 | 45 % | −47.3 R | +0.07 | -0.01 (176) | 23: +0.16 24: +0.18 25: -0.07 26: -0.01 | -0.02 R (n 3036) |
+| 139-81 | LONG i SHORT (zrcalno): zatvaranje iznad SMA213 i RSI(18) iznad 58.93; stop 2.25 ATR, cilj 2.0 R, max 18 dana | 886 | +0.09 | 1.1e-02 | 1.20 | 46 % | −41.8 R | +0.07 | +0.24 (206) | 23: +0.02 24: +0.11 25: -0.04 26: +0.30 | +0.06 R (n 2199) |
+| 139-644 | LONG i SHORT (zrcalno): EMA21 iznad EMA22; stop 3.29 ATR, cilj 3.0 R, max 30 dana | 836 | +0.09 | 1.3e-02 | 1.23 | 47 % | −30.8 R | +0.07 | +0.10 (191) | 23: +0.02 24: +0.15 25: +0.05 26: +0.12 | +0.04 R (n 2369) |
+| 138-283 | LONG i SHORT (zrcalno): RSI(9) iznad 71.76 | 823 | +0.08 | 1.1e-02 | 1.22 | 44 % | −41.4 R | +0.07 | +0.13 (204) | 23: +0.10 24: +0.17 25: -0.11 26: +0.15 | +0.02 R (n 2194) |
+| 138-387 | LONG: EMA17 iznad EMA33 | 987 | +0.07 | 1.3e-04 | 1.37 | 47 % | −24.8 R | +0.06 | -0.02 (173) | 23: +0.10 24: +0.16 25: -0.02 26: -0.02 | +0.00 R (n 2956) |
+| 139-1481 | LONG: zatvaranje iznad SMA150; stop 3.51 ATR, cilj 2.0 R, max 12 dana | 875 | +0.07 | 4.9e-03 | 1.27 | 48 % | −38.1 R | +0.06 | -0.08 (112) | 23: +0.10 24: +0.21 25: -0.09 26: -0.08 | -0.02 R (n 2602) |
+| 139-1429 | LONG: EMA21 iznad EMA88; stop 3.08 ATR, cilj 3.0 R, max 10 dana | 945 | +0.07 | 5.6e-03 | 1.27 | 44 % | −44.0 R | +0.05 | -0.14 (120) | 23: +0.09 24: +0.23 25: -0.07 26: -0.14 | -0.02 R (n 2884) |
+| 139-1000 | LONG: rast zadnjih 29 svijeća veći od 7.11 %; stop 3.79 ATR, cilj 2.0 R, max 10 dana | 832 | +0.06 | 6.3e-03 | 1.27 | 45 % | −37.0 R | +0.05 | -0.09 (158) | 23: +0.11 24: +0.18 25: -0.05 26: -0.09 | +0.01 R (n 2821) |
+| 139-909 | LONG: dan četvrtak i rast zadnjih 22 svijeća veći od 4.85 %; stop 3.87 ATR, cilj 3.0 R, max 5 dana | 990 | +0.04 | 5.3e-03 | 1.29 | 47 % | −33.4 R | +0.03 | -0.03 (183) | 23: +0.06 24: +0.09 25: +0.01 26: -0.03 | +0.02 R (n 3344) |
+| 139-80 | LONG i SHORT (zrcalno): RSI(8) iznad 63.03; stop 3.97 ATR, cilj 3.0 R, max 9 dana | 1614 | +0.03 | 8.2e-03 | 1.19 | 47 % | −35.3 R | +0.03 | +0.03 (397) | 23: +0.06 24: +0.07 25: -0.03 26: +0.05 | +0.01 R (n 4524) |
+| 139-1173 | LONG: dan četvrtak i EMA28 iznad EMA65; stop 3.03 ATR, cilj 3.0 R, max 4 dana | 1323 | +0.03 | 6.5e-03 | 1.23 | 46 % | −41.5 R | +0.02 | +0.05 (178) | 23: +0.05 24: +0.10 25: -0.09 26: +0.05 | +0.01 R (n 4208) |
+
+## 3. Što NIJE prošlo noćas
+
+- **Forex: ništa.** ≈ 18 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
+  dionice) + desetci objavljenih strategija (carry, momentum, vrijednost, fiksing, sezonalnost, COT …): nijedno ne
+  drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
+- Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
+  Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Tjedan isteka opcija (krug 149), prodaja puta na zlatu/EUR (krug 146), tjedni TSMOM na altcoinima (krug 136): pad.
+
+Informativno, nije financijski savjet. NEPOTVRĐENO.
