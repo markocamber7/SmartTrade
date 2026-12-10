@@ -45,3 +45,4 @@ scripts/mt5_bridge_state.json
 forward/mt5/
 backend/lab/output/ict66/trades.pkl
 backend/lab/output/fund96/*.pkl
+backend/lab/output/carry108/*.pkl
