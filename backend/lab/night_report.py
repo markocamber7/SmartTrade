@@ -90,6 +90,11 @@ def control(h: Hunt, idea: dict, rng: np.random.Generator) -> dict:
 def main(scratch: str) -> None:
     sp = Path(scratch)
     rng = np.random.default_rng(2026)
+    old = {}
+    if (O / "night_report.json").exists():
+        old = {
+            (r["krug"], r["klasa"], r["id"]): r for r in json.loads((O / "night_report.json").read_text()) if "id" in r
+        }
     out = []
     for rnd, cls, f, gram in SOURCES:
         if not f.exists():
@@ -108,7 +113,8 @@ def main(scratch: str) -> None:
         if gram == "139":
             h.sigfn, h.nbfn = L.signals, L.neighbours
         for r in wins:
-            c = control(h, r["idea"], rng)
+            prev = old.get((rnd, cls, r["id"]))
+            c = prev["kontrola_test"] if prev and prev["pravilo"] == r["text"] else control(h, r["idea"], rng)
             out.append(
                 {
                     "krug": rnd,

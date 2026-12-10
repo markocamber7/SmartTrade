@@ -4197,3 +4197,7 @@ početak 2024.), u većini ostalih mjeseci Ø R ≤ 0. Informativno 2019–2022 
 51: 2024 −0,22 R).
 - Posljedica: noćna kripto pravila vrijede (NEPOTVRĐENO) **samo za svojih 15 velikih coinova**; ne širiti ih na
   ostale altcoine.
+
+**Ishod kruga 153 (2026-12-11): 0 / 1 500 — sve pale već na treningu.** Trening PAXG dnevno 2020-09 → 2022-12 ima
+≈ 600 radnih dana, pa gotovo nijedno pravilo ne doseže n ≥ 100 tradeova (uvjet sita). To je **premalo podataka**, ne
+dokaz da dnevna pravila na zlatu ne rade; za zlato vrijede H4 prolazi (140 #186, #993; 150 #801).
