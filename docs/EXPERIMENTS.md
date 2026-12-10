@@ -3675,3 +3675,17 @@ upravljanog portfelja manji od kupi-i-drži. Prolaz → dodaje se kao pravilo ve
 0,55 (razlika −0,15, bootstrap p 0,99); samo NDX (+0,07) i N225 (+0,02) > 0, 8/10 tržišta < 0; polovice −0,19 / −0,09;
 najveći pad −36 % vs −27 % (gore). Prije objave (info) razlika je bila > 0 na **svih 10** tržišta (+0,01 do +0,18) →
 još jedan primjer da objavljena anomalija nakon objave nestaje (McLean i Pontiff).
+
+## Krug 123 — unutardnevna sezonalnost valuta (Breedon i Ranaldo, JFQA 2013), predregistrirano 2026-12-10
+Rad: valute u prosjeku **slabe tijekom radnog vremena vlastite zemlje**, a jačaju tijekom američkog radnog vremena.
+Pravila (svaki radni dan, jedan trade, troškovi `engine.costs`, HistData M1 2022–2025):
+- **R1:** SHORT EURUSD i GBPUSD 08:00 → 12:00 London (europsko jutro).
+- **R2:** LONG EURUSD i GBPUSD 09:00 → 16:00 New York (američki dan).
+- Info (ne broji se): XAUUSD u istim prozorima; bruto bez troškova.
+K = 2 → α = 0,025. **Prolaz (po pravilu, oba para skupa):** Ø neto > 0, jednostrani p < α, oba para Ø > 0, obje
+polovice > 0, ≥ 3/4 godine > 0. HistData 2022–2025 je već korišten → prolaz je samo kandidat za forward test.
+
+**Ishod kruga 123 (2026-12-10): 0 od 2 prolazi.** R1 (short EUR/GBP u londonsko jutro): n 2038, Ø −0,021 % neto
+(bruto −0,003 %, efekt je u 2022–25 obrnut), 0/4 godine > 0. R2 (long u američki dan): n 1933, −0,012 % neto (bruto
++0,006 %, trošak 0,017 % ga pojede), p 0,93. Zlato (info): R2 bruto +0,02 %, neto −0,004 %. Učinak iz rada je ili
+nestao ili je manji od spreada.
