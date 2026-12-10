@@ -32,6 +32,21 @@ snažnog rasta (kripto 2023–24, zlato 2025–26). To nije N neovisnih strategi
 U aplikaciji: Točnost → „Noćni lov · pobjednici“ (filtar po klasi, poredaj po Ø R / p / padu / zadnjih 12 mj.).
 
 
+### Najrobusniji kandidati (automatski filtar)
+
+Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, kod dnevnog kripta i drugi coinovi Ø R > 0; unutar klase poredano po p. Ovo je kratka lista za izbor.
+
+| Klasa | # | Pravilo | Test n | Ø R | p | Pad |
+|---|---|---|---|---|---|---|
+| Kripto (dnevno) | 139-936 | LONG: RSI(8) iznad 77.43; stop 3.58 ATR, cilj 1.5 R, max 38 dana | 256 | +0.35 | 3.0e-07 | −14.9 R |
+| Kripto (dnevno) | 138-27 | LONG: RSI(13) iznad 70.22 | 272 | +0.56 | 3.3e-07 | −17.7 R |
+| Kripto (dnevno) | 139-996 | LONG: RSI(6) iznad 82.38; stop 3.07 ATR, cilj 1.5 R, max 43 dana | 279 | +0.30 | 1.7e-05 | −21.9 R |
+| Kripto (dnevno) | 139-234 | LONG: zatvaranje iznad najvišeg high-a zadnjih 20 svijeća; stop 1.88 ATR, bez cilja, max 46 dana | 301 | +1.06 | 2.8e-05 | −43.0 R |
+| Kripto (dnevno) | 139-1490 | LONG i SHORT (zrcalno): RSI(19) iznad 58.51 i zatvaranje iznad najvišeg high-a zadnjih 59 svijeća; stop 3.8 ATR, cilj 2.0 R, max 53 dana | 312 | +0.20 | 1.3e-03 | −22.2 R |
+| Zlato (4 sata) | 140-993 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 22 svijeća; stop 3.96 ATR, cilj 1.5 R, max 8 svijeća (H4) | 134 | +0.17 | 1.1e-04 | −2.8 R |
+| Zlato (4 sata) | 150-801 | LONG: zatvaranje iznad SMA107 i RSI(11) iznad 57.89; stop 2.4 ATR, cilj 2.0 R, max 8 svijeća (H4) | 157 | +0.20 | 2.8e-03 | −4.5 R |
+| Zlato (4 sata) | 140-186 | LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 svijeća (H4) | 212 | +0.09 | 7.4e-03 | −5.0 R |
+
 ### Zlato (4 sata) — 3 pravila
 
 | # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |

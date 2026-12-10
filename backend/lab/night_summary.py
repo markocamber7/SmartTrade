@@ -83,6 +83,33 @@ def main() -> None:
     by: dict[str, list] = {}
     for r in rank:
         by.setdefault(r["klasa"], []).append(r)
+    lines.append(
+        "\n### Najrobusniji kandidati (automatski filtar)\n\nUvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, "
+        "2× trošak > 0, kod dnevnog kripta i drugi coinovi Ø R > 0; unutar klase poredano po p. Ovo je kratka lista za izbor.\n"
+    )
+    lines.append("| Klasa | # | Pravilo | Test n | Ø R | p | Pad |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for cls, rows in by.items():
+        good = []
+        for r in rows:
+            t = r["test"]
+            ys = t.get("years", {})
+            x = xc.get(f"{r['krug']}-{r['id']}")
+            ok = (
+                ys
+                and all(v["mean_r"] > 0 for v in ys.values())
+                and (t.get("last12_mean_r") or 0) > 0
+                and (r.get("dvostruki_trosak_mean_r") or 0) > 0
+                and (x is None or (x["test"]["mean_r"] or 0) > 0)
+            )
+            if ok:
+                good.append(r)
+        for r in sorted(good, key=lambda r: r["p_test"])[:5]:
+            t = r["test"]
+            txt = r["pravilo"].replace(" dana", f" svijeća ({TF[cls]})") if cls in TF else r["pravilo"]
+            lines.append(
+                f"| {LABEL.get(cls, cls)} | {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | −{t['max_dd_r']:.1f} R |"
+            )
     order = ["zlato", "zlato_h1", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
     for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
         rows = sorted(by[cls], key=lambda r: -(r["test"]["mean_r"] or 0))
