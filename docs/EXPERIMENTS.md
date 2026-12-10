@@ -2966,3 +2966,9 @@ izloženost 1×. BTC+ETH spojeno (Ø dnevnog prinosa po simbolu-danu). K = 2 →
 Prolaz: Ø dnevni neto prinos (dani s tradeom) > 0, p < 0,025, godišnji Sharpe > 0,5 (svi dani), 2023–24 i 2025–26
 Ø > 0, oba simbola Ø > 0, bez 5 najboljih dana > 0, Ø iznad 95. percentila kontrole nasumične strane.
 Prolaz → papirnato praćenje (NEPOTVRĐENO).
+
+**Ishod kruga 89 (2026-12-10): PADA.** Z30: 2558 simbol-dana s tradeom, 3,6 tradea/dan, **neto −0,58 %/dan**
+(bruto +0,073 %/dan, p 0,04, Sharpe bruto 0,52). Z60: 2,5 tradea/dan, neto −0,37 %/dan (bruto +0,081 %, p 0,03,
+Sharpe 0,57). Svaka godina i oba simbola negativni neto. Mehanizam (bruto momentum izvan "noise area") postoji i
+na kriptu, ali je malen u odnosu na trošak od 0,18 % po krugu. Zaključak krugova 88–89: intradnevni momentum ima
+stvaran bruto efekt, ali ga isplativim čini samo trošak blizu ETF/futures razine (≈ 0,005 % po strani).
