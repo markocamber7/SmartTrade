@@ -1,4 +1,4 @@
-"""Noćni pregled: svi prolazi lovova 138–141 + informativna kontrola u testu (premještanje signala, 300 ×).
+"""Noćni pregled: svi prolazi lovova 138–148 + informativna kontrola u testu (premještanje signala, 300 ×).
 
 PYTHONPATH=. python -m lab.night_report <scratchpad>
 """
@@ -30,6 +30,9 @@ SOURCES = [  # (krug, klasa, json, gramatika)
     (141, "forex_em", O / "hunt141" / "forex_em.json", "139"),
     (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139"),
     (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139"),
+    (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139"),
+    (148, "forex_w1", O / "hunt147" / "forex_w1.json", "139"),
+    (148, "indeksi_w1", O / "hunt147" / "indeksi_w1.json", "139"),
 ]
 
 
@@ -44,6 +47,10 @@ def sets_for(cls: str, sp: Path) -> dict[str, pd.DataFrame]:
         from lab.hunt142 import data as data142
 
         return data142(cls)
+    if cls in ("kripto_h4", "forex_w1", "indeksi_w1"):
+        from lab.hunt147 import data as data147
+
+        return data147(sp, cls)
     from lab.hunt138 import _close_only
     from lab.hunt141 import EM
     from lab.rsi81 import read
@@ -93,6 +100,7 @@ def main(scratch: str) -> None:
         from lab.hunt140 import CLASSES as _  # noqa: F401  (registrira klase 140)
         from lab.hunt141 import CLASSES as __  # noqa: F401
         from lab.hunt142 import CLASSES as ___  # noqa: F401
+        from lab.hunt147 import CLASSES as ____  # noqa: F401
 
         h = Hunt(cls, sets_for(cls, sp))
         if gram == "139":

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from lab.hunt138 import CLASSES, COINS
+from lab.hunt147 import CLASSES as _C147  # noqa: F401  (registrira klase 147/148)
 
 O = Path(__file__).parent / "output"
 SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
@@ -16,6 +17,7 @@ SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
     (139, "kripto", O / "hunt139" / "kripto.json", "139", "D", [f"{c}USDT" for c in COINS], False),
     (140, "zlato", O / "hunt140" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
     (140, "forex_h4", O / "hunt140" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
+    (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139", "H4", [f"{c}USDT" for c in COINS], False),
     (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139", "H1", ["PAXGUSDT"], True),
     (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139", "H1", ["EURUSDT"], True),
 ]
@@ -25,7 +27,14 @@ COST = {
     "zlato": (0.00025, 0.0002),
     "forex_h4": (0.00016, 0.0001),
 }
-LABEL = {"kripto": "Kripto", "zlato": "Zlato", "forex_h4": "Forex", "zlato_h1": "Zlato", "forex_h1": "Forex"}
+LABEL = {
+    "kripto": "Kripto",
+    "kripto_h4": "Kripto",
+    "zlato": "Zlato",
+    "forex_h4": "Forex",
+    "zlato_h1": "Zlato",
+    "forex_h1": "Forex",
+}
 
 
 def main() -> None:

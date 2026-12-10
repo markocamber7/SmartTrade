@@ -4099,3 +4099,12 @@ signal na zatvaranju tjedna t, ulaz po cijeni svijeće t+1, tj. zatvaranje sljed
 Forex: 1990+ (kao krug 138; EUR 1999+), trošak 0,02 %, swap 0,01 %/noć; podjela trening < 2008, validacija 2008–2015, **test 2016-01 → 2026-11**.
 Indeksi: trošak 0,03 %, swap 0,02 %/noć; podjela trening < 2008, validacija 2008–2015, **test 2016-01 → 2026-11**.
 **1 500 ideja po klasi**, sjeme 148, BH-FDR q = 0,05 unutar klase. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Napomena (2026-12-11):** prije predregistracije testa "zlato raste u azijskim satima" pogledao sam prosječni povrat
+PAXG po satu (H1, 2020-08 → 2026-12). Taj uzorak je time potrošen za sezonalnost po satu; test sezonalnosti zlata po
+satu na tim podacima **se ne radi** (bio bi prilagođen već viđenom).
+
+**Ishod kruga 148 (2026-12-11): forex tjedno 0 / 1 500, indeksi tjedno 0 / 1 500.** Forex: 1 ideja do testa
+(Ø −0,37 R). Indeksi: 10 do testa, najbolja LONG nakon rasta 12 tjedana > 9,7 % (n 276, +0,015 R, p 0,45), ostale
+negativne. Tjedne svijeće ne mijenjaju sliku: na zatvaranjima iz FRED-a ni forex ni indeksi nemaju nasumično
+pronađeno pravilo koje drži izvan uzorka.
