@@ -3861,3 +3861,17 @@ konfiguracije koje traže SMT tamo nemaju signala).
 **Prolaz konfiguracije:** n ≥ 50 (sva tržišta zajedno), Ø neto R > 0, BH-FDR q = 0,10 unutar bloka (jednostrani p),
 Ø > 0 u **obje** godine (2021 i 2026), Ø bez 5 najboljih > 0; B i C još Ø > Ø kontrole (zrcaljeni smjer).
 PF > 2 ili win > 70 % → ručna provjera. Prolaz → papirnati signal (NEPOTVRĐENO).
+
+## Krug 136 — tjedno pravilo kruga 119 na altcoinima bez pristranosti preživljavanja (predregistrirano 2026-12-10)
+Povod: noćna potraga (korisnik traži puno strategija). Ako je tjedni time-series momentum stvaran, mora raditi i na
+coinovima koje krug 119 nije vidio. Svemir **iz kruga 51** (715 Binance USDT spot parova, 192 ugašena; svaki dan top 50
+po 30-dnevnom prometu, ≥ 120 dana povijesti), **bez BTCUSDT i ETHUSDT**. Ugašeni coin zatvara se na zadnjoj cijeni.
+- Svake nedjelje (zatvaranje UTC), za svaki coin u svemiru: povrat zadnjih 7 dana > 0 → drži idući tjedan, inače
+  gotovina. Portfelj: težina 1/N po coinu u svemiru (dio koji je "gotovina" ne zarađuje). Trošak 0,09 % po strani na
+  stvarni promet težina.
+- Mjerilo: isti svemir jednako ponderiran, uvijek uložen (bez troška).
+- Period **2019-01-06 → 2026-11-29** (isti kao 119), jedan test (K = 1).
+**Prolaz (sve):** Ø tjedni neto > 0, jednostrani p < 0,05, Sharpe neto > Sharpe mjerila, obje polovice > 0, ≥ 5 od 8
+godina > 0, bez 5 najboljih tjedana Ø > 0, Ø iznad 95. percentila kontrole (500 × nasumično držanje svakog coina s
+istim udjelom držanih coinova taj tjedan). Informativno: long/short varijanta, najveći pad. Prolaz → papirnati tjedni
+signal (NEPOTVRĐENO).
