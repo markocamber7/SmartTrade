@@ -4144,3 +4144,18 @@ x_z_low; svaka ideja ima barem jedan vanjski uvjet), X **pomaknut za 1 trgovinsk
 Tržišta NDX (FRED NASDAQ100, 1990+), SPX i DJIA (2016-12+). Trošak 0,03 % + 0,02 %/noć. Podjela kao 143: trening
 < 2012, validacija 2012–2018, **test 2019-01 → 2026-11**. **1 500 ideja po klasi**, sjeme 151. **BH-FDR q = 0,05
 kumulativno** s indeksima 138, 139 i 143 i s drugom klasom ovog kruga. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 139 — kripto (2026-12-11): 68 / 1 500 prolazi (60 + 8 nakon ručne provjere).** BH bazen 138+139 = 324
+ideje do testa. Opet **ista obitelj: praćenje trenda / momentum, gotovo sve LONG** — RSI(n) iznad praga (11), cijena
+iznad SMA(n) (10), proboj najvišeg high-a (6), EMA trend (4), kombinacije; 1 rijetkiji tip: niska volatilnost (ATR %
+ispod 18. percentila 145 dana) long i short, test n 417, +0,62 R. Najbolji po testu: #1353 SMA86 + RSI(6) > 78 (n 308,
++1,31 R, PF 2,63), #1013 RSI(8) > 71,6 (n 380, +1,08 R), #234 proboj 20-dnevnog high-a (n 301, +1,06 R, p 3·10⁻⁵),
+#236 iznad SMA64 (n 373, +0,42 R, PF 1,85).
+- **Ručna provjera 8 sumnjivih (PF 2,1–2,6, win 22–48 %):** proboj koristi high[t−n..t−1], RSI/SMA/EMA/momentum samo
+  zatvaranja ≤ t, dan u tjednu je oznaka svijeće t, ulaz na otvaranju t+1 → nema budućih podataka. Visok PF je
+  svojstvo trenda bez cilja (mali gubici na stopu, rijetki veliki dobici u bikovskim fazama 2023–2024) → prolaz.
+- Ocjena: to je **ista pojava kao krug 51 i 138**, ne 68 neovisnih strategija. Test 2023–2026 uključuje snažno
+  bikovsko tržište; LONG trend pravila tu prirodno izgledaju dobro.
+
+**Ishod kruga 150 — forex H4: 0 / 3 000** (49 do testa; kumulativni BH bazen 204, nijedna ne prolazi).
+Zbirno forex noćas: **18 100 pravila (dnevno, tjedno, H4, H1, EM), 0 prolaza.**
