@@ -3125,3 +3125,13 @@ dane), plato pragova (F1: −5 %, 0, +5 %; F2: 30, 50, 70 %) ≥ 2 od 3 Ø > 0. 
   Po pravilu predregistracije to je pad. Godine: 2019 +2,8, 2020 +3,8, 2021 +3,7, 2022 +0,3, 2023 +4,7, **2024 −1,1**,
   2025 +0,5, 2026 +0,9 % po tradeu — slabi s vremenom. Kandidat za neovisnu provjeru na drugoj burzi/razdoblju (novi krug).
 - F2 (short kad je funding visok): nema efekta.
+
+## Krug 96 — F1 (kontra long kad je funding < 0) na neovisnim coinovima (predregistrirano 2026-12-10)
+Povod: krug 95 F1 je pao za 0,01 postotnog boda na kontroli. Neovisna provjera **istog pravila bez promjene** na coinovima
+koje krug 95 nije vidio: Deribit USDC linearni perpetuali s poviješću od 2022.: ADA, ALGO, AVAX, BCH, DOGE, DOT, LINK,
+LTC, NEAR, SOL, TRX, UNI, XRP (13). Podaci: javni Deribit API (`get_funding_rate_history`, ≤ 1 zahtjev/s), funding po
+satu i index (spot) cijena; od prvog dostupnog dana do 2026-11-30. Pravilo: APY7 < 0 na kraju UTC dana → long spot
+7 dana, bez preklapanja, trošak 0,18 % po krugu.
+**Prolaz (α = 0,05, jedan test):** n ≥ 50 ukupno, Ø neto > 0, jednostrani p < 0,05, obje vremenske polovice > 0, bez
+5 najboljih > 0, Ø iznad 95. percentila kontrole (1000 × nasumični 7-dnevni longovi, isti broj po coinu), ≥ 60 %
+coinova (s ≥ 5 tradeova) Ø > 0. Prolaz → F1 u papirnato praćenje na BTC/ETH + ovih 13 (NEPOTVRĐENO).
