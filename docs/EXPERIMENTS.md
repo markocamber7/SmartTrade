@@ -3383,3 +3383,9 @@ Nasdaq indeksa (NQDE, NQGB, NQFR, NQHK, NQAU, NQCA, NQCH, NQKR) = 10. Mjesečna 
 **Prolaz:** Ø D̄ > 0, jednostrani p < 0,05, ≥ 60 % godina D̄ > 0, obje polovice (2002–2013 / 2014–2025) Ø > 0, bez 3
 najbolje godine Ø > 0, ≥ 8 od 10 tržišta Ø D > 0, i Sharpe (godišnji, 2 polugodišta) strategije "samo zima" ≥ Sharpe
 kupi-i-drži na prosjeku tržišta. Prolaz → papirnati polugodišnji signal (NEPOTVRĐENO).
+
+**Ishod kruga 109 (2026-12-10): PADA (p 0,10).** 24 godine × 10 tržišta: Ø razlika zima − ljeto **+4,2 pp**, p 0,104,
+71 % godina > 0, polovice +2,9 / +5,5 pp, bez 3 najbolje +0,7 pp, 9 od 10 tržišta > 0 (NASDAQ100 −1,6 pp), zima Ø
++6,9 %, ljeto +2,6 %, Sharpe "samo zima" 0,60 vs kupi-i-drži 0,53. Smjer je dosljedan s tvrdnjom, ali godišnja razlika
+je jako bučna (2002 −23, 2008 −28, 2019 −21, 2024 −23 pp) pa p ne prolazi 0,05. Ljeto nije ≈ 0 nego +2,6 %, pa
+izlazak ljeti gubi dio prinosa (Sharpe se popravlja samo malo).
