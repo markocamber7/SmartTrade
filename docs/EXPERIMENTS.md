@@ -4134,3 +4134,13 @@ Isto kao krug 140 (PAXGUSDT; EURUSDT + GBPUSDT, H4, vikendi izbačeni, troškovi
 test razdoblje koristi ponovno, **BH-FDR q = 0,05 kumulativno nad svim idejama iste klase koje su došle do testa**:
 zlato = 140 + 142 (H1) + 150; forex = 140 + 142 (H1) + 150. Prolazi iz 140 se ne preračunavaju (njihova presuda
 ostaje), ali novi prolaz mora preživjeti veći bazen. Prolaz → papirnato, NEPOTVRĐENO.
+
+## Krug 151 — lov na indeksima s kreditnim rasponom i nagibom krivulje (predregistrirano 2026-12-11, prije izračuna)
+Literatura: kreditno tržište prednjači dioničkom (Norden i Weber 2009; Gilchrist i Zakrajšek 2012), nagib krivulje
+prinosa i recesije (Estrella i Mishkin 1998). Mehanika kruga 143 (gramatika 139 + x_above / x_below / x_z_high /
+x_z_low; svaka ideja ima barem jedan vanjski uvjet), X **pomaknut za 1 trgovinski dan** (konzervativno, objava FRED-a).
+- **indeksi_kredit:** X = BAA10Y (Moodyjev Baa prinos − 10g državna, FRED, 1986+).
+- **indeksi_krivulja:** X = T10Y2Y (10g − 2g, FRED).
+Tržišta NDX (FRED NASDAQ100, 1990+), SPX i DJIA (2016-12+). Trošak 0,03 % + 0,02 %/noć. Podjela kao 143: trening
+< 2012, validacija 2012–2018, **test 2019-01 → 2026-11**. **1 500 ideja po klasi**, sjeme 151. **BH-FDR q = 0,05
+kumulativno** s indeksima 138, 139 i 143 i s drugom klasom ovog kruga. Prolaz → papirnato, NEPOTVRĐENO.
