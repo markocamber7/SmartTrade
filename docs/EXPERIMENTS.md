@@ -4181,3 +4181,9 @@ na drugim coinovima" (i dalje NEPOTVRĐENO); pad → pravilo vrijedi samo za svo
 p 0,046; krivulja: 45 do testa, najbolja n 674, +0,15 R, p 0,034 — u kumulativnom BH bazenu (≈ 300 ideja) nijedna ne
 prolazi. Zbirno indeksi kroz nasumični lov noćas: **≈ 12 000 pravila, 0 prolaza** (vrijede samo posebni testovi 81,
 127, 145).
+
+## Krug 153 — lov na dnevnom zlatu (PAXG), predregistrirano 2026-12-11, prije izračuna
+PAXGUSDT dnevno (Binance, 2020-08-28 → 2026-11), subote i nedjelje izbačene, trošak i swap kao zlato 140 (0,025 % +
+0,02 %/noć), gramatika i sito kruga 139, podjela trening < 2023, validacija 2023–2024, **test 2025-01 → 2026-11**.
+**1 500 ideja**, sjeme 153. **BH-FDR q = 0,05 kumulativno** sa svim zlatnim bazenima (140, 142, 150). Prolaz →
+papirnato, NEPOTVRĐENO.
