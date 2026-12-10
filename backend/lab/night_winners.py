@@ -17,6 +17,8 @@ SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
     (139, "kripto", O / "hunt139" / "kripto.json", "139", "D", [f"{c}USDT" for c in COINS], False),
     (140, "zlato", O / "hunt140" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
     (140, "forex_h4", O / "hunt140" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
+    (150, "zlato", O / "hunt150" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
+    (150, "forex_h4", O / "hunt150" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139", "H4", [f"{c}USDT" for c in COINS], False),
     (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139", "H1", ["PAXGUSDT"], True),
     (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139", "H1", ["EURUSDT"], True),
@@ -44,6 +46,19 @@ def main() -> None:
         for r in json.loads(rep.read_text()):
             if "id" in r:
                 ctrl[(r["krug"], r["klasa"], r["id"])] = r["kontrola_test"]
+    rank = {}
+    rk = O / "night_rank.json"
+    if rk.exists():
+        for r in json.loads(rk.read_text()):
+            t = r["test"]
+            rank[(r["krug"], r["klasa"], r["id"])] = {
+                "max_dd_r": t.get("max_dd_r"),
+                "sum_r": t.get("sum_r"),
+                "per_month": t.get("per_month"),
+                "last12_n": t.get("last12_n"),
+                "last12_mean_r": t.get("last12_mean_r"),
+                "double_cost_mean_r": r.get("dvostruki_trosak_mean_r"),
+            }
     out = []
     for rnd, cls, f, gram, tf, syms, wd in SRC:
         if not f.exists():
@@ -58,7 +73,7 @@ def main() -> None:
                     "round": rnd,
                     "class": LABEL[cls],
                     "id": r["id"],
-                    "text": r["text"],
+                    "text": r["text"] if tf == "D" else r["text"].replace(" dana", f" svijeća ({tf})"),
                     "idea": r["idea"],
                     "grammar": gram,
                     "tf": tf,
@@ -71,6 +86,7 @@ def main() -> None:
                     "test": r["result"]["test"],
                     "manual_check": r["result"]["verdict"] == "sumnja na grešku",
                     "control": ctrl.get((rnd, cls, r["id"])),
+                    "rank": rank.get((rnd, cls, r["id"])),
                 }
             )
     (O / "night_winners.json").write_text(json.dumps(out, indent=1, default=float))

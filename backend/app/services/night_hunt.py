@@ -155,13 +155,14 @@ def run(now: datetime | None = None, get: Any = None) -> dict[str, Any]:
                 "backtest": {"n": te["n"], "mean_r": te["mean_r"], "p": te["p"], "win": te["win"], "pf": te["pf"]},
                 "control": w.get("control"),
                 "manual_check": w.get("manual_check", False),
+                "rank": w.get("rank"),
                 **tr,
                 "state": state(tr["n"], tr["mean_r"], tr["p"]),
             }
         )
     data_ok = sum(len(v) > 0 for v in cache.values())
     return {
-        "rounds": "138–144",
+        "rounds": f"{min(w['round'] for w in ws)}–{max(w['round'] for w in ws)}" if ws else "—",
         "forward_start": FORWARD_START,
         "criteria": f"po pravilu: ≥ {MIN_TRADES} zatvorenih papirnatih tradeova, Ø neto R > 0, p < 0,05",
         "rules": rows,

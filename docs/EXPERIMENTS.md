@@ -4159,3 +4159,8 @@ ispod 18. percentila 145 dana) long i short, test n 417, +0,62 R. Najbolji po te
 
 **Ishod kruga 150 — forex H4: 0 / 3 000** (49 do testa; kumulativni BH bazen 204, nijedna ne prolazi).
 Zbirno forex noćas: **18 100 pravila (dnevno, tjedno, H4, H1, EM), 0 prolaza.**
+
+**Ishod kruga 150 — zlato H4: 1 / 3 000 prolazi** (kumulativni BH bazen 28). #801 LONG kad je zatvaranje iznad SMA107
+i RSI(11) > 57,9; stop 2,4 ATR, cilj 2 R, max 8 svijeća: test n 157, +0,20 R, p 0,0028, win 55 %, PF 1,76. Ista
+obitelj kao zlato 140 (#186 EMA trend, #993 proboj): LONG trend u razdoblju snažnog rasta zlata 2025–2026 — ne
+neovisna potvrda, nego treće pravilo iste pojave.
