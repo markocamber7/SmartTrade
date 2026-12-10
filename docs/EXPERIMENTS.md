@@ -3589,3 +3589,18 @@ Podaci: Deribit DVOL (30-dnevna implicirana vol, dnevno od 2021-03-24, cache kru
 **Prolaz (po varijanti):** n ≥ 60, Ø neto > 0, jednostrani p < α, oba coina Ø > 0, obje polovice > 0, ≥ 4 od 6 godina
 Ø > 0, bez 3 najbolja > 0. Izvještava se najgori trade (rizik repa) i win. Informativno: dnevni preklapajući početci.
 Prolaz → papirnati signal "prodaj volatilnost" (NEPOTVRĐENO), s jasnim upozorenjem o neograničenom riziku.
+
+**Ishod kruga 118 (2026-12-10): 0 od 2 prolazi.** V1 (uvijek): n 136, Ø **+0,81 %** od S po 30 dana, p 0,23, win 61 %,
+PF 1,17, polovice +2,33 / **−0,71 %**, BTC +1,38 / ETH +0,24 %, godine 2021 +1,4, 2022 +2,2, 2023 +3,2, 2024 +1,0,
+**2025 −1,8, 2026 −1,5 %**, najgori trade **−53 %** (2025-04). V2 (filtar IV > RV): n 96, +0,28 %, p 0,41, polovice
++3,0 / −2,5 %. Dnevni preklapajući početci (info): −0,12 %. Premija je postojala 2021–2024, a od 2025 nestaje (isto
+kao funding carry); uz rizik repa (pojedinačni gubici −30 do −73 %) to nije strategija za bota.
+
+## Krug 119 — tjedni time-series momentum BTC/ETH (Liu i Tsyvinski, RFS 2021), samo poslije objave, predregistrirano 2026-12-10
+Rad: povrat prošlog tjedna predviđa povrat idućih tjedana za BTC (uzorak do 2018). Test **2019-01 → 2026-11**, Binance
+dnevno (`survivor51/d`), tjedni ciklus na zatvaranju nedjelje (UTC).
+- **M1 long/flat:** povrat zadnjih 7 dana > 0 → drži idući tjedan, inače gotovina. **M2 long/short:** < 0 → short.
+- Trošak 0,18 % po promjeni pozicije (short preko perpetuala; funding nije uračunat). K = 2 → α = 0,025.
+**Prolaz (po varijanti, BTC+ETH skupno po tjednima):** Ø tjedni neto > 0, jednostrani p < α, oba coina Ø > 0, obje
+polovice > 0, ≥ 5 od 8 godina > 0, Sharpe > Sharpe kupi-i-drži (za M1), Ø iznad 95. percentila kontrole (1000 ×
+nasumična izloženost s istim udjelom tjedana u poziciji). Prolaz → papirnati tjedni signal (NEPOTVRĐENO).
