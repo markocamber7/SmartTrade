@@ -3079,3 +3079,14 @@ Kontrola (nasumičnih 10, L = 28): Ø višak −0,12 %, p95 +0,23 %.
 - Jednako ponderirani top 50 altcoina izgubio je 89 % od 2018. — long-only košarica altcoina je gubitnička bez obzira
   na odabir. Filtar trenda (info) pomaže u 2018–21, ali test 2024–26 je i s njim −29 do −56 %.
 - Zaključak: od kripto pravila prolaze samo vremenski trend (krug 51) i funding carry (krug 59), nijedno presječno.
+
+## Krug 94 — portfelj triju strategija koje su prošle (opisno, predregistrirano 2026-12-10)
+Pitanje: koliko bi papirnati bot zarađivao/gubio kad bi vodio sve tri prolazne strategije zajedno. **Nije novi test
+prednosti** (komponente su izabrane jer su prošle → brojke su optimistične, NEPOTVRĐENO). Pravila se ne mijenjaju:
+- **Kripto trend** (krug 51A, `cvd_trend` n 60, svemir bez preživljavanja): rizik **0,25 % kapitala po tradeu**
+  (kao `crypto_trend.RISK_PCT`), R se knjiži na mjesec izlaza.
+- **Funding carry** (krug 59, pravilo B, BTC+ETH pooled, mjesečni povrat 1× kapitala dijela).
+- **RSI(2) NDX** (krug 81 P1, neto povrat tradea × 1 kapital dijela, knjiži se na mjesec izlaza).
+- Raspodjela kapitala unaprijed: **1/3 svakoj**, mjesečni rebalans; zajednički period 2019-01 → 2026-11.
+Izvještava se: godišnji prinos, Sharpe (mjesečni × √12), max DD, najgori mjesec, korelacije, prinos po godini, za
+svaku komponentu i portfelj. Kriterij nema (opisno); služi kao očekivanje za forward praćenje.
