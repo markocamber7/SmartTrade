@@ -3911,3 +3911,14 @@ fiksna, bez podešavanja. Glavni p svih 6 ide u **BH-FDR q = 0,05**; prolaz = BH
   DFII10) pao u zadnjih 20 trgovinskih dana → drži zlato idući dan, inače gotovina. Trošak 0,05 % po strani.
   Dodatno: Sharpe > kupi-i-drži, polovice > 0, bez 5 najboljih > 0, iznad 95. percentila kontrole (500 × nasumični dani).
 Svaki prolaz → papirnato praćenje (NEPOTVRĐENO). PF > 2 ili win > 70 % → ručna provjera.
+
+**Ishod kruga 137 (2026-12-10): 0 od 6 prolazi** (BH-FDR q 0,05; nijedan p_adj < 0,05).
+| H | rezultat | p (p_adj) | zašto pada |
+|---|---|---|---|
+| H1 Turnaround Tuesday NDX 2009–26 | n 351, Ø +0,13 %, win 53 %, S&P 500 +0,22 % | 0,043 (0,26) | BH; ispod kontrole (p95 +0,14 %) — samo drift indeksa |
+| H2 FX tjedni preokret 2013–26 | 726 tj., Ø −0,02 %, Sharpe −0,20 | 0,77 | negativno |
+| H3 FX carry+mom+vrijednost 2013–25 | 103 mj., Ø −0,06 %, Sharpe −0,21 (trening +0,17), 3/9 god. | 0,73 | negativno nakon objave |
+| H4 BTC vodi altcoine | 2890 dana, Ø −0,14 %/dan, Sharpe −0,88 vs košara 0,25 | 0,99 | promet pojede sve, i bruto slabo |
+| H5 vol-upravljan BTC/ETH | Sharpe 0,79 vs 0,88 kupi-i-drži | 0,71 | gori od kupi-i-drži na oba coina |
+| H6 zlato kad realni prinosi padaju | 2282 dana, Ø +0,017 %/dan, Sharpe 0,50 vs 0,60 kupi-i-drži | 0,10 (0,31) | BH; Sharpe ispod kupi-i-drži |
+Napomena: H3 ima 103 mjeseca testa (ne 147) jer kombinacija traži sva tri signala za sve valute (JPY CPI zastario).
