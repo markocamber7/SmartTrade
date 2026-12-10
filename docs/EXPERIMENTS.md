@@ -4213,3 +4213,7 @@ Popis se proširuje na prolaze krugova **138–154** (kripto dnevno i H4/H1, zla
 Jer se prati ≈ 100 pravila, oko 5 bi uživo "prošlo" slučajno → **pooštrenje:** forward prolaz pravila traži ≥ 30
 zatvorenih tradeova, Ø R > 0 i da njegov p preživi **BH-FDR q = 0,05 preko svih pravila s ≥ 30 tradeova**. Pad ostaje
 Ø ≤ 0 nakon 30.
+
+**Ishod kruga 154 — BTC/ETH H1: 0 / 600.** 500 pada već na treningu (trošak 0,18 % po krugu pojede kratke satne
+tradeove), 17 do testa, nijedna ne prolazi BH (kumulativni kripto bazen 386). Satni kripto ostaje samo krug 116
+(Supertrend + EMA200, krhak).

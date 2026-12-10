@@ -60,7 +60,15 @@ U aplikaciji: Točnost → „Noćni lov · pobjednici“ (filtar po klasi, pore
 """
 
 TAIL = """
-## 3. Što NIJE prošlo noćas
+## 3. Kako izabrati (prijedlog, ne savjet)
+
+1. **Raznolikost prije broja:** jedno kripto trend pravilo + jedno zlatno + jedna indeksna (RSI(2) ili prodaja puta)
+   daju više od pet kripto trend pravila, jer se kripto pravila preklapaju (isti dani, isti coinovi).
+2. Biraj iz kratke liste najrobusnijih (svaka godina > 0, 2× trošak > 0, zadnjih 12 mj. > 0).
+3. Gledaj **pad**, ne samo Ø R: pravilo s +1,0 R i padom −45 R je teže izdržati od +0,3 R s padom −15 R.
+4. Prati papirnato dok forward test ne skupi ≥ 30 tradeova (ekran Noćni lov, stupac „Papirnato“).
+
+## 4. Što NIJE prošlo noćas
 
 - **Forex: ništa.** ≈ 18 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
   dionice) + desetci objavljenih strategija (carry, momentum, vrijednost, fiksing, sezonalnost, COT …): nijedno ne
