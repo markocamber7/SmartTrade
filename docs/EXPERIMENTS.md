@@ -3192,3 +3192,14 @@ polovice −0,25 / −0,23 R, 3 od 12 tržišta > 0 (NDX +0,02, Nikkei +0,13, WT
 −0,12 R. 1986–2012 (info): −0,11 R. Napomena: ATR iz samih zatvaranja manji je od pravog pa su stopovi uži nego na
 kriptu (aproksimacija na štetu pravila), ali i bez swapa valute su negativne. Zaključak: prednost trend pravila je
 **specifična za kripto** (krug 51); na FX-u i indeksima nakon 2013. je nema, isto kao krug 73.
+
+## Krug 100 — RSI(2) na 8 neovisnih dioničkih tržišta (predregistrirano 2026-12-10)
+Povod: krug 92 (Nikkei) je pao; treba šira provjera je li RSI(2) efekt opći ili samo američki. Stooq je dopušten u
+mrežnim postavkama, ali vraća anti-bot izazov (proof-of-work) → **ne koristi se** (ne zaobilazimo zaštite). Umjesto toga
+FRED dnevni Nasdaq indeksi zemalja u **lokalnoj valuti** (cjenovni, od 2001-03): Njemačka (NASDAQNQDELC),
+UK (…GBLC), Francuska (…FRLC), Hong Kong (…HKLC), Australija (…AULC), Kanada (…CALC), Švicarska (…CHLC),
+Koreja (…KRLC). Skinuto 2026-12-10.
+Pravilo, trošak (0,03 % + 0,02 %/noć) i ispitivanja **identični** krugu 81 P1; glavni period 2009-01 → 2026-12; tržišta
+skupno. **Prolaz:** n ≥ 300, Ø neto > 0, jednostrani p < 0,01, ≥ 6 od 8 tržišta Ø > 0, obje vremenske polovice > 0,
+bez 5 najboljih > 0, Ø iznad 95. percentila skupne kontrole, ulaz t+1 Ø > 0, plato 5/10/15/20/25 ≥ 4 od 5 > 0.
+Prolaz → RSI(2) bot dobiva tržišta s Ø > 0 (GER40, UK100, FRA40 …), NEPOTVRĐENO. Pad → RSI(2) ostaje "samo SAD".
