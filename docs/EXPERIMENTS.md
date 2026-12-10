@@ -3980,3 +3980,10 @@ q = 0,05 preko ideja koje stignu do testa. Prolaz → papirnato, NEPOTVRĐENO.
   - **Upozorenje:** jedno tržište, test u izrazito trendovskom razdoblju (PAXG +37 % u testu); na treningu 2020–22
     obje su ≈ 0 R. Oba pravila su ista obitelj (praćenje trenda zlata na H4). NEPOTVRĐENO, samo papirnato.
 - **Forex (EURUSDT + GBPUSDT H4), 2 000 ideja:** 49 do testa, **0 prolaza** (najbolji p 0,095).
+
+## Krug 142 — lov na 1-satnim svijećama: zlato (PAXG) i forex (EUR, GBP, AUD prema USDT), predregistrirano 2026-12-11, prije izračuna
+Kao krug 140, ali 1-satne svijeće (max 3–60 svijeća) i forex s tri para (EURUSDT 2020-01+, GBPUSDT 2020-07 → 2023-12,
+AUDUSDT 2020-08 → 2023-06; ugašeni parovi samo trening/validacija). Subote i nedjelje izbačene; troškovi kao krug 140.
+Podjela: trening < 2023, validacija 2023–2024, **test 2025-01 → 2026-11**. **2 000 ideja po klasi**, sjeme 142.
+**BH-FDR q = 0,05 kumulativno** s krugom 140 iste klase (zlato H1 + H4; forex H1 + H4), jer se isto test razdoblje
+ponovno koristi. Prolaz → papirnato, NEPOTVRĐENO.
