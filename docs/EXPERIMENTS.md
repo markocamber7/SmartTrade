@@ -2755,3 +2755,52 @@ n ≥ 30, Ø > 0, p < 0,05/k, bez 5 najboljih > 0. Prolaz = kandidat za papirnat
 
 **C. Kelly (video 3, informativno, nije test):** f* = (b·p − q)/b iz backtest tradeova RSI(2) NDX (krug 81) i
 kripto trenda (krug 51 ako postoji popis tradeova); prikaz punog, ½ i ¼ Kellyja.
+
+**Ishod kruga 84 (2026-12-10): A3 0 / 8 oblika prolazi, A4 ORB 0 / 4 prolazi (5 min i 60 min blizu), B 0 / 592.**
+
+A3 — oblici volume profila na BTC+ETH (s footprint potvrdom; Ø neto R, trošak 0,18 %):
+
+| oblik | IS | validacija | OOS 2025–26 | sve: n / Ø / bruto | bez footprinta (sve) |
+|---|---|---|---|---|---|
+| D (VAL/VAH fade → POC) | −0,65 | −0,71 | −1,22 (n 75) | 152 / −0,94 / −0,09 | 551 / −0,99 / −0,04 |
+| P (LVN long → high) | −0,20 | −0,07 (n 2) | −1,46 (n 28) | 50 / −0,90 / −0,25 | 157 / −0,68 / +0,09 |
+| b (LVN short → low) | −1,25 | n 1 | −1,00 (n 14) | 26 / −1,14 / −0,27 | 139 / −0,90 / −0,07 |
+| B (srednji LVN) | −1,02 | −1,45 | −0,71 (n 157) | 263 / −0,88 / −0,06 | 1148 / −0,92 / −0,06 |
+| Tanki I (mikro HVN + složeni) | −0,43 | +0,20 | −0,46 (n 47) | 78 / −0,33 / +0,23 | 234 / −0,73 / +0,12 |
+| Ravni vrh/dno (proboj) | −0,75 (n 6) | n 2 | +0,06 (n 11) | 19 / −0,34 / +0,03 | 24 / −0,41 / +0,07 |
+| Dijamant (VAH retest) | −1,13 | −0,19 | −0,62 (n 17) | 47 / −0,84 / +0,09 | 229 / −1,05 / −0,05 |
+| Višak (rep) | −0,75 | +0,91 (n 4) | −1,00 (n 17) | 45 / −0,69 / −0,21 | 121 / −0,42 / +0,01 |
+
+- Bruto (prije troškova) svi su oko nule (−0,27 … +0,23 R). Footprint potvrda (delta iz taker-buy) ne mijenja to
+  bitno. Stop iza signalne 5-min svijeće je uzak (često 0,15–0,3 % cijene), pa trošak od 0,18 % pojede 0,6–1,2 R po
+  tradeu. Isti zaključak kao krug 44: pravi order flow na kripto nema smjer koji pokriva troškove.
+- Win 4–57 %, PF < 1 svugdje; nijedna sumnja na bug (PF > 2 / win > 70 %).
+
+A4 — ORB s videa 2 na US100 2022–2025 (izlaz na zatvaranju, stop suprotna strana):
+
+| ORB | n | Ø neto R | p | 2022–23 | 2024–25 | ukupno R | kontrola p95 | bez 5 najboljih |
+|---|---|---|---|---|---|---|---|---|
+| 5 min | 882 | +0,25 | 0,032 | +0,38 | +0,14 | +217 | +185 | +0,07 |
+| 15 min | 882 | +0,14 | 0,061 | +0,24 | +0,06 | +120 | +136 | — |
+| 30 min | 880 | +0,08 | 0,12 | +0,16 | +0,01 | +68 | +146 | — |
+| 60 min | 857 | +0,11 | 0,027 | +0,17 | +0,06 | +91 | +82 | +0,05 |
+
+- **Ne prolazi** (prag p < 0,0125). 5 min i 60 min pobjeđuju kontrolu nasumične strane i pozitivni su u obje
+  polovice, ali p 0,03. Rezultat nose rijetki veliki dobitnici: kod 5-min ORB-a win je 21 %, 15 tradeova od 389 u
+  2022–23 je > 10 R (najveći +40 R). S ograničenjem cilja na 10 R (krug 77) isti ulaz daje +0,09 R / 0,01 R.
+  Po godinama 5 min: +0,39 / +0,36 / +0,16 / +0,12 R, dakle slabi. Tvrdnja videa (5 min +154 R prema nasumično
+  +75 R) približno se reproducira po smjeru, ne po značajnosti.
+- US500 isti ORB: −0,03 … +0,01 R (2024–25 negativno) → ne prenosi se.
+- Ručna provjera: ulazi 95 % u 09:35–10:00, nema gledanja unaprijed (fill na rubu raspona ili otvaranju svijeće,
+  izlaz na zatvaranju 15:59).
+
+B — kombinacije (592): 212 pozitivnih na treningu (n ≥ 30), **0 prolazi BH-FDR**, 0 do validacije/testa.
+Najbolje na treningu su ORB 60/30 min US100 + Markov irl_h4 ili sma20 (trening +0,46 … +0,75 R, p 0,001–0,007),
+ali validacija 2024 ≈ 0 (+0,01 … +0,06) i test 2025 negativan (−0,11 … −0,27 R). Volume-profil oblici s biasima:
+nijedan nema Ø > 0 s n ≥ 30 na treningu uz značajnost.
+
+C — Kelly (informativno): RSI(2) NDX 2009–2026, n 159, win 68 %, b = prosj. dobitak / prosj. gubitak 0,87 →
+f* = 0,31 (puni), ½ = 0,16, ¼ = 0,08 udjela kapitala izloženog prosječnom gubitku. Procjena iz backtesta je
+precijenjena (najgori trade −8,2 %, mali n); puni Kelly nije razuman. Kripto trend (krug 51): popis tradeova nije
+spremljen → nema podataka.
+Izlazi: `lab/output/vp84/{report,table}.json`, `vp_trades.pkl`.
