@@ -3845,3 +3845,18 @@ Trošak 0,02 % po jedinici promjene. Test **2013-01 → 2026-11**.
 **Ishod kruga 134 (2026-12-10): pada.** Walk-forward ridge 2013–2026: −0,37 % mjesečno (−4,5 % god.), p 0,998,
 Sharpe −0,79, 3/14 godina, pogodak smjera 49,2 %, svih 9 valuta < 0. Model ne nalazi ništa iznad šuma; troškovi
 dnevnog trgovanja ga guraju u minus.
+
+## Krug 135 — SVJEŽI podaci: sve dosadašnje FX/zlato strategije na 2021. i 2026. (Binance), predregistrirano 2026-12-10
+Korisnik je pristao na test na neiskorištenim podacima. Binance spot EURUSDT (≈ EURUSD; likvidan od kraja 2020.),
+GBPUSDT (od 2023-10) i PAXGUSDT (≈ zlato), 1-min svijeće skinute s data-api.binance.vision. **Razdoblja koja ni jedan
+krug nije vidio:** 2021-01-01 → 2021-12-31 i 2026-01-01 → 2026-11-30 (HistData je 2022–2025). Vikendi se izbacuju
+(`engine.data.drop_weekend`), troškovi kao za FX brokera: EURUSD/GBPUSD/XAUUSD iz `engine.costs` (ne Binance naknade).
+Tržišta: EURUSD 2021 i 2026, GBPUSD 2026, XAUUSD 2021 i 2026. SMT par EURUSD↔GBPUSD samo 2026 (2021 bez para →
+konfiguracije koje traže SMT tamo nemaju signala).
+**Blokovi (sve konfiguracije, bez biranja):**
+- **A:** svih 985 konfiguracija motora iz krugova 1–23 (Markova strategija sve verzije, Quarterly Theory, ICT combo,
+  ICT 2022, Silver Bullet, Judas, CRT, ORB, Donchian, Bollinger …).
+- **B:** 174 ICT modela kruga 66 (M5). **C:** 2 664 konfiguracije kruga 70 (Markov HTF bias × ICT ulazi).
+**Prolaz konfiguracije:** n ≥ 50 (sva tržišta zajedno), Ø neto R > 0, BH-FDR q = 0,10 unutar bloka (jednostrani p),
+Ø > 0 u **obje** godine (2021 i 2026), Ø bez 5 najboljih > 0; B i C još Ø > Ø kontrole (zrcaljeni smjer).
+PF > 2 ili win > 70 % → ručna provjera. Prolaz → papirnati signal (NEPOTVRĐENO).
