@@ -113,6 +113,14 @@ interface Acc {
   trend_h4?: TrendH4;
   rsi2_index?: Rsi2;
   orb5?: Orb5;
+  portfolio_bot?: PortfolioBot;
+}
+interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
+interface PbSleeve { key: string; name: string; n: number; since: string | null; sum_pct: number | null }
+interface PortfolioBot {
+  allocation: string; disclaimer: string;
+  backtest: { period: string[]; rows: PbRow[]; corr: Record<string, Record<string, number>> } | null;
+  forward: { sleeves: PbSleeve[]; n: number; portfolio_sum_pct: number | null; text: string };
 }
 interface Orb5Day {
   date: string; state: string; side?: number; range_high?: number; range_low?: number; entry?: number; stop?: number; entry_time?: string;
@@ -219,6 +227,39 @@ function Rsi2Panel({ t }: { t: Rsi2 | undefined }) {
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
         </>
       )}
+    </Panel>
+  );
+}
+/** Round 94: the three strategies that passed, as one paper portfolio — backtest expectation vs forward. */
+function PortfolioBotPanel({ t }: { t: PortfolioBot | undefined }) {
+  if (!t) return null;
+  const bt = t.backtest;
+  const years = bt?.rows[0] ? Object.keys(bt.rows[0].years_pct) : [];
+  return (
+    <Panel title="Portfelj bot · tri strategije koje su prošle (krug 94)" sub={t.allocation}
+      right={<span className="tag amber" data-testid="pb-state">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      {bt ? (
+        <table className="t" data-testid="pb-backtest"><thead><tr><th>Backtest {bt.period[0].slice(0, 4)}–{bt.period[1].slice(0, 4)}</th><th className="n">God.</th><th className="n">Sharpe</th><th className="n">Max DD</th>{years.map((y) => <th key={y} className="n">{y}</th>)}</tr></thead>
+          <tbody>{bt.rows.map((r) => (
+            <tr key={r.key} style={r.key === "portfolio" ? { fontWeight: 600 } : undefined}>
+              <td>{r.name}</td>
+              <td className="n">{r.annual_pct == null ? "—" : `${sg(r.annual_pct, 1)} %`}</td>
+              <td className="n">{r.sharpe == null ? "—" : r.sharpe.toFixed(2)}</td>
+              <td className="n down">{r.max_dd_pct == null ? "—" : `${r.max_dd_pct.toFixed(1)} %`}</td>
+              {years.map((y) => <td key={y} className={`n ${(r.years_pct[y] ?? 0) >= 0 ? "up" : "down"}`}>{sg(r.years_pct[y] ?? null, 1)}</td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      ) : <div className="nodata">nema podataka (pokreni lab.combo94)</div>}
+      <table className="t" data-testid="pb-forward" style={{ marginTop: 12 }}><thead><tr><th>Papirnato (forward)</th><th className="n">Zatvoreno</th><th>Od</th><th className="n">Σ % dijela</th></tr></thead>
+        <tbody>{t.forward.sleeves.map((s) => (
+          <tr key={s.key}><td>{s.name}</td><td className="n">{s.n}</td><td className="small dim">{s.since ?? "—"}</td>
+            <td className={`n ${(s.sum_pct ?? 0) >= 0 ? "up" : "down"}`}>{s.sum_pct == null ? "—" : `${sg(s.sum_pct)} %`}</td></tr>
+        ))}
+          <tr style={{ fontWeight: 600 }}><td>Portfelj (1/3 svakoj)</td><td className="n">{t.forward.n}</td><td /><td className={`n ${(t.forward.portfolio_sum_pct ?? 0) >= 0 ? "up" : "down"}`}>{t.forward.portfolio_sum_pct == null ? "—" : `${sg(t.forward.portfolio_sum_pct)} %`}</td></tr>
+        </tbody>
+      </table>
+      <div className="summary info" style={{ marginTop: 8 }}>{t.forward.text} {t.disclaimer}</div>
     </Panel>
   );
 }
@@ -338,6 +379,7 @@ export function AccuracyScreen() {
           </table>
         ) : <div className="nodata">Nemaš strategija. Napravi ih u <Link to="/laboratorij">Mojem laboratoriju</Link>.</div>}
       </Panel>
+      <PortfolioBotPanel t={a?.portfolio_bot} />
       <TrendH4Panel t={a?.trend_h4} />
       <Rsi2Panel t={a?.rsi2_index} />
       <Orb5Panel t={a?.orb5} />

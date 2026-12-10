@@ -336,6 +336,12 @@ def _orb5() -> dict:
     return orb5_paper.view()
 
 
+def _portfolio_bot() -> dict:
+    from app.services import portfolio_bot
+
+    return portfolio_bot.view()
+
+
 def _trend_h4() -> dict:
     from app.services import trend_h4
 
@@ -412,5 +418,6 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "trend_h4": _trend_h4(),
         "rsi2_index": _rsi2_index(),
         "orb5": _orb5(),
+        "portfolio_bot": _portfolio_bot(),
         "note": "Mjeri se samo na stvarnim (ne DEMO) cijenama. Prije ~30 ishoda rezultat je slučajnost, ne dokaz.",
     }
