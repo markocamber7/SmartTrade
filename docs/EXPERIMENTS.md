@@ -4035,3 +4035,12 @@ Gramatika kruga 139 + novi uvjeti (X = vanjska serija poznata na zatvaranju dana
 pravila nepromijenjena, troškovi kao u lovu. Papirnati tradeovi od signala na ili nakon **2026-12-12**; svaki sat u :11.
 **Prolaz po pravilu:** ≥ 30 zatvorenih papirnatih tradeova, Ø neto R > 0, jednostrani p < 0,05; **pad:** Ø ≤ 0 nakon 30.
 Push: jedan zbirni po klasi i svijeći. Samo signal i push, nikakvi nalozi. NEPOTVRĐENO.
+
+**Ishod kruga 142 — zlato H1: 0 / 2 000** (19 do testa; kumulativni BH bazen s H4 = 23, nijedna nova ne prolazi).
+(Forex H1 se još računa.)
+
+**Ishod kruga 143 — indeksi s indeksom volatilnosti: 0 / 2 000.** 75 ideja palo na testu sreće, 10 do testa; u
+kumulativnom bazenu (138 + 139 + 143 = 83) nijedna ne prolazi BH.
+**Ishod kruga 144 — forex s VIX-om, carryjem i NASDAQ trendom: 0 / 2 000.** 35 do testa, bazen 54, nijedna ne prolazi.
+→ Zbirno za indekse: 5 600 nasumičnih dnevnih pravila (138, 139, 143), 0 novih prolaza. Za forex: 9 600 dnevnih
+(138, 139, 141, 144) + 2 000 H4 (140), 0 prolaza.
