@@ -3400,3 +3400,9 @@ lokalnih indeksa), cjenovni povrati, gotovina = 0 (konzervativno za timing). Tro
 prinos timinga ≥ 0,8 × kupi-i-drži; (4) ≥ 7 od 10 tržišta pojedinačno Sharpe timinga > kupi-i-drži; (5) razlika Sharpea
 iznad 95. percentila kontrole (500 × nasumično uloženi mjeseci s istim udjelom po tržištu); (6) obje polovice razdoblja
 Sharpe timinga ≥ kupi-i-drži − 0,1. Prolaz → papirnati mjesečni "risk-on/off" signal po indeksu (NEPOTVRĐENO).
+
+**Ishod kruga 110 (2026-12-10): PADA (2 od 10 tržišta, razlika Sharpea ispod kontrole).** 229 mjeseci, portfelj 10
+indeksa: Sharpe timing **0,36** vs kupi-i-drži 0,32, max DD **−21,6 %** vs −55,0 % (prolazi), godišnje 3,1 % vs 4,2 %
+(0,74× — pada na ≥ 0,8×), tržišta s boljim Sharpeom **2 od 10** (NQKR, NQDE jedva), razlika Sharpea +0,04 < kontrola
+p95 +0,08, polovice timing 0,15 / 0,56 vs 0,10 / 0,58. Faberov timing poslije objave smanjuje pad kapitala (gotovo
+samo zbog 2008), ali ne popravlja omjer prinosa i rizika i košta četvrtinu prinosa. Ne prolazi.
