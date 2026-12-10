@@ -3470,3 +3470,9 @@ lokalni: EUR = prosjek NQDE i NQFR, GBP = NQGB, JPY = NIKKEI225, CHF = NQCH, CAD
 **Prolaz:** skupno (svi parovi-mjeseci) Ø neto > 0, jednostrani p < 0,05; obje polovice > 0; ≥ 5 od 7 valuta Ø > 0;
 bez 5 najboljih > 0; ≥ 60 % godina > 0; Ø iznad 95. percentila kontrole (1000 × nasumični predznak, isti dani).
 Prolaz → papirnati mjesečni FX signal (NEPOTVRĐENO).
+
+**Ishod kruga 114 (2026-12-10): PADA.** 2015-07 → 2026-11: n 959 (7 valuta × mjeseci), Ø neto **−0,011 %** po 2 dana,
+p 0,69, win 48 %, PF 0,96, polovice −0,016 / −0,006 %, valute > 0: 4 od 7 (CHF, EUR, GBP, JPY; AUD i KRW −0,12 %),
+42 % godina > 0, kontrola p95 +0,016 %. Prije objave (2002–2015, info): −0,027 %, n 1134 — učinka nema ni prije.
+Ograničenja: FRED noon tečajevi (ne London 16:00 fix), NASDAQ100 kao zamjena za MSCI SAD; ako učinak postoji, živi
+unutar fixing prozora i nije dohvatljiv dnevnim podacima.
