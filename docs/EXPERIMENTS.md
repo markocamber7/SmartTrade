@@ -3144,3 +3144,9 @@ BTC i ETH skupno, K = 1 → α = 0,0125 (isti prag kao krug 81, konzervativno).
 **Prolaz:** n ≥ 60, Ø neto > 0, p < 0,0125, obje polovice > 0, oba simbola Ø > 0, bez 5 najboljih > 0, Ø iznad 95.
 percentila kontrole (nasumični ulazi iznad SMA200, ista trajanja), ulaz t+1 Ø > 0, plato 5/10/15/20/25 ≥ 4 od 5 > 0.
 Prolaz → BTC/ETH u RSI(2) papirnati bot (NEPOTVRĐENO).
+
+**Ishod kruga 97 (2026-12-10): PADA.** n 140, Ø neto **+0,76 %**/trade (bruto +0,94 %), p 0,048 (> 0,0125), win 69 %,
+PF 1,48; polovice +0,61 / +0,91 %; BTC +0,84 %, ETH +0,68 %; bez top 5 +0,39 %; kontrola Ø +0,54 %, **p95 +1,56 %**
+(Ø ispod); t+1 +0,46 %; plato 5/10/15/20/25 sve > 0. Godine: 2018 −5,8, 2019 −0,1, 2020 +3,2, 2021 −0,1, 2022 −8,7
+(n 1), 2023 +1,4, 2024 +0,2, 2025 +1,3, 2026 +1,2 %. Kupnja preprodanog u uzlaznom trendu na kriptu je pozitivna,
+ali ne razlikuje se od nasumičnog ulaza u uzlaznom trendu (drift BTC/ETH-a): nema dokazive prednosti.
