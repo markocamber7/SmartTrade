@@ -3209,3 +3209,12 @@ PF 1,14, polovice +0,07 / +0,13 %, bez top 5 +0,05 %, kontrola Ø −0,07 / p95 
 sve > 0 — ali p > 0,01 i samo 5 od 8 tržišta > 0. Po tržištu (Ø neto %): Njemačka +0,34 (n 129), UK +0,29, Francuska
 +0,22, Koreja +0,62, Kanada +0,03, Hong Kong −0,06, Švicarska −0,18, Australija −0,49. Efekt postoji izvan SAD-a, ali je
 oko 4× slabiji nego na NDX (+0,43 %) i neujednačen. Pojedinačna tržišta se ne biraju naknadno (bila bi pristranost).
+
+## Krug 101 — "VIX stretch" na BTC/ETH s Deribit DVOL indeksom (predregistrirano 2026-12-10)
+Krug 93: pravilo je jako na NDX, ali ne i na SPX. Neovisno tržište s vlastitim indeksom implicirane volatilnosti:
+Deribit DVOL (BTC i ETH, dnevno, javni API `get_volatility_index_data`, ≤ 1 zahtjev/s, od 2021). Cijena = Binance
+BTCUSDT/ETHUSDT dnevno zatvaranje (`survivor51/d`). Pravilo **identično** krugu 93 (cijena > SMA200, DVOL ≥ 5 % iznad
+SMA10 tri dana zaredom → long na zatvaranju; izlaz na prvom zatvaranju s RSI(2) > 65). Trošak 0,18 % po krugu (spot).
+BTC + ETH skupno. **Prolaz:** n ≥ 25, Ø neto > 0, jednostrani p < 0,05, oba simbola Ø > 0, obje polovice > 0, bez
+3 najbolja > 0, Ø iznad 95. percentila kontrole (nasumični ulazi iznad SMA200, ista trajanja), ulaz t+1 Ø > 0.
+Mali n → i prolaz bi bio slab dokaz (samo papirnato, NEPOTVRĐENO).
