@@ -4016,3 +4016,15 @@ Gramatika kruga 139 + novi uvjeti (X = vanjska serija poznata na zatvaranju dana
 - **Krug 144, forex:** 9 valuta kao krug 138 (1990+), X = VIX. Podjela kao krug 138 (test 2018–2026).
 - **2 000 ideja po krugu**, sjeme 143 / 144; sito kao krug 139; **BH-FDR q = 0,05 kumulativno** s ranijim bazenom iste
   klase (indeksi: 138 + 139 + 143; forex: 138 + 139 + 144). Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 135 (2026-12-11): 0 prolaza u sva tri bloka** (EURUSD 2021 + 2026, GBPUSD 2021, XAUUSD/PAXG 2021 + 2026).
+| Blok | konfiguracija izvršeno | tradeova | s n ≥ 50 | od toga Ø > 0 | Ø R svih tradeova | prolaz |
+|---|---|---|---|---|---|---|
+| A motor (Markova strategija sve verzije, QT, ICT, ORB, CRT, Donchian …) | 927 od 985 (58 bez signala / greška podataka) | 507 101 | 687 | 46 (7 %) | **−0,19 R** | 0 |
+| B ICT zoo kruga 66 | 198 | 81 871 | 193 | **0** | **−0,35 R** | 0 |
+| C Markov bias × ICT ulazi (krug 70) | 2 661 | 427 210 | 1 711 | 122 (7 %) | **−0,34 R** | 0 |
+- Najbolji po p (ne prolaze BH): A `daily_mr` n 19 (+0,28 R, p 0,035), `ma_cross` n 40; C `h4|fvg_last|any|m15|breaker|kz|liq`
+  n 62, +0,45 R, p 0,006 (BH treba ≈ 0,00004 za 2 661 konfiguraciju). Udio pozitivnih (7 %) manji je nego što bi dao
+  čisti slučaj uz trošak — strategije u prosjeku gube i na neviđenim godinama.
+- **Zaključak:** na podacima koje nitko nije vidio (2021. i 2026.) potvrđeno je ono što su pokazali krugovi 1–134 —
+  Markova strategija, ICT/SMC modeli i Quarterly Theory na forexu i zlatu nemaju prednost nakon troškova.
