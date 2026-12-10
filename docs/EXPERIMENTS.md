@@ -3389,3 +3389,14 @@ kupi-i-drži na prosjeku tržišta. Prolaz → papirnati polugodišnji signal (N
 +6,9 %, ljeto +2,6 %, Sharpe "samo zima" 0,60 vs kupi-i-drži 0,53. Smjer je dosljedan s tvrdnjom, ali godišnja razlika
 je jako bučna (2002 −23, 2008 −28, 2019 −21, 2024 −23 pp) pa p ne prolazi 0,05. Ljeto nije ≈ 0 nego +2,6 %, pa
 izlazak ljeti gubi dio prinosa (Sharpe se popravlja samo malo).
+
+## Krug 110 — Faber (2007) 10-mjesečni SMA timing na indeksima, samo poslije objave, predregistrirano 2026-12-10
+Najcitiraniji "tactical asset allocation" signal: na kraju mjeseca, ako je zatvaranje indeksa > prosjek zadnjih 10
+mjesečnih zatvaranja → drži idući mjesec, inače gotovina. Tvrdnja nije veći prinos nego **sličan prinos uz mnogo manji
+pad**. Rad objavljen 2007 → test **2007-11 → 2026-11**. Isti 10 tržišta kao krug 109 (NASDAQ100, NIKKEI225, 8 Nasdaq
+lokalnih indeksa), cjenovni povrati, gotovina = 0 (konzervativno za timing). Trošak 0,1 % po promjeni pozicije.
+- Portfelj: jednaka težina 10 tržišta (mjesečno rebalansirano), i timing i kupi-i-drži.
+**Prolaz (sve):** (1) Sharpe timinga > Sharpe kupi-i-drži; (2) max DD timinga ≤ 0,6 × max DD kupi-i-drži; (3) godišnji
+prinos timinga ≥ 0,8 × kupi-i-drži; (4) ≥ 7 od 10 tržišta pojedinačno Sharpe timinga > kupi-i-drži; (5) razlika Sharpea
+iznad 95. percentila kontrole (500 × nasumično uloženi mjeseci s istim udjelom po tržištu); (6) obje polovice razdoblja
+Sharpe timinga ≥ kupi-i-drži − 0,1. Prolaz → papirnati mjesečni "risk-on/off" signal po indeksu (NEPOTVRĐENO).
