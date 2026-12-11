@@ -5222,3 +5222,16 @@ obje polovice (2005–15, 2016–26) > 0, ≥ 2/3 instrumenata > 0, i Ø iznad p
 ### Krug 212 — ishod: **0 / 2**
 TOM: n 1578, +0,018 % po trejdu, p 0,38, ispod nasumične kontrole (p95 +0,106 %); US30 i Nikkei negativni.
 ON (noćni drift, US): n 16 300, −0,026 % neto (trošak + swap pojedu ~0,03 % bruto). Ne prolaze.
+
+## Krug 213 — povratak nakon londonskog fixa u 16:00 (WMR) i zlatnog PM fixa (predregistracija, 2026-12-11, prije izračuna)
+Literatura: Evans (2018, „Forex trading and the WMR fix“), Melvin i Prins (2015): cijena se pred fix pomiče zbog naloga
+„po fixu“ (najjače na kraju mjeseca), a nakon fixa se djelomično vraća. Zlato: Caminschi i Heaney (2014) — pomaci oko
+londonskog PM fixa (15:00). OANDA M5 2005-01 → 2026-11, vrijeme Europe/London (DST automatski), radni dani.
+- **F1 (kraj mjeseca):** zadnji radni dan u mjesecu; pomak prije fixa = otvaranje 15:00 → zatvaranje 15:55 (= 16:00);
+  u 16:00 ulaz **suprotno** predznaku tog pomaka, izlaz na zatvaranju 16:55. EURUSD, GBPUSD, AUDUSD, NZDUSD, USDCHF,
+  USDCAD.
+- **F2 (svaki dan):** isto pravilo svaki radni dan, istih 6 parova.
+- **P (zlato):** svaki radni dan; pomak 14:00 → 15:00 (PM fix), ulaz suprotno u 15:00, izlaz 16:00.
+Troškovi po krugu: EUR 1,8, GBP 2,4, AUD 2,2, NZD/CAD/CHF 2,6 pipsa (kao krugovi 207/210), zlato 0,55 USD.
+**K = 3.** Prolaz: n ≥ 500 (F1) / 1000 (F2, P), Ø neto > 0, p < 0,0167, obje polovice (2005–15, 2016–26) > 0,
+nakon 2018-01 > 0, ≥ 2/3 instrumenata > 0 (F1, F2). Informativno: bruto, po godinama, god. % uz 1 × izloženost.
