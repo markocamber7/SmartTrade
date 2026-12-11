@@ -4237,3 +4237,11 @@ uvjet), X poravnat po vremenu svijeće (zatvaranje iste svijeće, poznato na zat
 - **kripto_x:** 14 coinova kruga 138 bez BTC-a, dnevno, X = BTCUSDT (režim tržišta). Troškovi i podjela kao kripto
   138 (test 2023-01 → 2026-11). BH kumulativno sa svim kripto bazenima (138, 139, 147, 154).
 **1 500 ideja po klasi**, sjeme 155. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 155 — zlato_x (zlato | EURUSD): 0 / 1 500; forex_x (EUR, GBP | zlato): 0 / 1 500.** Zlato: 6 do
+testa, BH bazen 34; forex: 8 do testa, bazen 212 — nijedna ne prolazi. (kripto_x se još računa.)
+
+**Noćni pregled kontrola (`lab/output/night_report.json`, informativno):** za 108 prolaza (kripto 138/139/147, zlato
+140/150) isti signali nasumično premješteni unutar test razdoblja (300 ×): 105 / 108 su iznad kontrole s p < 0,05
+(kripto H4 sva 15, zlato sva 3 s p 0,003) → rezultat dolazi od tajminga signala, ne samo od toga što je tržište
+raslo. Tri ispod praga su dnevna kripto pravila s malim Ø R.
