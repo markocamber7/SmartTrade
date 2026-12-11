@@ -4909,3 +4909,26 @@ ima ≥ 15 godina povijesti do 2026-11. Prolaz: Ø mjesečni neto > 0, jednostra
 - Forex (8 valuta, od 1986): 409 mjeseci, Ø −0,03 %/mj., p 0,60, polovice −0,11 / +0,05 % → ne prolazi.
 - Indeksi (od 2001): 124 mjeseca, Ø +0,70 %/mj., p 0,105, prva polovica −0,82 %, ispod p95 kontrole (0,89 %) →
   ne prolazi. Sezonalnost mjeseca u godini nije stabilna izvan uzorka. Informativno, nije financijski savjet.
+
+### Krug 198 — ishod revizije
+- Nove strategije (197): nulti test u redu (5/6 CI sadrži 0; EMA −0,07, CI do −0,004 — granično, šum uz 14 testova);
+  ugrađeni rub prepoznat (+0,18 R, CI 0,11–0,25). „SL prije TP u istoj svijeći“ na PAXG 2022: 0 takvih trejdova.
+- **ICT simulator kruga 66 ima dvije slabosti:** (1) u svijeći ulaza broji se stop, a cilj ne → pesimizam ≈ −0,05 R
+  za limit ulaze (nulti test: fvg_ce −0,07, ote −0,07; kontrola ote −0,18); (2) nema minimalnog stopa → R repovi
+  (jedan turtle trejd na slučajnom hodu +1914 R), pa su prosjeci nestabilni.
+- Na stvarnim Binance podacima 2021–26 ICT ulazi su **bruto** ≈ 0 (PAXG ukupno −0,07 R, najbolji OTE +0,03, FVG
+  +0,01; EUR −0,01) → slabosti ne objašnjavaju neuspjeh, ali se ispravljaju u krugu 200.
+
+## Krug 200 — ICT zoološki vrt s ispravljenim simulatorom (1 min) i korisnikovim upravljanjem (predregistracija)
+Korisnik: „u svaki backtest ulaziš 1 % i imaš minimalno 1:2 RR; prvo fiksni 1:2, pa na 1:2 skini 50 % i ostavi do
+kraja take profita; vidi što bolje prolazi“. Signali = kod kruga 66 (8 ICT ulaza + Silver Bullet; sesije london,
+ny_am, ny_pm, all; bias none/sma20/midnight), M5 iz Binance 1m, PAXGUSDT + EURUSDT 2020-09 → 2026-11.
+**Ispravljeni simulator** (`lab/ict200.py`): ispuna i izlaz minutu po minutu; u minuti ispune limita broje se samo
+razine s druge strane smjera dolaska (one sigurno nakon ispune); tržišni ulaz broji cijelu minutu; SL prije TP u istoj
+minuti; izlaz najkasnije 16:00 NY; trošak = 0,025 % (zlato) / 0,016 % (EUR) cijene po trejdu, u R.
+**Izlazi:** **A** fiksni TP 2R. **B** 50 % na 2R, ostatak do cilja likvidnosti (ako nije ≥ 2R dalje od 2R razine →
+4R), nakon 2R stop ostatka na ulaz. B0 (isto bez break-evena) samo informativno.
+Konfiguracije: 99 × {A, B} = 198. Trening 2020-09 → 2023-12: n ≥ 100, Ø > 0, BH q 0,10; validacija 2024: Ø > 0,
+p < 0,05; test 2025-01 → 2026-11: n ≥ 100, Ø > 0, p < 0,05/k (k = preživjeli), bez 5 najboljih > 0, Ø > kontrole
+(slučajni smjer). PF > 2 ili win > 70 % → ručna provjera. **Informativno za sve:** godišnji povrat i najveći pad uz
+1 % rizika po trejdu (složeno), A vs B. Prolaz → papirnato, NEPOTVRĐENO.
