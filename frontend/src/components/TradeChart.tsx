@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CandleChart, type Marker, type PriceLevel } from "./CandleChart";
 import { DemoTag } from "./Shell";
+import { CHART_TZ } from "../lib/chartTime";
 import { api } from "../lib/api";
 import type { CandlePoint } from "../lib/types";
 
@@ -58,9 +59,9 @@ export function TradeChart({ t, tf, height = 320 }: { t: TradeLike; tf: string; 
   if (t.exit_time && inRange) markers.push({ time: snap(t.exit_time), position: long ? "aboveBar" : "belowBar", color: "#e9a94a", shape: "circle", text: "izlaz" });
   return (
     <div>
-      <CandleChart candles={candles} levels={levels} markers={markers.sort((a, b) => a.time - b.time)} height={height} />
+      <CandleChart demo={data.is_demo} candles={candles} levels={levels} markers={markers.sort((a, b) => a.time - b.time)} height={height} />
       <div className="row wrap dim small" style={{ gap: 10, marginTop: 6 }}>
-        <span className="mono">{t.symbol} · {tfx}</span>
+        <span className="mono">{t.symbol} · {tfx} · vrijeme: {CHART_TZ}</span>
         {data.source ? <span>izvor: {data.source}</span> : null}
         <DemoTag show={data.is_demo} />
         {t.time && !inRange ? <span className="warn">trejd je stariji od dostupnih svijeća; prikazane su samo razine</span> : null}

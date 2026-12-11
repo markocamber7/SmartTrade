@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CHART_TZ, demoWatermark, localTimeOptions } from "../lib/chartTime";
 import {
   createChart, CrosshairMode, LineStyle,
   type IChartApi, type IPriceLine, type ISeriesApi, type SeriesMarker, type Time, type UTCTimestamp,
@@ -112,7 +113,8 @@ function ChartScreen() {
       layout: { background: { color: "#0D1014" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: true },
       grid: { vertLines: { color: "#12161B" }, horzLines: { color: "#12161B" } },
       crosshair: { mode: CrosshairMode.Normal },
-      timeScale: { timeVisible: true, borderColor: "#1A1F26" },
+      localization: localTimeOptions.localization,
+      timeScale: { ...localTimeOptions.timeScale, timeVisible: true, borderColor: "#1A1F26" },
       rightPriceScale: { borderColor: "#1A1F26" },
     });
     const s = chart.addCandlestickSeries({ upColor: "#6EE7A0", downColor: "#FB7185", borderVisible: false, wickUpColor: "#6EE7A0", wickDownColor: "#FB7185" });
@@ -124,6 +126,8 @@ function ChartScreen() {
     });
     return () => { chart.remove(); chartRef.current = null; seriesRef.current = null; };
   }, []);
+
+  useEffect(() => { chartRef.current?.applyOptions({ watermark: demoWatermark(!!data?.is_demo) }); }, [data?.is_demo]);
 
   // data, price lines, markers
   useEffect(() => {
@@ -529,8 +533,13 @@ function ChartScreen() {
               {o ? <><span>O <b style={{ color: "var(--text)" }}>{fmtPrice(o.o)}</b></span><span>H <b style={{ color: "var(--text)" }}>{fmtPrice(o.h)}</b></span><span>L <b style={{ color: "var(--text)" }}>{fmtPrice(o.l)}</b></span><span>C <b className={o.c >= o.o ? "up" : "down"}>{fmtPrice(o.c)}</b></span></> : null}
               <span className="grow" />
               <DemoTag show={!!data?.is_demo} />
-              <span className="dim">{data?.source}</span>
+              <span className="dim">{data?.source}{data && !data.is_demo ? ` · vrijeme: ${CHART_TZ}` : ""}</span>
             </div>
+            {data?.is_demo ? (
+              <div className="small" data-testid="chart-demo" style={{ padding: "6px 12px", color: "var(--amber)", borderTop: "1px solid var(--border)" }}>
+                DEMO cijene: nema ključa izvora podataka pa su svijeće izmišljene i neće se poklapati s TradingViewom. Upiši OANDA_API_KEY ili TWELVEDATA_API_KEY u .env.
+              </div>
+            ) : null}
             <div style={{ position: "relative", flex: 1, minHeight: 0, cursor: tool === "pointer" ? "default" : tool === "erase" ? "not-allowed" : "crosshair" }}>
               <div ref={box} style={{ position: "absolute", inset: 0 }} />
               <canvas ref={overlay} onClick={onClick} onMouseMove={onMove} onMouseLeave={() => { hoverRef.current = null; }} data-testid="chart-overlay" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: tool === "pointer" ? "none" : "auto" }} />

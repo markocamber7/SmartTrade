@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { localTimeOptions } from "../lib/chartTime";
 import { createChart, LineStyle, type IChartApi, type IPriceLine, type ISeriesApi, type SeriesMarker, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DrawLayer } from "./DrawLayer";
@@ -138,7 +139,8 @@ export function Replay({ onGenerate, challenge }: { onGenerate: () => void; chal
       autoSize: true,
       layout: { background: { color: "#0D1014" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: true },
       grid: { vertLines: { color: "#12161B" }, horzLines: { color: "#12161B" } },
-      timeScale: { timeVisible: true, borderColor: "#1A1F26", rightOffset: 12, ...(blind ? { tickMarkFormatter: (t: Time) => hhmm(t as number) } : {}) },
+      localization: localTimeOptions.localization,
+      timeScale: { ...localTimeOptions.timeScale, timeVisible: true, borderColor: "#1A1F26", rightOffset: 12, ...(blind ? { tickMarkFormatter: (t: Time) => hhmm(t as number) } : {}) },
       rightPriceScale: { borderColor: "#1A1F26" },
       ...(blind ? { localization: { timeFormatter: (t: Time) => hhmm(t as number) } } : {}),
     });

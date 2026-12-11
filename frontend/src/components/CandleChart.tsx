@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { demoWatermark, localTimeOptions } from "../lib/chartTime";
 import { createChart, LineStyle, type IChartApi, type UTCTimestamp } from "lightweight-charts";
 import type { CandlePoint } from "../lib/types";
 
@@ -31,12 +32,14 @@ export function CandleChart({
   zones = [],
   markers = [],
   height = 300,
+  demo = false,
 }: {
   candles: CandlePoint[];
   levels?: PriceLevel[];
   zones?: Zone[];
   markers?: Marker[];
   height?: number;
+  demo?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -45,9 +48,11 @@ export function CandleChart({
       height,
       layout: { background: { color: "#080B10" }, textColor: "#8A93A1", fontFamily: "JetBrains Mono, monospace", fontSize: 10 },
       grid: { vertLines: { color: "rgba(255,255,255,0.035)" }, horzLines: { color: "rgba(255,255,255,0.035)" } },
-      timeScale: { timeVisible: true, borderColor: "#1A1F26" },
+      localization: localTimeOptions.localization,
+      timeScale: { ...localTimeOptions.timeScale, timeVisible: true, borderColor: "#1A1F26" },
       rightPriceScale: { borderColor: "#1A1F26" },
       autoSize: true,
+      watermark: demoWatermark(demo),
     });
     const series = chart.addCandlestickSeries({
       upColor: "#6EE7A0",
@@ -86,6 +91,6 @@ export function CandleChart({
     }
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [candles, levels, zones, markers, height]);
+  }, [candles, levels, zones, markers, height, demo]);
   return <div ref={ref} className="chart" style={{ height }} />;
 }
