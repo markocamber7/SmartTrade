@@ -5034,3 +5034,12 @@ presječni FX momentum (202). Neisprobano za forex/indekse, 4 testa → **K = 4*
 Trošak: FX 0,02 %, indeksi 0,05 % po promijenjenoj poziciji (promet). Spot, bez kamata. Podaci FRED do 2026-11.
 Prolaz: Ø mjesečni neto > 0, p < 0,05/4, obje polovice > 0 i nakon objave > 0 (V i VM od 2013-07, HF i HI od 2004-10).
 Informativno: god. %, Sharpe, najveći pad bez poluge. Zlato nema presjek pa ovdje nije uključeno.
+
+### Krug 203 — ishod: **0 / 4**
+- V (PPP vrijednost): 609 mj. od 1976., +0,19 %/mj., p 0,0135 (prag 0,0125), polovice +0,19 / +0,19, ali **nakon objave
+  2013. samo +0,01 %/mj.**; ~2 %/god. bez poluge, Sharpe 0,31, pad −37 %. Najbliže prolazu, ali efekt je nakon objave nestao.
+- VM (vrijednost + momentum): +0,15 %/mj., p 0,024, nakon 2013. +0,09 %; 1,6 %/god., pad −24 %. Ne prolazi.
+- HF (52-tj. vrh, FX): +0,09 %/mj., p 0,16, druga polovica i nakon 2004. negativno. Ne prolazi.
+- HI (52-tj. vrh, indeksi): −0,24 %/mj., pad −73 %. Ne prolazi.
+Zaključak: iz repoa awesome-claude-trading nijedna neisprobana strategija za forex/indekse ne prolazi; ostale su već
+ranije pale (popis u predregistraciji). Repo sam priznaje da su to akademski premiji s malim prinosom (Sharpe 0,2–0,5).
