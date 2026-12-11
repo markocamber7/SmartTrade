@@ -4743,3 +4743,25 @@ Prolaz → ručna provjera (polovice testa, susjedi, kontrola nasumičnim ulazim
 | indeksi_audjpy | 57 | 16 | 0.0685 | 0 |
 - Zlato 178 #najbolji p 0,003 nije prošao kumulativni BH (bazen 77). Forex H4: od 184 pravila koja su stigla do testa
   samo 52 pozitivna (28 %) — na H4 EUR/GBP pravila s treninga 2020–22 u testu 2025–26 uglavnom gube.
+
+### Krugovi 188–191 — ishod: **0 prolaza** (12 000 pravila)
+| Krug / klasa | do testa | test Ø > 0 | najmanji p | prolaz |
+|---|---|---|---|---|
+| 188 zlato (price action) | 4 | 3 | 0,049 (p trejdova; NR8 long) | 0 |
+| 189 forex_h4 (price action) | 47 | 10 | 0,092 | 0 |
+| 190 indeksi_cl | 138 | 43 | 0,0057 (mjesečni) | 0 |
+| 191 forex_cl | 18 | 8 | 0,024 (mjesečni) | 0 |
+- Ponavljajući motiv u 190: **„n tjedana zaredom pad → long indeks“** (#964 n 201, +0,51 R, p 0,006; #1833 5 tjedana,
+  p 0,011). Ne prolazi BH nad 138. Kao hipoteza ide u krug 192 na NEVIĐENIM podacima.
+- Ispravak teksta iznad (krugovi 178–187): „Zlato 178 #najbolji p 0,003“ = najbolje pravilo kruga 178 imalo je p 0,003.
+
+## Krug 192 — „tjedni niz padova → long“ na neviđenim američkim sektorima (predregistrirano 2026-12-11, prije izračuna)
+Hipoteza iz kruga 190 (otkrivena na testu 2018–26 indeksa, dakle **mora** se provjeriti na drugim podacima): 9 NASDAQ
+US sektorskih indeksa (fred103, od 2011; nisu korišteni u krugu 190), dnevno, mehanika kruga 138 (signal na
+zatvaranju, ulaz sljedeće otvaranje = zatvaranje, ATR stop), trošak 0,03 %, swap 0,02 %.
+- Signal: prvi trgovinski dan nakon što je **n tjedana zaredom** (petak → petak) završilo padom. LONG, stop 2 ATR,
+  cilj 1,5 R, najviše 30 dana. **Primarno n = 3**, sekundarno n = 4 (informativno).
+- Razdoblje 2012-01 → 2026-11, jedan test (nema odabira).
+- Prolaz: portfelj 9 sektora, mjesečni zbroj R, Ø > 0 i p < 0,05; n ≥ 100; obje polovice (2012–18, 2019–26) Ø > 0;
+  ≥ 6/9 sektora Ø > 0; Ø iznad p95 nasumičnih long ulaza (isti broj, isti izlazi, 500 ×). Prolaz → podrška za
+  isto pravilo na US100/US500 (NEPOTVRĐENO), papirnato.
