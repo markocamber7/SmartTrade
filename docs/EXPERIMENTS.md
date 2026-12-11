@@ -4344,3 +4344,9 @@ Isti postupak kao krug 158: H1 svijeće 15 coinova kruga 147 (Binance, javni API
 +1 h, +2 h, +3 h (i +0 h kao provjera ispravnosti), pravila nepromijenjena, trošak 0,18 %, test 2023-01 → 2026-11.
 - **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na poravnanje svijeća“; inače „ovisi o poravnanju“.
 - Informativno, NEPOTVRĐENO.
+
+**Ishod kruga 159: 15 / 15 kripto H4 pravila robusno na poravnanje svijeća** (Ø R > 0 na +1, +2 i +3 h; +0 h točno
+ponavlja original). Ali prosjek na pomacima je u medijanu **73 % originala** (raspon 50–116 %): dio originalnog
+rezultata bio je sreća poravnanja, pa je realnije očekivanje ≈ ¾ objavljenog Ø R. Najveće skupljanje: #515
+(+0,91 → +0,44…0,71 R), #59 (+0,13 → +0,05…0,08 R), #490, #387. Za zlato (krug 158) omjer je 96 % (#993), 86 % (#801),
+73 % (#186).
