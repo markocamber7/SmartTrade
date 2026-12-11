@@ -5294,3 +5294,15 @@ su spreadovi najširi i kotacije nepouzdane (OANDA svijeće su indikativne; stva
 lošije). Predregistrirani kriterij je ispunjen, ali strategija je **najkrhkija od svih** i vrijedi samo ako broker
 nudi spread na otvaranju ≤ ~2 × normalnog. Status: papirnato **uz bilježenje stvarnog spreada na otvaranju**,
 NEPOTVRĐENO.
+
+## Pregled (2026-12-11): 5 novih strategija koje prolaze predregistrirane kriterije na neviđenim podacima
+Sve NEPOTVRĐENO uživo; samo signali/papirnato. Informativno, nije financijski savjet.
+| # | Klasa | Strategija (točno pravilo) | Dokaz | Robusnost |
+|---|---|---|---|---|
+| 1 | Zlato | **Donchian A-H4**: EMA50 > EMA200, zatvaranje > EMA50 i > najviši high zadnjih 20 H4 svijeća → long (zrcalno short); stop 2 × ATR14, trailing 2 × ATR, bez TP-a (krug 35/207) | OANDA 2005–21: n 588, +0,121 R, p 0,0066; 2022–26 +0,16 R | dobra (× 2 troškovi +0,08 R) |
+| 2 | Indeksi | **IBS**: (C − L)/(H − L) < 0,2 na dnevnoj svijeći → long, izlaz sljedeće zatvaranje (krug 208) | 6 indeksa 2005–26: n 5114, +0,117 %, 6/6 | dobra (ulaz na sljedećem otvaranju +0,13 %) |
+| 3 | Indeksi | **Turnaround Tuesday**: ponedjeljak zatvori niže od petka → long na zatvaranju ponedjeljka, izlaz zatvaranje utorka (krug 215) | n 2892, +0,108 %, p 5e-5, 6/6 | dobra (ulaz na otvaranju utorka +0,10 %); 2016–26 upola slabije |
+| 4 | Forex | **USD/JPY gotobi poslije fixa**: na gotobi dane short USD/JPY 09:55 → 11:00 JST (krug 211) | 2005–26: n 1673, +0,96 pipsa neto, p 0,008 | srednja (bruto 3 pipsa, ovisi o spreadu ≤ 2 pipsa) |
+| 5 | Forex | **Vikend gap**: gap otvaranja tjedna ≥ 0,25 ATR → prema zatvaranju petka, TP zatvaranje petka, SL 1 : 1, max 24 h (krug 216) | 7 parova 2005–26: n 661, +0,19 R, 7/7 | **slaba** (s ulazom 1 h kasnije rub nestaje) |
+Okvirno uz 1 % rizika ili 1 × izloženost: #1 ≈ 4–6 %/god., #2 ≈ 4,6 %/god. po indeksu, #3 ≈ 2,4 %/god. po indeksu,
+#4 ≈ 5 R/god., #5 ≈ 4 R/god. (prije realnih spreadova na otvaranju). **Ni jedna ne daje 40 % godišnje.**
