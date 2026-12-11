@@ -5258,3 +5258,10 @@ petka (dnevne svijeće OANDA, NY rollover), long na zatvaranju ponedjeljka, izla
 US30, DE30, UK100, JP225, **2005-01 → 2026-11**. Trošak 0,03 % + 0,02 %/noć. **K = 1.** Prolaz: n ≥ 300, Ø neto > 0,
 p < 0,05, obje polovice (2005–15, 2016–26) > 0, ≥ 4/6 indeksa > 0, Ø iznad p95 nasumičnih jednodnevnih long trejdova
 (isti broj, 1000 ×). Informativno: preklapanje s IBS (krug 208) — ako je > 70 %, to nije nova strategija nego IBS.
+
+### Krug 215 — ishod: **Turnaround Tuesday PROLAZI**
+n 2892, **+0,108 % po trejdu**, p 5 × 10⁻⁵, win 52 %; 2005–15 +0,150 %, 2016–26 +0,061 %; **6/6 indeksa > 0** (DAX +0,110,
+Nikkei +0,126, NAS +0,120, SPX +0,110, FTSE +0,156, US30 +0,029 %); nasumični p95 +0,019 %. Preklapanje s IBS 33 % →
+većinom drugi trejdovi, nova strategija. ≈ 2,4 % godišnje po indeksu uz 1 × izloženost (≈ 22 trejda godišnje po indeksu).
+**Ručna provjera bez gledanja unaprijed:** ulaz na otvaranju utorka (ne na zatvaranju ponedjeljka): +0,100 %, p 5 × 10⁻⁵,
+6/6 > 0. Efekt je u drugoj polovici upola manji — oprez. Status: papirnato, **NEPOTVRĐENO uživo**.
