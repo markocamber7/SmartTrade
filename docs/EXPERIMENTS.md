@@ -4682,3 +4682,5 @@ svijeće, susjedi, nasumični long, preklapanje); prolaz ručne provjere → no�
 Kao krug 142 za klasu zlato_h1 (PAXG H1, troškovi 0,025 % + swap 0,02 %, podjela 2023/2025/2026-12, gramatika 139,
 sito i presuda po p trejdova), sjeme „177-zlato_h1“, **BH kumulativno sa svim zlatnim krugovima** (140, 142, 150, 157,
 175, 176). Prolaz → ručna provjera kao `check175` → noćni popis, NEPOTVRĐENO.
+
+### Krug 177 — ishod: **0 / 3000** (do testa 29, od toga 20 pozitivno; najbolji #964 p 0,006, BH bazen 74 → ne prolazi).
