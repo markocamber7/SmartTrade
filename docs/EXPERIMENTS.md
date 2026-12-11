@@ -4398,3 +4398,8 @@ ipak (informativno, presuda ostaje „prošao“):
   lova 138 isto: 2023–26 +0,16 R (p 5·10⁻⁵), 2019–22 −0,01 R. Dakle to je **učinak četvrtka u 2023.–2026.**, zajednički
   cijelom kripto tržištu — stvaran u testu, ali mogući prolazni režim (bez poznatog uzroka). Prati se papirnato s
   oznakom „ovisi o danu; prije 2023 ≈ 0“. Kratka napomena: SHORT na malim spot coinovima u praksi često nije izvediv.
+
+## Krug 163 — nastavak kruga 162 (kripto H4, novi svemir), još 900 ideja (predregistrirano 2026-12-11, prije izračuna)
+Identično krugu 162 (87 coinova, trošak 0,25 %, podjela, sito, presuda po mjesečnom zbroju R), **sjeme „163“, 900
+ideja**. Jer se isti test ponovno koristi, **BH q = 0,05 kumulativno** nad mjesečnim p svih ideja koje su stigle do
+testa u krugovima 162 + 163. Presuda #418 iz kruga 162 se ne preračunava. Prolaz → papirnato, NEPOTVRĐENO.
