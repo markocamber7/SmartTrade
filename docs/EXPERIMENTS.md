@@ -4836,3 +4836,16 @@ Tri robota za zlato s jasnim pravilima (doslovni prijenos, parametri autora, ni�
 2026-08 → 2026-11; B3 2023-01 → 2026-11. **K = 3.** Prolaz: OOS n ≥ 30, Ø neto R > 0, jednostrani t-test p < 0,05/3,
 obje polovice OOS-a Ø > 0. Informativno: cijelo razdoblje, bez troškova, po godinama. PF > 2 ili win > 70 % → ručna
 provjera. Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+## Krug 195 — Monte Carlo (GBM) predikcija smjera (predregistracija, prije računanja)
+Korisnik: „ima neka Monte Carlo strategija, isprobaj je“. GitHub: je-suis-tm/quant-trading (11 tisuća ★) „Monte Carlo
+project“ — autor sam zaključuje da GBM Monte Carlo ne predviđa cijenu; YQTS (XAU) koristi MC samo za rizik. Testira se
+uobičajena „MC predikcija“: na zatvaranju t iz zadnjih L log-povrata procijeni μ, σ; simuliraj 10 000 GBM putanja H
+svijeća naprijed; p_up = udio putanja iznad S_t. **Long ako p_up ≥ θ, short ako p_up ≤ 1 − θ.** Ulaz na zatvaranju
+t+1, izlaz na zatvaranju t+1+H, bez preklapanja (sljedeći signal tek nakon izlaza).
+Napomena: uz 10 000 putanja p_up ≈ Φ(μ·√H/σ) (provjerava se na uzorku), tj. to je filtar trenda.
+Mreža: L ∈ {20, 60, 120}, H ∈ {5, 20}, θ ∈ {0,55, 0,60} = 12 po klasi. Klase: zlato H4 (PAXG 2020-09 → 2026-11),
+forex D (EUR, GBP, JPY, CHF, AUD, NZD, CAD, NOK; FRED 1990 → 2026-11), indeksi D (NDX, SPX, DJIA, FRED). **K = 36.**
+Trošak po trejdu: zlato 0,025 %, forex 0,01 %, indeksi 0,02 %. Test = zadnjih 40 % vremena po klasi.
+Prolaz: test Ø neto povrat > 0, p < 0,05/36 (mjesečni zbroj povrata, jednostrani t), obje polovice testa Ø > 0.
+Informativno: godišnji povrat bez poluge (CAGR), cijelo razdoblje. Prolaz → papirnato, NEPOTVRĐENO.
