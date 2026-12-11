@@ -5180,3 +5180,7 @@ Isti kod kao krug 207 (bez promjene pravila) na USDJPY, AUDUSD, USDCAD, USDCHF, 
 `engine.costs`) konzervativno spread + 2 × slippage = AUDUSD 2,2 pipsa, USDCAD 2,6, USDCHF 2,6, NZDUSD 2,6.
 **K = 2.** Prolaz: n ≥ 30, Ø neto R > 0, p < 0,025, × 2 troškovi > 0, obje polovice (2005–15, 2016–26) > 0,
 ≥ 3/5 parova > 0. Prolaz → forex strategija papirnato, NEPOTVRĐENO.
+
+### Krug 210 — ishod: **ne prolazi**
+A-H4: n 4354, −0,046 R (bruto −0,004), 0/5 parova > 0. A-D1: n 828, −0,040 R; 2005–15 +0,04, 2016–26 −0,15.
+Trend na H4/D na FX parovima nema bruto ruba; potvrda iz kruga 207 vrijedi samo za zlato.
