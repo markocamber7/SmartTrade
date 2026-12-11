@@ -4983,3 +4983,11 @@ OF2 apsorpcija −0,24 / −0,07; OF3 proboj s deltom −0,14 (+0,04) / −0,06 
 −0,15; OF5 VWAP + delta −0,25 / −0,08; LQ1 sweep PDL −0,29 / −0,23; LQ2 sweep jednakih low-ova −0,31 / −0,13.
 Trening negativan u svih 14; bruto ≈ 0 (−0,11 … +0,04) → stvarni podaci o kupnji/prodaji ne daju smjerni rub na
 zlatu i EUR. Neuspjeh objavljen. Informativno, nije financijski savjet.
+
+### Informativno (2026-12-11): pravilo 175-1963 (zlato H4) uz 1 % rizika po trejdu, složeno
+| razdoblje | n | Ø R | god. % | najveći pad |
+|---|---|---|---|---|
+| trening 2020–22 | 140 | +0,007 | +0,3 % | −3,5 % |
+| validacija 2023–24 | 163 | +0,048 | +3,9 % | −1,9 % |
+| test 2025–26 | 164 | +0,104 | +9,2 % | −2,3 % |
+Rub raste s uzlaznim trendom zlata; nije jamstvo. Bez promjene kriterija. Informativno, nije financijski savjet.
