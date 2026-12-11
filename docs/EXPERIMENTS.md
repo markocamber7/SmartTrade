@@ -4364,3 +4364,10 @@ danom u tjednu prirodno ovisi o tome kad dan počinje; označeno „ovisi o pora
 **Napomena o grešci:** prvo pokretanje dalo je identične brojke za sve pomake jer pandas za dnevni `resample`
 ignorira `offset`; ispravljeno ručnim pomakom indeksa i izbacivanjem nepotpunih rubnih svijeća, pa ponovno pokrenuto
 (kriterij nepromijenjen). H4 krugovi 158/159 nisu imali taj problem (n se razlikuje po pomacima).
+
+## Krug 161 — otpornost pobjednika na parametre U TESTU (predregistrirano 2026-12-11, prije izračuna)
+Stabilnost u situ (krug 139) mjerena je na treningu + validaciji. Ovdje: za svaki od 108 pobjednika (kripto dnevno
+90, kripto H4 15, zlato H4 3) uzmu se isti susjedi (svaki parametar × 0,8 i × 1,2, funkcija `neighbours` gramatike
+pravila) i izračuna se njihov Ø R **u test razdoblju** pravila (isti podaci, troškovi, mehanika).
+- **Kriterij po pravilu: ≥ 2/3 susjeda ima test Ø R > 0** → „robusno na parametre“; inače „uski vrh“ (oznaka).
+- Izvještava se i medijan omjera Ø R susjeda prema pravilu. Informativno, NEPOTVRĐENO.
