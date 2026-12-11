@@ -4443,3 +4443,27 @@ test 2025-01 → 2026-11 (isto razdoblje kao zlato; trening/validacija se ne kor
 +0,035 R, p 0,24; #186 n 193, −0,031 R; #801 n 134, −0,027 R. Zlatna pravila se ne prenose na EUR/USD: učinak je
 specifičan za zlato, a ne opći trend slabijeg dolara.
 Napomena: isto znači da su forex H4 lovovi 140/150/157 u testu imali samo EURUSD (GBP bez podataka nakon 2023.).
+
+## Krug 166 — RSI(2) na 8 međunarodnih indeksa (predregistrirano 2026-12-11, prije izračuna)
+Krug 81 (RSI(2)) prošao je na SAD indeksima, krug 92 pao na Nikkeiju. Ovdje: **identično pravilo i kriteriji kruga 81**
+(`lab.rsi81.evaluate`: long kad je zatvaranje > SMA200 i RSI(2) < 10, ulaz na zatvaranju, izlaz na prvom zatvaranju
+iznad SMA5; trošak 0,03 %, swap 0,02 %/noć; 2009-01 → 2026-11; kontrola nasumičnim ulazima, polovice, bez top 5,
+t+1, plato pragova) na NASDAQ indeksima država u lokalnoj valuti (FRED `NASDAQNQ{AU,CA,CH,DE,FR,GB,HK,KR}LC`).
+- Po indeksu „prolaz“ = svi kriteriji kruga 81 osim praga p, koji se zamjenjuje s **BH-FDR q = 0,05 nad 8 p**.
+  n ≥ 40.
+- Skupno (informativno): Ø svih tradeova i p iz mjesečnog zbroja.
+- Prolaz indeksa → dodaje se u papirnati RSI(2) bot, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+## Krug 167 — opcije s ograničenim rizikom na indeksima: put spread, iron condor, strangle (predregistrirano 2026-12-11, prije izračuna)
+Krugovi 127 (straddle) i 145 (put) prošli su, ali imaju neograničen rizik repa (najgori ciklus −22 do −27 %). Ovdje
+iste premije (premija volatilnosti) uz definirani rizik. Svakih 30 kalendarskih dana, bez preklapanja, NDX/VXN
+(2001+), SPX/VIX i DJIA/VXD (2016+), isti podaci kao 145. Cijene Black-Scholes (r = 0, bez dividendi), σ iz indeksa
+volatilnosti, **konzervativni skew**: prodani put σ = 0,93 × IV, prodani call σ = 0,85 × IV, kupljeni put
+σ = 1,15 × IV, kupljeni call σ = 0,93 × IV. Trošak 0,05 % od S po nozi. Rezultat u % od S.
+- **V1 put spread:** prodaj put K = 0,97 S, kupi put K = 0,92 S (najveći gubitak ≈ 5 % − premija).
+- **V2 iron condor:** prodaj put K = S·(1 − σ√T) i call K = S·(1 + σ√T), kupi krila na 2σ√T (σ = IV/100, T = 30/365).
+- **V3 short strangle 1σ:** prodaj put i call na S·(1 ∓ σ√T), bez krila (neograničen rizik, informativna usporedba).
+- **Prolaz po varijanti (sve):** n ≥ 40, Ø > 0, p (jednostrani) prolazi **BH q = 0,05 nad 3 varijante**, svako tržište
+  Ø > 0, obje polovice > 0, ≥ 60 % godina > 0, bez 3 najbolja > 0, robusnost (prodani σ × 0,97, kupljeni × 1,03,
+  trošak × 1,5) Ø > 0. Najgori ciklus i najveći pad (1/3 nominala po tržištu) se objavljuju.
+- Prolaz → papirnato, NEPOTVRĐENO, uz upozorenje da je model (nema stvarnih cijena opcija).
