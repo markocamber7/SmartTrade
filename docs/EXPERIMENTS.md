@@ -4424,3 +4424,16 @@ Kros-parovi nikad nisu lovljeni kao zaseban skup (krug 133 testirao je samo pair
   q = 0,05 među svim idejama koje su stigle do testa. PF > 2 ili win > 70 % → ručna provjera. **3 000 ideja**, sjeme „164“.
 - Kros-parovi su linearna kombinacija USD parova koji su već lovljeni (138/139/148), pa nisu potpuno nov skup;
   prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+**Ishod kruga 164 (2026-12-11): 0 / 3 000.** 2 962 ideje pale na treningu (samo 6 % ima Ø R > 0 na treningu
+1990–2009, prema 16 % kod glavnih parova u krugu 139 — kros je skuplji i „mirniji“), 2 do testa, obje negativne
+(−0,04 R i −0,45 R). Provjereno da nije greška u podacima: medijan broja tradeova na treningu 611 (krug 139: 480).
+
+## Krug 165 — prijenos 3 zlatna H4 pravila na forex H4 (predregistrirano 2026-12-11, prije izračuna)
+Hipoteza: ako zlatna pravila (140 #993, 140 #186, 150 #801) hvataju opći trend u 2025.–26., trebala bi raditi i na
+valutama prema dolaru u istom razdoblju (dolar je slabio). Pravila **nepromijenjena** (isti parametri), na
+**EURUSDT, GBPUSDT i AUDUSDT H4** (Binance, cache kruga 140/142, bez vikenda), trošak 0,016 %, swap 0,01 %/noć,
+test 2025-01 → 2026-11 (isto razdoblje kao zlato; trening/validacija se ne koriste jer se pravila ne biraju).
+- 9 testova (3 pravila × 3 para), **BH-FDR q = 0,05 nad 9 p-vrijednosti po tradeu**, uz n ≥ 30 i Ø R > 0; za prolaz
+  i p iz mjesečnog zbroja < 0,05.
+- Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
