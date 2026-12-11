@@ -4244,4 +4244,6 @@ testa, BH bazen 34; forex: 8 do testa, bazen 212 — nijedna ne prolazi. (kripto
 **Noćni pregled kontrola (`lab/output/night_report.json`, informativno):** za 108 prolaza (kripto 138/139/147, zlato
 140/150) isti signali nasumično premješteni unutar test razdoblja (300 ×): 105 / 108 su iznad kontrole s p < 0,05
 (kripto H4 sva 15, zlato sva 3 s p 0,003) → rezultat dolazi od tajminga signala, ne samo od toga što je tržište
-raslo. Tri ispod praga su dnevna kripto pravila s malim Ø R.
+raslo. Tri ispod praga su dnevna kripto pravila 139 #479 (iznad SMA216), #644 (EMA21 > EMA22), #1286 (proboj 54
+dana): spori filtri koji su gotovo stalno uključeni, pa im je rezultat skoro isti kao kod nasumičnog ulaza → slabiji
+kandidati.
