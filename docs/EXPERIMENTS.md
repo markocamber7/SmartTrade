@@ -5270,3 +5270,14 @@ većinom drugi trejdovi, nova strategija. ≈ 2,4 % godišnje po indeksu uz 1 ×
 F1 (kraj mjeseca, povratak nakon fixa u 16:00): n 1570, bruto +0,023 %, neto −0,001 %, p 0,61; nakon 2018. negativno.
 F2 (svaki dan): n 33 825, bruto +0,004 %, neto −0,021 %. P (zlato, PM fix): bruto −0,004 %, neto −0,045 %.
 Povratak nakon fixa na kraju mjeseca postoji bruto (≈ 2 pipsa), ali je manji od spreada. Ne prolaze.
+
+## Krug 216 — zatvaranje vikend gapa (NWOG) na otvaranju tjedna, OANDA H1 2005–2026 (predregistracija, 2026-12-11, prije izračuna)
+Krug 65D: CE vikend gapa (NWOG) se statistički češće dodiruje od zrcalne razine (2022–25), ali nije unovčeno. Sada
+jednostavno pravilo na 22 godine: gap = prvo otvaranje tjedna − zadnje zatvaranje petka (H1, razmak ≥ 40 h). Ako je
+|gap| ≥ 0,25 × ATR14 (dnevni, do petka), ulaz na otvaranju prve svijeće tjedna **prema zatvaranju petka**; cilj =
+zatvaranje petka (puno zatvaranje), stop = ista udaljenost na drugu stranu (1 : 1, R = |gap|); izlaz najkasnije na
+zatvaranju 24. H1 svijeće. SL prvi unutar svijeće. Troškovi **× 2** (široki spreadovi na otvaranju tjedna): forex
+2 × 0,016 %, zlato 2 × 0,025 %, indeksi 2 × 0,03 % cijene.
+Klase (zasebni testovi, **K = 3**): forex (7 parova), zlato (XAUUSD), indeksi (6). Prolaz po klasi: n ≥ 100, Ø neto R > 0,
+p < 0,0167, obje polovice (2005–15, 2016–26) > 0, ≥ 2/3 instrumenata > 0 (forex, indeksi), win ≤ 70 % i PF ≤ 2 (inače
+ručna provjera). Kontrola: isti ulazi i udaljenosti, nasumičan smjer (1000 ×), Ø mora biti iznad p95.
