@@ -1,0 +1,37 @@
+{
+ "TOM": {
+  "n": 1578,
+  "mean_pct": 0.0179,
+  "p": 0.379993,
+  "win": 0.527,
+  "h1_pct": 0.0201,
+  "h2_pct": 0.0156,
+  "po_instrumentu_pct": {
+   "SPX500USD": 0.0155,
+   "NAS100USD": 0.1006,
+   "US30USD": -0.0379,
+   "DE30EUR": 0.0484,
+   "UK100GBP": 0.0696,
+   "JP225USD": -0.0889
+  },
+  "ctrl_p95_pct": 0.1059,
+  "god_pct_po_instrumentu_1x": 0.21,
+  "prolaz": false
+ },
+ "ON": {
+  "n": 16300,
+  "mean_pct": -0.0262,
+  "p": 0.999999,
+  "win": 0.5,
+  "h1_pct": -0.0283,
+  "h2_pct": -0.024,
+  "po_instrumentu_pct": {
+   "SPX500USD": -0.033,
+   "NAS100USD": -0.0101,
+   "US30USD": -0.0354
+  },
+  "ctrl_p95_pct": 0.0082,
+  "god_pct_po_instrumentu_1x": -6.49,
+  "prolaz": false
+ }
+}

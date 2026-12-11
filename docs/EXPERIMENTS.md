@@ -5218,3 +5218,7 @@ Ranije (krug 47) samo US500 2022–25 (n 82, ne prolazi). Sada 6 indeksa × 22 g
 Trošak 0,03 % po krugu + 0,02 % po noći. **K = 2.** Prolaz: n ≥ 100 (TOM) / 1000 (ON), Ø neto > 0, p < 0,025,
 obje polovice (2005–15, 2016–26) > 0, ≥ 2/3 instrumenata > 0, i Ø iznad p95 nasumičnih long razdoblja iste duljine
 (1000 ×; kontrola za rast indeksa). Informativno: god. % uz 1 × izloženost, preklapanje s IBS.
+
+### Krug 212 — ishod: **0 / 2**
+TOM: n 1578, +0,018 % po trejdu, p 0,38, ispod nasumične kontrole (p95 +0,106 %); US30 i Nikkei negativni.
+ON (noćni drift, US): n 16 300, −0,026 % neto (trošak + swap pojedu ~0,03 % bruto). Ne prolaze.
