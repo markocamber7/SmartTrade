@@ -5358,3 +5358,16 @@ svaka od 3 strategije Ø ≥ −0,05 % računa po trejdu (IBS/TT) odnosno Ø ≥
 Prolaz znači samo da se smije razgovarati o malom pravom računu; i dalje NEPOTVRĐENO dok se ne provjeri i taj korak.
 Provjera koda (prije starta, OANDA 2005–2026, isti podaci kao backtest): `paper217` daje vikend gap n 661, +0,189 R,
 win 65,5 % (isto kao 216); TT n 2892, +0,080 %; IBS n 5115, +0,122 % po trejdu (s ulazom na otvaranju i 1 noć swapa).
+
+### Informativno (2026-12-11): portfelj krug 217 pod tipičnim prop pravilima (`lab/prop217.py`)
+Dnevni P&L po zatvaranju (bez plutajućeg unutardnevnog pada), 2007–2026, start svaka 3 dana s trejdom. Najgori dan na 1×:
+−7,4 % (2020-03-12), −6,4 % (2020-03-09). Izazov = +10 % prije −10 % ukupno / −5 % dnevno; funded = preživi 12 mj.
+| veličina | izazov prođe | pad | medijan do +10 % | funded preživi 12 mj | najgori dan |
+|---|---|---|---|---|---|
+| 0,5× | 97 % | 0 % | 17,6 mj | 100 % | −3,7 % |
+| 0,6× | 97 % | 0 % | 14,2 mj | 100 % | −4,4 % |
+| 0,75× | 93 % | 5 % | 11,0 mj | 95 % | −5,5 % |
+| 1× | 92 % | 6 % | 8,0 mj | 84 % | −7,4 % |
+| 1,5× | 75 % | 23 % | 3,7 mj | 42 % | −11,1 % |
+| 2× | 65 % | 33 % | 2,6 mj | 19 % | −14,8 % |
+Nije predregistrirano; NEPOTVRĐENO. Pravila firmi se razlikuju (vikend gap / trgovanje na otvaranju može biti zabranjeno).
