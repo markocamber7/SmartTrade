@@ -4857,3 +4857,15 @@ Informativno: godišnji povrat bez poluge (CAGR), cijelo razdoblje. Prolaz → p
 - Forex D: svih 12 negativno (−1 do −17 % god.). Indeksi D: 0 značajnih (najbolje L120/H20 θ 0,60 p 0,031).
 - Zaključak: Monte Carlo (GBM) ne daje predikciju iznad onoga što daje obični trend filtar; isti zaključak kao autor
   je-suis-tm. Neuspjeh objavljen. Informativno, nije financijski savjet.
+
+## Krug 196 — je-suis-tm London Breakout i Dual Thrust (predregistracija, prije računanja)
+Izvor: je-suis-tm/quant-trading (11 tisuća ★), skripte pročitane, ne pokrenute; pravila ručno u `lab/jstm196.py`.
+Podaci: Binance EURUSDT i PAXGUSDT 1m (krug 193), 2020-09 → 2026-11, radni dani, cijena = zatvaranje minute.
+- **LB London Breakout:** raspon = high/low minuta 07:00–07:59 GMT; 08:00–08:29: cijena > gornja → long, < donja →
+  short (jedan ulaz dnevno), osim ako je proboj > 0,9 % cijene (autorovih 0,01 na GBPUSD); izlaz na ±0,45 % od ulaza
+  (autorovih 50 pipsa) ili u 17:00 GMT.
+- **DT Dual Thrust:** dnevne svijeće sesije 08:00–17:00 GMT; range = max(HH − LC, HC − LL) zadnjih 5 sesija; u 08:00
+  gornja = open + 0,5·range, donja = open − 0,5·range; iznad gornje long, ispod donje short, okretanje dopušteno,
+  zatvaranje u 17:00.
+Trošak po ulazu/izlazu (round trip): EUR 0,016 %, zlato 0,025 %. **K = 4** (2 strategije × 2 instrumenta).
+Prolaz: n ≥ 100, Ø neto > 0, p (mjesečni zbroj) < 0,05/4, obje polovice razdoblja Ø > 0. Informativno: CAGR bez poluge.
