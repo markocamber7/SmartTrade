@@ -5079,3 +5079,23 @@ indeksi 0,03 % + 0,02 %/noć. **Prolaz:** BH-FDR q = 0,05 na test p (bazen samo 
 Ø > 0, PF ≤ 2 i win ≤ 70 % (inače ručna provjera). **Nova strategija** = prolaz + ručna provjera kao `check_rule`
 (pomaci H4 +1/+2/+3 h svi > 0 na testu, ≥ 2/3 susjeda > 0 na testu, Ø iznad p95 nasumičnih ulaza istog smjera na testu).
 Cilj korisnika: 5 novih, pokriveni forex, zlato i indeksi. Ishod se objavljuje kakav god bude.
+
+## Krug 206 — Bookmap i DeepChart signali iz stvarnih trgovina (predregistracija, 2026-12-11, prije izračuna)
+Korisnik traži backtest Bookmapa i DeepCharta. Njihova srž je **heatmapa order booka (L2), icebergi i stop-ovi** — za to
+povijesni podaci dubine za forex/zlato/indekse nisu besplatno dostupni, pa se **ne mogu testirati** (nema podataka).
+Dio koji se može izvesti iz trgovina: Bookmap „volume dots“ (velike agresivne trgovine), DeepChart „big trades“ i
+„absorption“. Delta/CVD/footprint/sweep već su pali u krugu 193 (0/14) i ne ponavljaju se. **Novo:** broj trgovina po
+minuti (Binance `count`) → prosječna veličina trgovine = volumen / broj; to je proxy za velike igrače.
+Podaci: Binance PAXGUSDT (zlato), EURUSDT (EUR/USD), 1 min, 2020-09 → 2026-11 (`lab/of206_fetch.py`).
+**Velika minuta:** prosječna veličina trgovine ≥ 99,5. percentil prethodnih 30 dana **i** volumen ≥ 95. percentil
+prethodnih 30 dana; smjer d = predznak delte (2·taker_buy − volumen). Ulaz na otvaranju sljedeće minute, SL 1 × ATR14
+(M15), TP 2 R, najviše 4 h, SL prvi unutar minute, jedan trejd u isto vrijeme po instrumentu. Troškovi kao 193.
+**Modeli (K = 3, zlato + EUR zajedno):**
+- **BM1 volume dots nastavak:** velika minuta, |delta|/volumen ≥ 0,3, zatvaranje minute pomaknuto u smjeru d → trejd d.
+- **BM2 apsorpcija / iceberg proxy:** velika minuta, |delta|/volumen ≥ 0,5, a cijena se u smjeru d pomakla ≤ 0,1 ATR ili
+  suprotno → trejd −d (pasivna strana je upila agresivnu).
+- **BM3 velike trgovine na ekstremu:** velika minuta s high-om iznad najvišeg high-a zadnja 4 h (kupnja) ili low-om ispod
+  najnižeg low-a (prodaja), a zatvaranje natrag unutar raspona → trejd suprotno.
+Trening 2020-09 → 2023-12 (ništa se ne bira), test 2024-01 → 2026-11. **Prolaz:** trening Ø > 0, test n ≥ 50, Ø > 0,
+p < 0,05/3, obje polovice testa > 0, Ø iznad p95 kontrole (isti ulazi, nasumičan smjer, 500 ×). PF > 2 ili win > 70 % →
+ručna provjera.
