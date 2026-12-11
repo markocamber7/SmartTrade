@@ -4533,3 +4533,19 @@ zbroj R, BH q = 0,05 unutar klase, 1 500 ideja, sjeme „170-klasa“), x pomakn
 - **indeksi_nafta:** x = WTI (DCOILWTICO).
 - **indeksi_prinos:** x = US 10-godišnji prinos (DGS10).
 Prolaz → papirnato, NEPOTVRĐENO.
+
+### Krug 169 — ishod: 0 prolaza u svih 5 klasa (7 500 pravila)
+| Klasa | trening n ≥ 100, Ø > 0 | do testa | test Ø > 0 | najmanji mjesečni p | prolaz |
+|---|---|---|---|---|---|
+| sektori | 103/801 | 21 | 19 | 0,077 | 0 |
+| forex_nafta | 147/961 | 18 | 3 | 0,36 | 0 |
+| forex_prinos | 242/929 | 37 | 3 | 0,21 | 0 |
+| zlato_gvz | 21/249 | 6 | 6 | 0,067 | 0 |
+| zlato_realni | 24/241 | 4 | 4 | 0,13 | 0 |
+
+- Sektori: 19/21 pozitivno u testu, ali su to dugi „kupi pad“ obrasci (beta tržišta 2021–26), nijedan nije značajan
+  na razini mjeseci nakon BH.
+- Forex: s naftom i prinosima kao uvjetom samo 3 od 55 pravila koja su stigla do testa ostaju pozitivna — isti nalaz
+  kao krugovi 141, 148, 157, 164: na dnevnom G10 forexu nakon troškova nema ruba koji preživi 2018–2026.
+- Zlato: svih 10 do testa pozitivno (trend zlata 2025–26), najbolje p 0,067 (GVZ iznad SMA39) — nije prošlo BH.
+Negativan rezultat objavljen. Ništa se ne dodaje u aplikaciju.
