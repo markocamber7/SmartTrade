@@ -4318,3 +4318,12 @@ validacija 2023–2024, test 2025-01 → 2026-11, gramatika i sito kruga 139), *
 (2 961 palo na treningu < 2023, 20 na testu sreće) — novi nasumični uzorci ne nalaze ništa izvan tri postojeća
 zlatna prolaza. Forex: 65 do testa, kumulativni BH bazen 269, najmanji p 0,088 (n 32) → 0 prolaza. Forex H4 sada
 ukupno 8 000 nasumičnih pravila bez ijednog prolaza.
+
+## Krug 158 — robusnost 3 zlatna H4 prolaza na pomaknutim svijećama (predregistrirano 2026-12-11, prije izračuna)
+Ako je učinak stvaran, ne smije ovisiti o tome počinje li 4-satna svijeća u 00:00 ili u 01:00 UTC. Iz PAXGUSDT H1
+(isti izvor) grade se H4 svijeće s pomakom **+1 h, +2 h i +3 h** (vikendi izbačeni kao u krugu 140), a pravila
+140 #993, 140 #186 i 150 #801 se puštaju **nepromijenjena** (isti parametri, trošak 0,025 %, swap 0,02 %) na test
+razdoblju 2025-01 → 2026-11. Pomak 0 iz H1 služi samo kao provjera ispravnosti (mora približno ponoviti original).
+- **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na poravnanje svijeća“; inače „ovisi o poravnanju“
+  (oznaka u pregledu, pravilo se ne briše).
+- Informativno, NEPOTVRĐENO.
