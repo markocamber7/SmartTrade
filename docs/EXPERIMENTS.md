@@ -4698,3 +4698,11 @@ Korisnik traži da se lov ne zaustavlja. Serija se izvodi redom, automatski, s p
 - Svaki prolaz → ručna provjera kao `check175` (mjesečni p < 0,05, pomaci svijeća +1/+2/+3 h svi > 0, ≥ 2/3 susjeda
   > 0 u testu, Ø iznad p95 nasumičnih long/short ulaza). Prolaz ručne provjere → noćni popis, NEPOTVRĐENO.
   Ručna provjera je dodatno sito: pravilo koje je padne ostaje zapisano kao „prošlo BH, palo ručnu provjeru“.
+
+## Krugovi 186–187 — rizik-barometar AUD/JPY kao vanjski uvjet (predregistrirano 2026-12-11, prije izračuna)
+AUD/JPY je klasični pokazatelj sklonosti riziku. Mehanika, gramatika 143, sito i presuda **kao krug 169** (mjesečni
+zbroj R, BH q = 0,05 unutar klase, 1 500 ideja), x = AUD/JPY (FRED, AUD/USD ÷ JPY/USD) **prethodnog dana**.
+- **186 indeksi_audjpy:** 12 indeksa kruga 138, troškovi i podjela kruga 138 (test 2018-01 → 2026-11). Sjeme „186-…“.
+- **187 forex_audjpy:** EUR, GBP, CHF, CAD, NOK, SEK, NZD prema USD (bez AUD i JPY koji čine x), troškovi i podjela
+  kruga 169 forex (test 2018-01 → 2026-11). Sjeme „187-…“.
+Prolaz → ručna provjera (mjesečni p, polovice testa, susjedi), NEPOTVRĐENO.
