@@ -4412,3 +4412,15 @@ svemiru; u 1 500 H4 ideja nijedna druga nema ni p mjesečno < 0,05.
 posebni testovi i provjere robusnosti. Novi prolazi: kripto H4 15 (147), zlato H4 1 (150 #801), kripto H4 novi svemir
 1 (162 #418). Provjere: klasteri (zlato drži, kripto slabo), pomaci svijeća (158–160), susjedi u testu (161).
 Pregled za izbor: `docs/NOCNI_LOV.md`.
+
+## Krug 164 — forex: lov na KROS-PAROVIMA (dnevno, FRED), presuda po mjesečnom zbroju (predregistrirano 2026-12-11, prije izračuna)
+Kros-parovi nikad nisu lovljeni kao zaseban skup (krug 133 testirao je samo pairs trading AUD/NZD, CAD/NOK, SEK/NOK).
+- **Instrumenti (15):** EURJPY, GBPJPY, AUDJPY, NZDJPY, CADJPY, CHFJPY, EURGBP, EURCHF, EURAUD, EURCAD, GBPCHF,
+  AUDNZD, AUDCAD, EURNOK, EURSEK — izračunati iz FRED dnevnih tečajeva prema USD (cache `fred73`, isti dan, kros =
+  USD vrijednost valute A / USD vrijednost valute B), od 1990. (EUR od 1999.). Samo zatvaranja (kao krug 138).
+- Gramatika, mehanika i sito kruga 139 (dnevno), **trošak 0,03 %** po tradeu (kros je skuplji od glavnih parova),
+  swap 0,01 %/noć. Podjela: trening < 2010, validacija 2010–2017, **test 2018-01 → 2026-11**.
+- **Presuda:** test n ≥ 50, Ø R > 0 i p iz mjesečnog zbroja R portfelja (mjeseci bez tradea = 0) prolazi BH-FDR
+  q = 0,05 među svim idejama koje su stigle do testa. PF > 2 ili win > 70 % → ručna provjera. **3 000 ideja**, sjeme „164“.
+- Kros-parovi su linearna kombinacija USD parova koji su već lovljeni (138/139/148), pa nisu potpuno nov skup;
+  prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
