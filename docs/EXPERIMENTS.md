@@ -4467,3 +4467,19 @@ volatilnosti, **konzervativni skew**: prodani put σ = 0,93 × IV, prodani call 
   Ø > 0, obje polovice > 0, ≥ 60 % godina > 0, bez 3 najbolja > 0, robusnost (prodani σ × 0,97, kupljeni × 1,03,
   trošak × 1,5) Ø > 0. Najgori ciklus i najveći pad (1/3 nominala po tržištu) se objavljuju.
 - Prolaz → papirnato, NEPOTVRĐENO, uz upozorenje da je model (nema stvarnih cijena opcija).
+
+**Ishod kruga 166 (2026-12-11): 0 / 8.** RSI(2) po indeksu (2009–2026, n 106–136): AU −0,49 %, CA +0,03 %,
+CH −0,18 %, **DE +0,34 % (p 0,028)**, FR +0,22 % (p 0,10), **GB +0,29 % (p 0,040)**, HK −0,06 %, **KR +0,62 %
+(p 0,039)**; win 54–68 %. BH nad 8 p (najmanji 0,028 > 0,00625): nijedan; ni jedan ne zadovoljava ni ostale
+kriterije kruga 81. Skupno 981 trade, Ø +0,10 %, p iz mjesečnog zbroja 0,19. Zajedno s Nikkeijem (krug 92):
+RSI(2) radi na SAD indeksima, a izvan SAD-a je slab i nedosljedan — ostaje samo US100/US500.
+
+**Ishod kruga 167 (2026-12-11): 0 / 3.** 547 ciklusa (NDX 2001+, SPX i DJIA 2016+).
+| Varijanta | Ø / ciklus | p | win | PF | najgori | najveći pad | robusnost |
+|---|---|---|---|---|---|---|---|
+| V1 put spread 0,97/0,92 | −0,03 % | 0,72 | 85 % | 0,92 | −4,7 % | −14 % | −0,19 % |
+| V2 iron condor 1σ/2σ | −0,07 % | 0,85 | 83 % | 0,83 | −17,2 % | −12 % | −0,27 % |
+| V3 short strangle 1σ | +0,10 % | 0,11 | 85 % | 1,23 | −19,6 % | −9 % | −0,02 % |
+S konzervativnim skewom (kupljeni zaštitni put skuplji, prodani call jeftiniji) premija volatilnosti **ne preživljava
+kupnju zaštite**: definirani rizik pojede prednost. Premija ostaje samo u ATM varijantama (127, 145) s punim rizikom
+repa. NDX je negativan u V1/V2 (velika volatilnost 2001–2002).
