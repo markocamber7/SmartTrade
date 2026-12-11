@@ -38,6 +38,7 @@ SOURCES = [  # (krug, klasa, json, gramatika)
     (157, "zlato", O / "hunt157" / "zlato.json", "139"),
     (157, "forex_h4", O / "hunt157" / "forex_h4.json", "139"),
     (156, "kripto_novi", O / "hunt156" / "kripto_novi.json", "139"),
+    (162, "kripto_novi_h4", O / "hunt162" / "kripto_novi_h4.json", "139"),
 ]
 
 
@@ -56,6 +57,10 @@ def sets_for(cls: str, sp: Path) -> dict[str, pd.DataFrame]:
         from lab.hunt147 import data as data147
 
         return data147(sp, cls)
+    if cls == "kripto_novi_h4":
+        from lab.hunt162 import data as data162
+
+        return data162()
     if cls == "kripto_novi":
         from lab.hunt156 import universe
 

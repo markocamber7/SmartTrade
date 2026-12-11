@@ -25,8 +25,17 @@ LABEL = {
     "kripto_h1": "Kripto BTC/ETH (1 sat)",
     "zlato_d": "Zlato (dnevno)",
     "kripto_novi": "Kripto, novi svemir coinova (dnevno)",
+    "kripto_novi_h4": "Kripto, novi svemir coinova (4 sata)",
 }
-TF = {"kripto_h4": "H4", "kripto_h1": "H1", "zlato": "H4", "zlato_h1": "H1", "forex_h4": "H4", "forex_h1": "H1"}
+TF = {
+    "kripto_novi_h4": "H4",
+    "kripto_h4": "H4",
+    "kripto_h1": "H1",
+    "zlato": "H4",
+    "zlato_h1": "H1",
+    "forex_h4": "H4",
+    "forex_h1": "H1",
+}
 
 HEAD = """# Noćni lov — sve strategije koje su prošle
 
