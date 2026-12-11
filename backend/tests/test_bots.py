@@ -53,3 +53,82 @@ def test_bots_overview_lists_every_bot(client):
     assert ibs["rule"] and ibs["category"] == "PORTFELJ217" and isinstance(ibs["trades"], list)
     assert client.get("/api/bots/gap").json()["tf"] == "1h"
     assert client.get("/api/bots/nema").status_code == 404
+
+
+def test_strategy_hub_modes_bot_list_push_and_report(client, db):
+    bars = _m5()
+    now = (bars.index[-1] + pd.Timedelta(minutes=5)).to_pydatetime()
+    ict_live.run(db, now=now, frames={"EURUSD": bars})
+    d = client.get("/api/strategy-hub").json()
+    by = {x["key"]: x for x in d["items"]}
+    assert by["TRADING"]["name"] == "SimpleICT strategy" and by["TRADING"]["in_bot"] is False
+    assert by["ibs"]["in_bot"] and by["ibs"]["mode"] == "paper" and len(by["ibs"]["push_shared_with"]) == 2
+    assert by["ICT_FVG"]["push"] is False and by["ICT_FVG"]["mode"] == "signal"
+    # add SimpleICT to the bot as paper, switch ICT FVG pushes on
+    r = client.put("/api/strategy-hub/TRADING", json={"in_bot": True, "mode": "paper"}).json()
+    assert r["in_bot"] and r["mode"] == "paper"
+    r = client.put("/api/strategy-hub/ibs", json={"in_bot": False}).json()
+    assert r["in_bot"] is False
+    assert client.put("/api/strategy-hub/ICT_FVG", json={"push": True}).json()["push"] is True
+    assert client.put("/api/strategy-hub/nema", json={"push": True}).status_code == 404
+    assert client.put("/api/strategy-hub/TRADING", json={"mode": "live"}).status_code == 422
+    d = client.get("/api/strategy-hub").json()
+    by = {x["key"]: x for x in d["items"]}
+    assert by["TRADING"]["in_bot"] and not by["ibs"]["in_bot"] and by["tt"]["in_bot"]
+    ict = [x for x in d["items"] if x["key"].startswith("ICT_")]
+    assert sum(len(x["last"]) for x in ict) > 0 and all(len(x["last"]) <= 10 for x in ict)
+    for p in ("dan", "tjedan", "mjesec", "godina"):
+        rep = client.get(f"/api/signals/report?period={p}").json()
+        assert {"rows", "total_r", "signals"} <= set(rep)
+    assert client.get("/api/signals/report?period=stoljece").status_code == 400
+
+
+def test_take_signal_goes_to_journal_and_skip_is_recorded(client, db):
+    bars = _m5()
+    now = (bars.index[-1] + pd.Timedelta(minutes=5)).to_pydatetime()
+    ict_live.run(db, now=now, frames={"EURUSD": bars})
+    items = client.get("/api/signals/feed?days=30").json()["items"]
+    a, b = items[0], items[1]
+    body = {
+        "item_id": a["id"],
+        "taken": True,
+        "source": a["source"],
+        "source_name": a["source_name"],
+        "symbol": a["symbol"],
+        "side": a["side"],
+        "entry": a["entry"],
+        "sl": a["sl"],
+        "tp": a["tp"],
+    }
+    r = client.post("/api/signals/take", json=body).json()
+    assert r["taken"] and r["trade_id"]
+    trades = client.get("/api/desk/trades").json()["items"]
+    assert any(t["id"] == r["trade_id"] for t in trades)
+    bad = {**body, "item_id": "x1", "sl": a["entry"] + (1 if a["side"] == "long" else -1)}
+    assert client.post("/api/signals/take", json=bad).status_code == 400
+    assert client.post("/api/signals/take", json={"item_id": b["id"], "taken": False}).json()["taken"] is False
+    feed = {x["id"]: x for x in client.get("/api/signals/feed?days=30").json()["items"]}
+    assert feed[a["id"]]["taken"] is True and feed[b["id"]]["taken"] is False
+
+
+def test_strategy_change_request_with_files(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("SMARTTRADE_CACHE_DIR", str(tmp_path))
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 100
+    r = client.post(
+        "/api/strategy-hub/TRADING/changes",
+        data={"text": "SL ispod sweepa, ne ispod FVG-a"},
+        files=[("files", ("slika.png", png, "image/png"))],
+    )
+    assert r.status_code == 200, r.text
+    c = r.json()
+    assert c["status"] == "zaprimljeno" and c["files"][0]["type"] == "image/png"
+    got = client.get(f"/api/strategy-hub/changes/{c['id']}/files/{c['files'][0]['name']}")
+    assert got.status_code == 200 and got.content == png
+    assert client.get("/api/strategy-hub/TRADING/changes").json()["items"][0]["id"] == c["id"]
+    bad = client.post(
+        "/api/strategy-hub/TRADING/changes",
+        data={"text": "x"},
+        files=[("files", ("a.exe", b"MZ", "application/octet-stream"))],
+    )
+    assert bad.status_code == 400
+    assert client.post("/api/strategy-hub/TRADING/changes", data={"text": " "}).status_code == 400

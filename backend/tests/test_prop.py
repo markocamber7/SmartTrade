@@ -11,7 +11,8 @@ NOW = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
 
 
 def _user(db, **rules) -> User:
-    u = User(name="P", token_hash=f"p{len(rules)}{id(rules)}", prop_rules=rules or None)
+    rules = {"enabled": True, **rules}  # the guard is off by default; these tests check it when switched on
+    u = User(name="P", token_hash=f"p{len(rules)}{id(rules)}", prop_rules=rules)
     db.add(u)
     db.commit()
     return u
@@ -117,7 +118,8 @@ def test_size_line_uses_rule_risk(db):
 
 def test_api_get_and_put(client):
     d = client.get("/api/trading/prop").json()
-    assert d["rules"]["daily_loss_pct"] == 4.0 and d["allowed"]
+    assert d["rules"]["daily_loss_pct"] == 4.0 and d["allowed"] and d["enabled"] is False  # off by default
+    assert client.put("/api/trading/prop", json={"enabled": True}).json()["enabled"] is True
     d = client.put("/api/trading/prop", json={"daily_loss_pct": 3, "news_min": 30}).json()
     assert d["rules"]["daily_loss_pct"] == 3.0 and d["rules"]["news_min"] == 30
     assert client.put("/api/trading/prop", json={"start": "nije-datum"}).status_code == 422

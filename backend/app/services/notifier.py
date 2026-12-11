@@ -18,7 +18,7 @@ Sender = Callable[[PushSubscription, dict], None]
 # shared strategies whose signal pushes each user can switch on or off (Signali → Tehnika)
 SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "TRADING": {
-        "name": "Markova strategija (zajednička, intraday)",
+        "name": "SimpleICT strategy (zajednička, intraday)",
         "desc": "W/D/H4/H1 FVG → sweep + SMT + CISD → limit. FX i zlato, M5. Faze: zona, sweep, nalog spreman. "
         "Pala na testovima (krugovi 10–13, 29–32), pa je push po zadanom isključen; signali i dalje na ekranu.",
         "status": "NIJE PROŠLO TEST",

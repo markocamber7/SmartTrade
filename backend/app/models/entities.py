@@ -38,6 +38,7 @@ class User(Base):
     news_weights: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     prop_rules: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # prop-firm protection (signals filter)
     signal_sources: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # push category -> on/off
+    bot_prefs: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # Trading Bot: strategy -> paper | signal, list
     notify_opportunities: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
@@ -428,3 +429,30 @@ class AgentVerdict(Base):
     control_r: Mapped[float | None] = mapped_column(Float, nullable=True)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class SignalTake(Base):
+    """Did the user take a signal from the feed (any strategy)? A record only; a taken one is also an ExecutedTrade."""
+
+    __tablename__ = "signal_takes"
+    __table_args__ = (UniqueConstraint("user_id", "item_key"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    item_key: Mapped[str] = mapped_column(String(200))
+    source: Mapped[str] = mapped_column(String(64))
+    taken: Mapped[bool] = mapped_column(Boolean)
+    trade_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class StrategyChange(Base):
+    """A requested change to a strategy (text plus images / videos). Ported by hand and backtested as a new round."""
+
+    __tablename__ = "strategy_changes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    strategy_key: Mapped[str] = mapped_column(String(64), index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    files: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(24), default="zaprimljeno")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

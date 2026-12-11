@@ -30,7 +30,7 @@ SHIPPED_TRADES = LAB_OUTPUT / "shipped_trades.json"
 DEFAULT_SHIPPED = {
     "config": {"family": "ict_combo", "params": {"tf": "M5", "htf": "H1", "session": "zg", "exit": "liq", "be": False}},
     "validated": False,
-    "name": "Markova ICT strategija (H1 FVG → M5 sweep → CISD)",
+    "name": "SimpleICT strategy (H1 FVG → M5 sweep → CISD)",
     "stats": {},
     "note": "Backtest još nije pokrenut.",
 }
@@ -50,9 +50,18 @@ def _shipped_cached(mtime: float) -> dict:
     return json.loads(SHIPPED_FILE.read_text()) if SHIPPED_FILE.exists() else DEFAULT_SHIPPED
 
 
+def display_name(name: str) -> str:
+    """The shared ICT strategy is shown as "SimpleICT strategy" (older lab files still carry the old name)."""
+    for old in ("Markova ICT strategija", "Markova strategija", "Markova ICT", "Markova"):
+        if name.startswith(old):
+            return "SimpleICT strategy" + name[len(old):]
+    return name
+
+
 def shipped() -> dict:
     mtime = SHIPPED_FILE.stat().st_mtime if SHIPPED_FILE.exists() else 0.0
-    return _shipped_cached(mtime)
+    d = _shipped_cached(mtime)
+    return {**d, "name": display_name(d.get("name", ""))}
 
 
 def shipped_config() -> StrategyConfig:

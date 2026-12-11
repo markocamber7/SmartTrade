@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.models import ExecutedTrade, NewsItem, User
 
 DEFAULTS: dict = {
-    "enabled": True,
+    "enabled": False,  # off until the user switches it on in Signali → Prop pravila
     "daily_loss_pct": 4.0,  # most prop firms: 5 %; one point of buffer
     "max_loss_pct": 8.0,  # most prop firms: 10 % from the starting balance
     "max_trades_day": 3,

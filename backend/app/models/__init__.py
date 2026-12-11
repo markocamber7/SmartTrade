@@ -20,6 +20,8 @@ from app.models.entities import (  # noqa: F401
     ScanResult,
     SetupReview,
     SignalDecision,
+    SignalTake,
+    StrategyChange,
     StrategyIdea,
     TradeChecklist,
     TradeSignal,

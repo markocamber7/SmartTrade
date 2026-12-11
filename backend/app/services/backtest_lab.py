@@ -32,12 +32,12 @@ MATCH_WINDOW_S = 2 * 3600
 
 FAMILIES: dict[str, dict[str, Any]] = {
     "marko_v4": {
-        "name": "Markova v4 (H4 FVG → ERL, CISD + SMT na M15 / M30 / M5)",
+        "name": "SimpleICT v4 (H4 FVG → ERL, CISD + SMT na M15 / M30 / M5)",
         "params": {"tf": ["M5"], "kz": ["ldn_ny", "none"], "izlaz": ["ERL"]},
         "search": [],
     },
     "ict_marko_v31": {
-        "name": "Markova ICT (W/D/H4/H1 FVG → sweep → CISD)",
+        "name": "SimpleICT (W/D/H4/H1 FVG → sweep → CISD)",
         "params": {
             "tf": ["M5", "M15"],
             "session": ["zg", "all", "london", "ny_am"],
@@ -624,7 +624,7 @@ def rules_text(family: str, params: dict) -> list[str]:
             f"Čekaj da cijena uđe u zonu{' — samo prvi dodir (čisti trade)' if p.get('clean') else ''}.",
             f"Sweep: {VALUE_TXT.get(str(p.get('liq', 'ltf')), p.get('liq'))}; "
             f"{VALUE_TXT.get(str(p.get('zone_mode', 'inside')), '')}.",
-            f"Ulaz na Markov CISD na {p.get('tf', 'M5')} "
+            f"Ulaz na CISD na {p.get('tf', 'M5')} "
             "(fitilj uzme high/low prethodne svijeće, tijelo zatvori iza nje), "
             f"unutar {p.get('cisd_window', 6)} svijeća.",
             "Stop iza sweepa.",
