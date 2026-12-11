@@ -4883,3 +4883,15 @@ najkasnije nakon 20 svijeća („Levels run for 20“); SL prije TP u istoj svij
 - **MACD** M15: MACD(12,26,9) križanje ispod/iznad nule, filtar EMA200; SL kao EMA.
 Instrumenti: PAXGUSDT, EURUSDT 2020-09 → 2026-11. **K = 12.** Prolaz: n ≥ 100, Ø neto R > 0, p (mjesečni zbroj R)
 < 0,05/12, obje polovice razdoblja Ø > 0. Informativno: TP1/TP3. Prolaz → papirnato, NEPOTVRĐENO.
+
+## Krug 198 — revizija motora (predregistracija, prije računanja)
+Korisnik pita: „jesi li se zapitao da možda zbog tebe (koda) strategije ne prolaze?“ Provjera `lab/audit198.py`:
+1. **Nulti test:** slučajni hod (700 dana minuta, bez ruba), trošak 0 → svih 6 strategija kruga 197: Ø bruto R mora
+   biti ≈ 0 (95 % CI sadrži 0 ili je |Ø| < 0,05 R).
+2. **Ugrađeni rub:** isti slučajni hod, nakon svakog EMA signala cijena kroz 20 svijeća ode 1 ATR u smjeru signala →
+   simulator mora pokazati jasno pozitivan Ø R (donja granica CI > 0,2 R).
+3. **ICT zoo (kod kruga 66) na slučajnom hodu:** bruto R i kontrola slučajnog smjera ≈ 0 po ulazu (CI sadrži 0 ili
+   |Ø| < 0,05 R; dopušten mali minus od pravila „SL prije TP“).
+4. **„SL prije TP“ u istoj svijeći:** na stvarnom PAXG 2022 svaki takav trejd razriješiti 1-minutnim podacima;
+   pristranost po trejdu < 0,03 R → pravilo nije uzrok neuspjeha.
+Ako ijedna točka padne: to je bug, popravlja se i ponovno pokreću zahvaćeni krugovi (novi brojevi krugova).
