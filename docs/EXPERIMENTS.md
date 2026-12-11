@@ -5251,3 +5251,10 @@ N1 (zlato long 23–07 UTC): n 4111, **bruto +0,034 % po noći, pozitivno 18/20 
 ali trošak 0,55 USD (≈ 0,039 %) ga pojede: neto −0,006 %, p 0,78. Ne prolazi (kriterij se ne mijenja). Informativno:
 prolaz bi tražio trošak po krugu < ~0,03 % (≈ 0,45 USD pri cijeni 1500) — to je pitanje brokera, ne pravila.
 N2 (short 13–20 UTC): bruto +0,003 %, 9/20 godina → nema efekta.
+
+## Krug 215 — „Turnaround Tuesday“ na 6 indeksa (predregistracija, 2026-12-11, prije izračuna)
+Pravilo (Connors i Raschke / Connors i Alvarez, opisano kao „Turnaround Tuesday“): ako je ponedjeljak zatvorio niže od
+petka (dnevne svijeće OANDA, NY rollover), long na zatvaranju ponedjeljka, izlaz na zatvaranju utorka. SPX500, NAS100,
+US30, DE30, UK100, JP225, **2005-01 → 2026-11**. Trošak 0,03 % + 0,02 %/noć. **K = 1.** Prolaz: n ≥ 300, Ø neto > 0,
+p < 0,05, obje polovice (2005–15, 2016–26) > 0, ≥ 4/6 indeksa > 0, Ø iznad p95 nasumičnih jednodnevnih long trejdova
+(isti broj, 1000 ×). Informativno: preklapanje s IBS (krug 208) — ako je > 70 %, to nije nova strategija nego IBS.
