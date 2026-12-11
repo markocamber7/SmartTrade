@@ -5016,3 +5016,21 @@ najveći pad bez poluge. Bez kamatnog diferencijala (spot) — konzervativno za 
 ### Krug 202 — ishod: **0 / 3**
 F1: 668 mj., +0,074 %/mj., p 0,19, polovice +0,31 / −0,16, nakon 2012. −0,22 %; F3: +0,07, p 0,21, nakon 2012. −0,31;
 F12: +0,05, p 0,29, nakon 2012. −0,11. Momentum valuta radio je 1970-ih–90-ih, a od 2000-ih je negativan (pad do −66 %).
+
+## Krug 203 — neisprobano iz RitOnchain/awesome-claude-trading: valutna vrijednost (PPP), vrijednost + momentum, 52-tjedni vrh (predregistracija, 2026-12-11, prije izračuna)
+Repo je tečaj s 44 strategije iz literature; kod repoa se **ne pokreće**, pravila su ručno prepisana. Već testirano u
+ranijim krugovima (ne ponavlja se): TS momentum i carry (48, 73), prijelaz mjeseca (u 47), Halloween (109), Faber 10-mj.
+SMA (110), ciljanje volatilnosti (122), dual momentum (125), pairs valuta (133), tjedni preokret, overnight drift (u 47),
+presječni FX momentum (202). Neisprobano za forex/indekse, 4 testa → **K = 4**:
+- **V valutna vrijednost** (Asness, Moskowitz, Pedersen JF 2013; Menkhoff i sur. 2017): realni tečaj
+  q = ln(USD po valuti) + ln CPI_strani − ln CPI_US; signal = −(q_t − q_{t−60 mj.}). CPI s kašnjenjem 3 mj. (AU/NZ
+  tromjesečni, 6 mj.); kad serija završi (OECD MEI na FRED-u: JP 2021-06, ostale 2025), CPI se produžuje zadnjom
+  12-mj. stopom inflacije (samo prošli podaci). Long 3 najjeftinije, short 3 najskuplje od 9 G10 prema USD, mjesečno.
+- **VM vrijednost + momentum 50/50** (AMP 2013): prosjek rangova V i momentuma 12−1 mj.; long 3 / short 3.
+- **HF 52-tjedni vrh, FX** (George i Hwang JF 2004): omjer = cijena / najviša dnevna cijena 252 dana; long 3 najbliže
+  vrhu, short 3 najdalje.
+- **HI 52-tjedni vrh, indeksi**: isto na 10 indeksa (NDX, NIKKEI, AU, CA, CH, DE, FR, GB, HK, KR, lokalna valuta), long 3
+  / short 3.
+Trošak: FX 0,02 %, indeksi 0,05 % po promijenjenoj poziciji (promet). Spot, bez kamata. Podaci FRED do 2026-11.
+Prolaz: Ø mjesečni neto > 0, p < 0,05/4, obje polovice > 0 i nakon objave > 0 (V i VM od 2013-07, HF i HI od 2004-10).
+Informativno: god. %, Sharpe, najveći pad bez poluge. Zlato nema presjek pa ovdje nije uključeno.
