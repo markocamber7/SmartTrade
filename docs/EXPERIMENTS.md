@@ -4525,3 +4525,11 @@ Ručna provjera industrije (win 75 %): RSI(2) nema stop, izlaz na zatvaranju izn
 (i krug 81 ga ima). PF 1,76 < 2, lag-1 +0,38 %, kontrola p95 0,24 %, polovice +0,41/+0,26 → nema znaka greške.
 Zaključak: RSI(2) radi na širokim i defanzivnijim/cikličkim SAD sektorima, ne na sirovinama, nekretninama i komunalijama;
 skupni dokaz je granični. Ne mijenja ništa u aplikaciji (US100/US500 RSI(2) već su u njoj).
+
+## Krug 170 — lov na indeksima s naftom i prinosom kao vanjskim uvjetom (predregistrirano 2026-12-11, prije izračuna)
+12 indeksa kruga 138 (NDX, SPX, DJIA, Nikkei, 8 NASDAQ država), dnevno, troškovi i podjela kruga 138 (trening < 2010,
+validacija 2010–2017, test 2018-01 → 2026-11). Mehanika, gramatika, sito i presuda **identični krugu 169** (mjesečni
+zbroj R, BH q = 0,05 unutar klase, 1 500 ideja, sjeme „170-klasa“), x pomaknut 1 dan:
+- **indeksi_nafta:** x = WTI (DCOILWTICO).
+- **indeksi_prinos:** x = US 10-godišnji prinos (DGS10).
+Prolaz → papirnato, NEPOTVRĐENO.
