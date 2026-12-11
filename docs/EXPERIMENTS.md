@@ -4582,3 +4582,16 @@ Zlato: PAXG H4, troškovi i podjela kruga 140 (test 2025-01 → 2026-11). EUR: E
 - **eur_prinos2:** x = US 2-godišnji prinos (DGS2).
 - **eur_vix:** x = VIX.
 Prolaz → papirnato, NEPOTVRĐENO.
+
+### Krug 170 — djelomični ishod (indeksi_nafta) i napomena o sjemenu
+- indeksi_nafta: **0/1500**; do testa 69, od toga samo 8 pozitivno u testu (2018–26), najmanji mjesečni p 0,17.
+- Napomena: krug 170 pokrenut je sa sjemenom „169-klasa“ (kod kruga 169 nije primao sjeme), ne „170-klasa“ kako piše u
+  predregistraciji. Sjeme samo bira nasumične ideje i ne ovisi o rezultatima, pa ne utječe na valjanost; ispravljeno od
+  kruga 172 (`hunt169.SEED`).
+
+## Krug 173 — H4 lov na zlatu i EUR/USD s BTC-om kao vanjskim uvjetom (predregistrirano 2026-12-11, prije izračuna)
+Kao krug 172, ali x = BTCUSDT H4 zatvaranje **iste** svijeće (zatvara se u isto vrijeme kao svijeća instrumenta, dakle
+poznato u trenutku signala; isto kao krug 155 za EUR → zlato). Sjeme „173-klasa“, 1 500 ideja po klasi.
+- **zlato_btc:** PAXG H4, troškovi i podjela kruga 140.
+- **eur_btc:** EURUSDT H4, troškovi i podjela kruga 172.
+Presuda: mjesečni zbroj R, BH q = 0,05 unutar klase. Prolaz → papirnato, NEPOTVRĐENO.
