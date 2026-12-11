@@ -23,6 +23,10 @@ def _p5() -> dict[str, dict]:
     return {x["strategija"]: x for x in json.loads(f.read_text()) if "strategija" in x}
 
 
+def _pct(v: float | None) -> float | None:
+    return None if v is None else round(v * 100, 4)
+
+
 def _bt_from_p5(row: dict | None, unit: str, note: str) -> dict[str, Any] | None:
     if not row:
         return None
@@ -30,7 +34,8 @@ def _bt_from_p5(row: dict | None, unit: str, note: str) -> dict[str, Any] | None
         "period": row.get("razdoblje"),
         "win_pct": row.get("win_rate_%"),
         "rr": row.get("RR_prosj_dobitak_/_gubitak"),
-        "expectancy": row.get("ocekivanje_po_trejdu"),
+        # pregled5 stores the % models' expectancy as a fraction of the stake; show it in %
+        "expectancy": _pct(row.get("ocekivanje_po_trejdu")) if unit == "%" else row.get("ocekivanje_po_trejdu"),
         "unit": unit,
         "trades": row.get("trejdova"),
         "trades_per_year": row.get("trejdova_god"),

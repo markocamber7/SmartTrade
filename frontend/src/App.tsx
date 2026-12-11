@@ -2,14 +2,12 @@ import { FundamentalScreen } from "./screens/Fundamental";
 import { AgentsScreen } from "./screens/Agents";
 import { CouncilScreen } from "./screens/Council";
 import { QuarterlyTheoryScreen } from "./screens/QuarterlyTheory";
-import { DonchianScreen } from "./screens/Donchian";
 import { CarryScreen } from "./screens/Carry";
-import { OrderFlowScreen } from "./screens/OrderFlow";
 import { KnowledgeScreen } from "./screens/Knowledge";
 import { QuantScreen } from "./screens/Quant";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { MobileNav, SideNav, Ticker, TopBar } from "./components/Shell";
+import { MobileNav, SideNav, TopBar } from "./components/Shell";
 import Overview from "./screens/Overview";
 import Markets from "./screens/Markets";
 import ChartScreen from "./screens/ChartScreen";
@@ -17,6 +15,7 @@ import Signals from "./screens/Signals";
 import Investments from "./screens/Investments";
 import MyLab from "./screens/MyLab";
 import Backtest from "./screens/Backtest";
+import TradingBot from "./screens/TradingBot";
 import MyStrategies from "./screens/MyStrategies";
 import { SystemScreen } from "./screens/System";
 import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
@@ -42,7 +41,6 @@ export default function App() {
   return (
     <div className="shell">
       <TopBar />
-      <Ticker />
       <SideNav />
       <main className="main">
         <ErrorBoundary key={loc.pathname} name={loc.pathname}>
@@ -66,9 +64,10 @@ export default function App() {
           <Route path="/agenti" element={<AgentsScreen />} />
           <Route path="/vijece" element={<CouncilScreen />} />
           <Route path="/qt" element={<QuarterlyTheoryScreen />} />
-          <Route path="/donchian" element={<DonchianScreen />} />
+          <Route path="/bot" element={<TradingBot />} />
+          <Route path="/donchian" element={<Navigate to="/bot" replace />} />
           <Route path="/carry" element={<CarryScreen />} />
-          <Route path="/orderflow" element={<OrderFlowScreen />} />
+          <Route path="/orderflow" element={<Navigate to="/bot" replace />} />
           <Route path="/kvant" element={<QuantScreen />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />
           <Route path="/makro" element={<Navigate to="/obavijesti?tab=makro" replace />} />

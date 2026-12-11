@@ -9,7 +9,6 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
     items: [
       { to: "/trzista", label: "Tržišta" },
       { to: "/chart", label: "Chart" },
-      { to: "/signali", label: "Signali", badge: "decisions" },
       { to: "/ulaganja", label: "Ulaganja" },
       { to: "/obavijesti", label: "Vijesti i makro" },
     ],
@@ -29,11 +28,8 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
     items: [
       { to: "/laboratorij", label: "Moj laboratorij" },
       { to: "/backtesting", label: "Backtesting" },
-      { to: "/moje-strategije", label: "Moje strategije" },
-      { to: "/carry", label: "Funding carry (krug 59)" },
-      { to: "/donchian", label: "Donchian trend (krug 45)" },
-      { to: "/orderflow", label: "Order flow istraživanje (krug 44)" },
-      { to: "/tocnost", label: "Točnost" },
+      { to: "/bot", label: "Trading Bot" },
+      { to: "/signali", label: "Signali", badge: "decisions" },
     ],
   },
   { grp: "NOVAC", items: [{ to: "/portfelj", label: "Portfelj i dnevnik" }] },
@@ -41,7 +37,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
 ];
 
 const SECTION: Record<string, string> = {
-  "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "SIGNALI", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
+  "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "STRATEGIJE", bot: "STRATEGIJE", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
   fundamentalna: "ANALIZA", agenti: "ANALIZA", kvant: "ANALIZA", znanje: "ANALIZA",
   laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE", carry: "STRATEGIJE",
   portfelj: "NOVAC", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
@@ -70,8 +66,16 @@ export function TopBar() {
   return (
     <header className="topbar">
       <span className="logo">
-        <span className="brand">Smart<b>Trade</b></span> <span className="sl">//</span> <span className="sec">{sec}</span>
+        <span className="mark" aria-hidden="true">S</span>
+        <span>
+          <span className="brand">Smart<b>Trade</b></span>
+          <span className="tagline">{sec}</span>
+        </span>
       </span>
+      <div className="live-pill" aria-label="Zadnji događaji">
+        <span className="lv"><span className="blink">●</span>LIVE</span>
+        <Ticker bare />
+      </div>
       <span className="chip" title="Izvori podataka koji trenutačno rade">
         <span className={`dot ${srcTone} blink`}>●</span>IZVORI <b>{st ? `${st.sources_running}/${st.sources_total}` : "…"}</b>
       </span>
@@ -98,15 +102,17 @@ export function TopBar() {
   );
 }
 
-export function Ticker() {
+export function Ticker({ bare = false }: { bare?: boolean }) {
   const { data } = useTicker();
   const items = data?.items ?? [];
   const row = items.length ? items : [{ time: null, kind: "SUSTAV", text: "nema događaja (izvori još nisu pročitani)" }];
   return (
-    <div className="ticker" aria-label="Zadnji događaji">
-      <span className="live">
-        <span className="blink">●</span>&nbsp;LIVE
-      </span>
+    <div className="ticker" aria-label={bare ? undefined : "Zadnji događaji"}>
+      {bare ? null : (
+        <span className="live">
+          <span className="blink">●</span>&nbsp;LIVE
+        </span>
+      )}
       <div className="track">
         {[0, 1].map((k) =>
           row.map((e, i) => (

@@ -39,7 +39,7 @@ export function DecisionCell({ id, d }: { id: number; d: Decision | null | undef
         {d ? LABEL[d.decision] : "zabilježi"}
       </button>
       {open ? (
-        <div role="dialog" aria-label="Moja odluka" style={{ position: "fixed", top: open.top, left: open.left, zIndex: 60, width: 280, background: "var(--panel)", border: "1px solid var(--border-2)", borderRadius: 4, padding: 10, boxShadow: "0 8px 24px rgba(0,0,0,.4)", textAlign: "left" }}>
+        <div role="dialog" aria-label="Moja odluka" style={{ position: "fixed", top: open.top, left: open.left, zIndex: 60, width: 280, background: "var(--panel-solid)", border: "1px solid var(--border-2)", borderRadius: 4, padding: 10, boxShadow: "0 8px 24px rgba(0,0,0,.4)", textAlign: "left" }}>
           <div className="small dim">Zašto? (neobavezno)</div>
           <div className="row wrap" style={{ gap: 4, margin: "6px 0" }}>
             {TAGS.map((t) => (

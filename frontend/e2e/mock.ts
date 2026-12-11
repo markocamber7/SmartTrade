@@ -15,6 +15,32 @@ const candles = Array.from({ length: 400 }, (_, i) => {
   return { time: t, open: c - 0.0002, high: c + 0.0006, low: c - 0.0007, close: c };
 });
 
+const BOT_T = candles[300].time;
+export const BOTS = {
+  disclaimer: "Informativno, nije financijski savjet. Botovi samo signaliziraju i papirnato prate; aplikacija ne izvršava naloge.",
+  bots: [
+    {
+      key: "gap", name: "Vikend gap FX", group: "Forex", category: "PORTFELJ217", tf: "1h", markets: ["EURUSD", "GBPUSD"], round: "216 · papirno 217",
+      evidence: "prošao backtest · krhko", tone: "amber", rule: "Ako se tjedan otvori s gapom većim od 0,5 ATR, trejd prema zatvaranju gapa.",
+      backtest: { period: "2005-01 → 2026-11", win_pct: 65.5, rr: 0.82, expectancy: 0.1886, unit: "R", trades: 661, trades_per_year: 30.2, annual_pct: 5.63, monthly_pct: 0.47,
+        positive_months_pct: 36.1, max_dd_pct: -10.6, years: { "2024": 4.1, "2025": -1.2 }, curve: [["2024-01", 0], ["2024-06", 2.5], ["2025-01", 4.1], ["2025-06", 2.9]], note: "Testni podaci za e2e." },
+      status: "radi", message: null, open: 1, paper: { since: "2026-12-12", n: 0, mean: null, unit: "R" },
+      plans: [{ symbol: "EURUSD", friday: "2026-12-11", friday_close: 1.05, short_above: 1.054, long_below: 1.046 }],
+      trades: [{ symbol: "EURUSD", side: "long", state: "otvoren", time: BOT_T, entry: 1.0335, sl: 1.03, tp: 1.037, note: "Gap dolje 0,7 ATR, cilj petkovo zatvaranje." }],
+    },
+  ],
+};
+export const FEED = {
+  disclaimer: "Informativno, nije financijski savjet. Samo signali; aplikacija ne izvršava naloge.",
+  enabled: { TRADING: true, ICT_FVG: false },
+  items: [
+    { id: "sig:1", source: "ICT_FVG", source_name: "ICT FVG", status: "NIJE PROŠLO TEST", symbol: "EURUSD", side: "short", state: "signal", phase: "order_ready", time: BOT_T,
+      entry: 1.034, sl: 1.0355, tp: 1.031, rr: 2, result: null, unit: "R", reason: "Medvjeđi FVG nakon uzimanja likvidnosti iznad azijskog maksimuma.", tf: "5m", is_demo: false, enabled: false },
+    { id: "sig:2", source: "TRADING", source_name: "Markova strategija (zajednička, intraday)", status: "NIJE PROŠLO TEST", symbol: "EURUSD", side: "long", state: "zatvoren", phase: "tp", time: BOT_T - 3600,
+      entry: 1.032, sl: 1.031, tp: 1.034, rr: 2, result: 2, unit: "R", reason: "H4 FVG bias gore, CISD na M15.", tf: "5m", is_demo: false, enabled: true },
+  ],
+};
+
 export const STRATEGY = {
   id: 7, name: "Donchian BTC", family: "donchian", family_name: "Donchian proboj", params: { n: 20 }, ui_params: {}, symbols: ["BTCUSDT"],
   market: "crypto", tf: "H4", status: "active", source: "manual", rules: ["Ulaz na proboj 20-svijećnog kanala."], created_at: "2026-11-01T10:00:00Z",
@@ -238,6 +264,8 @@ const ROUTES: Record<string, unknown> = {
     counts: { total: 5, open: 2, directional: 4 }, criteria: "≥ 100 zatvorenih ne-vetiranih presuda radnika", desk: ["EURUSD", "XAUUSD"], validated: false, mine: [],
     recent: [{ id: 1, time: "2026-12-03T21:43:00Z", symbol: "XAUUSD", verdict: "PRODAJ", direction: -1, vetoed: false, bull: 1, bear: 6, price: 2140, target: 2110, invalidation: 2160, status: "closed", outcome: "cilj", r: 1.45, is_demo: false }],
   },
+  "/api/bots": BOTS,
+  "/api/signals/feed": FEED,
   "/api/trading/signal-sources": { items: [
     { key: "TRADING", name: "Markova strategija (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
     { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
@@ -263,6 +291,7 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
     }
     if (key.startsWith("/api/strategies/chart/DXY")) return route.fulfill({ json: { status: "no_data", source: "nema podataka: DXY se računa iz 6 parova (ICE formula). Nedostaju HistData M1 datoteke: USDCAD, USDCHF, USDJPY, USDSEK (2022–2025)", candles: [], symbol: "DXY", tf: "M15", is_demo: false } });
     if (key.startsWith("/api/strategies/chart/")) return route.fulfill({ json: { status: "ok", source: "histdata (test)", candles, symbol: "EURUSD", tf: "M15", is_demo: false } });
+    if (key.startsWith("/api/candles/")) return route.fulfill({ json: { symbol: key.split("/").pop(), timeframe: url.searchParams.get("tf"), status: "ok", is_demo: false, source: "test", candles } });
     if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });
     if (key in ROUTES) return route.fulfill({ json: ROUTES[key] });
     return route.fulfill({ status: 404, json: { detail: "nema podataka (mock)" } });

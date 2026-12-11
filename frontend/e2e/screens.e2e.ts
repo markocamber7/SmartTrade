@@ -78,7 +78,7 @@ test("Slijepi izazov: datum skriven, oznaka izazova, ljestvica", async ({ page }
 
 test("Signali: tražilica elemenata (SP500 → US500)", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/signali");
+  await page.goto("/signali?v=tech");
   await page.getByLabel("Traži element").fill("sp500");
   await page.getByRole("option", { name: /US500/ }).click();
   await expect(page).toHaveURL(/s=US500/);
@@ -239,9 +239,9 @@ test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async (
   expect(bright).toBeGreaterThan(50);
 });
 
-test("Signali → Tehnika: biram koje strategije mi šalju signale", async ({ page }) => {
+test("Signali → Odaberi strategije: biram koje strategije mi šalju signale", async ({ page }) => {
   const posts = await mockApi(page);
-  await page.goto("/signali?s=EURUSD&v=tech");
+  await page.goto("/signali?v=izvori");
   const box = page.getByTestId("signal-sources");
   await expect(box).toContainText("Kripto dnevni trend");
   await expect(box.getByLabel("Trend 12 mjeseci (ulaganja)")).not.toBeChecked();
@@ -315,24 +315,38 @@ test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) =
   await expect(page.getByTestId("iv")).toContainText("2027-01-29");
 });
 
-test("Donchian: reprodukcija, tvoji instrumenti i papirnati signali", async ({ page }) => {
+test("Carry ekran i preusmjeravanje starih ekrana na Trading Bot", async ({ page }) => {
   await mockApi(page);
   await page.goto("/carry");
   await expect(page.getByTestId("carry-live")).toContainText("CARRY OTVOREN");
   await expect(page.getByTestId("carry-live")).toContainText("12.4 %");
   await page.goto("/donchian");
-  await expect(page.getByTestId("donchian-live")).toContainText("LONG otvoreno");
-  await expect(page.getByTestId("donchian-live")).toContainText("nema podataka");
-  await expect(page.getByTestId("donchian-repro")).toContainText("4053");
-  await expect(page.getByTestId("donchian-mine")).toContainText("ne prolazi");
-  await expect(page.getByTestId("donchian-mine")).toContainText("US30");
-  await expect(page.getByTestId("donchian-vwap")).toContainText("EMA9");
+  await expect(page).toHaveURL(/\/bot/);
+  await page.goto("/orderflow");
+  await expect(page).toHaveURL(/\/bot/);
 });
 
-test("order flow research shows the verdict, models and live model E", async ({ page }) => {
+test("Trading Bot: pravila, backtest izvješće i chart trejda sa SL/TP", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/orderflow");
-  await expect(page.getByTestId("of-verdict")).toContainText("Nijedan model nije prošao");
-  await expect(page.getByTestId("of-crypto")).toContainText("CVD divergencija");
-  await expect(page.getByTestId("of-live")).toContainText("nema podataka");
+  await page.goto("/bot");
+  await expect(page.getByRole("option", { name: /Vikend gap FX/ })).toBeVisible();
+  await expect(page.getByTestId("bot-stats")).toContainText("65,5 %");
+  await page.getByRole("tab", { name: "Pravila" }).click();
+  await expect(page.getByText("gapom većim od 0,5 ATR")).toBeVisible();
+  await page.getByRole("tab", { name: "Trejdovi i chart" }).click();
+  await expect(page.getByText("Gap dolje 0,7 ATR")).toBeVisible();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Signali: feed svih strategija, filtar uključenih i razlog ulaska", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/signali");
+  const feed = page.getByTestId("signal-feed");
+  await expect(feed).toContainText("H4 FVG bias gore");
+  await expect(feed.getByRole("option", { name: /ICT FVG/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Sve/ }).click();
+  await feed.getByRole("option", { name: /ICT FVG/ }).click();
+  await expect(feed).toContainText("Medvjeđi FVG");
+  await expect(feed).toContainText("push isključen");
 });
