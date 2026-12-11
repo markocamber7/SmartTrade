@@ -4377,3 +4377,9 @@ pravila) i izračuna se njihov Ø R **u test razdoblju** pravila (isti podaci, t
 138 #27 (0,76), 147 #490 (0,77), 147 #59 (0,78). Tumačenje: pobjednici nisu slučajni „šiljci“ jednog skupa parametara,
 nego leže u širokom području koje radi — ali to je isto područje (trend), pa ovo **ne rješava** slabost na razini
 mjeseci (provjera klastera); samo pokazuje da točni brojevi nisu presudni.
+
+## Krug 162 — kripto H4 lov na novom svemiru (87 coinova kruga 156), presuda po mjesečnom zbroju (predregistrirano 2026-12-11, prije izračuna)
+Isti svemir, troškovi (0,25 %), podjela (trening < 2021, validacija 2021–2022, test 2023-01 → 2026-11), sito i
+**presuda kao krug 156** (test n ≥ 50, Ø R > 0, p iz mjesečnog zbroja R prolazi BH q = 0,05 među idejama do testa u
+ovom krugu), ali na **4-satnim** svijećama (Binance javni API, od 2019-01; coin bez H4 podataka se preskače),
+gramatika 139 s max 3–60 svijeća. **600 ideja**, sjeme „162“. Prolaz → papirnato, NEPOTVRĐENO.
