@@ -4371,3 +4371,9 @@ Stabilnost u situ (krug 139) mjerena je na treningu + validaciji. Ovdje: za svak
 pravila) i izračuna se njihov Ø R **u test razdoblju** pravila (isti podaci, troškovi, mehanika).
 - **Kriterij po pravilu: ≥ 2/3 susjeda ima test Ø R > 0** → „robusno na parametre“; inače „uski vrh“ (oznaka).
 - Izvještava se i medijan omjera Ø R susjeda prema pravilu. Informativno, NEPOTVRĐENO.
+
+**Ishod kruga 161: 108 / 108 robusno na parametre.** Najmanji udio pozitivnih susjeda u testu 0,90 (147 #83,
+147 #387); medijan omjera Ø R susjeda prema pravilu: kripto dnevno 0,99, kripto H4 0,95, zlato 1,02. Najniži omjeri:
+138 #27 (0,76), 147 #490 (0,77), 147 #59 (0,78). Tumačenje: pobjednici nisu slučajni „šiljci“ jednog skupa parametara,
+nego leže u širokom području koje radi — ali to je isto područje (trend), pa ovo **ne rješava** slabost na razini
+mjeseci (provjera klastera); samo pokazuje da točni brojevi nisu presudni.
