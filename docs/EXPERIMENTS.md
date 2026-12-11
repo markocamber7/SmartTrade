@@ -5207,3 +5207,14 @@ izvršenju u točno 9:55 JST i spreadu ≤ 2 pipsa. ≈ 80 trejdova godišnje; u
 Status: forex G2 → papirnato, **NEPOTVRĐENO uživo**.
 
 ### Krug 205 — ishod forex: **0 / 3000** (3 do testa). Ukupno krug 205: 0 / 9000.
+
+## Krug 212 — prijelaz mjeseca i „noćni“ drift na 6 indeksa, OANDA 2005–2026 (predregistracija, 2026-12-11, prije izračuna)
+Ranije (krug 47) samo US500 2022–25 (n 82, ne prolazi). Sada 6 indeksa × 22 godine, pravila iz literature bez izmjena:
+- **TOM** (Lakonishok i Smidt 1988; McConnell i Xu 2008): long od zatvaranja predzadnjeg trgovinskog dana u mjesecu
+  do zatvaranja 3. trgovinskog dana novog mjeseca (dnevne svijeće, NY rollover).
+- **ON** (Kelly i Clark 2011; Lou, Polk, Skouras 2019) samo US indeksi (SPX500, NAS100, US30): long od 16:00 NY
+  (H1 svijeća koja počinje u 16:00 → otvaranje) do 09:00 NY sljedećeg radnog dana (otvaranje H1 svijeće 09:00, jer H1
+  nema 09:30); radni dani.
+Trošak 0,03 % po krugu + 0,02 % po noći. **K = 2.** Prolaz: n ≥ 100 (TOM) / 1000 (ON), Ø neto > 0, p < 0,025,
+obje polovice (2005–15, 2016–26) > 0, ≥ 2/3 instrumenata > 0, i Ø iznad p95 nasumičnih long razdoblja iste duljine
+(1000 ×; kontrola za rast indeksa). Informativno: god. % uz 1 × izloženost, preklapanje s IBS.
