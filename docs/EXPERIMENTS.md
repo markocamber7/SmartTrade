@@ -5184,3 +5184,14 @@ Isti kod kao krug 207 (bez promjene pravila) na USDJPY, AUDUSD, USDCAD, USDCHF, 
 ### Krug 210 — ishod: **ne prolazi**
 A-H4: n 4354, −0,046 R (bruto −0,004), 0/5 parova > 0. A-D1: n 828, −0,040 R; 2005–15 +0,04, 2016–26 −0,15.
 Trend na H4/D na FX parovima nema bruto ruba; potvrda iz kruga 207 vrijedi samo za zlato.
+
+## Krug 211 — USD/JPY „gotobi“ i tokijski fix u 9:55 (predregistracija, 2026-12-11, prije izračuna)
+Literatura (Ito i Yamada 2017, „Puzzles in the Tokyo fixing“; Bessho i sur.): japanski uvoznici kupuju USD prije fixa
+u 9:55 JST, posebno na „gotobi“ dane (5., 10., 15., 20., 25., 30. u mjesecu i zadnji radni dan; ako pada na vikend →
+prethodni petak) → USD/JPY raste prije fixa i djelomično se vraća poslije. OANDA M5 USD/JPY, **2005-01 → 2026-11**
+(JST = UTC + 9, bez DST-a). Radni dani pon–pet.
+- **G1:** na gotobi dane **long** USD/JPY od otvaranja M5 svijeće 08:00 JST do zatvaranja svijeće 09:50 JST (= 09:55).
+- **G2:** na gotobi dane **short** od 09:55 JST do 11:00 JST (povratak nakon fixa).
+Trošak: `engine.costs` USDJPY (1,4 + 2 × 0,3 pipsa = 2,0 pipsa po krugu). **K = 2.** Prolaz: n ≥ 500, Ø neto > 0,
+p < 0,025, obje polovice (2005–15, 2016–26) > 0, nakon objave (2017-07 →) > 0, i gotobi Ø > Ø istog prozora na
+ne-gotobi dane (kontrola). Informativno: ne-gotobi dani, bruto u pipsima, god. % uz 1 × izloženost.
