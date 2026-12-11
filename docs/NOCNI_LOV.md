@@ -212,11 +212,14 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 
 ## 4. Što NIJE prošlo noćas
 
-- **Forex: ništa.** ≈ 21 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
+- **Forex: ništa.** ≈ 24 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
   dionice) + desetci objavljenih strategija (carry, momentum, vrijednost, fiksing, sezonalnost, COT …): nijedno ne
   drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
 - Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
   Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Nakon noći (krugovi 164–167): forex kros-parovi 0 / 3 000; zlatna pravila na EUR/USD 0 / 3; RSI(2) na 8
+  međunarodnih indeksa 0 / 8 (DE, GB, KR blizu, ali ne prolaze); opcije s ograničenim rizikom (put spread, iron
+  condor, strangle) 0 / 3 — zaštita pojede premiju.
 - Kripto H4 na 87 novih coinova (krugovi 162–163): 1 / 1 500 (samo 162-418, gore); ostalih 1 499 nema ni p mjesečno
   < 0,05. Zlato H4 i forex H4, još 3 000 + 3 000 pravila (krug 157): 0.
 - Kripto na 87 NOVIH coinova (krug 156) s presudom po mjesečnom zbroju R: 0 / 1 500 (trend pozitivan u 121 / 140
