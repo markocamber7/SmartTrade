@@ -4404,6 +4404,39 @@
   "dvostruki_trosak_mean_r": 0.31985311511205977
  },
  {
+  "krug": 175,
+  "klasa": "zlato",
+  "id": 1963,
+  "pravilo": "LONG: zatvaranje iznad SMA135 i RSI(3) iznad 80.03; stop 3.73 ATR, cilj 2.0 R, max 4 dana",
+  "presuda": "pro\u0161ao",
+  "p_test": 0.0010983389645999068,
+  "test": {
+   "years": {
+    "2025": {
+     "n": 116,
+     "mean_r": 0.09289636968942999
+    },
+    "2026": {
+     "n": 48,
+     "mean_r": 0.13070471665391345
+    }
+   },
+   "signal_days": 164,
+   "p_day": 0.0010983389645999068,
+   "p_month": 0.13522502425439076,
+   "n": 164,
+   "mean_r": 0.10396222733757152,
+   "sum_r": 17.049805283361728,
+   "win": 0.5975609756097561,
+   "pf": 1.9302577461479076,
+   "max_dd_r": 2.341143876664092,
+   "per_month": 7.1418597997138775,
+   "last12_n": 56,
+   "last12_mean_r": 0.13384309650502754
+  },
+  "dvostruki_trosak_mean_r": 0.09185849109269602
+ },
+ {
   "krug": 162,
   "klasa": "kripto_novi_h4",
   "id": 418,

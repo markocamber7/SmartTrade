@@ -4648,3 +4648,25 @@ indeksima država npr. Balvers, Wu, Gilliland 2000 — povratak relativnih cijen
 Identično krugu 157 (gramatika 139, podaci i troškovi kruga 140, sito, presuda po p trejdova), sjeme „175-klasa“.
 **BH kumulativno** sa svim prethodnim krugovima iste klase: zlato 140 + 142 (H1) + 150 + 157; forex_h4 140 + 142 (H1) +
 150 + 157. Prag je dakle stroži nego u 157. Prolaz → papirnato, NEPOTVRĐENO; PF > 2 ili win > 70 % → ručna provjera.
+
+### Krug 175 — ishod: **zlato 1 / 3000 prolazi (175-1963), forex 0 / 3000**
+- Forex H4: do testa 66, BH bazen 335 (kumulativno) → 0.
+- Zlato H4: BH bazen 36 (kumulativno 140, 142, 150, 157, 175) → **#1963 prolazi**:
+  *LONG kad je zatvaranje iznad SMA135 i RSI(3) > 80; stop 3,73 ATR, cilj 2 R, najviše 4 svijeće (16 h).*
+  Trening (2020-09 → 2022) n 140, **+0,007 R** (p 0,38); validacija (2023–24) n 163, +0,048 R; **test (2025-01 → 2026-11)
+  n 164, +0,104 R, p 0,0011, PF 1,93, win 60 %**; sreća p 0,005; stabilnost 12/12.
+- Ručna provjera (`lab/check175.py`, `lab/output/check175.json`, `shift175.json`):
+  - mjesečni zbroj R: **p 0,013**, 65 % pozitivnih mjeseci (23 mj.); 2025 +0,093 R (n 116), 2026 +0,131 R (n 48);
+  - pomaknute H4 svijeće +1/+2/+3 h: +0,091 / +0,117 / +0,079 R (sve p < 0,01) → robusno, omjer ≈ 0,92;
+  - 12 susjeda u testu: **12/12 pozitivno** (+0,065 … +0,120 R);
+  - bez RSI uvjeta (samo iznad SMA135): +0,055 R → RSI(3) > 80 udvostručuje rub;
+  - nasumični LONG ulazi (isti izlazi, isti broj, test razdoblje, 1000 ×): Ø +0,019 R, p95 +0,069 → **p 0,003**;
+  - preklapanje s postojećim zlatnim pravilima: 140-993 19 %, 140-186 16 %, 150-801 22 %.
+  - PF 1,93 < 2, win 60 % → nema znaka greške (na pomaku +2 h PF 2,06 — granično, provjereno: isti signal, druga svijeća).
+- **Upozorenje:** na treningu 2020–22 (zlato bez trenda) pravilo je ≈ 0. Rub se pojavio s uzlaznim trendom zlata 2024–26
+  — to je obrazac „momentum u trendu“, pa u bočnom ili padajućem zlatu očekujem ≈ 0 ili gubitak. Dodano u noćni popis s
+  napomenom. Papirnato, NEPOTVRĐENO.
+- Nakon ugradnje u lanac: mjesečni BH unutar zlata 4/4 (cluster_check); kontrola premještanja u testu p 0,003; rang
+  max pad −2,3 R. **Korelacija mjesečnih rezultata s postojećim zlatnim pravilima je visoka** (993: 0,61; 801: 0,80;
+  186: 0,78) iako se trejdovi preklapaju samo ≈ 20 % → isti režim (trend zlata), nije neovisan izvor povrata. Ako se
+  prati uz 801, smanjiti rizik po pravilu.

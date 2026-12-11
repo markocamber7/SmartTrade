@@ -45,8 +45,8 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 
 ## 0. Ukratko
 
-- **Ukupno prošlo: 8 posebnih strategija + 109 pravila iz noćnog lova** (zlato 3, kripto 106). Indeksi: 3 posebne
-  strategije (RSI(2), premija volatilnosti, prodaja puta). **Forex: 0** — ništa nije prošlo ni nakon > 21 000 pravila.
+- **Ukupno prošlo: 8 posebnih strategija + 110 pravila iz noćnog lova** (zlato 4, kripto 106). Indeksi: 3 posebne
+  strategije (RSI(2), premija volatilnosti, prodaja puta). **Forex: 0** — ništa nije prošlo ni nakon > 40 000 pravila.
 - **Najjači dokaz u noćnom lovu: zlato H4 #993 i #801** — drže na razini mjeseci (p ≤ 0,004), na pomaknutim
   svijećama (krug 158) i sa susjednim parametrima (krug 161); međusobna korelacija 0,59, pa se mogu pratiti zajedno.
 - **Kripto:** puno pravila, sva iste obitelji (trend, uglavnom LONG). Robusna na pomak svijeća (89/90 dnevno, 15/15 H4)
@@ -55,6 +55,9 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 - **Novo pred jutro (krug 162): 162-418** — kripto H4 na 87 neviđenih coinova, proboj iz mirnog tržišta **četvrtkom**,
   oba smjera: n 1 286, +0,15 R, p mjesečno 0,00005, 72 % pozitivnih mjeseci, svaka godina > 0. Jedino kripto pravilo
   koje drži na razini mjeseci — ali radi samo četvrtkom i tek od 2023. (prije ≈ 0), pa je moguć prolazni režim.
+- **Novo (krug 175): zlato 175-1963** — LONG iznad SMA135 kad je RSI(3) > 80, H4, izlaz za najviše 16 h: test n 164,
+  +0,10 R, p mjesečno 0,013, robusno na pomak svijeća i susjede (12/12), bolje od nasumičnih long ulaza (p 0,003);
+  ali na treningu 2020–22 ≈ 0 → radi u uzlaznom trendu zlata.
 - **Prijedlog za praćenje (ne savjet):** zlato #993 + #801; indeksi RSI(2) (krug 81) i prodaja puta (krug 145);
   kripto jedno pravilo s kratke liste (npr. 147-567 ili 139-334) uz glavni dnevni trend (krug 51).
 
@@ -71,7 +74,7 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 | 7 | Kripto BTC+ETH | **DVOL stretch** (krug 101) | n 74, Ø +1,02 %/trade, p 0,023, PF 2,05 | malo tradeova → slab dokaz | Točnost → „DVOL stretch BTC/ETH“ |
 | 8 | Kripto BTC/ETH/SOL/BNB 1h | **Supertrend + EMA200** (krug 116, Grok) | n 2 779, +0,28 %/trade, p 0,01 | krhak: druga polovica +0,06 % | Točnost → „Supertrend + EMA200 1h kripto“ |
 
-## 2. Noćni lov (krugovi 138–162): nasumična pravila koja su prošla sito
+## 2. Noćni lov (krugovi 138–175): nasumična pravila koja su prošla sito
 
 Sito: trening → validacija → stabilnost susjednih parametara → test protiv sreće (200 premještanja) → test
 razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
@@ -113,6 +116,10 @@ TAIL = """
 - Nakon noći (krugovi 164–167): forex kros-parovi 0 / 3 000; zlatna pravila na EUR/USD 0 / 3; RSI(2) na 8
   međunarodnih indeksa 0 / 8 (DE, GB, KR blizu, ali ne prolaze); opcije s ograničenim rizikom (put spread, iron
   condor, strangle) 0 / 3 — zaštita pojede premiju.
+- Krugovi 168–175 (19 500 + 9 000 nasumičnih pravila i 4 ciljana testa): forex s naftom/prinosima/VIX-om/BTC-om 0,
+  forex H4 još 3 000 0, satna sezonalnost EUR/USD (manja od troška) 0, indeksi s naftom/prinosom 0 / 3 000, US
+  sektori 0 / 1 500, parovi indeksa (statistička arbitraža) 0 / 9, zlato s GVZ/realnim prinosom/VIX/NASDAQ/BTC 0;
+  RSI(2) na US sektorima informativno 2 / 9 (zdravstvo, industrija). Jedini novi prolaz: zlato 175-1963.
 - Kripto H4 na 87 novih coinova (krugovi 162–163): 1 / 1 500 (samo 162-418, gore); ostalih 1 499 nema ni p mjesečno
   < 0,05. Zlato H4 i forex H4, još 3 000 + 3 000 pravila (krug 157): 0.
 - Kripto na 87 NOVIH coinova (krug 156) s presudom po mjesečnom zbroju R: 0 / 1 500 (trend pozitivan u 121 / 140
@@ -136,7 +143,12 @@ def main() -> None:
         r["test"]["p_month"] = c["p_month_sum"] if c else None
         r["test"]["pos_months"] = c["pos_months"] if c else None
     shift = {}
-    for sf, cl in (("shift158.json", "zlato"), ("shift159.json", "kripto_h4"), ("shift160.json", "kripto")):
+    for sf, cl in (
+        ("shift158.json", "zlato"),
+        ("shift159.json", "kripto_h4"),
+        ("shift160.json", "kripto"),
+        ("shift175.json", "zlato"),
+    ):
         if (O / sf).exists():
             for x in json.loads((O / sf).read_text()):
                 shift[(x["krug"], cl, x["id"])] = x["robusno"]

@@ -7937,6 +7937,80 @@
   }
  },
  {
+  "key": "175-zlato-1963",
+  "round": 175,
+  "class": "Zlato",
+  "id": 1963,
+  "text": "LONG: zatvaranje iznad SMA135 i RSI(3) iznad 80.03; stop 3.73 ATR, cilj 2.0 R, max 4 svije\u0107a (H4)",
+  "idea": {
+   "timeframe": "H4",
+   "direction": "long",
+   "entry": [
+    {
+     "kind": "sma_above",
+     "n": 135
+    },
+    {
+     "kind": "rsi_above",
+     "n": 3,
+     "level": 80.03
+    }
+   ],
+   "stop_atr": 3.73,
+   "target_r": 2.0,
+   "max_bars": 4
+  },
+  "grammar": "139",
+  "tf": "H4",
+  "symbols": [
+   "PAXGUSDT"
+  ],
+  "weekdays_only": true,
+  "cost": 0.00025,
+  "swap": 0.0002,
+  "train": {
+   "n": 140,
+   "mean_r": 0.006554207149538567,
+   "p": 0.38372035633336377,
+   "win": 0.4785714285714286,
+   "pf": 1.0703575124902573
+  },
+  "valid": {
+   "n": 163,
+   "mean_r": 0.047930232161854255,
+   "p": 0.03371484856049615,
+   "win": 0.558282208588957,
+   "pf": 1.4682678466342522
+  },
+  "test": {
+   "n": 164,
+   "mean_r": 0.10396222733757152,
+   "p": 0.0010983389645999068,
+   "win": 0.5975609756097561,
+   "pf": 1.9302577461479076
+  },
+  "manual_check": false,
+  "note": "trening 2020\u201322 \u2248 0 R \u2014 ovisi o uzlaznom trendu zlata (2024\u201326)",
+  "control": {
+   "mean": 0.103962278871286,
+   "ctrl_mean": 0.014963837449738771,
+   "ctrl_p95": 0.04775467454526765,
+   "p": 0.0033222591362126247
+  },
+  "rank": {
+   "max_dd_r": 2.341143876664092,
+   "sum_r": 17.049805283361728,
+   "per_month": 7.1418597997138775,
+   "last12_n": 56,
+   "last12_mean_r": 0.13384309650502754,
+   "double_cost_mean_r": 0.09185849109269602,
+   "p_month_sum": 0.013119788157068891,
+   "pos_months": 0.6521739130434783,
+   "shift_ok": true,
+   "shift_ratio": 0.9206661778723068
+  }
+ },
+ {
   "key": "147-kripto_h4-49",
   "round": 147,
   "class": "Kripto",

@@ -24,6 +24,8 @@ SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
     (150, "forex_h4", O / "hunt150" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (157, "zlato", O / "hunt157" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
     (157, "forex_h4", O / "hunt157" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
+    (175, "zlato", O / "hunt175" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
+    (175, "forex_h4", O / "hunt175" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139", "H4", [f"{c}USDT" for c in COINS], False),
     (156, "kripto_novi", O / "hunt156" / "kripto_novi.json", "139", "D", live_symbols(), False),
     (162, "kripto_novi_h4", O / "hunt162" / "kripto_novi_h4.json", "139", "H4", live_symbols(), False),
@@ -39,6 +41,7 @@ COST = {
 }
 NOTES = {  # ručne provjere nakon presude (informativno, presuda ostaje) — vidi EXPERIMENTS
     (162, "kripto_novi_h4", 418): "samo četvrtkom; ostali dani i prije 2023 ≈ 0 — moguć prolazni režim",
+    (175, "zlato", 1963): "trening 2020–22 ≈ 0 R — ovisi o uzlaznom trendu zlata (2024–26)",
 }
 LABEL = {
     "kripto": "Kripto",
@@ -79,7 +82,12 @@ def main() -> None:
             if k in rank:
                 rank[k]["p_month_sum"] = r["p_month_sum"]
                 rank[k]["pos_months"] = r["pos_months"]
-    for sf, cl in (("shift158.json", "zlato"), ("shift159.json", "kripto_h4"), ("shift160.json", "kripto")):
+    for sf, cl in (
+        ("shift158.json", "zlato"),
+        ("shift159.json", "kripto_h4"),
+        ("shift160.json", "kripto"),
+        ("shift175.json", "zlato"),
+    ):
         if (O / sf).exists():
             for r in json.loads((O / sf).read_text()):
                 k = (r["krug"], cl, r["id"])

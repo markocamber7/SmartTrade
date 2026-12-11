@@ -3780,6 +3780,52 @@
   "prolaza": 0
  },
  {
+  "krug": 175,
+  "klasa": "zlato",
+  "id": 1963,
+  "pravilo": "LONG: zatvaranje iznad SMA135 i RSI(3) iznad 80.03; stop 3.73 ATR, cilj 2.0 R, max 4 dana",
+  "presuda": "pro\u0161ao",
+  "trening": {
+   "n": 140,
+   "mean_r": 0.006554207149538567,
+   "p": 0.38372035633336377,
+   "win": 0.4785714285714286,
+   "pf": 1.0703575124902573
+  },
+  "validacija": {
+   "n": 163,
+   "mean_r": 0.047930232161854255,
+   "p": 0.03371484856049615,
+   "win": 0.558282208588957,
+   "pf": 1.4682678466342522
+  },
+  "test": {
+   "n": 164,
+   "mean_r": 0.10396222733757152,
+   "p": 0.0010983389645999068,
+   "win": 0.5975609756097561,
+   "pf": 1.9302577461479076
+  },
+  "kontrola_test": {
+   "mean": 0.103962278871286,
+   "ctrl_mean": 0.014963837449738771,
+   "ctrl_p95": 0.04775467454526765,
+   "p": 0.0033222591362126247
+  }
+ },
+ {
+  "krug": 175,
+  "klasa": "zlato",
+  "ideja": 3000,
+  "prolaza": 1
+ },
+ {
+  "krug": 175,
+  "klasa": "forex_h4",
+  "ideja": 3000,
+  "prolaza": 0
+ },
+ {
   "krug": 156,
   "klasa": "kripto_novi",
   "ideja": 1500,
@@ -3824,5 +3870,11 @@
   "klasa": "kripto_novi_h4",
   "ideja": 600,
   "prolaza": 1
+ },
+ {
+  "krug": 163,
+  "klasa": "kripto_novi_h4",
+  "ideja": 900,
+  "prolaza": 0
  }
 ]
