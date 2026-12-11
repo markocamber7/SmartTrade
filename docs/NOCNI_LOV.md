@@ -6,13 +6,16 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 
 ## 0. Ukratko
 
-- **Ukupno prošlo: 8 posebnih strategija + 108 pravila iz noćnog lova** (zlato 3, kripto 105). Indeksi: 3 posebne
+- **Ukupno prošlo: 8 posebnih strategija + 109 pravila iz noćnog lova** (zlato 3, kripto 106). Indeksi: 3 posebne
   strategije (RSI(2), premija volatilnosti, prodaja puta). **Forex: 0** — ništa nije prošlo ni nakon > 21 000 pravila.
 - **Najjači dokaz u noćnom lovu: zlato H4 #993 i #801** — drže na razini mjeseci (p ≤ 0,004), na pomaknutim
   svijećama (krug 158) i sa susjednim parametrima (krug 161); međusobna korelacija 0,59, pa se mogu pratiti zajedno.
 - **Kripto:** puno pravila, sva iste obitelji (trend, uglavnom LONG). Robusna na pomak svijeća (89/90 dnevno, 15/15 H4)
   i na parametre (105/105), trend se ponavlja i na 87 neviđenih coinova (krug 156) — ali **na razini mjeseci dokaz je
   slab** (dobitak iz malo bikovskih mjeseci; 0 / 105 prolazi BH na mjesečnom zbroju). Biraj 1–2 i drži mali rizik.
+- **Novo pred jutro (krug 162): 162-418** — kripto H4 na 87 neviđenih coinova, proboj iz mirnog tržišta **četvrtkom**,
+  oba smjera: n 1 286, +0,15 R, p mjesečno 0,00005, 72 % pozitivnih mjeseci, svaka godina > 0. Jedino kripto pravilo
+  koje drži na razini mjeseci — ali radi samo četvrtkom i tek od 2023. (prije ≈ 0), pa je moguć prolazni režim.
 - **Prijedlog za praćenje (ne savjet):** zlato #993 + #801; indeksi RSI(2) (krug 81) i prodaja puta (krug 145);
   kripto jedno pravilo s kratke liste (npr. 147-567 ili 139-334) uz glavni dnevni trend (krug 51).
 
@@ -66,6 +69,7 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 | Zlato (4 sata) | 140-186 | LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 svijeća (H4) | 212 | +0.09 | 7.4e-03 | 0.013 | −5.0 R |
 | Kripto (4 sata) | 147-567 | LONG: RSI(11) iznad 78.07 i EMA13 iznad EMA146; stop 3.98 ATR, bez cilja, max 40 svijeća (H4) | 493 | +0.35 | 8.9e-07 | 0.024 | −29.2 R |
 | Kripto (4 sata) | 147-49 | LONG: EMA38 iznad EMA88 i zatvaranje iznad SMA34 i RSI(21) iznad 70.52; stop 3.76 ATR, cilj 3.0 R, max 14 svijeća (H4) | 565 | +0.18 | 1.4e-05 | 0.026 | −15.0 R |
+| Kripto, novi svemir coinova (4 sata) | 162-418 | LONG i SHORT (zrcalno): dan četvrtak i zatvaranje iznad najvišeg high-a zadnjih 13 svijeća i volatilnost (ATR %) ispod 21. percentila zadnjih 141 svijeća; stop 3.78 ATR, cilj 2.0 R, max 10 svijeća (H4) ⚠ samo četvrtkom; ostali dani i prije 2023 ≈ 0 — moguć prolazni režim | 1286 | +0.15 | 6.5e-18 | 0.000 | −31.4 R |
 
 **Preklapanje (korelacija mjesečnih rezultata u testu, ista klasa):** 139-334 ↔ 138-27: 0.73; 139-334 ↔ 139-234: 0.75; 138-27 ↔ 139-234: 0.96; 140-993 ↔ 150-801: 0.59; 140-993 ↔ 140-186: 0.48; 150-801 ↔ 140-186: 0.85; 147-567 ↔ 147-49: 0.87. Blizu 1 = gotovo ista strategija — biraj par s nižom korelacijom ili jednu iz klase.
 
@@ -191,6 +195,12 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 | 147-143 | LONG: dan petak i zatvaranje iznad SMA94 i zatvaranje iznad najvišeg high-a zadnjih 12 svijeća; stop 3.11 ATR, cilj 3.0 R, max 4 svijeća (H4) | 691 | +0.07 | 3.4e-04 | 0.060 | 1.45 | 52 % | −13.9 R | +0.04 | +0.10 (141) | 23: +0.08 24: +0.06 25: +0.04 26: +0.11 | — |
 | 147-84 | LONG i SHORT (zrcalno): RSI(17) iznad 60.26; stop 3.65 ATR, cilj 3.0 R, max 34 svijeća (H4) | 3518 | +0.05 | 4.8e-03 | 0.167 | 1.12 | 44 % | −97.0 R | +0.02 | -0.04 (884) | 23: +0.08 24: +0.14 25: -0.02 26: -0.01 | — |
 | 147-98 | LONG i SHORT (zrcalno): zatvaranje iznad SMA236; stop 3.15 ATR, cilj 3.0 R, max 40 svijeća (H4) | 4117 | +0.05 | 5.8e-03 | 0.143 | 1.10 | 43 % | −141.4 R | +0.02 | +0.14 (962) | 23: +0.04 24: -0.01 25: +0.03 26: +0.15 | — |
+
+### Kripto, novi svemir coinova (4 sata) — 1 pravila
+
+| # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 162-418 | LONG i SHORT (zrcalno): dan četvrtak i zatvaranje iznad najvišeg high-a zadnjih 13 svijeća i volatilnost (ATR %) ispod 21. percentila zadnjih 141 svijeća; stop 3.78 ATR, cilj 2.0 R, max 10 svijeća (H4) ⚠ samo četvrtkom; ostali dani i prije 2023 ≈ 0 — moguć prolazni režim | 1286 | +0.15 | 6.5e-18 | 0.000 | 1.92 | 58 % | −31.4 R | +0.12 | +0.12 (276) | 23: +0.12 24: +0.15 25: +0.17 26: +0.16 | — |
 
 ## 3. Kako izabrati (prijedlog, ne savjet)
 

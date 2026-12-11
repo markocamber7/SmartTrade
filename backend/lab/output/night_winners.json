@@ -64,6 +64,7 @@
    "pf": 1.9999613474125628
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.5622119592684882,
    "ctrl_mean": 0.09289974139446855,
@@ -147,6 +148,7 @@
    "pf": 1.651127440431718
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.09836261589077441,
    "ctrl_mean": 0.0020956593761256963,
@@ -230,6 +232,7 @@
    "pf": 1.2677887053837473
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2116916506678083,
    "ctrl_mean": 0.05389438593092432,
@@ -314,6 +317,7 @@
    "pf": 1.2300696105749445
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.14663559541130325,
    "ctrl_mean": 0.06592438346318677,
@@ -402,6 +406,7 @@
    "pf": 1.391925293310978
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.1453742427861848,
    "ctrl_mean": 0.029387405095007774,
@@ -486,6 +491,7 @@
    "pf": 1.5769747978747308
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2948777565251033,
    "ctrl_mean": 0.22139048117619944,
@@ -570,6 +576,7 @@
    "pf": 1.8757977249865578
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.6995123523057739,
    "ctrl_mean": 0.4268551229912295,
@@ -663,6 +670,7 @@
    "pf": 2.361764922892625
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.510363949553743,
    "ctrl_mean": 0.10395520651385844,
@@ -746,6 +754,7 @@
    "pf": 1.4617752394769172
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.26566852832032534,
    "ctrl_mean": 0.06772825615808477,
@@ -830,6 +839,7 @@
    "pf": 1.8248251081445408
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.34208047131139374,
    "ctrl_mean": 0.09478571600602027,
@@ -914,6 +924,7 @@
    "pf": 1.8260413634784443
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.356768292203837,
    "ctrl_mean": 0.13802558567363007,
@@ -1003,6 +1014,7 @@
    "pf": 1.4753573171166021
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2511402692925624,
    "ctrl_mean": 0.06408611446081956,
@@ -1092,6 +1104,7 @@
    "pf": 1.6579986332963068
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2959766545206337,
    "ctrl_mean": 0.07180848018017698,
@@ -1176,6 +1189,7 @@
    "pf": 1.216121908803901
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.08868739962661926,
    "ctrl_mean": 0.01569287637896154,
@@ -1265,6 +1279,7 @@
    "pf": 1.8886313315419279
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.21181652045256,
    "ctrl_mean": 0.0339687321042681,
@@ -1349,6 +1364,7 @@
    "pf": 1.3659139546736574
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.07084165184233154,
    "ctrl_mean": 0.027780442981716624,
@@ -1432,6 +1448,7 @@
    "pf": 1.6570992399772215
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3853179831633914,
    "ctrl_mean": 0.13305169201838826,
@@ -1520,6 +1537,7 @@
    "pf": 1.3511148722330724
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.18408059648760297,
    "ctrl_mean": 0.046719961160291854,
@@ -1603,6 +1621,7 @@
    "pf": 1.69866089795207
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3991479555202141,
    "ctrl_mean": 0.13222217447275747,
@@ -1687,6 +1706,7 @@
    "pf": 1.6094963850064508
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.39342236251478496,
    "ctrl_mean": 0.2507180794434387,
@@ -1776,6 +1796,7 @@
    "pf": 1.4810938106573877
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.14533188059215701,
    "ctrl_mean": 0.05155169540469681,
@@ -1859,6 +1880,7 @@
    "pf": 1.4994408199404665
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.22709139054381905,
    "ctrl_mean": 0.06163693701481449,
@@ -1942,6 +1964,7 @@
    "pf": 1.3120088505453182
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.16719240179584618,
    "ctrl_mean": 0.09295465147478994,
@@ -2029,6 +2052,7 @@
    "pf": 1.3965574677134345
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.21114173227428987,
    "ctrl_mean": 0.12545716987222047,
@@ -2120,6 +2144,7 @@
    "pf": 1.4304791005238418
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.10292346411709623,
    "ctrl_mean": 0.05511189281181669,
@@ -2203,6 +2228,7 @@
    "pf": 1.3038178238381029
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.15003278376436155,
    "ctrl_mean": 0.0925601082528119,
@@ -2290,6 +2316,7 @@
    "pf": 1.2725418205621515
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.17302208212284892,
    "ctrl_mean": 0.07793394187835437,
@@ -2373,6 +2400,7 @@
    "pf": 1.1862687315328686
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.03392497604334048,
    "ctrl_mean": 0.003680850368628074,
@@ -2460,6 +2488,7 @@
    "pf": 1.2003057718854326
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.08222501144214499,
    "ctrl_mean": 0.027525322705284083,
@@ -2543,6 +2572,7 @@
    "pf": 1.2316306060381066
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.13951101170100028,
    "ctrl_mean": 0.08961026371009928,
@@ -2629,6 +2659,7 @@
    "pf": 1.8915480539040066
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.39120294191972466,
    "ctrl_mean": 0.2789684963797598,
@@ -2711,6 +2742,7 @@
    "pf": 2.6056592935047482
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 1.0733434615128346,
    "ctrl_mean": 0.3435434175257922,
@@ -2793,6 +2825,7 @@
    "pf": 1.8546817190057343
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.43315566416596557,
    "ctrl_mean": 0.2313642891982919,
@@ -2875,6 +2908,7 @@
    "pf": 1.3841300139604784
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2076541514143935,
    "ctrl_mean": 0.042560086451982664,
@@ -2966,6 +3000,7 @@
    "pf": 1.514749464968867
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.20014644051236824,
    "ctrl_mean": 0.06712341252776222,
@@ -3049,6 +3084,7 @@
    "pf": 1.70771461367529
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2616332590159328,
    "ctrl_mean": 0.11181527639023649,
@@ -3131,6 +3167,7 @@
    "pf": 1.6957628365643462
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.27890190374278173,
    "ctrl_mean": 0.1057178405579659,
@@ -3214,6 +3251,7 @@
    "pf": 1.6201401947769691
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.22448921808641525,
    "ctrl_mean": 0.12191145764693247,
@@ -3296,6 +3334,7 @@
    "pf": 1.3850834340863551
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.18782499674203373,
    "ctrl_mean": 0.18846625016321303,
@@ -3383,6 +3422,7 @@
    "pf": 1.4433162817326233
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.23292707450674052,
    "ctrl_mean": 0.036259102799840584,
@@ -3469,6 +3509,7 @@
    "pf": 1.3710309672164274
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.1515022561088838,
    "ctrl_mean": 0.05670608509097124,
@@ -3552,6 +3593,7 @@
    "pf": 1.3570580772015621
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.1684784896278365,
    "ctrl_mean": 0.11986171532890771,
@@ -3635,6 +3677,7 @@
    "pf": 1.2261024871450046
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.0599649895184789,
    "ctrl_mean": 0.05753268802480004,
@@ -3721,6 +3764,7 @@
    "pf": 1.671518548690338
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.32345052972309707,
    "ctrl_mean": 0.08628608371882016,
@@ -3808,6 +3852,7 @@
    "pf": 1.4287766589402435
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2202187452361014,
    "ctrl_mean": 0.13091241824560484,
@@ -3891,6 +3936,7 @@
    "pf": 1.4125555601673667
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.11051670735688543,
    "ctrl_mean": 0.060730812656610976,
@@ -3973,6 +4019,7 @@
    "pf": 1.8837065257275676
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.4189565836570199,
    "ctrl_mean": 0.25594904921773726,
@@ -4061,6 +4108,7 @@
    "pf": 1.29700321253601
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.16066624935058338,
    "ctrl_mean": 0.05056625481636912,
@@ -4144,6 +4192,7 @@
    "pf": 1.8642190642009313
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.352104495202401,
    "ctrl_mean": 0.0979671508536836,
@@ -4227,6 +4276,7 @@
    "pf": 1.5629899913638814
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2635775965456942,
    "ctrl_mean": 0.1388037161153313,
@@ -4310,6 +4360,7 @@
    "pf": 1.4711157488184183
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3084719523049286,
    "ctrl_mean": 0.09887716635651173,
@@ -4402,6 +4453,7 @@
    "pf": 1.830773689561928
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3338052911572532,
    "ctrl_mean": 0.18820721410104987,
@@ -4484,6 +4536,7 @@
    "pf": 2.2694199289290817
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.6649109722787334,
    "ctrl_mean": 0.2541962204999249,
@@ -4566,6 +4619,7 @@
    "pf": 1.7870624310914853
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.34048184322461,
    "ctrl_mean": 0.23070634769901607,
@@ -4648,6 +4702,7 @@
    "pf": 2.206360632045784
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.7864901700431153,
    "ctrl_mean": 0.25757551096589926,
@@ -4731,6 +4786,7 @@
    "pf": 1.8655937976808366
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.7029498184237052,
    "ctrl_mean": 0.3416662201492673,
@@ -4818,6 +4874,7 @@
    "pf": 2.1290805549042973
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.453535752178319,
    "ctrl_mean": 0.21558102017876868,
@@ -4906,6 +4963,7 @@
    "pf": 1.3656299112735983
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.11867568293856243,
    "ctrl_mean": 0.03992370098094408,
@@ -4989,6 +5047,7 @@
    "pf": 1.4644964950638597
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.1702647721363521,
    "ctrl_mean": 0.024491459695600667,
@@ -5075,6 +5134,7 @@
    "pf": 1.513556253953346
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.10446567712974543,
    "ctrl_mean": 0.012421941488159102,
@@ -5162,6 +5222,7 @@
    "pf": 1.424663457410345
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2536473225428991,
    "ctrl_mean": 0.0006694686503775061,
@@ -5250,6 +5311,7 @@
    "pf": 1.809940623899544
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.22478939462137387,
    "ctrl_mean": 0.045967946321729375,
@@ -5338,6 +5400,7 @@
    "pf": 1.6211580787030542
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2838263228209078,
    "ctrl_mean": 0.05849929272639599,
@@ -5425,6 +5488,7 @@
    "pf": 1.286744451646504
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.04170900400077203,
    "ctrl_mean": 0.011743787603198864,
@@ -5507,6 +5571,7 @@
    "pf": 1.4374802464581171
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.14208423761092334,
    "ctrl_mean": 0.07869196180720248,
@@ -5593,6 +5658,7 @@
    "pf": 1.75037510106356
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.40349531452581305,
    "ctrl_mean": 0.1418796289447961,
@@ -5676,6 +5742,7 @@
    "pf": 1.9661409845898055
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.35079009357343727,
    "ctrl_mean": 0.06918076597733354,
@@ -5759,6 +5826,7 @@
    "pf": 1.6795510246322691
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.29205516431888756,
    "ctrl_mean": 0.051565706494387964,
@@ -5842,6 +5910,7 @@
    "pf": 1.2690753782710684
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.06032628933403203,
    "ctrl_mean": 0.033819620687695263,
@@ -5929,6 +5998,7 @@
    "pf": 1.7219554285294638
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3832227227659715,
    "ctrl_mean": 0.1349266464763551,
@@ -6012,6 +6082,7 @@
    "pf": 2.500073618037788
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 1.089356024904256,
    "ctrl_mean": 0.2589387393196508,
@@ -6094,6 +6165,7 @@
    "pf": 1.4717381777574237
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2788186976603107,
    "ctrl_mean": 0.11969934765419125,
@@ -6177,6 +6249,7 @@
    "pf": 1.27779310581746
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.08980249684926224,
    "ctrl_mean": 0.04445601232991379,
@@ -6259,6 +6332,7 @@
    "pf": 1.2839185800147024
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.110164239315397,
    "ctrl_mean": 0.05076718908583506,
@@ -6341,6 +6415,7 @@
    "pf": 2.3509234245888044
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.7899522284880734,
    "ctrl_mean": 0.25968422849039513,
@@ -6423,6 +6498,7 @@
    "pf": 1.4001330023946494
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.15682148127512693,
    "ctrl_mean": 0.11563536404849191,
@@ -6509,6 +6585,7 @@
    "pf": 1.4184681725358665
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.21166005053185022,
    "ctrl_mean": 0.02964201847618442,
@@ -6596,6 +6673,7 @@
    "pf": 1.2297017813142208
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.034065732354716306,
    "ctrl_mean": 0.011921241992858178,
@@ -6679,6 +6757,7 @@
    "pf": 1.735732076808134
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.29615286473298896,
    "ctrl_mean": 0.12385132257179289,
@@ -6761,6 +6840,7 @@
    "pf": 1.5246534156620393
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2701407650522274,
    "ctrl_mean": 0.07533378812530386,
@@ -6853,6 +6933,7 @@
    "pf": 1.2454364013123536
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.10190323455897649,
    "ctrl_mean": 0.028555052940161953,
@@ -6935,6 +7016,7 @@
    "pf": 1.387023879717423
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.16490242995398877,
    "ctrl_mean": 0.08643630980405671,
@@ -7018,6 +7100,7 @@
    "pf": 2.4172422228597252
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 1.0687390242313766,
    "ctrl_mean": 0.3115240837698336,
@@ -7100,6 +7183,7 @@
    "pf": 1.35929160796396
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.10805752446359528,
    "ctrl_mean": 0.07811851240374515,
@@ -7187,6 +7271,7 @@
    "pf": 2.6291816431211927
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 1.316166590272406,
    "ctrl_mean": 0.3696129443589565,
@@ -7270,6 +7355,7 @@
    "pf": 1.9360575908042703
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.5405511161126956,
    "ctrl_mean": 0.25222065157967044,
@@ -7353,6 +7439,7 @@
    "pf": 1.273801231823074
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.06863047958372498,
    "ctrl_mean": 0.04236365028963052,
@@ -7445,6 +7532,7 @@
    "pf": 1.5766389647928742
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.30778338935668836,
    "ctrl_mean": 0.19249188697500383,
@@ -7527,6 +7615,7 @@
    "pf": 1.2683802733641967
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.06836560303518588,
    "ctrl_mean": 0.04445217741014241,
@@ -7614,6 +7703,7 @@
    "pf": 1.4742712218083063
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.20570401402355543,
    "ctrl_mean": 0.06096306436679734,
@@ -7683,6 +7773,7 @@
    "pf": 1.5557176427340373
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.09448382865411523,
    "ctrl_mean": 0.03268753781134232,
@@ -7751,6 +7842,7 @@
    "pf": 2.277614406114344
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.16557299014685534,
    "ctrl_mean": -0.004360598583189122,
@@ -7824,6 +7916,7 @@
    "pf": 1.7563170873684544
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.1980526927458369,
    "ctrl_mean": 0.04011104986876229,
@@ -7916,6 +8009,7 @@
    "pf": 1.6452590100695612
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.17696876896836503,
    "ctrl_mean": -0.01131744321614031,
@@ -8007,6 +8101,7 @@
    "pf": 1.5014344276705138
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.33282816423725164,
    "ctrl_mean": 0.0696489069790533,
@@ -8089,6 +8184,7 @@
    "pf": 1.2321629722323857
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.12701189982414507,
    "ctrl_mean": -0.018848688224391865,
@@ -8172,6 +8268,7 @@
    "pf": 1.1723105253656794
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.10488896148489732,
    "ctrl_mean": -0.026326875678841077,
@@ -8255,6 +8352,7 @@
    "pf": 1.119793289129952
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.04951632222361158,
    "ctrl_mean": 0.000999885735895184,
@@ -8338,6 +8436,7 @@
    "pf": 1.487240048039632
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.31606964609606947,
    "ctrl_mean": 0.03804599767387418,
@@ -8420,6 +8519,7 @@
    "pf": 1.1023876860990904
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.04507731174367149,
    "ctrl_mean": 0.0015266935912053368,
@@ -8510,6 +8610,7 @@
    "pf": 1.4476907170486875
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.07068582037619396,
    "ctrl_mean": -0.029382408650044146,
@@ -8592,6 +8693,7 @@
    "pf": 1.1306795147155637
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.07202832590448131,
    "ctrl_mean": 0.002704507274138775,
@@ -8675,6 +8777,7 @@
    "pf": 1.4330595359230054
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.2859004237722887,
    "ctrl_mean": -0.041150956832931004,
@@ -8758,6 +8861,7 @@
    "pf": 1.2699389103867342
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.14357683759803064,
    "ctrl_mean": -0.02115465098606449,
@@ -8850,6 +8954,7 @@
    "pf": 1.2074208454801714
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.12394111731656315,
    "ctrl_mean": -0.02690779660718895,
@@ -8933,6 +9038,7 @@
    "pf": 2.332508862744652
   },
   "manual_check": true,
+  "note": null,
   "control": {
    "mean": 0.9117266950323397,
    "ctrl_mean": 0.1541409666407403,
@@ -9016,6 +9122,7 @@
    "pf": 1.3845675043028742
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.22801969388989085,
    "ctrl_mean": -0.006910616273240941,
@@ -9104,6 +9211,7 @@
    "pf": 1.8438841131525527
   },
   "manual_check": false,
+  "note": null,
   "control": {
    "mean": 0.3486435526056005,
    "ctrl_mean": 0.04007927781830052,
@@ -9121,6 +9229,126 @@
    "pos_months": 0.3829787234042553,
    "shift_ok": true,
    "shift_ratio": 0.9122623112192456
+  }
+ },
+ {
+  "key": "162-kripto_novi_h4-418",
+  "round": 162,
+  "class": "Kripto",
+  "id": 418,
+  "text": "LONG i SHORT (zrcalno): dan \u010detvrtak i zatvaranje iznad najvi\u0161eg high-a zadnjih 13 svije\u0107a i volatilnost (ATR %) ispod 21. percentila zadnjih 141 svije\u0107a; stop 3.78 ATR, cilj 2.0 R, max 10 svije\u0107a (H4)",
+  "idea": {
+   "timeframe": "H4",
+   "direction": "both",
+   "entry": [
+    {
+     "kind": "weekday",
+     "d": 3
+    },
+    {
+     "kind": "breakout",
+     "n": 13
+    },
+    {
+     "kind": "squeeze",
+     "n": 141,
+     "pctile": 21
+    }
+   ],
+   "stop_atr": 3.78,
+   "target_r": 2.0,
+   "max_bars": 10
+  },
+  "grammar": "139",
+  "tf": "H4",
+  "symbols": [
+   "ALGOUSDT",
+   "ANKRUSDT",
+   "ARPAUSDT",
+   "ATOMUSDT",
+   "BANDUSDT",
+   "BATUSDT",
+   "BCHUSDT",
+   "BNTUSDT",
+   "CELRUSDT",
+   "CHRUSDT",
+   "CHZUSDT",
+   "COMPUSDT",
+   "COTIUSDT",
+   "CTSIUSDT",
+   "CVCUSDT",
+   "DASHUSDT",
+   "DOGEUSDT",
+   "DUSKUSDT",
+   "ENJUSDT",
+   "FETUSDT",
+   "FTTUSDT",
+   "HBARUSDT",
+   "HIVEUSDT",
+   "HOTUSDT",
+   "IOSTUSDT",
+   "IOTXUSDT",
+   "KAVAUSDT",
+   "KNCUSDT",
+   "LINKUSDT",
+   "LSKUSDT",
+   "MBLUSDT",
+   "MTLUSDT",
+   "OGNUSDT",
+   "ONEUSDT",
+   "ONGUSDT",
+   "RLCUSDT",
+   "RVNUSDT",
+   "STXUSDT",
+   "TFUELUSDT",
+   "THETAUSDT",
+   "WINUSDT",
+   "XTZUSDT",
+   "ZECUSDT",
+   "ZILUSDT",
+   "ZRXUSDT"
+  ],
+  "weekdays_only": false,
+  "cost": 0.0025,
+  "swap": 0.0,
+  "train": {
+   "n": 675,
+   "mean_r": 0.008303099178991679,
+   "p": 0.3724011429178681,
+   "win": 0.48444444444444446,
+   "pf": 1.0347434152920758
+  },
+  "valid": {
+   "n": 926,
+   "mean_r": 0.041652300310810804,
+   "p": 0.021620047232941957,
+   "win": 0.5161987041036717,
+   "pf": 1.198643212684738
+  },
+  "test": {
+   "n": 1286,
+   "mean_r": 0.15451553226413225,
+   "p": 6.531913881772185e-18,
+   "win": 0.583203732503888,
+   "pf": 1.9208179115953217
+  },
+  "manual_check": false,
+  "note": "samo \u010detvrtkom; ostali dani i prije 2023 \u2248 0 \u2014 mogu\u0107 prolazni re\u017eim",
+  "control": {
+   "mean": 0.15451605494569767,
+   "ctrl_mean": -0.02485420159332016,
+   "ctrl_p95": -0.0034455268343557754,
+   "p": 0.0033222591362126247
+  },
+  "rank": {
+   "max_dd_r": 31.355117149274406,
+   "sum_r": 198.7069744916741,
+   "per_month": 27.374713286713288,
+   "last12_n": 276,
+   "last12_mean_r": 0.122082394760297,
+   "double_cost_mean_r": 0.12270886285769883,
+   "p_month_sum": 4.568626694392831e-05,
+   "pos_months": 0.723404255319149
   }
  }
 ]

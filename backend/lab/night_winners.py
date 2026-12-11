@@ -36,6 +36,9 @@ COST = {
     "zlato": (0.00025, 0.0002),
     "forex_h4": (0.00016, 0.0001),
 }
+NOTES = {  # ručne provjere nakon presude (informativno, presuda ostaje) — vidi EXPERIMENTS
+    (162, "kripto_novi_h4", 418): "samo četvrtkom; ostali dani i prije 2023 ≈ 0 — moguć prolazni režim",
+}
 LABEL = {
     "kripto": "Kripto",
     "kripto_h4": "Kripto",
@@ -109,6 +112,7 @@ def main() -> None:
                     "valid": r["result"]["valid"],
                     "test": r["result"]["test"],
                     "manual_check": r["result"]["verdict"] == "sumnja na grešku",
+                    "note": NOTES.get((rnd, cls, r["id"])),
                     "control": ctrl.get((rnd, cls, r["id"])),
                     "rank": rank.get((rnd, cls, r["id"])),
                 }

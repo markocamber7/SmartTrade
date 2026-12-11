@@ -4402,5 +4402,46 @@
    "last12_mean_r": 0.20719021412551666
   },
   "dvostruki_trosak_mean_r": 0.31985311511205977
+ },
+ {
+  "krug": 162,
+  "klasa": "kripto_novi_h4",
+  "id": 418,
+  "pravilo": "LONG i SHORT (zrcalno): dan \u010detvrtak i zatvaranje iznad najvi\u0161eg high-a zadnjih 13 svije\u0107a i volatilnost (ATR %) ispod 21. percentila zadnjih 141 svije\u0107a; stop 3.78 ATR, cilj 2.0 R, max 10 dana",
+  "presuda": "pro\u0161ao",
+  "p_test": 6.531913881772185e-18,
+  "test": {
+   "years": {
+    "2023": {
+     "n": 271,
+     "mean_r": 0.12130216328436402
+    },
+    "2024": {
+     "n": 345,
+     "mean_r": 0.15263976402120277
+    },
+    "2025": {
+     "n": 427,
+     "mean_r": 0.17145861589054245
+    },
+    "2026": {
+     "n": 243,
+     "mean_r": 0.16444666941989666
+    }
+   },
+   "signal_days": 413,
+   "p_day": 0.0037754209028139133,
+   "p_month": 0.0004275454712522641,
+   "n": 1286,
+   "mean_r": 0.15451553226413225,
+   "sum_r": 198.7069744916741,
+   "win": 0.583203732503888,
+   "pf": 1.920817911595322,
+   "max_dd_r": 31.355117149274406,
+   "per_month": 27.374713286713288,
+   "last12_n": 276,
+   "last12_mean_r": 0.122082394760297
+  },
+  "dvostruki_trosak_mean_r": 0.12270886285769883
  }
 ]

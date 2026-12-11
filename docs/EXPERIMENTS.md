@@ -4383,3 +4383,18 @@ Isti svemir, troškovi (0,25 %), podjela (trening < 2021, validacija 2021–2022
 **presuda kao krug 156** (test n ≥ 50, Ø R > 0, p iz mjesečnog zbroja R prolazi BH q = 0,05 među idejama do testa u
 ovom krugu), ali na **4-satnim** svijećama (Binance javni API, od 2019-01; coin bez H4 podataka se preskače),
 gramatika 139 s max 3–60 svijeća. **600 ideja**, sjeme „162“. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 162 (2026-12-11): 1 / 600 prolazi.** 87 coinova, 58 ideja do testa (samo 27 s Ø R > 0, medijan p
+mjesečno 0,51 — na H4 novim coinovima trend ne nosi kao na dnevnim). Prolaz: **#418 LONG i SHORT (zrcalno): četvrtak
+i zatvaranje iznad najvišeg high-a zadnjih 13 svijeća i volatilnost (ATR %) ispod 21. percentila zadnjih 141
+svijeća; stop 3,78 ATR, cilj 2 R, max 10 svijeća (H4)** — test n 1 286, Ø +0,155 R, p 6,5·10⁻¹⁸, PF 1,92, win 58 %,
+**p mjesečno 0,00005, 72 % pozitivnih mjeseci**. PF < 2 i win < 70 %, pa ručna provjera nije obavezna; napravljena je
+ipak (informativno, presuda ostaje „prošao“):
+- Svaka godina testa > 0 (2023 +0,12; 2024 +0,15; 2025 +0,17; 2026 +0,16 R); LONG +0,21 R (767), SHORT +0,08 R
+  (519); 64 / 79 coinova > 0; bez 10 najboljih tradeova +0,14 R; bez 5 najboljih coinova +0,13 R; delistani +0,11 R,
+  živi +0,17 R; sve H4 svijeće dana > 0.
+- **Upozorenje:** isti uvjet ostalim danima daje ≈ 0 ili gubitak (pon −0,02, uto −0,09, sri +0,01, pet −0,02,
+  sub −0,00, ned −0,07 R), bez uvjeta dana −0,01 R. Na treningu + validaciji 2019–2022 samo +0,03 R. Na 15 coinova
+  lova 138 isto: 2023–26 +0,16 R (p 5·10⁻⁵), 2019–22 −0,01 R. Dakle to je **učinak četvrtka u 2023.–2026.**, zajednički
+  cijelom kripto tržištu — stvaran u testu, ali mogući prolazni režim (bez poznatog uzroka). Prati se papirnato s
+  oznakom „ovisi o danu; prije 2023 ≈ 0“. Kratka napomena: SHORT na malim spot coinovima u praksi često nije izvediv.

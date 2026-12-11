@@ -45,13 +45,16 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 
 ## 0. Ukratko
 
-- **Ukupno prošlo: 8 posebnih strategija + 108 pravila iz noćnog lova** (zlato 3, kripto 105). Indeksi: 3 posebne
+- **Ukupno prošlo: 8 posebnih strategija + 109 pravila iz noćnog lova** (zlato 3, kripto 106). Indeksi: 3 posebne
   strategije (RSI(2), premija volatilnosti, prodaja puta). **Forex: 0** — ništa nije prošlo ni nakon > 21 000 pravila.
 - **Najjači dokaz u noćnom lovu: zlato H4 #993 i #801** — drže na razini mjeseci (p ≤ 0,004), na pomaknutim
   svijećama (krug 158) i sa susjednim parametrima (krug 161); međusobna korelacija 0,59, pa se mogu pratiti zajedno.
 - **Kripto:** puno pravila, sva iste obitelji (trend, uglavnom LONG). Robusna na pomak svijeća (89/90 dnevno, 15/15 H4)
   i na parametre (105/105), trend se ponavlja i na 87 neviđenih coinova (krug 156) — ali **na razini mjeseci dokaz je
   slab** (dobitak iz malo bikovskih mjeseci; 0 / 105 prolazi BH na mjesečnom zbroju). Biraj 1–2 i drži mali rizik.
+- **Novo pred jutro (krug 162): 162-418** — kripto H4 na 87 neviđenih coinova, proboj iz mirnog tržišta **četvrtkom**,
+  oba smjera: n 1 286, +0,15 R, p mjesečno 0,00005, 72 % pozitivnih mjeseci, svaka godina > 0. Jedino kripto pravilo
+  koje drži na razini mjeseci — ali radi samo četvrtkom i tek od 2023. (prije ≈ 0), pa je moguć prolazni režim.
 - **Prijedlog za praćenje (ne savjet):** zlato #993 + #801; indeksi RSI(2) (krug 81) i prodaja puta (krug 145);
   kripto jedno pravilo s kratke liste (npr. 147-567 ili 139-334) uz glavni dnevni trend (krug 51).
 
@@ -132,7 +135,11 @@ def main() -> None:
         if (O / sf).exists():
             for x in json.loads((O / sf).read_text()):
                 shift[(x["krug"], cl, x["id"])] = x["robusno"]
+    from lab.night_winners import NOTES
+
     for r in rank:
+        if NOTES.get((r["krug"], r["klasa"], r["id"])):
+            r["pravilo"] += f" ⚠ {NOTES[(r['krug'], r['klasa'], r['id'])]}"
         if shift.get((r["krug"], r["klasa"], r["id"])) is False:
             r["pravilo"] += " ⚠ ovisi o poravnanju svijeća"
     xc = {}

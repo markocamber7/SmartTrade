@@ -162,7 +162,7 @@ interface NightPending { symbol: string; dir: number; bar: string; ref: number; 
 interface NightRule {
   key: string; round: number; class: string; tf: string; text: string; symbols: string[];
   backtest: { n: number; mean_r: number; p: number; win: number; pf: number };
-  control?: { mean: number; ctrl_mean: number; ctrl_p95: number; p: number } | null; manual_check?: boolean;
+  control?: { mean: number; ctrl_mean: number; ctrl_p95: number; p: number } | null; manual_check?: boolean; note?: string | null;
   rank?: { max_dd_r: number | null; sum_r: number | null; per_month: number | null; last12_n: number | null; last12_mean_r: number | null; double_cost_mean_r: number | null; p_month_sum?: number | null; pos_months?: number | null; shift_ok?: boolean; shift_ratio?: number } | null;
   pending: NightPending[]; open: unknown[]; n: number; mean_r: number | null; p: number | null; state: string; error?: string;
 }
@@ -461,7 +461,7 @@ function NightPanel({ t }: { t: Night | undefined }) {
           <table className="t" data-testid="night-table"><thead><tr><th>Pravilo</th><th>TF</th><th className="n">Test n / Ø R / p</th><th className="n">PF / win</th><th className="n">Najveći pad · 2× trošak · 12 mj.</th><th className="n">Kontrola</th><th className="n">Papirnato</th><th>Signal sada</th></tr></thead>
             <tbody>{shown.map((r) => (
               <tr key={r.key}>
-                <td className="small"><b>#{r.key}</b> {r.manual_check ? <span className="tag amber">ručno provjereno</span> : null}{r.rank?.shift_ok === false ? <span className="tag amber" title="na pomaknutim svijećama Ø R nije pozitivan">ovisi o poravnanju</span> : null}{r.rank?.p_month_sum != null && r.rank.p_month_sum >= 0.05 ? <span className="tag amber" title="p iz mjesečnog zbroja R portfelja ≥ 0,05: dobitak iz malo mjeseci">slab dokaz (mjesečno)</span> : null}<div className="dim">{r.text}</div><div className="dim">{r.symbols.join(", ")}</div></td>
+                <td className="small"><b>#{r.key}</b> {r.manual_check ? <span className="tag amber">ručno provjereno</span> : null}{r.note ? <span className="tag amber" title={r.note}>{r.note}</span> : null}{r.rank?.shift_ok === false ? <span className="tag amber" title="na pomaknutim svijećama Ø R nije pozitivan">ovisi o poravnanju</span> : null}{r.rank?.p_month_sum != null && r.rank.p_month_sum >= 0.05 ? <span className="tag amber" title="p iz mjesečnog zbroja R portfelja ≥ 0,05: dobitak iz malo mjeseci">slab dokaz (mjesečno)</span> : null}<div className="dim">{r.text}</div><div className="dim">{r.symbols.join(", ")}</div></td>
                 <td>{r.tf}</td>
                 <td className="n small">{r.backtest.n} / {sg(r.backtest.mean_r)} / {r.backtest.p < 0.001 ? r.backtest.p.toExponential(1) : r.backtest.p.toFixed(3)}{r.rank?.p_month_sum != null ? <div className="dim">p mjesečno {r.rank.p_month_sum.toFixed(3)} · {Math.round((r.rank.pos_months ?? 0) * 100)} % mj. &gt; 0</div> : null}</td>
                 <td className="n small">{r.backtest.pf == null ? "—" : r.backtest.pf.toFixed(2)} / {Math.round(r.backtest.win * 100)} %</td>

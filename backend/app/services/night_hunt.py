@@ -155,6 +155,7 @@ def run(now: datetime | None = None, get: Any = None) -> dict[str, Any]:
                 "backtest": {"n": te["n"], "mean_r": te["mean_r"], "p": te["p"], "win": te["win"], "pf": te["pf"]},
                 "control": w.get("control"),
                 "manual_check": w.get("manual_check", False),
+                "note": w.get("note"),
                 "rank": w.get("rank"),
                 **tr,
                 "state": state(tr["n"], tr["mean_r"], tr["p"]),

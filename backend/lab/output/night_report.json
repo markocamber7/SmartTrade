@@ -3766,5 +3766,63 @@
   "klasa": "indeksi_w1",
   "ideja": 1500,
   "prolaza": 0
+ },
+ {
+  "krug": 157,
+  "klasa": "zlato",
+  "ideja": 3000,
+  "prolaza": 0
+ },
+ {
+  "krug": 157,
+  "klasa": "forex_h4",
+  "ideja": 3000,
+  "prolaza": 0
+ },
+ {
+  "krug": 156,
+  "klasa": "kripto_novi",
+  "ideja": 1500,
+  "prolaza": 0
+ },
+ {
+  "krug": 162,
+  "klasa": "kripto_novi_h4",
+  "id": 418,
+  "pravilo": "LONG i SHORT (zrcalno): dan \u010detvrtak i zatvaranje iznad najvi\u0161eg high-a zadnjih 13 svije\u0107a i volatilnost (ATR %) ispod 21. percentila zadnjih 141 svije\u0107a; stop 3.78 ATR, cilj 2.0 R, max 10 dana",
+  "presuda": "pro\u0161ao",
+  "trening": {
+   "n": 675,
+   "mean_r": 0.008303099178991679,
+   "p": 0.3724011429178681,
+   "win": 0.48444444444444446,
+   "pf": 1.0347434152920758
+  },
+  "validacija": {
+   "n": 926,
+   "mean_r": 0.041652300310810804,
+   "p": 0.021620047232941957,
+   "win": 0.5161987041036717,
+   "pf": 1.198643212684738
+  },
+  "test": {
+   "n": 1286,
+   "mean_r": 0.15451553226413225,
+   "p": 6.531913881772185e-18,
+   "win": 0.583203732503888,
+   "pf": 1.9208179115953217
+  },
+  "kontrola_test": {
+   "mean": 0.15451605494569767,
+   "ctrl_mean": -0.02485420159332016,
+   "ctrl_p95": -0.0034455268343557754,
+   "p": 0.0033222591362126247
+  }
+ },
+ {
+  "krug": 162,
+  "klasa": "kripto_novi_h4",
+  "ideja": 600,
+  "prolaza": 1
  }
 ]
