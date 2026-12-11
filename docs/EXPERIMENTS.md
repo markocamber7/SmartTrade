@@ -4675,3 +4675,5 @@ Identično krugu 157 (gramatika 139, podaci i troškovi kruga 140, sito, presuda
 Identično krugu 175 (gramatika 139, podaci/troškovi kruga 140, sito, presuda po p trejdova), sjeme „176-zlato“,
 **BH kumulativno** s 140 + 142 (H1) + 150 + 157 + 175. Prolaz → ručna provjera kao `check175` (mjesečni p, pomaknute
 svijeće, susjedi, nasumični long, preklapanje); prolaz ručne provjere → noćni popis, NEPOTVRĐENO.
+
+### Krug 176 — ishod: **0 / 3000** (do testa 9, BH bazen 45). Negativan rezultat objavljen.
