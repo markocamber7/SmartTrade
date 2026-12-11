@@ -5173,3 +5173,10 @@ nakon objave (2013-07 →) > 0, ≥ 5/6 parova > 0. Informativno: bruto, po proz
 64 725 prozora, bruto +0,0056 % po prozoru (Europa +0,013 %, SAD +0,008 %, Azija −0,009 %), neto **−0,013 %**, p 1,0;
 obje polovice i nakon objave negativno; 1/6 parova > 0 (EUR ≈ 0). Obrazac postoji u europskim satima, ali je manji od
 spreada (≈ 0,016 %). Ne prolazi.
+
+## Krug 210 — Donchian A-H4 / A-D1 na 5 drugih FX parova (nikad testirano tim pravilom) (predregistracija, 2026-12-11, prije izračuna)
+Isti kod kao krug 207 (bez promjene pravila) na USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD, OANDA **2005-01 → 2026-11**
+(za ove parove A pravilo nikad nije pokrenuto). Troškovi: USDJPY iz `engine.costs`; za ostale (nema ih u
+`engine.costs`) konzervativno spread + 2 × slippage = AUDUSD 2,2 pipsa, USDCAD 2,6, USDCHF 2,6, NZDUSD 2,6.
+**K = 2.** Prolaz: n ≥ 30, Ø neto R > 0, p < 0,025, × 2 troškovi > 0, obje polovice (2005–15, 2016–26) > 0,
+≥ 3/5 parova > 0. Prolaz → forex strategija papirnato, NEPOTVRĐENO.
