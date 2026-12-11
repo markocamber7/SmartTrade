@@ -4945,3 +4945,15 @@ vrijeme 1,6 % = točno teorija bez ruba (2·⅓ − ⅔ ≈ 0); svi ulazi zajedn
 | London Breakout zlato | 1019 | −0,062 | 1,00 | −9,7 % | −0,10 / −0,03 |
 | Dual Thrust zlato | 287 | −0,028 | 0,73 | −1,4 % | −0,07 / +0,03 |
 Neuspjeh objavljen. Informativno, nije financijski savjet.
+
+### Krug 194 — ishod: **0 / 3** (GitHub roboti za zlato)
+- **B1 Sunrise Ogle** (autor: PF 1,64 na 2020-07 → 2025-07): OOS 2025-08 → 2026-11 samo n 13 (filtar ATR ≤ 2 $ je
+  vezan za cijenu zlata ~1800–2000 $; na 4000 $ gotovo nikad ne propušta), Ø −1,16 R; cijelo razdoblje n 60, −0,32 R.
+  Autorov rezultat se na našim podacima ne ponavlja ni u njegovom razdoblju.
+- **B2 FvgGold** (autor: +48,7 % u 6 mj. 2026): 2020-09 → 2025-12 n 302, bruto +0,02 R, neto −0,09 R, p 0,96. Varijanta
+  s istekom naloga (info): n 2763, −0,11 R.
+- **B3 GOLD_ORB (pojednostavljeno):** OOS n 1884, −0,37 R; cijelo n 3002, −0,41 R.
+
+### Krug 197 — ishod: **0 / 12** (TradingSignalBot)
+Sve 12 kombinacija negativne (TP 2R): ORB −0,14 / −0,11 R, London −0,06 / −0,02, Sweep −0,12 / −0,03, Supertrend
+−0,02 / −0,10, EMA −0,24 / −0,23, MACD −0,29 / −0,32 (zlato / EUR); n 547–3279. Neuspjeh objavljen.
