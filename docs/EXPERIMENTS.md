@@ -4483,3 +4483,25 @@ RSI(2) radi na SAD indeksima, a izvan SAD-a je slab i nedosljedan — ostaje sam
 S konzervativnim skewom (kupljeni zaštitni put skuplji, prodani call jeftiniji) premija volatilnosti **ne preživljava
 kupnju zaštite**: definirani rizik pojede prednost. Premija ostaje samo u ATM varijantama (127, 145) s punim rizikom
 repa. NDX je negativan u V1/V2 (velika volatilnost 2001–2002).
+
+## Krug 168 — RSI(2) na 9 američkih sektorskih indeksa (predregistrirano 2026-12-11, prije izračuna)
+RSI(2) radi na SAD indeksima (81), ne izvan SAD-a (92, 166). Provjera unutar SAD-a na neovisnim serijama: FRED Nasdaq US
+Benchmark sektori NASDAQNQUSB{10,15,20,30,35,50,55,60,65} (od 2011-05; 40 i 45 imaju premalo povijesti), **identično
+pravilo i kriteriji kruga 81** (`lab.rsi81.evaluate`), razdoblje od 2012-03 (nakon SMA200) do 2026-11, trošak 0,03 %,
+swap 0,02 %/noć. Prag p zamijenjen s **BH q = 0,05 nad 9 p**; n ≥ 40. Skupno informativno (mjesečni zbroj).
+Prolaz sektora → informativno (sektori nisu u aplikaciji kao instrumenti), jača dokaz za RSI(2) na SAD indeksima.
+
+## Krug 169 — lov s novim vanjskim uvjetima: sektori, robne valute | nafta, valute | prinos, zlato | GVZ, zlato | realni prinos (predregistrirano 2026-12-11, prije izračuna)
+Mehanika i gramatika kruga 143 (gramatika 139 + uvjeti na x: iznad/ispod SMA, z-vrijednost), sito kruga 139,
+**presuda po mjesečnom zbroju R portfelja** (test n ≥ 50, Ø R > 0, BH q = 0,05 nad mjesečnim p svih ideja klase koje
+su stigle do testa), **1 500 ideja po klasi**, sjeme „169-klasa“. Vanjska serija x je **pomaknuta 1 dan** (poznata
+prije signala; FRED tečajevi su podnevni NY, nafta i prinosi kasnije).
+- **sektori:** 9 sektora gore, dnevno, trošak 0,03 %, swap 0,02 %, trening < 2017, validacija 2017–2020,
+  test 2021-01 → 2026-11, bez x (samo gramatika 139).
+- **forex_nafta:** AUD, NZD, CAD, NOK prema USD (FRED, 1990+), x = WTI (DCOILWTICO, 1986+), trošak 0,02 %, swap
+  0,01 %, trening < 2010, validacija 2010–2017, test 2018-01 → 2026-11.
+- **forex_prinos:** EUR, GBP, JPY, CHF, x = US 10-godišnji prinos (DGS10), isti troškovi i podjela.
+- **zlato_gvz:** PAXG H4 (kao krug 140), x = GVZ (GVZCLS, dnevno → H4 posljednja poznata vrijednost), troškovi i
+  podjela kruga 140 (test 2025-01 → 2026-11).
+- **zlato_realni:** isto, x = 10-godišnji realni prinos (DFII10).
+Prolaz → papirnato, NEPOTVRĐENO. PF > 2 ili win > 70 % → ručna provjera. Neuspjeh se objavljuje.
