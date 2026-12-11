@@ -5281,3 +5281,16 @@ zatvaranju 24. H1 svijeće. SL prvi unutar svijeće. Troškovi **× 2** (široki
 Klase (zasebni testovi, **K = 3**): forex (7 parova), zlato (XAUUSD), indeksi (6). Prolaz po klasi: n ≥ 100, Ø neto R > 0,
 p < 0,0167, obje polovice (2005–15, 2016–26) > 0, ≥ 2/3 instrumenata > 0 (forex, indeksi), win ≤ 70 % i PF ≤ 2 (inače
 ručna provjera). Kontrola: isti ulazi i udaljenosti, nasumičan smjer (1000 ×), Ø mora biti iznad p95.
+
+### Krug 216 — ishod: **forex PROLAZI formalno (uz veliko upozorenje); zlato i indeksi ne prolaze**
+| klasa | n | Ø neto R | p | win | PF | 2005–15 / 2016–26 | instrumenata > 0 | nasumično p95 |
+|---|---|---|---|---|---|---|---|---|
+| **forex** | **661** | **+0,189** | **< 10⁻⁶** | 65,5 % | 1,55 | **+0,29 / +0,15** | **7/7** | −0,055 |
+| zlato | 74 | −0,133 | 0,90 | 47 % | 0,73 | | | |
+| indeksi | 1381 | −0,096 | 1,00 | 51 % | 0,81 | | 0/6 | |
+**Ručna provjera izvršivosti (forex):** troškovi × 4 (umjesto × 2): +0,077 R, p 0,013; **ulaz 1 h kasnije: −0,003 R**,
+2 h kasnije −0,13 R (× 4); troškovi × 8: −0,15 R. Dakle rub postoji **samo u prvim trenucima otvaranja tjedna**, kada
+su spreadovi najširi i kotacije nepouzdane (OANDA svijeće su indikativne; stvarno punjenje u nedjelju 22:00 može biti
+lošije). Predregistrirani kriterij je ispunjen, ali strategija je **najkrhkija od svih** i vrijedi samo ako broker
+nudi spread na otvaranju ≤ ~2 × normalnog. Status: papirnato **uz bilježenje stvarnog spreada na otvaranju**,
+NEPOTVRĐENO.
