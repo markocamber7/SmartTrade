@@ -4765,3 +4765,34 @@ zatvaranju, ulaz sljedeće otvaranje = zatvaranje, ATR stop), trošak 0,03 %, sw
 - Prolaz: portfelj 9 sektora, mjesečni zbroj R, Ø > 0 i p < 0,05; n ≥ 100; obje polovice (2012–18, 2019–26) Ø > 0;
   ≥ 6/9 sektora Ø > 0; Ø iznad p95 nasumičnih long ulaza (isti broj, isti izlazi, 500 ×). Prolaz → podrška za
   isto pravilo na US100/US500 (NEPOTVRĐENO), papirnato.
+
+## Krug 193 — ORDER FLOW, FOOTPRINT i LIKVIDNOST na zlatu i EUR/USD sa STVARNIM taker volumenom (predregistrirano 2026-12-11, prije izračuna)
+Korisnik traži order flow / footprint / liquidity strategije. Krugovi 44 i 84 imali su stvarni flow samo za BTC/ETH;
+za zlato i forex „nema volumena“. **Novo:** Binance PAXGUSDT (zlato) i EURUSDT (EUR/USD) imaju 1-min svijeće s
+**taker-buy volumenom** (agresivni kupci; prodavači = volumen − taker buy) → delta, CVD, VWAP, volume profile i
+footprint (procjena: 1-min volumen pripisan cjenovnom razredu zatvaranja minute) su stvarni **za to tržište**
+(Binance spot, ne cijeli FX/zlato market — ograničenje). Podaci 2020-09 → 2026-11 (`lab/of193_fetch.py`).
+**Timeframe:** M15 i H1 (iz 1-min). **Trening 2020-09 → 2023-12, test 2024-01 → 2026-11.** Troškovi: zlato 0,025 %,
+EUR 0,016 % po trejdu (kao krug 140). Ulaz na otvaranju sljedeće svijeće, SL/TP unutar svijeće (SL prvi), najviše
+32 svijeće. Jedini parametar koji se bira na treningu: TP ∈ {1,5; 2; 3} R. LONG; SHORT zrcalno.
+**Modeli (7):**
+- **OF1 CVD divergencija + sweep:** low svijeće < najniži low prethodnih 24, zatvaranje iznad te razine, a CVD
+  (od 00:00 UTC) viši nego na svijeći prethodnog najnižeg low-a. SL ispod low-a − 0,1 ATR.
+- **OF2 apsorpcija:** svijeća je novi 24-svijećni low, delta z (96) < −2 (jaka prodaja), a zatvaranje u gornjoj
+  polovici svijeće. SL ispod low-a − 0,1 ATR.
+- **OF3 proboj s deltom:** zatvaranje > najviši high prethodnih 24, delta z > 1,5 i CVD rast zadnjih 24 > 0. SL 1,5 ATR.
+- **OF4 footprint složeni imbalance:** u svijeći ≥ 3 uzastopna cjenovna razreda (zlato 0,05 %, EUR 0,02 %) gdje
+  kupnja ≥ 3 × prodaja, u donjoj polovici svijeće, i svijeća zatvori gore. SL ispod low-a − 0,1 ATR.
+- **OF5 VWAP povratak s deltom:** zatvaranje prijeđe iznad dnevnog VWAP-a, delta z > 1, zatvaranje iznad POC-a
+  prethodnog dana. SL 1,5 ATR.
+- **LQ1 sweep PDL (likvidnost prethodnog dana):** low ispod low-a prethodnog dana, zatvaranje natrag iznad, delta
+  svijeće > 0. SL ispod low-a − 0,1 ATR.
+- **LQ2 sweep jednakih low-ova:** dva fraktalna swing low-a (3 svijeće) u zadnjih 48 unutar 0,1 ATR; svijeća ide
+  ispod oba i zatvori iznad; SL ispod low-a − 0,1 ATR.
+**K = 14** (7 modela × M15/H1; zlato + EUR zajedno). **Prolaz:** trening Ø > 0 (uz odabrani TP); test n ≥ 50,
+Ø neto R > 0, p < 0,05/14; obje polovice testa (2024, 2025–26) Ø > 0; Ø iznad p95 kontrole (isti ulazi, nasumičan
+smjer, 500 ×). PF > 2 ili win > 70 % → ručna provjera. Informativno: po instrumentu, bez troškova.
+Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+## Krug 192 — izvođenje
+Pokreće se zajedno s 193 (jeftin test), pravila zaključana iznad.
