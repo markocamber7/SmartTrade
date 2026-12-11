@@ -4294,3 +4294,16 @@ presuđuje po **mjesečnom zbroju R portfelja**, na coinovima koji nikad nisu ko
   prolazi BH-FDR q = 0,05 među svim idejama koje su stigle do testa u ovom krugu. PF > 2 ili win > 70 % → ručna
   provjera. 1 500 ideja, sjeme „156“.
 - Prolaz → papirnato praćenje, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+**Ishod kruga 156 (2026-12-11): 0 / 1 500 po predregistriranoj presudi.** 87 coinova (45 se još trguje), 140 ideja
+do testa. Na razini tradea izgleda jako: 121 / 140 ima Ø R > 0 (medijan +0,085 R), 96 / 140 p po tradeu < 0,05.
+Na razini portfelja (mjesečni zbroj R, 47 mjeseci) samo 2 / 140 imaju p < 0,05 (najmanji 0,034, medijan 0,24);
+BH: 0. Najbliže: #382 LONG i SHORT nakon rasta 11 dana > 11 % (n 3 419, +0,17 R, p mjesečno 0,034) i #1179 iznad
+SMA45 (p mjesečno 0,048). Zaključak: trend na kriptu **replicira se po predznaku** na coinovima koji nikad nisu
+korišteni za izbor (to podupire obitelj trend pravila), ali 4 godine testa nisu dovoljne da se dobit portfelja
+razlikuje od sreće, jer dolazi iz malo bikovskih mjeseci.
+
+**Provjera klastera za krug 51 (glavna kripto strategija, informativno, presuda se ne mijenja):** `lab/cluster51.py`.
+Isti 2 734 tradea, mjesečni zbroj R 2018-01 → 2026-11 (107 mjeseci): Ø +2,5 R / mjesec, 50 % pozitivnih mjeseci,
+**p 0,042** (p po tradeu bio je 0,00004). 2018–2021: p 0,027; **2022–2026: p 0,24**. Dokaz je stvaran, ali
+granični i slabiji u zadnjih 5 godina — rizik po tradeu treba držati malim.

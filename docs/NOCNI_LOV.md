@@ -11,7 +11,7 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 | 1 | Indeksi (US100, US500) | **RSI(2) povratak** (krug 81): long kad je RSI(2) nizak iznad SMA200, izlaz na odskoku | NDX 2009–26: n 159, Ø +0,43 %/trade, p 0,001, win 68 %; S&P 500 +0,30 % | ≈ 9 tradeova/god.; Cumulative RSI (krug 82) je 86 % isti tradeovi | Točnost → „RSI(2) povratak na indeksima“ |
 | 2 | Indeksi | **Prodaja straddlea, premija volatilnosti** (krug 127) | n 550 ciklusa, Ø +0,39 % od nominala / 30 dana, p 0,005, 19/26 god. > 0 | najgori ciklus −26,6 %; model cijene opcije | Točnost → „Premija volatilnosti indeksa“ |
 | 3 | Indeksi | **Prodaja puta / pokriveni call** (krug 145) | n 550, Ø +0,66 %/ciklus, p 1,4·10⁻⁶, win 78 %, Sharpe 0,20 vs 0,17 | uglavnom izloženost indeksu + premija; najgori −21,7 % | Točnost → „Premija volatilnosti indeksa“, red „Samo put“ |
-| 4 | Kripto (top 50 coinova) | **Dnevni trend** (krug 51, cvd_trend n 60) | 2018–26 bez pristranosti preživljavanja: n 2 734, +0,098 R, p 0,00004, 7/9 god. > 0 | 2024 −0,22 R | Točnost → „Portfelj bot“ i „Bot danas“ |
+| 4 | Kripto (top 50 coinova) | **Dnevni trend** (krug 51, cvd_trend n 60) | 2018–26 bez pristranosti preživljavanja: n 2 734, +0,098 R, p 0,00004, 7/9 god. > 0 | 2024 −0,22 R; na razini mjeseci (portfelj) p 0,042, 2022–26 p 0,24 → granično | Točnost → „Portfelj bot“ i „Bot danas“ |
 | 5 | Kripto BTC+ETH | **Funding carry** (krug 59, cash-and-carry na Deribitu) | ~6 %/god., p < 0,00001, najgori mjesec −0,38 % (B) | tržišno neutralno, mali povrat | Točnost → „Portfelj bot“ i „Bot danas“ |
 | 6 | Kripto BTC+ETH | **Tjedni TSMOM long/flat** (krug 119) | 413 tjedana, Ø +0,81 %/tjedan, p 0,005, Sharpe 0,92 vs 0,88 | 2022 −10 %, 2026 −19 %; tek malo iznad kontrole | Točnost → „Tjedni momentum BTC/ETH“ |
 | 7 | Kripto BTC+ETH | **DVOL stretch** (krug 101) | n 74, Ø +1,02 %/trade, p 0,023, PF 2,05 | malo tradeova → slab dokaz | Točnost → „DVOL stretch BTC/ETH“ |
@@ -52,16 +52,16 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 
 ### Zlato (4 sata) — 3 pravila
 
-| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 150-801 | LONG: zatvaranje iznad SMA107 i RSI(11) iznad 57.89; stop 2.4 ATR, cilj 2.0 R, max 8 svijeća (H4) | 157 | +0.20 | 2.8e-03 | 0.004 | 1.76 | 55 % | −4.5 R | +0.17 | +0.09 (62) | 25: +0.23 26: +0.12 | — |
 | 140-993 | LONG i SHORT (zrcalno): zatvaranje iznad najvišeg high-a zadnjih 22 svijeća; stop 3.96 ATR, cilj 1.5 R, max 8 svijeća (H4) | 134 | +0.17 | 1.1e-04 | 0.000 | 2.28 | 61 % | −2.8 R | +0.15 | +0.19 (64) | 25: +0.15 26: +0.19 | — |
 | 140-186 | LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 svijeća (H4) | 212 | +0.09 | 7.4e-03 | 0.013 | 1.56 | 53 % | −5.0 R | +0.07 | +0.06 (83) | 25: +0.12 26: +0.05 | — |
 
 ### Kripto (dnevno) — 90 pravila
 
-| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 139-1353 | LONG: zatvaranje iznad SMA86 i RSI(6) iznad 78.07; stop 1.12 ATR, bez cilja, max 37 dana | 308 | +1.31 | 1.9e-03 | 0.069 | 2.63 | 22 % | −48.3 R | +1.27 | +0.51 (55) | 23: +0.86 24: +2.81 25: +0.34 26: +0.51 | +0.47 R (n 746) |
 | 139-1013 | LONG: RSI(8) iznad 71.65; stop 1.4 ATR, bez cilja, max 23 dana | 380 | +1.08 | 1.9e-03 | 0.124 | 2.50 | 29 % | −47.8 R | +1.05 | -0.02 (72) | 23: +0.72 24: +2.93 25: -0.17 26: -0.01 | +0.37 R (n 913) |
 | 139-234 | LONG: zatvaranje iznad najvišeg high-a zadnjih 20 svijeća; stop 1.88 ATR, bez cilja, max 46 dana | 301 | +1.06 | 2.8e-05 | 0.042 | 2.61 | 34 % | −43.0 R | +1.04 | +0.41 (59) | 23: +1.19 24: +1.58 25: +0.61 26: +0.44 | +0.40 R (n 695) |
@@ -155,8 +155,8 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 
 ### Kripto (4 sata) — 15 pravila
 
-| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 147-515 | LONG: RSI(10) iznad 87.74; stop 1.84 ATR, bez cilja, max 60 svijeća (H4) | 137 | +0.91 | 1.3e-03 | 0.057 | 2.33 | 34 % | −17.8 R | +0.85 | +1.31 (28) | 23: +0.02 24: +1.37 25: +1.27 26: +1.39 | — |
 | 147-567 | LONG: RSI(11) iznad 78.07 i EMA13 iznad EMA146; stop 3.98 ATR, bez cilja, max 40 svijeća (H4) | 493 | +0.35 | 8.9e-07 | 0.024 | 1.84 | 50 % | −29.2 R | +0.32 | +0.21 (96) | 23: +0.38 24: +0.47 25: +0.24 26: +0.23 | — |
 | 147-57 | LONG: zatvaranje iznad SMA198 i RSI(16) iznad 61.41 i zatvaranje iznad najvišeg high-a zadnjih 22 svijeća; stop 2.55 ATR, bez cilja, max 56 svijeća (H4) | 1052 | +0.33 | 2.9e-05 | 0.081 | 1.50 | 33 % | −79.8 R | +0.29 | +0.13 (222) | 23: +0.25 24: +0.67 25: +0.19 26: +0.17 | — |
@@ -188,6 +188,8 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
   drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
 - Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
   Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Kripto na 87 NOVIH coinova (krug 156) s presudom po mjesečnom zbroju R: 0 / 1 500 (trend pozitivan u 121 / 140
+  slučajeva, ali mjesečno nije dokazan) — podupire obitelj trend pravila, ali ne dodaje nova.
 - Kripto uz BTC kao vanjski signal (krug 155, 161 formalni prolaz): **odbačeno** — jedan BTC signal otvara 14
   tradeova istog dana, pa je p po tradeu napuhan; na mjesečnoj razini 0 / 161 prolazi BH. Zlato uz EUR i forex uz
   zlato (krug 155): 0. Zlato dnevno (PAXG, krug 153): premalo podataka, 0. BTC/ETH 1h (krug 154): 0.
