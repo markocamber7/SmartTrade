@@ -74,7 +74,7 @@ TAIL = """
 
 ## 4. Što NIJE prošlo noćas
 
-- **Forex: ništa.** ≈ 18 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
+- **Forex: ništa.** ≈ 21 100 nasumičnih pravila (dnevno 1990–2026, tjedno, H4, H1, valute u razvoju, uz VIX/carry/
   dionice) + desetci objavljenih strategija (carry, momentum, vrijednost, fiksing, sezonalnost, COT …): nijedno ne
   drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
 - Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.

@@ -21,6 +21,8 @@ SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
     (140, "forex_h4", O / "hunt140" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (150, "zlato", O / "hunt150" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
     (150, "forex_h4", O / "hunt150" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
+    (157, "zlato", O / "hunt157" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
+    (157, "forex_h4", O / "hunt157" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139", "H4", [f"{c}USDT" for c in COINS], False),
     (156, "kripto_novi", O / "hunt156" / "kripto_novi.json", "139", "D", live_symbols(), False),
     (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139", "H1", ["PAXGUSDT"], True),

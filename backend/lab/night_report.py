@@ -35,6 +35,8 @@ SOURCES = [  # (krug, klasa, json, gramatika)
     (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139"),
     (148, "forex_w1", O / "hunt147" / "forex_w1.json", "139"),
     (148, "indeksi_w1", O / "hunt147" / "indeksi_w1.json", "139"),
+    (157, "zlato", O / "hunt157" / "zlato.json", "139"),
+    (157, "forex_h4", O / "hunt157" / "forex_h4.json", "139"),
     (156, "kripto_novi", O / "hunt156" / "kripto_novi.json", "139"),
 ]
 

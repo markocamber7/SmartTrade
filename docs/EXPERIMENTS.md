@@ -4313,3 +4313,8 @@ Identično krugu 150 (PAXGUSDT; EURUSDT + GBPUSDT, H4, bez vikenda, isti troško
 validacija 2023–2024, test 2025-01 → 2026-11, gramatika i sito kruga 139), **sjeme 157, 3 000 ideja po klasi**.
 **BH-FDR q = 0,05 kumulativno** nad svim idejama iste klase koje su došle do testa: zlato = 140 + 142 (H1) + 150 +
 157; forex = 140 + 142 (H1) + 150 + 157. Presude ranijih krugova ostaju. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 157 (2026-12-11): zlato 0 / 3 000, forex 0 / 3 000.** Zlato: nijedna ideja nije stigla do testa
+(2 961 palo na treningu < 2023, 20 na testu sreće) — novi nasumični uzorci ne nalaze ništa izvan tri postojeća
+zlatna prolaza. Forex: 65 do testa, kumulativni BH bazen 269, najmanji p 0,088 (n 32) → 0 prolaza. Forex H4 sada
+ukupno 8 000 nasumičnih pravila bez ijednog prolaza.
