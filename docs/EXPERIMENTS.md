@@ -4350,3 +4350,10 @@ ponavlja original). Ali prosjek na pomacima je u medijanu **73 % originala** (ra
 rezultata bio je sreća poravnanja, pa je realnije očekivanje ≈ ¾ objavljenog Ø R. Najveće skupljanje: #515
 (+0,91 → +0,44…0,71 R), #59 (+0,13 → +0,05…0,08 R), #490, #387. Za zlato (krug 158) omjer je 96 % (#993), 86 % (#801),
 73 % (#186).
+
+## Krug 160 — robusnost 90 dnevnih kripto prolaza (138 + 139) na pomaknutom početku dana (predregistrirano 2026-12-11, prije izračuna)
+Dnevne svijeće 15 coinova grade se iz Binance H1 (od 2019-01, cache kruga 159) s početkom dana u **06, 12 i 18 h
+UTC** (i 00 h kao provjera ispravnosti — mora približno ponoviti original, uz razliku jer H1 počinje 2019. a original
+2017./2018.). Pravila nepromijenjena (gramatika 138 ili 139 prema krugu), trošak 0,18 %, test 2023-01 → 2026-11.
+- **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na početak dana“; inače „ovisi o početku dana“.
+- Izvještava se i medijan omjera Ø R na pomacima prema originalu. Informativno, NEPOTVRĐENO.
