@@ -5327,3 +5327,11 @@ Dopuna (`lab/pregled5.py`, `pregled5.json`): mjesečno 62 % pozitivnih mjeseci, 
 zbroj dobitnih / zbroj gubitnih mjeseci = 2,86, najgori mjesec −8,5 %, 16/20 pozitivnih godina (najgore 2023 −9,4 %).
 Pola veličine: 9,4 %/god., pad −9,1 %, najgori mjesec −4,2 %. Mjesečni PF 2,86 > 2 provjeren ručno: na razini trejda PF
 komponenti je 1,2–1,6 (normalno); viši mjesečni omjer dolazi od zbrajanja 4 nekorelirana izvora po mjesecu, nije bug.
+Izbaci jednu (puna veličina, informativno, odabir nakon gledanja = rizik prenaučenosti):
+| izbačeno | god. % | pad % | god./pad | mjesečni PF | + godina |
+|---|---|---|---|---|---|
+| ništa (sve 4) | 19,0 | −18,0 | 1,06 | 2,86 | 16/20 |
+| zlato | 13,7 | −10,9 | 1,26 | 2,57 | 19/20 |
+| IBS | 14,2 | −20,2 | 0,70 | 2,55 | 17/20 |
+| TT | 16,1 | −16,0 | 1,01 | 2,90 | 17/20 |
+| vikend gap | 12,1 | −23,2 | 0,52 | 2,28 | 14/20 |

@@ -126,6 +126,8 @@ def main() -> None:
     four = ["1 Zlato Donchian H4", "2 Indeksi IBS", "3 Indeksi Turnaround Tuesday", "5 Forex vikend gap"]
     for k in (0.5, 1.0, 2.0):
         out.append(portfolio(four, k))
+    for drop in four:
+        out.append(portfolio([n for n in four if n != drop], 1.0) | {"izbaceno": drop})
     for x in out:
         print(json.dumps(x, ensure_ascii=False), flush=True)
     (O / "pregled5.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
