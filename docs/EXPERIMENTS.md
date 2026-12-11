@@ -5043,3 +5043,13 @@ Informativno: god. %, Sharpe, najveći pad bez poluge. Zlato nema presjek pa ovd
 - HI (52-tj. vrh, indeksi): −0,24 %/mj., pad −73 %. Ne prolazi.
 Zaključak: iz repoa awesome-claude-trading nijedna neisprobana strategija za forex/indekse ne prolazi; ostale su već
 ranije pale (popis u predregistraciji). Repo sam priznaje da su to akademski premiji s malim prinosom (Sharpe 0,2–0,5).
+
+## Krug 204 — neovisna provjera 4 zlatna H4 prolaza na OANDA XAUUSD 2007–2020 (predregistracija, 2026-12-11, prije izračuna)
+Pravila **bez promjene**: 140-186 (EMA10 > EMA95 long), 140-993 (proboj 22 svijeće, oba smjera), 150-801 (SMA107 + RSI11
+long), 175-1963 (SMA135 + RSI3 > 80 long). Nađena su na PAXG 2020-09 → 2026-11. Novi podaci: OANDA XAUUSD H1 s
+HuggingFacea (bunqi/OANDA_XAUUSD_Gold, licenca nenavedena → samo istraživanje, podaci se ne commitaju), H4 kao u krugu 140
+(UTC 4 h, radni dani). Razdoblje **2007-01 → 2020-08** (prije PAXG-a, nikad viđeno; 2006 izostavljen zbog rijetkih
+svijeća). Isti motor (`hunt139.signals`, `hunt138.trade_list`), troškovi klase zlato (0,025 % + swap 0,02 %/noć).
+Prolaz po pravilu (K = 4): n ≥ 100, Ø neto R > 0, p (jednostrani, po tradeu) < 0,0125, obje polovice (2007–2013,
+2014–2020) > 0 **i** Ø iznad p95 nasumičnih ulaza istog smjera (isti izlazi, isti broj, 1000 ×; kontrola za bikovsko
+tržište zlata). Informativno: OANDA 2020-09 → 2026-11 naspram PAXG (isti period, provjera podataka).
