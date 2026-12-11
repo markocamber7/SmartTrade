@@ -4563,3 +4563,22 @@ Umjesto pogađanja točnih sati, sati se biraju samo na treningu:
 - Presuda po instrumentu: test Ø neto > 0 i mjesečni zbroj neto povrata p < 0,05 nakon **BH nad 2** instrumenta;
   ako nijedan sat ne prođe |t| ≥ 2,5 → „nema kandidata“. PF > 2 ili win > 70 % → ručna provjera.
 Prolaz → papirnato, NEPOTVRĐENO.
+
+### Krug 171 — ishod: **pao**
+- EUR/USD: odabrani sati (London) 0 h long (t 3,2), 9–10 h short (t −3,3/−2,9), 23 h long (t 6,0) → blokovi 0–1 h long,
+  9–11 h short, 23–24 h long. Već na treningu neto je samo +0,28 bp po trejdu (bruto obrasci od 1–2 bp jedva pokrivaju
+  trošak 1,6 bp). Test 2024–26: n 2283, **−0,88 bp** po trejdu, win 40 %, PF 0,75, mjesečni p 0,998; svaka godina negativna,
+  i blok 9–11 h (jedini neto pozitivan na treningu, +1,5 bp) u testu −0,4 bp.
+- Zlato: nijedan sat nema |t| ≥ 2,5 na treningu → „nema kandidata“.
+Zaključak: satni obrasci FX-a postoje bruto (u skladu s literaturom), ali su manji od troška; za maloprodaju neiskoristivi.
+
+## Krug 172 — H4 lov na zlatu i EUR/USD s dionicama, VIX-om i kratkim prinosom kao vanjskim uvjetom (predregistrirano 2026-12-11, prije izračuna)
+Mehanika, gramatika, sito i presuda **identični krugu 169** (x pomaknut 1 dan, x dnevni → H4 posljednja poznata
+vrijednost od 00:00 UTC sljedećeg dana; mjesečni zbroj R, BH q = 0,05 unutar klase; 1 500 ideja; sjeme „172-klasa“).
+Zlato: PAXG H4, troškovi i podjela kruga 140 (test 2025-01 → 2026-11). EUR: EURUSDT H4 (Binance), trošak 0,016 %, swap
+0,01 %, podjela kruga 155 (trening < 2023, validacija 2023–2024, test 2025-01 → 2026-11).
+- **zlato_nasdaq:** x = NASDAQ Composite (NASDAQCOM).
+- **zlato_vix:** x = VIX (VIXCLS).
+- **eur_prinos2:** x = US 2-godišnji prinos (DGS2).
+- **eur_vix:** x = VIX.
+Prolaz → papirnato, NEPOTVRĐENO.

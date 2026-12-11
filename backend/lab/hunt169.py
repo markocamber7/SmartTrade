@@ -40,6 +40,7 @@ XSRC = {
     "zlato_realni": ("fred137", "DFII10", "US 10g realni prinos (jučer)"),
 }
 END = pd.Timestamp("2026-12-01", tz="UTC")
+SEED = "169"  # krug 170 je (greškom) pokrenut s ovim sjemenom; 172 ga postavlja na "172"
 
 
 def _xprev(sp: Path, cls: str, idx: pd.DatetimeIndex) -> pd.Series:
@@ -103,8 +104,8 @@ def main(sp: str, cls: str, n: int = 1500) -> None:
     D.mkdir(parents=True, exist_ok=True)
     f = D / f"{cls}.json"
     rows = json.loads(f.read_text()) if f.exists() else []
-    rng = random.Random(f"169-{cls}")
-    tf = "H4" if cls.startswith("zlato") else "D"
+    rng = random.Random(f"{SEED}-{cls}")
+    tf = "H4" if cls.startswith(("zlato", "eur")) else "D"
     if cls == "sektori":
         ideas = [{**L.random_idea(rng), "timeframe": tf} for _ in range(n)]
     else:
