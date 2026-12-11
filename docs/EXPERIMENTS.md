@@ -4727,3 +4727,19 @@ z-vrijednost n-dnevnog povrata (prozor w) ispod −z; zatvaranje ≥ z σ ispod 
 - 3 000 ideja po klasi, sjeme „190-indeksi_cl“, „191-forex_cl“; sito kruga 139; **presuda po mjesečnom zbroju R, BH
   q = 0,05 unutar klase** (kao krug 169).
 Prolaz → ručna provjera (polovice testa, susjedi, kontrola nasumičnim ulazima) → NEPOTVRĐENO.
+
+### Krugovi 178–187 — ishod: **0 prolaza** (zlato 9 000 + forex 9 000 + MTF 3 000 + AUD/JPY 3 000 pravila)
+| Krug / klasa | do testa | test Ø > 0 | najmanji p (H4: p trejdova; MTF/AUD-JPY: mjesečni) | prolaz |
+|---|---|---|---|---|
+| 178_zlato | 3 | 3 | 0.00288 | 0 |
+| 179_forex_h4 | 66 | 21 | 0.107 | 0 |
+| 182_zlato | 4 | 3 | 0.0286 | 0 |
+| 183_forex_h4 | 59 | 21 | 0.0583 | 0 |
+| 184_zlato | 6 | 4 | 0.0269 | 0 |
+| 185_forex_h4 | 59 | 10 | 0.13 | 0 |
+| eur_mtf | 4 | 2 | 0.229 | 0 |
+| zlato_mtf | 4 | 3 | 0.0239 | 0 |
+| forex_audjpy | 19 | 3 | 0.375 | 0 |
+| indeksi_audjpy | 57 | 16 | 0.0685 | 0 |
+- Zlato 178 #najbolji p 0,003 nije prošao kumulativni BH (bazen 77). Forex H4: od 184 pravila koja su stigla do testa
+  samo 52 pozitivna (28 %) — na H4 EUR/GBP pravila s treninga 2020–22 u testu 2025–26 uglavnom gube.
