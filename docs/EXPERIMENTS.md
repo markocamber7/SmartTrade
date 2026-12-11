@@ -4636,3 +4636,10 @@ indeksima država npr. Balvers, Wu, Gilliland 2000 — povratak relativnih cijen
 - Prolaz: portfelj svih odabranih parova, mjesečni zbroj neto povrata, Ø > 0 i p < 0,05; n ≥ 100; obje polovice testa
   (2014–19, 2020–26) Ø > 0; robusnost L ∈ {10, 20, 60} × k ∈ {1,5, 2, 2,5}: ≥ 6/9 s Ø neto > 0 u testu. Win > 70 % ili
   PF > 2 → ručna provjera. Prolaz → papirnato, NEPOTVRĐENO (parovi traže dvije pozicije).
+
+### Krug 174 — ishod: **pao** (0/9 konfiguracija pozitivno u testu)
+- Odabrano 16 parova (trening, korelacija tjednih povrata ≥ 0,7): uglavnom Europa/Kanada/Australija (DE/FR 0,93).
+- Primarno L20 k2: test n 2103, **Ø neto −0,31 %**, win 55 %, PF 0,74, mjesečni p 0,99; polovice +0,02 / −0,60 %.
+- Bruto (bez troška i swapa): 2014–19 +0,66 %, 2020–26 **+0,06 %** po trejdu → efekt je gotovo nestao nakon 2020., a
+  prosječno držanje 14,8 dana nosi ≈ 0,65 % troška financiranja dviju nogu.
+- Nijedna od 9 konfiguracija nije pozitivna u testu. Negativan rezultat objavljen.
