@@ -4706,3 +4706,14 @@ zbroj R, BH q = 0,05 unutar klase, 1 500 ideja), x = AUD/JPY (FRED, AUD/USD ÷ J
 - **187 forex_audjpy:** EUR, GBP, CHF, CAD, NOK, SEK, NZD prema USD (bez AUD i JPY koji čine x), troškovi i podjela
   kruga 169 forex (test 2018-01 → 2026-11). Sjeme „187-…“.
 Prolaz → ručna provjera (mjesečni p, polovice testa, susjedi), NEPOTVRĐENO.
+
+## Krugovi 188–189 — H4 lov s price action gramatikom: zlato i forex (predregistrirano 2026-12-11, prije izračuna)
+Novi prostor pravila koji nasumični lov dosad nije imao. Gramatika 139 + 9 price action uvjeta (svaka ideja ima barem
+jedan): inside bar, engulfing, pin bar (fitilj ≥ w raspona), IBS (zatvaranje u donjih t raspona), rastezanje
+(≥ k ATR ispod SMA n), sat svijeće (UTC 0/4/…/20), najuža svijeća zadnjih n, gap (≥ g ATR), ispod donje Bollinger
+trake (n, k); sve zrcalno za SHORT. `lab/hunt188.py`.
+- **188 zlato** (PAXG H4), **189 forex_h4** (EURUSDT + GBPUSDT H4), podaci/troškovi/podjela kruga 140, sito i presuda
+  po p trejdova, 3 000 ideja, sjeme „188-zlato-pa“, „189-forex_h4-pa“.
+- **BH kumulativno** sa svim prethodnim lovovima iste imovine (kao serija 178–185, uključujući sve krugove serije).
+- Prolaz → ručna provjera kao `check_rule` (mjesečni p < 0,05, pomaci +1/+2/+3 h > 0, ≥ 2/3 susjeda > 0, iznad p95
+  nasumičnih ulaza) → noćni popis, NEPOTVRĐENO.
