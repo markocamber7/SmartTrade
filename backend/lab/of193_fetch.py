@@ -42,8 +42,21 @@ def fetch(sym: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
     return df[~df.index.duplicated()]
 
 
+def one(sym: str, month: str) -> None:
+    m = pd.Period(month, freq="M")
+    f = OUT / f"{sym}_{m}.pkl"
+    if f.exists():
+        return
+    df = fetch(sym, m.start_time.tz_localize("UTC"), (m + 1).start_time.tz_localize("UTC"))
+    df.to_pickle(f)
+    print(sym, m, len(df), flush=True)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) == 4 and sys.argv[1] == "one":
+        one(sys.argv[2], sys.argv[3])
+        sys.exit(0)
     for sym in sys.argv[1:]:
         for m in pd.period_range("2020-09", "2026-11", freq="M"):
             f = OUT / f"{sym}_{m}.pkl"

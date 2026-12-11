@@ -4796,3 +4796,13 @@ Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
 
 ## Krug 192 — izvođenje
 Pokreće se zajedno s 193 (jeftin test), pravila zaključana iznad.
+
+### Krug 192 — ishod: **prolazi na sektorima (n = 3), ali NE na US100/US30 → informativno, ne ide u aplikaciju**
+- **n = 3 (primarno):** 9 sektora 2012–2026: n 323, **+0,27 R**, win 56 %, PF 1,39, **mjesečni p 0,023**, polovice
+  +0,32 / +0,23 R, 8/9 sektora > 0, nasumični long ulazi Ø −0,02, p95 +0,14 → **svi kriteriji prolaza ispunjeni.**
+- n = 4 (sekundarno): n 117, +0,23 R, p 0,11, ispod p95 kontrole → ne prolazi.
+- Informativno, isto pravilo (n = 3, stop 2 ATR, 1,5 R, 30 dana) na trgovanim indeksima:
+  NDX 1986–2017 n 72, −0,06 R; **NDX 2018–26 n 22, −0,40 R**; SPX 2018–26 n 20, +0,36 R; DJIA 2018–26 n 23, −0,26 R;
+  od 2025. sva tri negativna (n 3–5).
+- Zaključak: efekt postoji na širem skupu sektora, ali na US100 i US30 (ono što korisnik trguje) ne radi; uzorak na
+  indeksima je malen (≈ 2–3 signala godišnje). **Ne dodaje se kao signal**; ostaje zapisano kao NEPOTVRĐENO.
