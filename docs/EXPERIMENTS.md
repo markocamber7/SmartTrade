@@ -4595,3 +4595,11 @@ poznato u trenutku signala; isto kao krug 155 za EUR → zlato). Sjeme „173-kl
 - **zlato_btc:** PAXG H4, troškovi i podjela kruga 140.
 - **eur_btc:** EURUSDT H4, troškovi i podjela kruga 172.
 Presuda: mjesečni zbroj R, BH q = 0,05 unutar klase. Prolaz → papirnato, NEPOTVRĐENO.
+
+### Krug 170 — ishod: **0/3000**
+| Klasa | do testa | test Ø > 0 | najmanji mjesečni p | prolaz |
+|---|---|---|---|---|
+| indeksi_nafta | 69 | 8 | 0,17 | 0 |
+| indeksi_prinos | 127 | 69 | 0,023 (BH prag nad 127 ≈ 0,0004) | 0 |
+- Ponavljajući motiv u indeksi_prinos: „prinos 10g naglo pao (z < −2) → long indeksi“ (#1305, #510, #847, p 0,05–0,08);
+  nije značajno nakon BH i nije zaseban test → ne dodaje se. Moguća buduća predregistrirana hipoteza.
