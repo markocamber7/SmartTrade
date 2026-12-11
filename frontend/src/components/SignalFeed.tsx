@@ -5,12 +5,9 @@ import { DemoTag, Panel } from "./Shell";
 import { TradeChart } from "./TradeChart";
 import { api } from "../lib/api";
 import { fmtPrice } from "../lib/format";
+import type { FeedItem } from "../lib/hub";
+import { BiasNarrativeEntry, SmtCheck, TakeBox } from "./SignalParts";
 
-export interface FeedItem {
-  id: string; source: string; source_name: string; status: string; symbol: string; side: string; state: string; phase: string;
-  time: number | null; entry: number | null; sl: number | null; tp: number | null; exit?: number | null; rr: number | null;
-  result: number | null; unit: string; reason: string; tf: string; is_demo: boolean; enabled: boolean; bot?: string;
-}
 interface FeedRes { items: FeedItem[]; enabled: Record<string, boolean>; disclaimer: string }
 
 const STATE: Record<string, [string, string]> = {
@@ -71,7 +68,7 @@ export function SignalFeed() {
               return (
                 <button key={x.id} role="option" aria-selected={x.id === sel.id} className={`fitem ${x.id === sel.id ? "sel" : ""} ${x.enabled ? "" : "off"}`} onClick={() => setPick(x.id)}>
                   <span className="nm"><span className={x.side === "long" ? "up" : "down"}>{x.side === "long" ? "▲" : "▼"}</span> {x.symbol} · {x.source_name}</span>
-                  <span className="mt">{when(x.time)} · {x.tf}</span>
+                  <span className="mt">{when(x.time)} · {x.tf}{x.taken === true ? " · ✓ uzeo" : x.taken === false ? " · nisam uzeo" : ""}</span>
                   <span className="vl">{res(x) ? <span className={(x.result ?? 0) >= 0 ? "up" : "down"}>{res(x)}</span> : <span className={`tag ${st}`}>{sl}</span>}</span>
                 </button>
               );
@@ -99,9 +96,11 @@ export function SignalFeed() {
               <div><div className="l">R:R</div><div className="v" style={{ fontSize: 18 }}>{sel.rr != null ? `1:${sel.rr.toFixed(1)}` : "—"}</div></div>
               <div><div className="l">Rezultat</div><div className={`v ${(sel.result ?? 0) >= 0 ? "up" : "down"}`} style={{ fontSize: 18 }}>{res(sel) ?? "—"}</div></div>
             </div>
+            <BiasNarrativeEntry key={`bne:${sel.id}`} x={sel} />
+            {sel.smt ? <SmtCheck key={`smt:${sel.id}`} x={sel} /> : null}
+            <TakeBox key={`take:${sel.id}`} x={sel} />
             <TradeChart key={sel.id} t={{ symbol: sel.symbol, side: sel.side, time: sel.time, entry: sel.entry, sl: sel.sl, tp: sel.tp, exit: sel.exit ?? null }} tf={sel.tf} />
-            <div className="eyebrow" style={{ margin: "14px 0 6px" }}>Zašto je ušao</div>
-            <div className="why">{sel.reason || "Strategija nije zapisala razlog za ovaj signal."}</div>
+
             {sel.bot ? <div className="dim small" style={{ marginTop: 8 }}>Pravila i backtest: <Link to={`/bot?b=${sel.bot}`}>Trading Bot →</Link></div> : null}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { REC_LABEL, REC_TAG } from "./NewsDesk";
 import { PageHead, Panel } from "../components/Shell";
@@ -219,7 +219,6 @@ function ExplainPanel() {
   return (
     <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", marginTop: 16 }}>
       {items.map(([t, x]) => <Panel key={t} title={t}><div className="small">{x}</div></Panel>)}
-      <Panel title="Povezano"><div className="small">Statistički alati (volatilnost, Hawkes grupiranje šokova, Deflated Sharpe) su u <Link to="/kvant">Kvantitativnim financijama</Link>.</div></Panel>
     </div>
   );
 }

@@ -145,16 +145,18 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await expect(page.getByTestId("first-steps")).toHaveCount(0);
 });
 
-test("Pregled: prop-firm zaštita pokazuje granice i sprema pravila", async ({ page }) => {
+test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", async ({ page }) => {
   const posts = await mockApi(page);
-  await page.goto("/");
+  await page.goto("/signali?v=prop");
   await expect(page.getByTestId("prop-state")).toHaveText("signali pauzirani");
   await expect(page.getByTestId("prop-reasons")).toContainText("važna vijest");
   await expect(page.getByTestId("prop")).toContainText("1,5 % / 4 %");
-  await page.getByRole("button", { name: "Pravila" }).click();
+  await page.getByRole("button", { name: "Namjesti pravila" }).click();
   await page.getByLabel("Dnevni gubitak (%)").fill("3");
   await page.getByRole("button", { name: "Spremi pravila" }).click();
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/prop"))).toContain('"daily_loss_pct":3');
+  await page.getByLabel("Prop pravila uključena").click();
+  await expect.poll(() => posts.filter((p) => p.startsWith("PUT /api/trading/prop")).pop()).toContain('"enabled":false');
 });
 
 test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnostima", async ({ page }) => {
@@ -239,15 +241,32 @@ test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async (
   expect(bright).toBeGreaterThan(50);
 });
 
-test("Signali → Odaberi strategije: biram koje strategije mi šalju signale", async ({ page }) => {
+test("Signali → Odaberi strategije: pretraga, sortiranje, pravila i push", async ({ page }) => {
   const posts = await mockApi(page);
   await page.goto("/signali?v=izvori");
   const box = page.getByTestId("signal-sources");
-  await expect(box).toContainText("Kripto dnevni trend");
-  await expect(box.getByLabel("Trend 12 mjeseci (ulaganja)")).not.toBeChecked();
-  await box.getByLabel("Markova strategija (zajednička, intraday)").click();
-  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signal-sources"))).toContain('"TRADING":false');
+  await expect(box.getByRole("option").first()).toContainText("Vikend gap FX"); // najveći winrate prvi
+  await page.getByLabel("Sortiraj").selectOption("win_asc");
+  await expect(box.getByRole("option").first()).toContainText("SimpleICT strategy");
+  await page.getByLabel("Traži strategiju").fill("fvg");
+  await expect(box.getByRole("option")).toHaveCount(1);
+  await expect(page.getByTestId("strategy-detail")).toContainText("ulaz limitom na rubu FVG-a");
+  await page.getByLabel("Traži strategiju").fill("");
+  await box.getByRole("option", { name: /SimpleICT/ }).click();
+  await box.getByLabel("SimpleICT strategy", { exact: true }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/strategy-hub/TRADING"))).toContain('"push":false');
+  await page.getByLabel("SMT provjera: SimpleICT strategy").click();
+  await expect.poll(() => posts.filter((p) => p.startsWith("PUT /api/strategy-hub/TRADING")).pop()).toContain('"smt":true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("Signali → Izvješće: dnevno i godišnje", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/signali?v=izvjesce");
+  await expect(page.getByTestId("signal-report")).toContainText("SimpleICT strategy");
+  await expect(page.getByTestId("signal-report")).toContainText("u plusu");
+  await page.getByRole("button", { name: "Godišnje" }).click();
+  await expect(page.getByTestId("signal-report")).toBeVisible();
 });
 
 test("Slijepi test (krug 34): novi dan, datum skriven, statistika", async ({ page }) => {
@@ -305,16 +324,6 @@ test("Backtesting: limit nalog čeka do dodira, SMT s parom", async ({ page }, i
   await expect(page.getByTestId("smt-nodata")).toContainText("USDJPY");
 });
 
-test("Kvant: zidovi u knjizi naloga za kriptu (samo prikaz)", async ({ page }) => {
-  await mockApi(page);
-  await page.goto("/kvant?s=BTCUSDT&v=flow");
-  await expect(page.getByTestId("walls")).toContainText("59");
-  await expect(page.getByTestId("walls")).toContainText("7,1 M$");
-  await expect(page.getByTestId("walls-pulled")).toContainText("još nijedan");
-  await expect(page.getByTestId("iv")).toContainText("±2.36 %");
-  await expect(page.getByTestId("iv")).toContainText("2027-01-29");
-});
-
 test("Carry ekran i preusmjeravanje starih ekrana na Trading Bot", async ({ page }) => {
   await mockApi(page);
   await page.goto("/carry");
@@ -324,29 +333,44 @@ test("Carry ekran i preusmjeravanje starih ekrana na Trading Bot", async ({ page
   await expect(page).toHaveURL(/\/bot/);
   await page.goto("/orderflow");
   await expect(page).toHaveURL(/\/bot/);
+  await page.goto("/kvant");
+  await expect(page).not.toHaveURL(/kvant/);
 });
 
-test("Trading Bot: pravila, backtest izvješće i chart trejda sa SL/TP", async ({ page }) => {
-  await mockApi(page);
+test("Trading Bot: ulazi u trejd / šalje signale, dodavanje strategije, pravila i chart", async ({ page }) => {
+  const posts = await mockApi(page);
   await page.goto("/bot");
   await expect(page.getByRole("option", { name: /Vikend gap FX/ })).toBeVisible();
+  await expect(page.getByText("Ulaze u trejd (papirno) · 1")).toBeVisible();
   await expect(page.getByTestId("bot-stats")).toContainText("65,5 %");
+  await page.getByRole("radio", { name: "Samo šalje signal" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/strategy-hub/gap"))).toContain('"mode":"signal"');
   await page.getByRole("tab", { name: "Pravila" }).click();
   await expect(page.getByText("gapom većim od 0,5 ATR")).toBeVisible();
   await page.getByRole("tab", { name: "Trejdovi i chart" }).click();
   await expect(page.getByText("Gap dolje 0,7 ATR")).toBeVisible();
   await expect(page.locator("canvas").first()).toBeVisible();
+  await page.getByRole("button", { name: "+ Dodaj strategiju" }).click();
+  await page.getByTestId("bot-add").getByRole("button", { name: "Ulazi u trejd" }).first().click();
+  await expect.poll(() => posts.find((p) => p.includes('"in_bot":true'))).toContain('"mode":"paper"');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("Signali: feed svih strategija, filtar uključenih i razlog ulaska", async ({ page }) => {
-  await mockApi(page);
+test("Signali: feed, bias/narativ/entry, SMT i jesam li uzeo trejd", async ({ page }) => {
+  const posts = await mockApi(page);
   await page.goto("/signali");
   const feed = page.getByTestId("signal-feed");
   await expect(feed).toContainText("H4 FVG bias gore");
+  await expect(page.getByTestId("bias-narrative-entry")).toContainText("3 · Entry");
+  await expect(page.getByTestId("smt-check")).toContainText("potvrđen");
+  await page.getByRole("button", { name: "Da, uzeo sam" }).click();
+  await page.getByRole("button", { name: "Zapiši u dnevnik" }).click();
+  await expect.poll(() => posts.find((p) => p.startsWith("POST /api/signals/take"))).toContain('"taken":true');
   await expect(feed.getByRole("option", { name: /ICT FVG/ })).toHaveCount(0);
   await page.getByRole("button", { name: /^Sve/ }).click();
   await feed.getByRole("option", { name: /ICT FVG/ }).click();
   await expect(feed).toContainText("Medvjeđi FVG");
   await expect(feed).toContainText("push isključen");
+  await page.getByRole("button", { name: "Ne, nisam" }).click();
+  await expect.poll(() => posts.filter((p) => p.startsWith("POST /api/signals/take")).pop()).toContain('"taken":false');
 });

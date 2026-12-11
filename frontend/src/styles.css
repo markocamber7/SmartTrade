@@ -384,3 +384,9 @@ table.t tr.sel td { background: var(--panel-2); }
 .feedlist { max-height: 640px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .pillrow .tag { white-space: normal; text-align: left; }
 .tabs { max-width: 100%; }
+.bne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 10px; }
+.bne-col { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; min-width: 0; background: var(--panel); }
+.bne-col .eyebrow { margin-bottom: 6px; }
+.take { border: 1px dashed var(--border-2); border-radius: 14px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+.take.done { border-style: solid; border-color: rgba(110,231,160,.35); color: var(--green); }
+@media (max-width: 900px) { .bne { grid-template-columns: 1fr; } }

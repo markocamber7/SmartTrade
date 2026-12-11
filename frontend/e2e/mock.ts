@@ -35,10 +35,35 @@ export const FEED = {
   enabled: { TRADING: true, ICT_FVG: false },
   items: [
     { id: "sig:1", source: "ICT_FVG", source_name: "ICT FVG", status: "NIJE PROŠLO TEST", symbol: "EURUSD", side: "short", state: "signal", phase: "order_ready", time: BOT_T,
-      entry: 1.034, sl: 1.0355, tp: 1.031, rr: 2, result: null, unit: "R", reason: "Medvjeđi FVG nakon uzimanja likvidnosti iznad azijskog maksimuma.", tf: "5m", is_demo: false, enabled: false },
-    { id: "sig:2", source: "TRADING", source_name: "Markova strategija (zajednička, intraday)", status: "NIJE PROŠLO TEST", symbol: "EURUSD", side: "long", state: "zatvoren", phase: "tp", time: BOT_T - 3600,
-      entry: 1.032, sl: 1.031, tp: 1.034, rr: 2, result: 2, unit: "R", reason: "H4 FVG bias gore, CISD na M15.", tf: "5m", is_demo: false, enabled: true },
+      entry: 1.034, sl: 1.0355, tp: 1.031, rr: 2, result: null, unit: "R", reason: "Medvjeđi FVG nakon uzimanja likvidnosti iznad azijskog maksimuma.", tf: "5m", is_demo: false, enabled: false, taken: null, smt: false, strategy: "ICT_FVG", push_key: "ICT_FVG" },
+    { id: "sig:2", source: "TRADING", source_name: "SimpleICT strategy (zajednička, intraday)", status: "NIJE PROŠLO TEST", symbol: "EURUSD", side: "long", state: "zatvoren", phase: "tp", time: BOT_T - 3600,
+      entry: 1.032, sl: 1.031, tp: 1.034, rr: 2, result: 2, unit: "R", reason: "H4 FVG bias gore, CISD na M15.", tf: "5m", is_demo: false, enabled: true, taken: null, smt: true, strategy: "TRADING", push_key: "TRADING" },
   ],
+};
+
+const LIVE0 = { n: 0, win_pct: null, rr: null, total: null, worst: null, best: null, unit: "R", open: 0 };
+export const HUB = {
+  disclaimer: "Informativno, nije financijski savjet.",
+  items: [
+    { key: "gap", kind: "bot", name: "Vikend gap FX", group: "Botovi", push_key: "PORTFELJ217", status: "prošao backtest · krhko", tone: "amber", tf: "1h",
+      markets: ["EURUSD"], rule: "Ako se tjedan otvori s gapom većim od 0,5 ATR, trejd prema zatvaranju gapa.", how: "Bot redovito učita svježe 1h svijeće.",
+      backtest: { period: "2005-01 → 2026-11", win_pct: 65.5, rr: 0.82, expectancy: 0.19, unit: "R", trades: 661, total: 5.6, total_label: "godišnje %", max_dd: -10.6, max_dd_unit: "%", note: "" },
+      mode: "paper", in_bot: true, push: true, smt: false, push_shared_with: ["IBS indeksi"], live: { ...LIVE0, open: 1 }, last: [] },
+    { key: "TRADING", kind: "simpleict", name: "SimpleICT strategy", group: "SimpleICT", push_key: "TRADING", status: "NIJE PROŠLO TEST", tone: "amber", tf: "5m",
+      markets: ["EURUSD", "GBPUSD", "XAUUSD"], rule: "W/D/H4/H1 FVG → sweep + SMT + CISD → limit.", how: "Bot redovito učita svježe M5 svijeće.",
+      backtest: { period: "test dio", win_pct: 18.5, rr: null, expectancy: -0.3, unit: "R", trades: 252, total: -40.2, max_dd: -29.5, max_dd_unit: "R", note: "NEPOTVRĐENO" },
+      mode: "signal", in_bot: false, push: true, smt: false, push_shared_with: [], live: LIVE0, last: [] },
+    { key: "ICT_FVG", kind: "ict", name: "ICT FVG", group: "ICT modeli", push_key: "ICT_FVG", status: "NIJE PROŠLO TEST", tone: "red", tf: "5m",
+      markets: ["EURUSD"], rule: "sweep likvidnosti → MSS → ulaz limitom na rubu FVG-a", how: "Bot redovito učita svježe M5 svijeće.",
+      backtest: { period: "krug 66", win_pct: 33.2, rr: 2, expectancy: -0.38, unit: "R", trades: 1036, total: -397.3, max_dd: null, max_dd_unit: "R", note: "" },
+      mode: "signal", in_bot: false, push: false, smt: false, push_shared_with: [], live: LIVE0, last: [] },
+  ],
+};
+export const REPORT = {
+  period: "dan", since: "2026-12-10T12:00:00Z", until: "2026-12-11T12:00:00Z", signals: 2, open: 1,
+  total_r: { n: 1, win_pct: 100, rr: null, total: 2, worst: 2 },
+  rows: [{ key: "TRADING", name: "SimpleICT strategy", unit: "R", signals: 1, open: 0, n: 1, win_pct: 100, rr: null, total: 2, worst: 2, best: 2, state: "u plusu", enabled: true }],
+  note: "Zbrajaju se samo zatvoreni trejdovi.", disclaimer: "Informativno, nije financijski savjet.",
 };
 
 export const STRATEGY = {
@@ -265,9 +290,12 @@ const ROUTES: Record<string, unknown> = {
     recent: [{ id: 1, time: "2026-12-03T21:43:00Z", symbol: "XAUUSD", verdict: "PRODAJ", direction: -1, vetoed: false, bull: 1, bear: 6, price: 2140, target: 2110, invalidation: 2160, status: "closed", outcome: "cilj", r: 1.45, is_demo: false }],
   },
   "/api/bots": BOTS,
+  "/api/strategy-hub": HUB,
+  "/api/signals/report": REPORT,
+  "/api/signals/take": { ok: true, taken: true, trade_id: 5 },
   "/api/signals/feed": FEED,
   "/api/trading/signal-sources": { items: [
-    { key: "TRADING", name: "Markova strategija (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
+    { key: "TRADING", name: "SimpleICT strategy (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
     { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
     { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "NEPOTVRĐENO", enabled: false },
   ] },
@@ -291,6 +319,13 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
     }
     if (key.startsWith("/api/strategies/chart/DXY")) return route.fulfill({ json: { status: "no_data", source: "nema podataka: DXY se računa iz 6 parova (ICE formula). Nedostaju HistData M1 datoteke: USDCAD, USDCHF, USDJPY, USDSEK (2022–2025)", candles: [], symbol: "DXY", tf: "M15", is_demo: false } });
     if (key.startsWith("/api/strategies/chart/")) return route.fulfill({ json: { status: "ok", source: "histdata (test)", candles, symbol: "EURUSD", tf: "M15", is_demo: false } });
+    if (key.startsWith("/api/strategy-hub/") && method === "PUT") {
+      const k = decodeURIComponent(key.split("/").pop() ?? "");
+      const it = HUB.items.find((x) => x.key === k);
+      return route.fulfill({ json: { ...it, ...JSON.parse(route.request().postData() ?? "{}") } });
+    }
+    if (key.startsWith("/api/strategy-hub/") && key.endsWith("/changes")) return route.fulfill({ json: method === "POST" ? { id: 1, text: "x", files: [], status: "zaprimljeno", created_at: null } : { items: [] } });
+    if (key === "/api/signals/smt") return route.fulfill({ json: { status: "potvrđen", text: "bikovski SMT: tržište je probilo dno, a drugi nije", peer: "GBPUSD", tf: "15m" } });
     if (key.startsWith("/api/candles/")) return route.fulfill({ json: { symbol: key.split("/").pop(), timeframe: url.searchParams.get("tf"), status: "ok", is_demo: false, source: "test", candles } });
     if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });
     if (key in ROUTES) return route.fulfill({ json: ROUTES[key] });

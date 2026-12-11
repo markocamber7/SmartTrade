@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { SignalSources } from "../components/SignalSources";
+import { StrategyCatalog } from "../components/StrategyCatalog";
+import { SignalReport } from "../components/SignalReport";
+import { PropGuard } from "../components/PropGuard";
 import { SignalFeed } from "../components/SignalFeed";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { DemoTag, Panel, Unverified } from "../components/Shell";
@@ -194,7 +196,7 @@ export default function Signals() {
   const [sp, setSp] = useSearchParams();
   const symbol = (sp.get("s") ?? "EURUSD").toUpperCase();
   const v = sp.get("v");
-  const view = v === "puls" || v === "tech" || v === "izvori" ? v : "feed";
+  const view = v === "puls" || v === "tech" || v === "izvori" || v === "izvjesce" || v === "prop" ? v : "feed";
   const nav = useNavigate();
   const { data: st } = useStatus();
   const { data: tech } = useQuery({ queryKey: ["desk", "signals", symbol], queryFn: () => api<SignalDesk>(`/api/desk/signals?symbol=${symbol}`), refetchInterval: 60_000, enabled: view === "tech" || view === "puls" });
@@ -218,12 +220,14 @@ export default function Signals() {
         </div>
       </div>
       <div className="tabs" role="tablist" style={{ marginBottom: 16 }}>
-        {([["feed", "Signali"], ["izvori", "Odaberi strategije"], ["tech", "Tehnika po elementu"], ["puls", "Vijesti i fundamenti (Puls)"]] as const).map(([k, l]) => (
+        {([["feed", "Signali"], ["izvjesce", "Izvješće"], ["izvori", "Odaberi strategije"], ["prop", "Prop pravila"], ["tech", "Tehnika po elementu"], ["puls", "Vijesti i fundamenti (Puls)"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} className={`tab ${view === k ? "active" : ""}`} onClick={() => set("v", k)}>{l}</button>
         ))}
       </div>
       {view === "feed" ? <SignalFeed /> : null}
-      {view === "izvori" ? <SignalSources /> : null}
+      {view === "izvori" ? <StrategyCatalog /> : null}
+      {view === "izvjesce" ? <SignalReport /> : null}
+      {view === "prop" ? <div style={{ marginTop: -16, marginBottom: 16 }}><PropGuard /></div> : null}
       {view === "tech" || view === "puls" ? (
         <>
           <section className="panel" style={{ padding: 12 }}>

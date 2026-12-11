@@ -4,7 +4,6 @@ import { CouncilScreen } from "./screens/Council";
 import { QuarterlyTheoryScreen } from "./screens/QuarterlyTheory";
 import { CarryScreen } from "./screens/Carry";
 import { KnowledgeScreen } from "./screens/Knowledge";
-import { QuantScreen } from "./screens/Quant";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNav, SideNav, TopBar } from "./components/Shell";
@@ -68,7 +67,7 @@ export default function App() {
           <Route path="/donchian" element={<Navigate to="/bot" replace />} />
           <Route path="/carry" element={<CarryScreen />} />
           <Route path="/orderflow" element={<Navigate to="/bot" replace />} />
-          <Route path="/kvant" element={<QuantScreen />} />
+          <Route path="/kvant" element={<Navigate to="/" replace />} />
           <Route path="/tocnost" element={<AccuracyScreen />} />
           <Route path="/makro" element={<Navigate to="/obavijesti?tab=makro" replace />} />
           <Route path="/pouzdanost" element={<DataQualityScreen />} />

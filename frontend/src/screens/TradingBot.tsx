@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Spark } from "../components/Shell";
+import { StrategyDetail } from "../components/StrategyCatalog";
+import { metrics, useHub, useHubSet, type HubItem } from "../lib/hub";
 import { TradeChart, type TradeLike } from "../components/TradeChart";
 import { api } from "../lib/api";
 import { fmtPrice } from "../lib/format";
@@ -224,41 +226,118 @@ function Detail({ b }: { b: Bot }) {
   );
 }
 
+function BotControls({ x }: { x: HubItem }) {
+  const set = useHubSet();
+  return (
+    <div className="panel" style={{ padding: "12px 16px", marginBottom: 12 }} data-testid="bot-controls">
+      <div className="row wrap" style={{ gap: 12 }}>
+        <div className="seg" role="radiogroup" aria-label="Način rada">
+          <button role="radio" aria-checked={x.mode === "paper"} className={x.mode === "paper" ? "on" : ""} onClick={() => set.mutate({ key: x.key, mode: "paper" })}>Ulazi u trejd (papirno)</button>
+          <button role="radio" aria-checked={x.mode === "signal"} className={x.mode === "signal" ? "on" : ""} onClick={() => set.mutate({ key: x.key, mode: "signal" })}>Samo šalje signal</button>
+        </div>
+        <label className="row" style={{ gap: 6, cursor: "pointer" }}>
+          <input type="checkbox" className="toggle" checked={x.push} aria-label="Push signali" onChange={(e) => set.mutate({ key: x.key, push: e.target.checked })} />
+          <span className="small">Push</span>
+        </label>
+        <label className="row" style={{ gap: 6, cursor: "pointer" }}>
+          <input type="checkbox" className="toggle" checked={x.smt} aria-label="SMT provjera" onChange={(e) => set.mutate({ key: x.key, smt: e.target.checked })} />
+          <span className="small">SMT provjera</span>
+        </label>
+        <span className="grow" />
+        <button className="btn sm" onClick={() => set.mutate({ key: x.key, in_bot: false })}>Ukloni iz bota</button>
+      </div>
+      <div className="dim small" style={{ marginTop: 8 }}>
+        {x.mode === "paper"
+          ? "Bot sam ulazi u trejd na papiru: na signal otvori papirni trejd, prati ga do SL-a ili TP-a i zapiše rezultat. Pravi nalozi su zaključani dok forward test ne prođe."
+          : "Bot samo šalje signal; trejd biraš ti (u Signalima označiš jesi li ga uzeo)."}
+      </div>
+    </div>
+  );
+}
+
+function AddStrategy({ items, onDone }: { items: HubItem[]; onDone: (key: string) => void }) {
+  const set = useHubSet();
+  const [q, setQ] = useState("");
+  const rows = items.filter((x) => !x.in_bot && x.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="panel" style={{ padding: 16, marginBottom: 14 }} data-testid="bot-add">
+      <div className="row wrap" style={{ gap: 8, marginBottom: 10 }}>
+        <b>Dodaj strategiju u Trading Bot</b>
+        <input className="input" placeholder="Traži…" aria-label="Traži strategiju za bot" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: "1 1 200px", width: "auto" }} />
+        <Link className="btn sm" to="/backtesting">+ Napravi svoju strategiju</Link>
+      </div>
+      <div style={{ maxHeight: 320, overflowY: "auto" }}>
+        {rows.map((x) => (
+          <div key={x.key} className="srow" style={{ cursor: "default" }}>
+            <span style={{ minWidth: 0 }}><b>{x.name}</b> <span className={`tag ${x.tone}`}>{x.status}</span><div className="dim small">{x.group}{x.tf ? ` · ${x.tf}` : ""}{x.markets.length ? ` · ${x.markets.slice(0, 5).join(", ")}` : ""}</div></span>
+            <span className="row" style={{ gap: 6 }}>
+              <button className="btn sm" onClick={() => { set.mutate({ key: x.key, in_bot: true, mode: "signal" }); onDone(x.key); }}>Šalje signale</button>
+              <button className="btn primary sm" onClick={() => { set.mutate({ key: x.key, in_bot: true, mode: "paper" }); onDone(x.key); }}>Ulazi u trejd</button>
+            </span>
+          </div>
+        ))}
+        {!rows.length ? <div className="nodata">Sve strategije su već u botu ili ništa ne odgovara pretrazi.</div> : null}
+      </div>
+    </div>
+  );
+}
+
 export default function TradingBot() {
-  const { data, isLoading, error } = useQuery({ queryKey: ["bots"], queryFn: () => api<BotsRes>("/api/bots"), refetchInterval: 120_000 });
+  const { data, error } = useQuery({ queryKey: ["bots"], queryFn: () => api<BotsRes>("/api/bots"), refetchInterval: 120_000 });
+  const { data: hub, isLoading, error: hubErr } = useHub();
   const [sp, setSp] = useSearchParams();
-  const bots = data?.bots ?? [];
-  const sel = bots.find((b) => b.key === sp.get("b")) ?? bots[0];
+  const [adding, setAdding] = useState(false);
+  const items = hub?.items ?? [];
+  const mine = items.filter((x) => x.in_bot);
+  const want = sp.get("s") ?? sp.get("b");
+  const sel = mine.find((x) => x.key === want) ?? mine[0];
+  const botOf = (x: HubItem) => data?.bots.find((b) => b.key === x.key);
+  const pick = (k: string) => { const q = new URLSearchParams(sp); q.set("s", k); q.delete("b"); setSp(q, { replace: true }); };
+  const group = (title: string, xs: HubItem[]) => (
+    <>
+      <div className="eyebrow" style={{ margin: "8px 4px 4px" }}>{title} · {xs.length}</div>
+      {xs.map((x) => {
+        const b = botOf(x);
+        const curve = b?.backtest?.curve ?? [];
+        const m = metrics(x);
+        return (
+          <button key={x.key} role="option" aria-selected={x.key === sel?.key} className={`bitem ${x.key === sel?.key ? "sel" : ""}`} onClick={() => pick(x.key)}>
+            <span className="nm">{x.name}{x.live.open ? <span className="tag blue" style={{ marginLeft: 6 }}>{x.live.open}</span> : null}</span>
+            <span className="mt">{x.group}{x.tf ? ` · ${x.tf}` : ""}</span>
+            {curve.length > 1 ? <Spark values={curve.map((c) => c[1])} w={90} h={22} color={x.tone === "green" ? "var(--green)" : "var(--amber)"} /> : <span />}
+            <span className={`vl ${(m.profit ?? 0) >= 0 ? "up" : "down"}`}>
+              {b?.backtest?.annual_pct != null ? `${n(b.backtest.annual_pct, 1)} %/g` : m.win != null ? `${n(m.win, 0)} %` : "—"}
+            </span>
+          </button>
+        );
+      })}
+      {!xs.length ? <div className="dim small" style={{ padding: "4px 8px" }}>nijedna</div> : null}
+    </>
+  );
   return (
     <>
       <div className="page-head">
         <div>
           <div className="eyebrow">STRATEGIJE · TRADING BOT</div>
           <h1>Trading Bot</h1>
-          <div className="dim" style={{ maxWidth: 640 }}>Botovi prate pravila svojih strategija na stvarnim podacima, šalju signal i papirnato vode trejd do SL-a ili TP-a. Ne izvršavaju naloge.</div>
+          <div className="dim" style={{ maxWidth: 680 }}>Biraš koje strategije ulaze u trejd (papirno: bot sam vodi trejd do SL-a ili TP-a) i koje ti samo šalju signale. Možeš dodati svoju ili bilo koju drugu strategiju iz ponude. Pravi nalozi su zaključani.</div>
         </div>
+        <button className="btn primary" onClick={() => setAdding(!adding)}>{adding ? "Zatvori" : "+ Dodaj strategiju"}</button>
       </div>
-      {error ? <div className="nodata">nema podataka: {(error as Error).message}</div> : null}
+      {adding ? <AddStrategy items={items} onDone={(k) => { setAdding(false); pick(k); }} /> : null}
+      {error || hubErr ? <div className="nodata">nema podataka: {((error || hubErr) as Error).message}</div> : null}
       {isLoading ? <div className="nodata">Učitavanje…</div> : null}
+      {hub && !mine.length ? <div className="nodata">U botu nema strategija. Klikni „+ Dodaj strategiju”.</div> : null}
       {sel ? (
         <div className="split">
           <div className="blist" role="listbox" aria-label="Botovi">
-            {bots.map((b) => {
-              const curve = b.backtest?.curve ?? [];
-              return (
-                <button key={b.key} role="option" aria-selected={b.key === sel.key} className={`bitem ${b.key === sel.key ? "sel" : ""}`}
-                  onClick={() => { const q = new URLSearchParams(sp); q.set("b", b.key); setSp(q, { replace: true }); }}>
-                  <span className="nm">{b.name}{b.open ? <span className="tag blue" style={{ marginLeft: 6 }}>{b.open}</span> : null}</span>
-                  <span className="mt">{b.group} · {b.tf}</span>
-                  {curve.length > 1 ? <Spark values={curve.map((c) => c[1])} w={90} h={22} color={b.tone === "green" ? "var(--green)" : "var(--amber)"} /> : <span />}
-                  <span className={`vl ${(b.backtest?.annual_pct ?? b.backtest?.expectancy ?? 0) >= 0 ? "up" : "down"}`}>
-                    {b.backtest?.annual_pct != null ? `${n(b.backtest.annual_pct, 1)} %/g` : b.backtest ? ex(b.backtest) : "—"}
-                  </span>
-                </button>
-              );
-            })}
+            {group("Ulaze u trejd (papirno)", mine.filter((x) => x.mode === "paper"))}
+            {group("Šalju signale", mine.filter((x) => x.mode === "signal"))}
           </div>
-          <Detail key={sel.key} b={sel} />
+          <div style={{ minWidth: 0 }}>
+            <BotControls x={sel} />
+            {botOf(sel) ? <Detail key={sel.key} b={botOf(sel)!} /> : <div className="panel" style={{ padding: 18 }}><StrategyDetail key={sel.key} x={sel} compact /></div>}
+          </div>
         </div>
       ) : null}
       <div className="dim small" style={{ marginTop: 14 }}>{data?.disclaimer ?? "Informativno, nije financijski savjet."} Prošli rezultati ne jamče buduće.</div>

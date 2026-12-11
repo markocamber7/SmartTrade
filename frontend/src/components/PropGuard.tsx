@@ -46,16 +46,20 @@ export function PropGuard() {
   const r = d?.rules;
   const val = (k: keyof PropRules) => (form[k] ?? r?.[k] ?? "") as string | number;
   return (
-    <Panel title="Prop-firm zaštita" sub="filtar signala · aplikacija ne otvara ni ne zatvara pozicije" style={{ marginTop: 16 }}
+    <Panel title="Prop pravila" sub="filtar signala · aplikacija ne otvara ni ne zatvara pozicije" style={{ marginTop: 16 }}
       right={d ? (
         <div className="row" style={{ gap: 8 }}>
           <span className={`tag ${!d.enabled ? "" : d.allowed ? "green" : "red"}`} data-testid="prop-state">{!d.enabled ? "isključena" : d.allowed ? "signali dopušteni" : "signali pauzirani"}</span>
-          <button className="btn" onClick={() => setEdit(!edit)}>{edit ? "Zatvori" : "Pravila"}</button>
+          {d.enabled ? <button className="btn sm" onClick={() => setEdit(!edit)}>{edit ? "Zatvori" : "Namjesti pravila"}</button> : null}
+          <input type="checkbox" className="toggle" aria-label="Prop pravila uključena" checked={d.enabled} disabled={save.isPending}
+            onChange={(e) => save.mutate({ enabled: e.target.checked })} />
         </div>
       ) : null}>
-      {!d ? <div className="nodata">Učitavanje…</div> : (
+      {d && !d.enabled ? (
+        <div className="dim" data-testid="prop-off">Prop pravila su isključena i ne filtriraju signale. Ako radiš prop izazov, uključi ih i namjesti svoja pravila (dnevni i ukupni gubitak, broj tradeova, vijesti).</div>
+      ) : !d ? <div className="nodata">Učitavanje…</div> : (
         <div data-testid="prop">
-          <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }}>
+          <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 14 }}>
             <Meter label="Dnevni gubitak" used={d.day_used_pct} limit={d.rules.daily_loss_pct} note={`${pc(d.day_used_pct)} / ${pc(d.rules.daily_loss_pct)}`} />
             <Meter label="Ukupni gubitak" used={d.total_used_pct} limit={d.rules.max_loss_pct} note={`${pc(d.total_used_pct)} / ${pc(d.rules.max_loss_pct)}`} />
             <Meter label="Tradeova danas" used={d.trades_today} limit={d.rules.max_trades_day} note={`${d.trades_today} / ${d.rules.max_trades_day}`} />
