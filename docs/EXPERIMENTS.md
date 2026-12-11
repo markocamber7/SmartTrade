@@ -4549,3 +4549,17 @@ Prolaz → papirnato, NEPOTVRĐENO.
   kao krugovi 141, 148, 157, 164: na dnevnom G10 forexu nakon troškova nema ruba koji preživi 2018–2026.
 - Zlato: svih 10 do testa pozitivno (trend zlata 2025–26), najbolje p 0,067 (GVZ iznad SMA39) — nije prošlo BH.
 Negativan rezultat objavljen. Ništa se ne dodaje u aplikaciju.
+
+## Krug 171 — sezonalnost po satu u danu (londonsko vrijeme): EUR/USD i zlato, H1 (predregistrirano 2026-12-11, prije izračuna)
+Literatura: povrati FX-a i zlata imaju obrazac po satu (Ranaldo 2009 — domaća valuta slabi u domaćim satima;
+Krohn, Mueller, Whelan 2024 — dolar oko londonskog fiksa u 16 h; Caminschi i Heaney 2014 — zlato oko LBMA fiksa).
+Umjesto pogađanja točnih sati, sati se biraju samo na treningu:
+- Podaci: Binance H1 EURUSDT i PAXGUSDT, samo pon–pet, sat svijeće u **londonskom vremenu** (Europe/London, prati DST).
+- Trening 2020-09 → 2023-12, test 2024-01 → 2026-11.
+- Za svaki od 24 sata: Ø log-povrata svijeće (zatvaranje − otvaranje) na treningu i t-vrijednost (Newey-West nije
+  potreban, svijeće se ne preklapaju; običan t). Odabrani sati: |t| ≥ 2,5.
+- Susjedni odabrani sati istog predznaka spajaju se u blok; trejd = otvaranje prvog sata bloka → zatvaranje zadnjeg,
+  smjer = predznak; trošak po trejdu EUR 0,016 %, zlato 0,025 % (kao krugovi 140/155); bez swapa (unutar dana).
+- Presuda po instrumentu: test Ø neto > 0 i mjesečni zbroj neto povrata p < 0,05 nakon **BH nad 2** instrumenta;
+  ako nijedan sat ne prođe |t| ≥ 2,5 → „nema kandidata“. PF > 2 ili win > 70 % → ručna provjera.
+Prolaz → papirnato, NEPOTVRĐENO.
