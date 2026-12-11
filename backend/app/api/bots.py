@@ -66,6 +66,18 @@ def signals_report(period: str = "dan", user: User = Depends(current_user), db: 
         raise HTTPException(400, "Razdoblje: dan, tjedan, mjesec ili godina") from exc
 
 
+@router.get("/signals/smt")
+def signal_smt(
+    symbol: str, side: str, time: int, tf: str = "15m", _: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """SMT check for one signal against its correlated market (real candles only)."""
+    from app.services.smt import check
+
+    if side not in ("long", "short"):
+        raise HTTPException(400, "smjer: long ili short")
+    return check(db, symbol, side, time, tf)
+
+
 class TakeIn(BaseModel):
     item_id: str = Field(max_length=200)
     taken: bool
@@ -106,6 +118,7 @@ class HubIn(BaseModel):
     mode: str | None = Field(default=None, pattern="^(paper|signal)$")
     in_bot: bool | None = None
     push: bool | None = None
+    smt: bool | None = None
 
 
 @router.put("/strategy-hub/{key}")
@@ -117,7 +130,7 @@ def hub_set(key: str, body: HubIn, user: User = Depends(current_user), db: Sessi
     item = next((x for x in cat if x["key"] == key), None)
     if item is None:
         raise HTTPException(404, "Nepoznata strategija")
-    H.set_prefs(db, user, cat, key, body.mode, body.in_bot)
+    H.set_prefs(db, user, cat, key, body.mode, body.in_bot, body.smt)
     if body.push is not None:
         if item["kind"] == "user":
             st = db.get(UserStrategy, item["user_strategy_id"])

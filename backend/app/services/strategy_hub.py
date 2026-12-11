@@ -249,7 +249,11 @@ def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
 
 def prefs(user: User) -> dict[str, Any]:
     p = user.bot_prefs or {}
-    return {"modes": dict(p.get("modes") or {}), "bot": p.get("bot")}
+    return {"modes": dict(p.get("modes") or {}), "bot": p.get("bot"), "smt": dict(p.get("smt") or {})}
+
+
+def smt_on(user: User, key: str) -> bool:
+    return bool(prefs(user)["smt"].get(key, False))
 
 
 def in_bot(user: User, item: dict) -> bool:
@@ -261,7 +265,9 @@ def mode(user: User, item: dict) -> str:
     return prefs(user)["modes"].get(item["key"], item["default_mode"])
 
 
-def set_prefs(db: Session, user: User, cat: list[dict], key: str, mode_: str | None, bot: bool | None) -> None:
+def set_prefs(
+    db: Session, user: User, cat: list[dict], key: str, mode_: str | None, bot: bool | None, smt: bool | None = None
+) -> None:
     item = next((x for x in cat if x["key"] == key), None)
     if item is None:
         raise KeyError(key)
@@ -270,6 +276,8 @@ def set_prefs(db: Session, user: User, cat: list[dict], key: str, mode_: str | N
         if mode_ not in MODES:
             raise ValueError(mode_)
         p["modes"][key] = mode_
+    if smt is not None:
+        p["smt"][key] = smt
     if bot is not None:
         lst = [x["key"] for x in cat if in_bot(user, x)] if p["bot"] is None else list(p["bot"])
         if bot and key not in lst:
@@ -385,6 +393,7 @@ def collect(db: Session, user: User, since: datetime, cat: list[dict] | None = N
     for x in items:
         pk = x["push_key"]
         x["enabled"] = own_active.get(x["strategy"], True) if pk is None else enabled.get(pk, True)
+        x["smt"] = smt_on(user, x["strategy"])
         tk = takes.get(x["id"])
         x["taken"] = None if tk is None else tk.taken
     return items
@@ -438,6 +447,7 @@ def hub(db: Session, user: User) -> dict[str, Any]:
                 **{k: v for k, v in c.items() if not k.startswith("default_")},
                 "mode": mode(user, c),
                 "in_bot": in_bot(user, c),
+                "smt": smt_on(user, c["key"]),
                 "push": push,
                 "push_shared_with": shares,
                 "live": {**_stats(_closed(xs)), "unit": unit, "open": sum(x["state"] in OPEN for x in xs)},

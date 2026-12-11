@@ -132,3 +132,21 @@ def test_strategy_change_request_with_files(client, tmp_path, monkeypatch):
     )
     assert bad.status_code == 400
     assert client.post("/api/strategy-hub/TRADING/changes", data={"text": " "}).status_code == 400
+
+
+def test_smt_divergence_and_pref(client):
+    from app.services.smt import divergence
+
+    idx = pd.date_range("2026-12-01", periods=30, freq="15min", tz="UTC")
+    flat = pd.DataFrame({"open": 1.0, "high": 1.01, "low": 0.99, "close": 1.0}, index=idx)
+    swept = flat.copy()
+    swept.iloc[-2, swept.columns.get_loc("low")] = 0.98  # new low in the last 5 bars
+    t = idx[-1]
+    assert divergence(swept, flat, t, "long")["status"] == "potvrđen"
+    assert divergence(swept, swept, t, "long")["status"] == "nije"
+    assert divergence(flat, flat, t, "short")["status"] == "nije"
+    assert divergence(flat.iloc[:10], flat, t, "long")["status"] == "nema podataka"
+    r = client.get(f"/api/signals/smt?symbol=EURUSD&side=long&time={int(t.timestamp())}&tf=15m").json()
+    assert r["peer"] == "GBPUSD" and r["status"] == "nema podataka"  # tests run on DEMO, which never counts
+    assert client.get("/api/signals/smt?symbol=JP225&side=long&time=1").json()["status"] == "nema para"
+    assert client.put("/api/strategy-hub/ICT_FVG", json={"smt": True}).json()["smt"] is True
