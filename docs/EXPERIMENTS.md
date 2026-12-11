@@ -4976,3 +4976,10 @@ Ispravljeni 1-min simulator, PAXG + EUR 2020-09 → 2026-11, „all“ sesija be
 - Najbolji na treningu: ote | ny_pm | sma20 A, n 141, +0,12 R, p 0,16 — daleko od praga.
 Zaključak: ni s ispravljenim simulatorom ni s korisnikovim upravljanjem ICT ulazi na M5 nisu profitabilni nakon troškova.
 Informativno, nije financijski savjet.
+
+### Krug 193 — ishod: **0 / 14** (order flow, footprint, likvidnost; stvarni Binance taker volumen)
+Test 2024-01 → 2026-11, PAXG + EUR, neto R (bruto u zagradi): OF1 CVD divergencija + sweep M15 −0,33 (+0,01), H1 −0,23;
+OF2 apsorpcija −0,24 / −0,07; OF3 proboj s deltom −0,14 (+0,04) / −0,06 (+0,01); OF4 footprint složeni imbalance −0,19 /
+−0,15; OF5 VWAP + delta −0,25 / −0,08; LQ1 sweep PDL −0,29 / −0,23; LQ2 sweep jednakih low-ova −0,31 / −0,13.
+Trening negativan u svih 14; bruto ≈ 0 (−0,11 … +0,04) → stvarni podaci o kupnji/prodaji ne daju smjerni rub na
+zlatu i EUR. Neuspjeh objavljen. Informativno, nije financijski savjet.
