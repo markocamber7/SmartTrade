@@ -138,8 +138,20 @@ def test_signal_sources_switch_off_shared_strategy_pushes(client, db):
         "RSI2_INDEX": True,
         "ORB5": True,
         "PORTFELJ217": True,
-        **{k: False for k in ("ICT_FVG", "ICT_FVG_CE", "ICT_OTE", "ICT_OB", "ICT_BREAKER", "ICT_UNICORN", "ICT_IFVG",
-                              "ICT_TURTLE", "ICT_SB")},
+        **{
+            k: False
+            for k in (
+                "ICT_FVG",
+                "ICT_FVG_CE",
+                "ICT_OTE",
+                "ICT_OB",
+                "ICT_BREAKER",
+                "ICT_UNICORN",
+                "ICT_IFVG",
+                "ICT_TURTLE",
+                "ICT_SB",
+            )
+        },
         "DVOL_STRETCH": True,
         "SUPERTREND_1H": True,
         "TSMOM_WEEKLY": True,

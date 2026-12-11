@@ -10,7 +10,7 @@ def frame(db: Session, symbol: str, tf: str, count: int) -> tuple[pd.DataFrame |
     """(UTC-indexed OHLC frame, source name) or (None, reason). Only closed candles; DEMO is refused."""
     from app.models import Instrument
     from app.services.market import asset_class_map
-    from app.services.providers.base import ProviderUnavailable
+    from app.services.providers.base import TIMEFRAME_SECONDS, ProviderUnavailable
     from app.services.providers.registry import choose_provider
 
     inst = db.get(Instrument, symbol)
@@ -29,4 +29,7 @@ def frame(db: Session, symbol: str, tf: str, count: int) -> tuple[pd.DataFrame |
         [(c.ts, c.open, c.high, c.low, c.close) for c in rows], columns=["t", "open", "high", "low", "close"]
     ).set_index("t")
     df.index = pd.DatetimeIndex(df.index).tz_convert("UTC")
+    step = TIMEFRAME_SECONDS.get(tf)
+    if step:  # only closed candles: drop a bucket that is still forming
+        df = df[df.index + pd.Timedelta(seconds=step) <= pd.Timestamp.now(tz="UTC")]
     return df[~df.index.duplicated()].sort_index(), prov.name

@@ -54,7 +54,7 @@ def display_name(name: str) -> str:
     """The shared ICT strategy is shown as "SimpleICT strategy" (older lab files still carry the old name)."""
     for old in ("Markova ICT strategija", "Markova strategija", "Markova ICT", "Markova"):
         if name.startswith(old):
-            return "SimpleICT strategy" + name[len(old):]
+            return "SimpleICT strategy" + name[len(old) :]
     return name
 
 

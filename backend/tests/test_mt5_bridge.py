@@ -88,8 +88,52 @@ def test_bridge_is_read_only_and_demo_only():
         if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "mt5"
     }
     allowed = {
-        "initialize", "last_error", "account_info", "ACCOUNT_TRADE_MODE_DEMO", "symbol_select", "symbol_info",
-        "copy_rates_range", "TIMEFRAME_M1", "shutdown",
+        "initialize", "last_error", "account_info", "ACCOUNT_TRADE_MODE_DEMO", "symbols_get", "symbol_select",
+        "symbol_info", "symbol_info_tick", "copy_rates_range", "TIMEFRAME_M1", "shutdown",
     }  # fmt: skip
     assert used <= allowed, f"most smije samo čitati, a koristi: {sorted(used - allowed)}"
     assert "ACCOUNT_TRADE_MODE_DEMO" in used
+
+
+def _bridge():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("mt5_bridge", BRIDGE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_bridge_auto_symbols_and_offset():
+    b = _bridge()
+    names = ["EURUSD.pro", "EURUSD", "GBPUSD.pro", "XAUUSD.sb", "SPX500", "NAS100", "US30", "GER40", "BTCUSD"]
+    m = b.auto_symbols(names)
+    assert m["EURUSD"] == "EURUSD" and m["GBPUSD"] == "GBPUSD.pro" and m["XAUUSD"] == "XAUUSD.sb"
+    assert m["US500"] == "SPX500" and m["US100"] == "NAS100" and m["US30"] == "US30" and m["DE40"] == "GER40"
+    assert "BTCUSD" not in m.values()
+    assert b.server_offset_hours(1_000_000 + 2 * 3600 + 30, 1_000_000) == 2.0
+    assert b.server_offset_hours(1_000_000 - 3 * 3600, 1_000_000) == -3.0
+    assert b.server_offset_hours(1_000_000 + 5000, 1_000_000) is None  # stale tick
+
+
+def test_mt5_feed_drives_chart_while_fresh(client, mt5_dir, monkeypatch):
+    import pandas as pd
+
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "mt5_ingest_token", "secret")
+    monkeypatch.setattr(get_settings(), "data_mode", "auto")
+    now = int(pd.Timestamp.now(tz="UTC").floor("min").timestamp())
+    bars = [
+        {"t": now - 60 * (600 - i), "o": 5000 + i, "h": 5001 + i, "l": 4999 + i, "c": 5000.5 + i, "spread": 50}
+        for i in range(600)
+    ]
+    mt5_data.ingest(_payload(symbol="US500", broker_symbol="SPX500", point=0.01, server_utc_offset_hours=0, bars=bars))
+    assert mt5_data.fresh("US500") and not mt5_data.fresh("EURUSD")
+    d = client.get("/api/candles/US500", params={"tf": "1h", "limit": 50}).json()
+    assert d["source"] == "mt5" and d["is_demo"] is False and len(d["candles"]) >= 10
+    assert d["candles"][-1]["close"] == pytest.approx(5000.5 + 599)
+    h = mt5_data.candles("US500", "1h", 50)
+    assert (h["high"] >= h["low"]).all() and h.index.tz is not None
+    monkeypatch.setattr(mt5_data, "max_age_s", lambda now=None: 0)
+    assert not mt5_data.fresh("US500")  # bridge stopped → next source answers

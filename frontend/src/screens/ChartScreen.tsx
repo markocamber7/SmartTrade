@@ -537,7 +537,7 @@ function ChartScreen() {
             </div>
             {data?.is_demo ? (
               <div className="small" data-testid="chart-demo" style={{ padding: "6px 12px", color: "var(--amber)", borderTop: "1px solid var(--border)" }}>
-                DEMO cijene: nema ključa izvora podataka pa su svijeće izmišljene i neće se poklapati s TradingViewom. Upiši OANDA_API_KEY ili TWELVEDATA_API_KEY u .env.
+                DEMO cijene: nema ključa izvora podataka pa su svijeće izmišljene i neće se poklapati s TradingViewom. Za forex i zlato upiši TWELVEDATA_API_KEY u .env; za indekse pokreni MT5 most s demo računa (docs/MT5_BRIDGE.md).
               </div>
             ) : null}
             <div style={{ position: "relative", flex: 1, minHeight: 0, cursor: tool === "pointer" ? "default" : tool === "erase" ? "not-allowed" : "crosshair" }}>

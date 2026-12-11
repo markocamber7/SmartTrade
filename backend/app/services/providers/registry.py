@@ -8,6 +8,7 @@ from app.core.config import Settings, get_settings
 from app.services.providers.base import MarketDataProvider
 from app.services.providers.binance import BinanceProvider
 from app.services.providers.demo import DemoProvider
+from app.services.providers.mt5 import MT5Provider
 from app.services.providers.oanda import OandaProvider
 from app.services.providers.twelvedata import TwelveDataProvider
 
@@ -19,7 +20,8 @@ class ProviderChoice:
 
 
 def live_providers(s: Settings) -> list[MarketDataProvider]:
-    out: list[MarketDataProvider] = []
+    # the user's own broker feed (MT5 demo bridge) wins while it is running
+    out: list[MarketDataProvider] = [MT5Provider()] if s.mt5_ingest_token else []
     if s.oanda_api_key:
         out.append(OandaProvider(s.oanda_api_key, s.oanda_account_env))
     if s.twelvedata_api_key:

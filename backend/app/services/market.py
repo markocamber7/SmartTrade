@@ -119,6 +119,13 @@ def get_series(
         return SeriesResult(symbol, [], "none", False, "no_data", choice.reason)
     if prov.is_demo:
         return SeriesResult(symbol, prov.get_candles(symbol, timeframe, limit), "demo", True, "ok", choice.reason)
+    if getattr(prov, "direct", False):
+        try:
+            return SeriesResult(
+                symbol, prov.get_candles(symbol, timeframe, limit), prov.name, False, "ok", choice.reason
+            )
+        except ProviderUnavailable as exc:
+            return SeriesResult(symbol, [], prov.name, False, "no_data", str(exc))
 
     rows = stored_candles(db, symbol, timeframe, limit)
     step = TIMEFRAME_SECONDS[timeframe]
