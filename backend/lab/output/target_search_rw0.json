@@ -1,0 +1,17 @@
+{
+ "dataset": "rw0",
+ "n_configs": 600,
+ "stage1_hits_train": 0,
+ "stage2_hits_val": 0,
+ "max_per_week_train": 110.73076923076923,
+ "max_win_train_n100": {
+  "n": 429,
+  "per_week": 4.125,
+  "win": 0.43123543123543123,
+  "mean_r": 0.10060874161357708
+ },
+ "best_win_label": "fvg_trend(be=False, exit=rr2, htf=H4, min_zone=0.5, session=ny_am, tf=M15)",
+ "positive_train": 241,
+ "stage1": [],
+ "stage2": []
+}

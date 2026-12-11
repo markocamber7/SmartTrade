@@ -1,0 +1,137 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../lib/api";
+import type { Analysis } from "../lib/desk";
+import { fmtPrice } from "../lib/format";
+import type { FeedItem } from "../lib/hub";
+
+const ARROW = (d: number | null | undefined) => (d == null ? <span className="dim">—</span> : d > 0 ? <span className="up">▲ gore</span> : <span className="down">▼ dolje</span>);
+
+interface BiasNote { dir: number; kind: string; text: string; with: boolean | null }
+interface BiasRow { tf: string; dir: number; target: number | null; notes: BiasNote[]; missing?: boolean }
+interface BiasCtx { rows: BiasRow[]; headline: string | null; note: string; is_demo: boolean }
+
+/** Signali: BIAS (higher timeframes) → NARATIV (the story / where price is drawn) → ENTRY (this strategy's trade). */
+export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
+  const { data: an, error } = useQuery({ queryKey: ["desk", "analysis", x.symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${x.symbol}`), staleTime: 60_000 });
+  const { data: ctx } = useQuery({
+    queryKey: ["signal-bias", x.symbol, x.side, x.time],
+    queryFn: () => api<BiasCtx>(`/api/signals/bias?symbol=${x.symbol}&side=${x.side}${x.time ? `&time=${x.time}` : ""}`),
+    staleTime: 300_000,
+  });
+  const long = x.side === "long";
+  const tfs = ["W", "D", "H4", "H1"];
+  // Agreement at the signal time when we have it, otherwise the current bias.
+  const dirs = ctx ? ctx.rows.filter((r) => !r.missing && r.dir).map((r) => r.dir) : tfs.map((t) => an?.bias?.[t]?.dir).filter((d): d is number => !!d);
+  const agree = dirs.filter((d) => (d > 0) === long).length;
+  const known = dirs.length;
+  return (
+    <div className="bne" data-testid="bias-narrative-entry">
+      <div className="bne-col">
+        <div className="eyebrow">1 · Bias</div>
+        {!an && !ctx ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
+          <>
+            {ctx?.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }} data-testid="bias-headline">{ctx.headline}</div> : null}
+            {tfs.map((t) => {
+              const r = ctx?.rows.find((z) => z.tf === t);
+              return (
+                <div key={t} style={{ marginBottom: 4 }}>
+                  <div className="row between small">
+                    <span className="mono dim">{t}</span>
+                    <span>{r && !r.missing ? <>u signalu {ARROW(r.dir)}</> : null}{an ? <span className="dim"> · sada </span> : null}{an ? ARROW(an.bias?.[t]?.dir) : null}</span>
+                  </div>
+                  {r?.missing ? <div className="dim small">· u trenutku signala: nema podataka</div> : (r?.notes ?? []).map((n, i) => (
+                    <div key={i} className={`small ${n.with === true ? "up" : n.with === false ? "down" : "dim"}`}>· {n.text}</div>
+                  ))}
+                </div>
+              );
+            })}
+            <div className="small" style={{ marginTop: 6 }}>
+              {known ? <>{agree}/{known} viših timeframeova {long ? "gore" : "dolje"}, u smjeru signala{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
+            </div>
+            {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
+            {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}
+          </>
+        )}
+      </div>
+      <div className="bne-col">
+        <div className="eyebrow">2 · Narativ{an ? ` (${an.narrative_tf})` : ""}</div>
+        {!an ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
+          <>
+            <div className="small">{an.summary?.text || "nema podataka"}</div>
+            {an.fvg_h4 ? <div className="small" style={{ marginTop: 4 }}>H4 FVG {an.fvg_h4.dir > 0 ? "bikovski" : "medvjeđi"}: {fmtPrice(an.fvg_h4.bottom)} – {fmtPrice(an.fvg_h4.top)}</div> : null}
+            {an.bias?.D ? <div className="small dim" style={{ marginTop: 4 }}>Dnevna meta likvidnosti: {fmtPrice(an.bias.D.target)}</div> : null}
+            {(an.reasons ?? []).slice(0, 2).map((r, i) => <div key={i} className={`small ${r.tone === "bad" ? "down" : "dim"}`} style={{ marginTop: 2 }}>· {r.text}</div>)}
+          </>
+        )}
+      </div>
+      <div className="bne-col">
+        <div className="eyebrow">3 · Entry{an ? ` (${an.entry_tf})` : ""}</div>
+        <div className={long ? "up" : "down"} style={{ fontWeight: 600 }}>{long ? "▲ KUPNJA" : "▼ PRODAJA"} {x.symbol}</div>
+        <div className="mono small">ulaz {fmtPrice(x.entry)} · SL {fmtPrice(x.sl)} · TP {fmtPrice(x.tp)}{x.rr ? ` · 1:${x.rr.toFixed(1)}` : ""}</div>
+        <div className="small" style={{ marginTop: 4 }}>{x.reason || "Strategija nije zapisala razlog za ovaj signal."}</div>
+      </div>
+    </div>
+  );
+}
+
+interface Smt { status: string; text: string; peer: string | null; tf: string }
+
+export function SmtCheck({ x }: { x: FeedItem }) {
+  const tf = x.tf === "1d" ? "1h" : x.tf === "5m" ? "15m" : x.tf;
+  const { data, error } = useQuery({
+    queryKey: ["smt", x.symbol, x.side, x.time, tf],
+    queryFn: () => api<Smt>(`/api/signals/smt?symbol=${x.symbol}&side=${x.side}&time=${x.time ?? 0}&tf=${tf}`),
+    staleTime: 300_000, enabled: !!x.time,
+  });
+  const tone = data?.status === "potvrđen" ? "green" : data?.status === "nije" ? "red" : "";
+  return (
+    <div className="row wrap small" style={{ gap: 8, margin: "10px 0" }} data-testid="smt-check">
+      <span className="eyebrow">SMT</span>
+      {error ? <span className="dim">nema podataka</span> : !data ? <span className="dim">provjeravam…</span> : (
+        <><span className={`tag ${tone}`}>{data.status}</span><span>{data.peer ? `${x.symbol} ↔ ${data.peer} · ${data.tf}: ` : ""}{data.text}</span></>
+      )}
+      <span className="dim">· SMT kao filtar nije testiran (NEPOTVRĐENO)</span>
+    </div>
+  );
+}
+
+/** Did I take this signal? Yes → it goes to Portfelj i dnevnik (a record; the app places no orders). */
+export function TakeBox({ x }: { x: FeedItem }) {
+  const qc = useQueryClient();
+  const [form, setForm] = useState<null | { entry: string; sl: string; tp: string; risk: string }>(null);
+  const send = useMutation({
+    mutationFn: (taken: boolean) => api<{ trade_id: number | null }>("/api/signals/take", {
+      method: "POST",
+      body: JSON.stringify(taken && form ? {
+        item_id: x.id, taken, source: x.source, source_name: x.source_name, symbol: x.symbol, side: x.side,
+        entry: Number(form.entry), sl: Number(form.sl), tp: form.tp ? Number(form.tp) : null, risk_pct: Number(form.risk) || 1,
+      } : { item_id: x.id, taken: false, source: x.source }),
+    }),
+    onSuccess: () => { setForm(null); qc.invalidateQueries({ queryKey: ["signal-feed"] }); qc.invalidateQueries({ queryKey: ["desk", "trades"] }); },
+  });
+  if (x.taken === true) return <div className="take done" data-testid="take-box">✓ Uzeo si ovaj trejd · zapisan je u <Link to="/portfelj">Portfelj i dnevnik</Link></div>;
+  if (x.taken === false) return <div className="take" data-testid="take-box">Označio si da ovaj trejd nisi uzeo.</div>;
+  return (
+    <div className="take" data-testid="take-box">
+      <div className="row wrap" style={{ gap: 8 }}>
+        <span className="small">Jesi li uzeo ovaj trejd?</span>
+        <button className="btn primary sm" onClick={() => setForm({ entry: String(x.entry ?? ""), sl: String(x.sl ?? ""), tp: String(x.tp ?? ""), risk: "1" })}>Da, uzeo sam</button>
+        <button className="btn sm" disabled={send.isPending} onClick={() => send.mutate(false)}>Ne, nisam</button>
+      </div>
+      {form ? (
+        <form className="row wrap" style={{ gap: 8, marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); send.mutate(true); }}>
+          {(["entry", "sl", "tp", "risk"] as const).map((k) => (
+            <label key={k} className="small" style={{ display: "grid", gap: 2 }}>
+              {{ entry: "Moj ulaz", sl: "Stop loss", tp: "Take profit", risk: "Rizik %" }[k]}
+              <input className="input" type="number" step="any" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} style={{ width: 120 }} required={k !== "tp"} />
+            </label>
+          ))}
+          <button className="btn primary sm" type="submit" disabled={send.isPending} style={{ alignSelf: "end" }}>Zapiši u dnevnik</button>
+        </form>
+      ) : null}
+      {send.error ? <div className="down small" style={{ marginTop: 6 }}>{(send.error as Error).message}</div> : null}
+    </div>
+  );
+}

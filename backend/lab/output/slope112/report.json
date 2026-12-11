@@ -1,0 +1,94 @@
+{
+ "round": 112,
+ "DGS10_main": {
+  "months": 419,
+  "on_frac": 0.377,
+  "mean_on_pct": 0.317,
+  "mean_off_pct": 0.08,
+  "diff_pct": 0.238,
+  "p": 0.1442,
+  "halves_diff_pct": [
+   0.056,
+   0.383
+  ],
+  "mean_net_pct": 0.117,
+  "sharpe_strategy": 0.278,
+  "sharpe_bh": 0.276
+ },
+ "DGS10_pre": {
+  "months": 239,
+  "on_frac": 0.582,
+  "mean_on_pct": 0.369,
+  "mean_off_pct": -0.193,
+  "diff_pct": 0.562,
+  "p": 0.0526,
+  "halves_diff_pct": [
+   0.832,
+   0.124
+  ],
+  "mean_net_pct": 0.211,
+  "sharpe_strategy": 0.383,
+  "sharpe_bh": 0.177
+ },
+ "DGS5_main": {
+  "months": 419,
+  "on_frac": 0.387,
+  "mean_on_pct": 0.117,
+  "mean_off_pct": 0.089,
+  "diff_pct": 0.028,
+  "p": 0.4138,
+  "halves_diff_pct": [
+   -0.063,
+   0.096
+  ],
+  "mean_net_pct": 0.043,
+  "sharpe_strategy": 0.17,
+  "sharpe_bh": 0.279
+ },
+ "DGS5_pre": {
+  "months": 239,
+  "on_frac": 0.573,
+  "mean_on_pct": 0.28,
+  "mean_off_pct": -0.086,
+  "diff_pct": 0.366,
+  "p": 0.0849,
+  "halves_diff_pct": [
+   0.459,
+   0.247
+  ],
+  "mean_net_pct": 0.156,
+  "sharpe_strategy": 0.389,
+  "sharpe_bh": 0.216
+ },
+ "DGS30_main": {
+  "months": 419,
+  "on_frac": 0.382,
+  "mean_on_pct": 0.689,
+  "mean_off_pct": 0.04,
+  "diff_pct": 0.649,
+  "p": 0.0525,
+  "halves_diff_pct": [
+   0.121,
+   1.217
+  ],
+  "mean_net_pct": 0.261,
+  "sharpe_strategy": 0.351,
+  "sharpe_bh": 0.256
+ },
+ "DGS30_pre": {
+  "months": 58,
+  "on_frac": 0.466,
+  "mean_on_pct": -0.09,
+  "mean_off_pct": 0.475,
+  "diff_pct": -0.565,
+  "p": 0.7401,
+  "halves_diff_pct": [
+   -2.255,
+   1.391
+  ],
+  "mean_net_pct": -0.044,
+  "sharpe_strategy": -0.06,
+  "sharpe_bh": 0.225
+ },
+ "passed": false
+}

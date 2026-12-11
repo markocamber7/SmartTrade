@@ -1,0 +1,82 @@
+{
+  "round": 53,
+  "symbol": "XAUUSD",
+  "alpha": 0.016666666666666666,
+  "variants": {
+    "V1_tjedni_dnevni_kvartal": {
+      "n": 6,
+      "per_month": 0.12,
+      "mean_r": -1.028,
+      "win": 0.0,
+      "pf": 0.0,
+      "p": 1.0,
+      "h1": -1.026,
+      "h2": -1.031,
+      "no_top5": -1.052,
+      "long_n": 1,
+      "exits": {
+        "sl": 6
+      },
+      "pass": false,
+      "control_random_entry": {
+        "n": 4,
+        "mean_r": -1.018,
+        "win": 0.0,
+        "p": 1.0
+      },
+      "beats_control": false
+    },
+    "V2_dnevni_kvartal": {
+      "n": 81,
+      "per_month": 1.69,
+      "mean_r": 0.046,
+      "win": 0.296,
+      "pf": 1.06,
+      "p": 0.4091,
+      "h1": 0.024,
+      "h2": 0.067,
+      "no_top5": -0.263,
+      "long_n": 32,
+      "exits": {
+        "sl": 55,
+        "tp": 17,
+        "time": 9
+      },
+      "pass": false,
+      "control_random_entry": {
+        "n": 43,
+        "mean_r": -0.638,
+        "win": 0.14,
+        "p": 1.0
+      },
+      "beats_control": true
+    },
+    "V3_tjedni_kvartal": {
+      "n": 96,
+      "per_month": 2.0,
+      "mean_r": -0.101,
+      "win": 0.219,
+      "pf": 0.87,
+      "p": 0.6914,
+      "h1": 0.188,
+      "h2": -0.429,
+      "no_top5": -0.454,
+      "long_n": 23,
+      "exits": {
+        "sl": 71,
+        "tp": 15,
+        "time": 9,
+        "eod": 1
+      },
+      "pass": false,
+      "control_random_entry": {
+        "n": 60,
+        "mean_r": -0.092,
+        "win": 0.2,
+        "p": 0.6104
+      },
+      "beats_control": false
+    }
+  },
+  "passed": []
+}

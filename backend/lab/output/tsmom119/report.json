@@ -1,0 +1,80 @@
+{
+ "M1": {
+  "n_weeks": 413,
+  "mean_pct": 0.81,
+  "p": 0.0048,
+  "coins": {
+   "BTCUSDT": 0.639,
+   "ETHUSDT": 0.981
+  },
+  "halves": [
+   1.197,
+   0.425
+  ],
+  "years": {
+   "2019": 28.2,
+   "2020": 107.6,
+   "2021": 120.9,
+   "2022": -10.4,
+   "2023": 46.0,
+   "2024": 51.4,
+   "2025": 10.1,
+   "2026": -19.2
+  },
+  "sharpe": 0.92,
+  "sharpe_bh": 0.88,
+  "exposure": 0.52,
+  "ctrl_p95_pct": 0.768,
+  "ctrl_mean_pct": 0.485,
+  "maxdd_pct": -35.9,
+  "checks": {
+   "mean>0": true,
+   "p<alpha": true,
+   "coins>0": true,
+   "halves>0": true,
+   "years>=5": true,
+   "sharpe>bh": true,
+   "above_ctrl95": true
+  },
+  "pass": true
+ },
+ "M2": {
+  "n_weeks": 413,
+  "mean_pct": 0.53,
+  "p": 0.0923,
+  "coins": {
+   "BTCUSDT": 0.28,
+   "ETHUSDT": 0.779
+  },
+  "halves": [
+   0.86,
+   0.201
+  ],
+  "years": {
+   "2019": -3.1,
+   "2020": 40.2,
+   "2021": 73.5,
+   "2022": 68.5,
+   "2023": 3.3,
+   "2024": 25.9,
+   "2025": 13.2,
+   "2026": -2.8
+  },
+  "sharpe": 0.47,
+  "sharpe_bh": 0.88,
+  "exposure": 1.0,
+  "ctrl_p95_pct": 0.445,
+  "ctrl_mean_pct": -0.12,
+  "maxdd_pct": -56.0,
+  "checks": {
+   "mean>0": true,
+   "p<alpha": false,
+   "coins>0": true,
+   "halves>0": true,
+   "years>=5": true,
+   "sharpe>bh": true,
+   "above_ctrl95": true
+  },
+  "pass": false
+ }
+}

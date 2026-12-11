@@ -1,0 +1,70 @@
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: smarttrade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smarttrade}
+      POSTGRES_DB: smarttrade
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smarttrade"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+  api:
+    build:
+      context: ./backend
+      secrets: [extra_ca]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
+      REDIS_URL: redis://redis:6379/0
+      SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
+    volumes: ["./data:/data:ro", "./docs:/docs:ro", "backups:/app/lab/output/backups", "cache:/tmp/smarttrade-cache"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    # host port for direct API access (the web app talks to the API inside Docker); change API_PORT if 8000 is taken
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 20
+  worker:
+    build:
+      context: ./backend
+      secrets: [extra_ca]
+      args:
+        WITH_ML: ${WITH_ML:-0}  # 1 = TimesFM volatility forecast (round 37), ~1 GB extra
+    command: ["arq", "app.workers.worker.WorkerSettings"]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://smarttrade:${POSTGRES_PASSWORD:-smarttrade}@db:5432/smarttrade
+      REDIS_URL: redis://redis:6379/0
+      SMARTTRADE_CACHE_DIR: /tmp/smarttrade-cache
+    volumes: ["./data:/data:ro", "./docs:/docs:ro", "backups:/app/lab/output/backups", "cache:/tmp/smarttrade-cache"]
+    depends_on:
+      api: { condition: service_healthy }
+  web:
+    build:
+      context: ./frontend
+      secrets: [extra_ca]
+      args:
+        VITE_API_TOKEN: ${WEB_PREFILL_TOKEN:-}
+    depends_on: [api]
+    ports: ["${WEB_PORT:-8080}:8080"]
+volumes:
+  dbdata:
+  # registries, paper tracking and price caches (strategy hunt, news bot, trend H4); survives container rebuilds
+  cache:
+  # daily database backups (worker 02:19 UTC, last 30 kept); survives container rebuilds
+  backups:
+secrets:
+  # Optional CA bundle for TLS-intercepting proxies; an empty file is fine.
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-./scripts/empty_ca.pem}

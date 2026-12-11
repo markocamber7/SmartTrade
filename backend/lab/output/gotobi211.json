@@ -1,0 +1,41 @@
+{
+ "trosak_pips": 2.0,
+ "G1": {
+  "n": 1673,
+  "mean_pips": 0.023,
+  "p": 0.481289,
+  "h1": 0.104,
+  "h2": -0.059,
+  "post_pub": -0.114,
+  "kontrola_ne_gotobi": {
+   "n": 3999,
+   "mean_pips": -1.767,
+   "p": 1.0,
+   "h1": -1.465,
+   "h2": -2.071,
+   "post_pub": -1.771
+  },
+  "bruto_pips": 2.023,
+  "bruto_pct": 0.01781,
+  "prolaz": false
+ },
+ "G2": {
+  "n": 1673,
+  "mean_pips": 0.964,
+  "p": 0.007916,
+  "h1": 0.349,
+  "h2": 1.585,
+  "post_pub": 1.503,
+  "kontrola_ne_gotobi": {
+   "n": 3999,
+   "mean_pips": -0.908,
+   "p": 0.999894,
+   "h1": -0.797,
+   "h2": -1.019,
+   "post_pub": -0.963
+  },
+  "bruto_pips": 2.964,
+  "bruto_pct": 0.02611,
+  "prolaz": true
+ }
+}

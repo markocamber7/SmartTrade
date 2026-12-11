@@ -1,0 +1,128 @@
+{
+ "round": 108,
+ "months": 58,
+ "mean_month_pct": 1.026,
+ "p": 0.00442,
+ "halves_pct": [
+  2.102,
+  -0.05
+ ],
+ "annual_pct": 12.48,
+ "worst_month_pct": -3.12,
+ "years_pct": {
+  "2022": -2.23,
+  "2023": 55.3,
+  "2024": 23.15,
+  "2025": -4.08,
+  "2026": -1.55
+ },
+ "full_years_pos": "2/3",
+ "coins_pos": 12,
+ "per_coin": {
+  "ADA": {
+   "hours": 41151,
+   "first": "2022-03-22 10:00:00+00:00",
+   "mean_month_pct": 1.029,
+   "time_in_market_pct": 39.0,
+   "mean_funding_apy_pct": 16.26,
+   "worst_month_pct": -7.73
+  },
+  "ALGO": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": -0.702,
+   "time_in_market_pct": 37.3,
+   "mean_funding_apy_pct": -24.63,
+   "worst_month_pct": -23.27
+  },
+  "AVAX": {
+   "hours": 41247,
+   "first": "2022-03-18 10:00:00+00:00",
+   "mean_month_pct": 1.501,
+   "time_in_market_pct": 35.0,
+   "mean_funding_apy_pct": 15.38,
+   "worst_month_pct": -2.46
+  },
+  "BCH": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 1.005,
+   "time_in_market_pct": 20.0,
+   "mean_funding_apy_pct": -0.53,
+   "worst_month_pct": -7.23
+  },
+  "DOGE": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 0.22,
+   "time_in_market_pct": 37.2,
+   "mean_funding_apy_pct": -10.22,
+   "worst_month_pct": -5.15
+  },
+  "DOT": {
+   "hours": 41127,
+   "first": "2022-03-23 10:00:00+00:00",
+   "mean_month_pct": 0.698,
+   "time_in_market_pct": 33.6,
+   "mean_funding_apy_pct": 8.77,
+   "worst_month_pct": -14.0
+  },
+  "LINK": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 0.314,
+   "time_in_market_pct": 48.1,
+   "mean_funding_apy_pct": 14.04,
+   "worst_month_pct": -4.4
+  },
+  "LTC": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 0.192,
+   "time_in_market_pct": 24.5,
+   "mean_funding_apy_pct": 6.54,
+   "worst_month_pct": -4.39
+  },
+  "NEAR": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 6.841,
+   "time_in_market_pct": 40.9,
+   "mean_funding_apy_pct": 78.7,
+   "worst_month_pct": -10.34
+  },
+  "SOL": {
+   "hours": 41295,
+   "first": "2022-03-16 10:00:00+00:00",
+   "mean_month_pct": 0.373,
+   "time_in_market_pct": 32.5,
+   "mean_funding_apy_pct": -1.2,
+   "worst_month_pct": -1.33
+  },
+  "TRX": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 0.428,
+   "time_in_market_pct": 27.7,
+   "mean_funding_apy_pct": -3.7,
+   "worst_month_pct": -2.94
+  },
+  "UNI": {
+   "hours": 40239,
+   "first": "2022-04-29 10:00:00+00:00",
+   "mean_month_pct": 1.266,
+   "time_in_market_pct": 25.6,
+   "mean_funding_apy_pct": -8.13,
+   "worst_month_pct": -16.47
+  },
+  "XRP": {
+   "hours": 41271,
+   "first": "2022-03-17 10:00:00+00:00",
+   "mean_month_pct": 0.339,
+   "time_in_market_pct": 30.8,
+   "mean_funding_apy_pct": 5.34,
+   "worst_month_pct": -1.06
+  }
+ },
+ "passed": false
+}

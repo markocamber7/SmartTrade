@@ -1,0 +1,74 @@
+{
+ "round": 110,
+ "months": 229,
+ "sharpe_tm": 0.359,
+ "sharpe_bh": 0.32,
+ "dd_tm_pct": -21.6,
+ "dd_bh_pct": -55.0,
+ "ann_tm_pct": 3.09,
+ "ann_bh_pct": 4.17,
+ "markets_better": 2,
+ "per_market": {
+  "NASDAQ100": {
+   "sharpe_tm": 0.73,
+   "sharpe_bh": 0.786,
+   "invested_pct": 77.7
+  },
+  "NIKKEI225": {
+   "sharpe_tm": 0.408,
+   "sharpe_bh": 0.439,
+   "invested_pct": 62.4
+  },
+  "NASDAQNQDELC": {
+   "sharpe_tm": 0.135,
+   "sharpe_bh": 0.133,
+   "invested_pct": 59.0
+  },
+  "NASDAQNQGBLC": {
+   "sharpe_tm": 0.015,
+   "sharpe_bh": 0.09,
+   "invested_pct": 61.6
+  },
+  "NASDAQNQFRLC": {
+   "sharpe_tm": 0.102,
+   "sharpe_bh": 0.151,
+   "invested_pct": 57.2
+  },
+  "NASDAQNQHKLC": {
+   "sharpe_tm": -0.145,
+   "sharpe_bh": 0.072,
+   "invested_pct": 57.2
+  },
+  "NASDAQNQAULC": {
+   "sharpe_tm": -0.039,
+   "sharpe_bh": 0.108,
+   "invested_pct": 58.5
+  },
+  "NASDAQNQCALC": {
+   "sharpe_tm": 0.197,
+   "sharpe_bh": 0.213,
+   "invested_pct": 65.1
+  },
+  "NASDAQNQCHLC": {
+   "sharpe_tm": 0.301,
+   "sharpe_bh": 0.326,
+   "invested_pct": 63.8
+  },
+  "NASDAQNQKRLC": {
+   "sharpe_tm": 0.471,
+   "sharpe_bh": 0.356,
+   "invested_pct": 56.8
+  }
+ },
+ "ctrl_diff_mean": -0.042,
+ "ctrl_diff_p95": 0.077,
+ "halves_sharpe_tm": [
+  0.149,
+  0.558
+ ],
+ "halves_sharpe_bh": [
+  0.104,
+  0.575
+ ],
+ "passed": false
+}

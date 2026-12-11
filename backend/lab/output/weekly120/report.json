@@ -1,0 +1,137 @@
+{
+ "indices_M1": {
+  "n_weeks": 1404,
+  "mean_pct": 0.0145,
+  "p": 0.3466,
+  "markets": {
+   "NDX": 0.007,
+   "SPX": 0.054,
+   "DJIA": 0.047,
+   "N225": 0.029,
+   "DE": 0.047,
+   "GB": 0.011,
+   "FR": 0.02,
+   "HK": 0.003,
+   "AU": 0.077,
+   "CA": 0.091,
+   "CH": 0.0,
+   "KR": 0.137
+  },
+  "halves": [
+   -0.0319,
+   0.0609
+  ],
+  "years_pos": "18/27",
+  "sharpe": 0.08,
+  "sharpe_bh": 0.3,
+  "ctrl_p95_pct": 0.0739,
+  "mean_with_cfd_swap_pct": -0.0614,
+  "checks": {
+   "mean>0": true,
+   "p<alpha": false,
+   "markets60": true,
+   "halves>0": false,
+   "years60": true,
+   "above_ctrl95": false,
+   "sharpe>bh": false
+  },
+  "pass": false
+ },
+ "fx_M2": {
+  "n_weeks": 1404,
+  "mean_pct": -0.0394,
+  "p": 0.9556,
+  "markets": {
+   "EUR": -0.027,
+   "GBP": -0.01,
+   "JPY": -0.076,
+   "CHF": -0.053,
+   "CAD": -0.03,
+   "AUD": 0.011,
+   "NZD": -0.065,
+   "SEK": -0.061,
+   "NOK": -0.043
+  },
+  "halves": [
+   -0.0067,
+   -0.0722
+  ],
+  "years_pos": "11/27",
+  "sharpe": -0.33,
+  "sharpe_bh": 0.06,
+  "ctrl_p95_pct": 0.0012,
+  "mean_with_cfd_swap_pct": -0.0394,
+  "checks": {
+   "mean>0": false,
+   "p<alpha": false,
+   "markets60": false,
+   "halves>0": false,
+   "years60": false,
+   "above_ctrl95": false,
+   "sharpe>bh": true
+  },
+  "pass": false
+ },
+ "gold_M1": {
+  "n_weeks": 325,
+  "mean_pct": 0.116,
+  "p": 0.1194,
+  "markets": {
+   "PAXG": 0.116
+  },
+  "halves": [
+   0.0174,
+   0.2141
+  ],
+  "years_pos": "4/7",
+  "sharpe": 0.47,
+  "sharpe_bh": 0.67,
+  "ctrl_p95_pct": 0.1859,
+  "mean_with_cfd_swap_pct": 0.116,
+  "checks": {
+   "mean>0": true,
+   "p<alpha": false,
+   "markets60": true,
+   "halves>0": true,
+   "years60": false,
+   "above_ctrl95": false,
+   "sharpe>bh": false
+  },
+  "pass": false
+ },
+ "info_fx_M1_longbase": {
+  "n_weeks": 1404,
+  "mean_pct": -0.0156,
+  "p": 0.8004,
+  "markets": {
+   "EUR": -0.007,
+   "GBP": -0.008,
+   "JPY": -0.05,
+   "CHF": 0.001,
+   "CAD": -0.011,
+   "AUD": 0.012,
+   "NZD": -0.023,
+   "SEK": -0.031,
+   "NOK": -0.022
+  },
+  "halves": [
+   0.0239,
+   -0.0551
+  ],
+  "years_pos": "10/27",
+  "sharpe": -0.16,
+  "sharpe_bh": 0.06,
+  "ctrl_p95_pct": 0.0051,
+  "mean_with_cfd_swap_pct": -0.0156,
+  "checks": {
+   "mean>0": false,
+   "p<alpha": false,
+   "markets60": false,
+   "halves>0": false,
+   "years60": false,
+   "above_ctrl95": false,
+   "sharpe>bh": false
+  },
+  "pass": false
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "forex": {
+  "months": 409,
+  "trades": 1093,
+  "mean_month_pct": -0.0331,
+  "p": 0.60296,
+  "half1_pct": -0.1118,
+  "half2_pct": 0.0453,
+  "ctrl_p95_pct": 0.1575,
+  "ann_pct": -0.79,
+  "first": "1986-02",
+  "prolaz": false
+ },
+ "indeksi": {
+  "months": 124,
+  "trades": 124,
+  "mean_month_pct": 0.6981,
+  "p": 0.10502,
+  "half1_pct": -0.8178,
+  "half2_pct": 2.214,
+  "ctrl_p95_pct": 0.8927,
+  "ann_pct": 6.18,
+  "first": "2001-02",
+  "prolaz": false
+ }
+}

@@ -1,0 +1,125 @@
+{
+  "BTCUSDT": {
+    "cost": {
+      "n": 114,
+      "per_month": 2.5,
+      "mean_pct": -0.0983,
+      "win": 57.0,
+      "pf": 0.87,
+      "p": 0.7538,
+      "h1_pct": -0.1566,
+      "h2_pct": 0.0015,
+      "no_top5_pct": -0.2144,
+      "compound_pct": -11.8,
+      "exits": {
+        "tp": 65,
+        "stop": 49
+      },
+      "pass": false,
+      "bug_check": false
+    },
+    "zero_cost": {
+      "n": 114,
+      "per_month": 2.5,
+      "mean_pct": 0.1417,
+      "win": 57.0,
+      "pf": 1.21,
+      "p": 0.16188,
+      "h1_pct": 0.0833,
+      "h2_pct": 0.2418,
+      "no_top5_pct": 0.0253,
+      "compound_pct": 16.0,
+      "exits": {
+        "tp": 65,
+        "stop": 49
+      },
+      "pass": false,
+      "bug_check": false
+    },
+    "random_control_mean_pct": -0.2288
+  },
+  "ETHUSDT": {
+    "cost": {
+      "n": 100,
+      "per_month": 2.2,
+      "mean_pct": -0.3897,
+      "win": 44.0,
+      "pf": 0.62,
+      "p": 0.99024,
+      "h1_pct": -0.5645,
+      "h2_pct": -0.1484,
+      "no_top5_pct": -0.5369,
+      "compound_pct": -33.3,
+      "exits": {
+        "stop": 56,
+        "tp": 44
+      },
+      "pass": false,
+      "bug_check": false
+    },
+    "zero_cost": {
+      "n": 100,
+      "per_month": 2.2,
+      "mean_pct": -0.1504,
+      "win": 44.0,
+      "pf": 0.83,
+      "p": 0.81567,
+      "h1_pct": -0.3256,
+      "h2_pct": 0.0916,
+      "no_top5_pct": -0.2979,
+      "compound_pct": -15.2,
+      "exits": {
+        "stop": 56,
+        "tp": 44
+      },
+      "pass": false,
+      "bug_check": false
+    },
+    "random_control_mean_pct": -0.1645
+  },
+  "pooled": {
+    "cost": {
+      "n": 214,
+      "per_month": 4.7,
+      "mean_pct": -0.2345,
+      "win": 50.9,
+      "pf": 0.74,
+      "p": 0.98404,
+      "h1_pct": -0.3386,
+      "h2_pct": -0.0734,
+      "no_top5_pct": -0.3054,
+      "compound_pct": -41.1,
+      "exits": {
+        "tp": 109,
+        "stop": 105
+      },
+      "pass": false,
+      "bug_check": false,
+      "by_year_pct": {
+        "2023": 0.009,
+        "2024": -0.655,
+        "2025": -0.289,
+        "2026": 0.08
+      }
+    },
+    "zero_cost": {
+      "n": 214,
+      "per_month": 4.7,
+      "mean_pct": 0.0052,
+      "win": 50.9,
+      "pf": 1.01,
+      "p": 0.48104,
+      "h1_pct": -0.0991,
+      "h2_pct": 0.1667,
+      "no_top5_pct": -0.0658,
+      "compound_pct": -1.6,
+      "exits": {
+        "tp": 109,
+        "stop": 105
+      },
+      "pass": false,
+      "bug_check": false
+    },
+    "random_control_mean_pct": -0.1967
+  }
+}

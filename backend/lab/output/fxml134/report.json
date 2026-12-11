@@ -1,0 +1,33 @@
+{
+ "months": 167,
+ "mean_pct": -0.3729,
+ "p": 0.9983,
+ "ann_pct": -4.48,
+ "sharpe": -0.79,
+ "halves": [
+  -0.5409,
+  -0.207
+ ],
+ "years_pos": "3/14",
+ "currencies": {
+  "AUD": -0.21,
+  "CAD": -0.46,
+  "CHF": -0.73,
+  "EUR": -0.48,
+  "GBP": -0.31,
+  "JPY": -0.49,
+  "NOK": -0.67,
+  "NZD": -0.45,
+  "SEK": -0.41
+ },
+ "hit_rate": 0.4915,
+ "checks": {
+  "mean>0": false,
+  "p<0.05": false,
+  "halves>0": false,
+  "years60": false,
+  "sharpe>0.3": false,
+  "cur6of9": false
+ },
+ "pass": false
+}
