@@ -4684,3 +4684,17 @@ sito i presuda po p trejdova), sjeme „177-zlato_h1“, **BH kumulativno sa svi
 175, 176). Prolaz → ručna provjera kao `check175` → noćni popis, NEPOTVRĐENO.
 
 ### Krug 177 — ishod: **0 / 3000** (do testa 29, od toga 20 pozitivno; najbolji #964 p 0,006, BH bazen 74 → ne prolazi).
+
+## Krugovi 178–185 — serija nastavaka lova na zlatu i forexu (predregistrirano 2026-12-11, prije izračuna)
+Korisnik traži da se lov ne zaustavlja. Serija se izvodi redom, automatski, s pravilima zaključanima ovdje:
+- **Nasumični H4 lov (gramatika 139, podaci/troškovi kruga 140, sito, presuda po p trejdova; kao krug 175):**
+  178 zlato (sjeme „178-zlato“), 179 forex_h4 („179-forex_h4“), 182 zlato („182-zlato“), 183 forex_h4
+  („183-forex_h4“), 184 zlato („184-zlato“), 185 forex_h4 („185-forex_h4“); 3 000 ideja po krugu.
+  **BH kumulativno** sa SVIM prethodnim krugovima iste imovine (zlato: 140, 142 H1, 150, 157, 175, 176, 177 H1 i
+  prethodni krugovi serije; forex: 140, 142 H1, 150, 157, 175 i prethodni krugovi serije).
+- **Viši timeframe kao vanjski uvjet (gramatika 143, presuda po mjesečnom zbroju R kao krug 169, 1 500 ideja):**
+  180 zlato_mtf (PAXG H4, x = dnevno zatvaranje PAXG-a **prethodnog** UTC dana), 181 eur_mtf (EURUSDT H4, x = dnevno
+  zatvaranje EURUSDT-a prethodnog dana; troškovi i podjela kruga 172). Sjeme „180-zlato_mtf“, „181-eur_mtf“.
+- Svaki prolaz → ručna provjera kao `check175` (mjesečni p < 0,05, pomaci svijeća +1/+2/+3 h svi > 0, ≥ 2/3 susjeda
+  > 0 u testu, Ø iznad p95 nasumičnih long/short ulaza). Prolaz ručne provjere → noćni popis, NEPOTVRĐENO.
+  Ručna provjera je dodatno sito: pravilo koje je padne ostaje zapisano kao „prošlo BH, palo ručnu provjeru“.
