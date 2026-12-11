@@ -4806,3 +4806,33 @@ Pokreće se zajedno s 193 (jeftin test), pravila zaključana iznad.
   od 2025. sva tri negativna (n 3–5).
 - Zaključak: efekt postoji na širem skupu sektora, ali na US100 i US30 (ono što korisnik trguje) ne radi; uzorak na
   indeksima je malen (≈ 2–3 signala godišnje). **Ne dodaje se kao signal**; ostaje zapisano kao NEPOTVRĐENO.
+
+## Krug 194 — GitHub roboti (predregistracija, prije računanja)
+Korisnik: „pretraži GitHub, ako netko ima trading bota koji radi, prekopiraj ga i istestiraj“. Pretraga GitHub API
+(forex/xauusd/gold/mt5/EA, sortirano po zvjezdicama). Kod se **samo čita** (klon u scratchpad), ne pokreće; pravila
+se ručno prenose u `lab/gh194.py`. Podaci: Binance PAXGUSDT 1m (isti kao krug 193), 2020-09 → 2026-11, radni dani.
+Trošak 0,025 % po trejdu (round trip), cijene u $ kao zlato (PAXG ≈ XAU).
+
+**Nije testirano, informativno:** geraked/metatrader5 (727 ★, 11 EA). Autor u svakom izvještaju sam piše da
+„čista“ strategija dugoročno nije bila profitabilna i da je profitabilna tek s grid tehnikom (doplaćivanje protiv
+trenda = skriveni rizik repa). Grid se ne testira i ne preporučuje.
+
+Tri robota za zlato s jasnim pravilima (doslovni prijenos, parametri autora, ništa se ne optimizira):
+- **B1 Sunrise Ogle** (ilahuerta-IA/backtrader-pullback-window-xauusd, 83 ★; autorov test 2020-07 → 2025-07,
+  175 trejdova, PF 1,64, bez troškova). M5, samo long: EMA(1) prijeđe iznad EMA14/EMA14/EMA24 (bilo koje), close >
+  EMA100, ATR(10) ≤ 2,0 $; zatim točno 3 uzastopne crvene svijeće (zelena prije toga poništava); ako ATR porastao od
+  signala, porast mora biti 0,2–1,6 $; prozor 1 svijeća: high ≥ high zadnje crvene (+0,001 × raspon) → ulaz na
+  otvaranju sljedeće; low ≤ low zadnje crvene → natrag na čekanje povlačenja. SL 4,5 ATR, TP 6,5 ATR.
+- **B2 FvgGold** (foeed/FvgGold-EA, 73 ★; autorov test samo 2026-01 → 2026-07). M15, H1 EMA50/200 smjer, FVG ≥ 0,25 $,
+  starost 2–20 svijeća, ocjena (veličina/ATR × 30 + tijelo/raspon × 30 + 20 smjer + svježina × 10 + 10 ako
+  diskont/premija prema H1 EMA50 + 20 ako OB) ≥ 50; killzone 7–10 i 12–21 GMT; limit na rub FVG ± 1,5 $, SL 3 $ iza
+  ruba, TP 1,5 R, break-even na +0,5 ATR; najviše 1 nalog/pozicija; FVG nestaje kad cijena prijeđe sredinu.
+- **B3 GOLD_ORB** (yulz008/GOLD_ORB, 356 ★, 2022., bez objavljenog testa). Pojednostavljeno: raspon = high/low prve
+  3 H1 svijeće dana (od 23:00 UTC ≈ 01:00 server), zatvaranje H1 iznad/ispod → ulaz na sljedećem otvaranju, SL 4 $,
+  TP 12 $, najviše 2 trejda dnevno, izlaz do kraja dana. (Trailing i „candle composition“ izostavljeni → oznaka
+  „pojednostavljeno“.)
+
+**Primarni test = razdoblje izvan autorovog testa** (pravi OOS): B1 2025-08 → 2026-11; B2 2020-09 → 2025-12 i
+2026-08 → 2026-11; B3 2023-01 → 2026-11. **K = 3.** Prolaz: OOS n ≥ 30, Ø neto R > 0, jednostrani t-test p < 0,05/3,
+obje polovice OOS-a Ø > 0. Informativno: cijelo razdoblje, bez troškova, po godinama. PF > 2 ili win > 70 % → ručna
+provjera. Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
