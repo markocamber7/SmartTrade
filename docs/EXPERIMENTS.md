@@ -5110,3 +5110,21 @@ nikad viđeno za ovo pravilo). **Primarni test (K = 2: A-H4, A-D1, svih 5 spojen
 Ø s udvostručenim troškovima > 0, obje polovice (2005–2012, 2013–2021) > 0. **Po klasi** (forex = EUR+GBP, zlato,
 indeksi = US500+US100; K = 6): isti uvjeti s p < 0,0083 → „potvrđeno za klasu“. PF > 2 / win > 70 % → ručna provjera.
 Prolaz → strategija ostaje papirnato, NEPOTVRĐENO do forward testa.
+
+### Krug 207 — ishod: **zlato A-H4 PROLAZI (potvrđeno za klasu); spojeno, forex i indeksi ne prolaze**
+OANDA 2005–2021, neto R (`lab/output/donch207.json`):
+| | n | Ø R | p | PF | 2005–12 / 2013–21 | troškovi × 2 |
+|---|---|---|---|---|---|---|
+| A-H4 svih 5 | 3339 | −0,019 | 0,86 | 0,95 | −0,04 / +0,00 | −0,07 |
+| **A-H4 zlato** | **588** | **+0,121** | **0,0066** | 1,35 | **+0,110 / +0,132** | **+0,077** |
+| A-H4 forex | 1339 | +0,035 | 0,11 | 1,10 | +0,05 / +0,02 | +0,01 |
+| A-H4 indeksi | 1412 | −0,128 | 1,00 | 0,69 | −0,21 / −0,06 | −0,21 |
+| A-D1 svih 5 | 648 | +0,038 | 0,16 | 1,11 | +0,03 / +0,04 | +0,02 |
+| A-D1 zlato / forex / indeksi | 118 / 274 / 256 | +0,133 / −0,025 / +0,060 | 0,08 / 0,67 / 0,15 | | | |
+**Zlato A-H4** (Donchian 20, EMA 50/200, 2 × ATR početni i trailing stop, bez TP-a) ispunjava sve predregistrirane
+uvjete za klasu: n ≥ 30, Ø > 0, p 0,0066 < 0,0083, × 2 troškovi > 0, obje polovice > 0; PF 1,35, win 41 % (normalno).
+Ovo je **neovisna potvrda**: pravilo je zadano prije podataka (krug 35), bilo pozitivno na HistData 2022–2025, a sada i
+na 17 godina neviđenih OANDA podataka. Informativno, OANDA po razdobljima: 2006–12 +0,110 R (40 trejdova/god.),
+2013–21 +0,132 R, 2022–26 +0,164 R. Uz 1 % rizika to je ≈ 4–6 R ≈ **4–6 % godišnje** — stvaran, ali malen rub,
+daleko od 40 %. Indeksi na H4 su jasno negativni (trend se na indeksima na H4 ne isplati), forex ≈ 0.
+Status: zlato A-H4 → papirnato praćenje (krug 36 već prati A-H4), **NEPOTVRĐENO uživo** dok forward ne prođe.
