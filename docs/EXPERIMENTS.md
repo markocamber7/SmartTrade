@@ -4643,3 +4643,8 @@ indeksima država npr. Balvers, Wu, Gilliland 2000 — povratak relativnih cijen
 - Bruto (bez troška i swapa): 2014–19 +0,66 %, 2020–26 **+0,06 %** po trejdu → efekt je gotovo nestao nakon 2020., a
   prosječno držanje 14,8 dana nosi ≈ 0,65 % troška financiranja dviju nogu.
 - Nijedna od 9 konfiguracija nije pozitivna u testu. Negativan rezultat objavljen.
+
+## Krug 175 — četvrti nastavak H4 lova: zlato i forex, još 3 000 pravila po klasi (predregistrirano 2026-12-11, prije izračuna)
+Identično krugu 157 (gramatika 139, podaci i troškovi kruga 140, sito, presuda po p trejdova), sjeme „175-klasa“.
+**BH kumulativno** sa svim prethodnim krugovima iste klase: zlato 140 + 142 (H1) + 150 + 157; forex_h4 140 + 142 (H1) +
+150 + 157. Prag je dakle stroži nego u 157. Prolaz → papirnato, NEPOTVRĐENO; PF > 2 ili win > 70 % → ručna provjera.
