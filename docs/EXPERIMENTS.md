@@ -4603,3 +4603,23 @@ Presuda: mjesečni zbroj R, BH q = 0,05 unutar klase. Prolaz → papirnato, NEPO
 | indeksi_prinos | 127 | 69 | 0,023 (BH prag nad 127 ≈ 0,0004) | 0 |
 - Ponavljajući motiv u indeksi_prinos: „prinos 10g naglo pao (z < −2) → long indeksi“ (#1305, #510, #847, p 0,05–0,08);
   nije značajno nakon BH i nije zaseban test → ne dodaje se. Moguća buduća predregistrirana hipoteza.
+
+### Krug 172 — ishod: **0/6000**
+| Klasa | trening n ≥ 100 (Ø > 0) | do testa | test Ø > 0 | najmanji mjesečni p |
+|---|---|---|---|---|
+| zlato_nasdaq | 244 (11) | 2 | 2 | 0,19 |
+| zlato_vix | 264 (22) | 0 | — | — |
+| eur_prinos2 | 371 (38) | 4 | 1 | 0,49 |
+| eur_vix | 357 (28) | 1 | 1 | 0,37 |
+Napomena o izvođenju: čekač za pokretanje nakon kruga 170 vrtio se jer je `pgrep -f` pronalazio vlastitu naredbu;
+ubijen i krug pokrenut ručno — nema utjecaja na rezultate.
+
+### Krug 173 — ishod: **0/3000**
+| Klasa | trening n ≥ 100 (Ø > 0) | do testa | test Ø > 0 | najmanji mjesečni p |
+|---|---|---|---|---|
+| zlato_btc | 258 (30) | 4 | 3 | 0,18 |
+| eur_btc | 412 (38) | 9 | 5 | 0,08 |
+
+**Zbroj krugova 169–173: 0 prolaza na 19 500 nasumičnih pravila za forex, zlato i indekse** s vanjskim uvjetima
+(nafta, prinosi, realni prinos, GVZ, VIX, NASDAQ, BTC). Već na treningu samo ≈ 10 % pravila s dovoljno trejdova je
+pozitivno nakon troškova.
