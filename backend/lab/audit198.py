@@ -41,7 +41,11 @@ def mean_ci(r: list[float]) -> dict:
     if len(a) < 2:
         return {"n": len(a)}
     se = a.std(ddof=1) / np.sqrt(len(a))
-    return {"n": len(a), "mean_r": round(float(a.mean()), 4), "ci95": [round(float(a.mean() - 2 * se), 4), round(float(a.mean() + 2 * se), 4)]}
+    return {
+        "n": len(a),
+        "mean_r": round(float(a.mean()), 4),
+        "ci95": [round(float(a.mean() - 2 * se), 4), round(float(a.mean() + 2 * se), 4)],
+    }
 
 
 def null_test(m: pd.DataFrame) -> dict:
@@ -69,7 +73,11 @@ def planted(m: pd.DataFrame, drift_atr: float = 1.0) -> dict:
     for k in ("open", "high", "low", "close"):
         m2[k] = m[k] + add
     b2, sigs2 = S.s_ema(m2)
-    return {"signals_before": len(sigs), "signals_after": len(sigs2), "r": mean_ci([r for _, r in S.simulate(b2, sigs2, 0.0, 2.0)])}
+    return {
+        "signals_before": len(sigs),
+        "signals_after": len(sigs2),
+        "r": mean_ci([r for _, r in S.simulate(b2, sigs2, 0.0, 2.0)]),
+    }
 
 
 def ambiguity(m: pd.DataFrame) -> dict:
@@ -112,14 +120,22 @@ def ambiguity(m: pd.DataFrame) -> dict:
                     busy = j
                     break
         n = sum(1 for _ in S.simulate(b, sigs, 0.0, 2.0))
-        out[name] = {"trades": n, "sl_and_tp_same_bar": both, "tp_was_first_on_1m": flips, "r_bias_per_trade": round(sum(diff) / max(n, 1), 4)}
+        out[name] = {
+            "trades": n,
+            "sl_and_tp_same_bar": both,
+            "tp_was_first_on_1m": flips,
+            "r_bias_per_trade": round(sum(diff) / max(n, 1), 4),
+        }
     return out
 
 
 def ict_null(m: pd.DataFrame) -> dict:
     df = ict66.market_trades("RW", m, 0.0, np.random.default_rng(198))
     return {
-        e: {"gross": mean_ci(df[df.entry == e].gross_r.dropna().tolist()), "ctrl": mean_ci(df[df.entry == e].ctrl_r.dropna().tolist())}
+        e: {
+            "gross": mean_ci(df[df.entry == e].gross_r.dropna().tolist()),
+            "ctrl": mean_ci(df[df.entry == e].ctrl_r.dropna().tolist()),
+        }
         for e in (*ict66.ENTRIES, "sb")
     }
 

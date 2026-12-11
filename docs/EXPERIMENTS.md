@@ -4895,3 +4895,17 @@ Korisnik pita: „jesi li se zapitao da možda zbog tebe (koda) strategije ne pr
 4. **„SL prije TP“ u istoj svijeći:** na stvarnom PAXG 2022 svaki takav trejd razriješiti 1-minutnim podacima;
    pristranost po trejdu < 0,03 R → pravilo nije uzrok neuspjeha.
 Ako ijedna točka padne: to je bug, popravlja se i ponovno pokreću zahvaćeni krugovi (novi brojevi krugova).
+
+## Krug 199 — Seasonal tendencies (sezonalnost mjeseca u godini), walk-forward (predregistracija, prije računanja)
+Korisnik: „Seasonal tendencies“. Ranije testirano: prijelaz mjeseca, dan prije praznika, sat u danu, dan u tjednu —
+nije testirano: **mjesec u godini** (seasonax stil). Pravilo bez gledanja unaprijed: za godinu Y i mjesec m uzmi povrate
+mjeseca m u svim godinama < Y (najmanje 15 godina); t-statistika ≥ 1,0 → long cijeli mjesec m, ≤ −1,0 → short, inače
+ništa. Trošak 1 round trip po mjesecu (FX 0,01 %, indeksi 0,02 %). Podaci FRED dnevno (mjesečni zbroj log-povrata):
+forex 8 valuta (1971/1990 →), indeksi NDX, SPX, DJIA. **K = 2** (forex, indeksi skupno). Test: sve godine od kad
+ima ≥ 15 godina povijesti do 2026-11. Prolaz: Ø mjesečni neto > 0, jednostrani p < 0,025, obje polovice razdoblja > 0,
+Ø > Ø slučajnog smjera (1000 ×, p95). Informativno: godišnji povrat bez poluge, najbolji mjeseci.
+
+### Krug 199 — ishod: **0 / 2**
+- Forex (8 valuta, od 1986): 409 mjeseci, Ø −0,03 %/mj., p 0,60, polovice −0,11 / +0,05 % → ne prolazi.
+- Indeksi (od 2001): 124 mjeseca, Ø +0,70 %/mj., p 0,105, prva polovica −0,82 %, ispod p95 kontrole (0,89 %) →
+  ne prolazi. Sezonalnost mjeseca u godini nije stabilna izvan uzorka. Informativno, nije financijski savjet.
