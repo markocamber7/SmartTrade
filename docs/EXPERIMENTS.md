@@ -5235,3 +5235,13 @@ londonskog PM fixa (15:00). OANDA M5 2005-01 → 2026-11, vrijeme Europe/London 
 Troškovi po krugu: EUR 1,8, GBP 2,4, AUD 2,2, NZD/CAD/CHF 2,6 pipsa (kao krugovi 207/210), zlato 0,55 USD.
 **K = 3.** Prolaz: n ≥ 500 (F1) / 1000 (F2, P), Ø neto > 0, p < 0,0167, obje polovice (2005–15, 2016–26) > 0,
 nakon 2018-01 > 0, ≥ 2/3 instrumenata > 0 (F1, F2). Informativno: bruto, po godinama, god. % uz 1 × izloženost.
+
+## Krug 214 — dnevni ciklus zlata: azijski sati long, američki sati short (predregistracija, 2026-12-11, prije izračuna)
+Hipoteza iz literature i prakse o zlatu (povrat nastaje dok rade azijska tržišta, a pritisak prodaje dolazi u
+londonsko-njujorškim satima). OANDA H1 XAUUSD, **2007-01 → 2026-11**, UTC, radni dani (pon–pet).
+- **N1:** long od otvaranja H1 svijeće 23:00 UTC do zatvaranja svijeće 06:00 UTC (= 07:00), svaki radni dan (bez
+  prelaska rollovera → bez swapa).
+- **N2:** short od otvaranja 13:00 UTC do zatvaranja svijeće 19:00 UTC (= 20:00).
+Trošak 0,55 USD po krugu (`engine.costs` XAUUSD). **K = 2.** Prolaz: n ≥ 1000, Ø neto > 0, p < 0,025, obje
+polovice (2007–16, 2017–26) > 0, ≥ 15/20 godina bruto > 0 i Ø iznad p95 nasumičnog smjera (isti prozori, 1000 ×).
+Informativno: god. % uz 1 × izloženost.
