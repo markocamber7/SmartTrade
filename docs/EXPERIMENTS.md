@@ -4437,3 +4437,9 @@ test 2025-01 → 2026-11 (isto razdoblje kao zlato; trening/validacija se ne kor
 - 9 testova (3 pravila × 3 para), **BH-FDR q = 0,05 nad 9 p-vrijednosti po tradeu**, uz n ≥ 30 i Ø R > 0; za prolaz
   i p iz mjesečnog zbroja < 0,05.
 - Prolaz → papirnato, NEPOTVRĐENO. Neuspjeh se objavljuje.
+
+**Ishod kruga 165: 0 / 9 (efektivno 0 / 3).** GBPUSDT i AUDUSDT Binance je delistao 2023. (H4 podaci završavaju
+2023-12-29 i 2023-06-01), pa za test 2025–26 **nema podataka** — 6 testova bez tradeova. EURUSDT: #993 n 124,
++0,035 R, p 0,24; #186 n 193, −0,031 R; #801 n 134, −0,027 R. Zlatna pravila se ne prenose na EUR/USD: učinak je
+specifičan za zlato, a ne opći trend slabijeg dolara.
+Napomena: isto znači da su forex H4 lovovi 140/150/157 u testu imali samo EURUSD (GBP bez podataka nakon 2023.).
