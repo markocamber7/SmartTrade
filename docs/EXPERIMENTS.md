@@ -4403,3 +4403,12 @@ ipak (informativno, presuda ostaje „prošao“):
 Identično krugu 162 (87 coinova, trošak 0,25 %, podjela, sito, presuda po mjesečnom zbroju R), **sjeme „163“, 900
 ideja**. Jer se isti test ponovno koristi, **BH q = 0,05 kumulativno** nad mjesečnim p svih ideja koje su stigle do
 testa u krugovima 162 + 163. Presuda #418 iz kruga 162 se ne preračunava. Prolaz → papirnato, NEPOTVRĐENO.
+
+**Ishod kruga 163 (2026-12-11): 0 / 900.** 72 ideje do testa, samo 36 s Ø R > 0, najmanji p mjesečno 0,12 (medijan
+0,50) — kumulativni BH (162 + 163, bazen 130) ne pušta ništa novo. #418 iz kruga 162 ostaje jedini H4 prolaz na novom
+svemiru; u 1 500 H4 ideja nijedna druga nema ni p mjesečno < 0,05.
+
+**Kraj noćnog lova (2026-12-11 ≈ 05:15 UTC).** Ukupno noćas (krugovi 147–163): ≈ 27 000 nasumičnih pravila +
+posebni testovi i provjere robusnosti. Novi prolazi: kripto H4 15 (147), zlato H4 1 (150 #801), kripto H4 novi svemir
+1 (162 #418). Provjere: klasteri (zlato drži, kripto slabo), pomaci svijeća (158–160), susjedi u testu (161).
+Pregled za izbor: `docs/NOCNI_LOV.md`.

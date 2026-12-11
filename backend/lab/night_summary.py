@@ -110,6 +110,8 @@ TAIL = """
   drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
 - Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
   Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Kripto H4 na 87 novih coinova (krugovi 162–163): 1 / 1 500 (samo 162-418, gore); ostalih 1 499 nema ni p mjesečno
+  < 0,05. Zlato H4 i forex H4, još 3 000 + 3 000 pravila (krug 157): 0.
 - Kripto na 87 NOVIH coinova (krug 156) s presudom po mjesečnom zbroju R: 0 / 1 500 (trend pozitivan u 121 / 140
   slučajeva, ali mjesečno nije dokazan) — podupire obitelj trend pravila, ali ne dodaje nova.
 - Kripto uz BTC kao vanjski signal (krug 155, 161 formalni prolaz): **odbačeno** — jedan BTC signal otvara 14
