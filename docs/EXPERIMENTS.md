@@ -4226,3 +4226,14 @@ SMA34 + RSI(21) > 70,5 (n 565, +0,18 R, p 1,4·10⁻⁵).
 - Ručna provjera #515 (RSI(10) > 87,7, PF 2,33, win 34 %): isti uvjeti kao provjereni u 139 (RSI iz zatvaranja ≤ t,
   ulaz na otvaranju t+1) → nema budućih podataka; visok PF je trend bez cilja → prolaz.
 - Ocjena: ista pojava kao 138/139 na drugom vremenskom okviru, ne neovisna strategija.
+
+## Krug 155 — kombinacije tržišta: vanjski uvjet iz drugog tržišta (predregistrirano 2026-12-11, prije izračuna)
+Mehanika kruga 143 (gramatika 139 + x_above / x_below / x_z_high / x_z_low; svaka ideja ima barem jedan vanjski
+uvjet), X poravnat po vremenu svijeće (zatvaranje iste svijeće, poznato na zatvaranju t), ulaz na otvaranju t+1.
+- **zlato_x:** PAXGUSDT H4, X = EURUSDT (slabiji dolar → jače zlato). Troškovi i podjela kao zlato 140 (test
+  2025-01 → 2026-11). BH kumulativno sa svim zlatnim bazenima (140, 142, 150, 153).
+- **forex_x:** EURUSDT i GBPUSDT H4, X = PAXGUSDT. Troškovi i podjela kao forex 140. BH kumulativno sa svim
+  forex H4/H1 bazenima (140, 142, 150).
+- **kripto_x:** 14 coinova kruga 138 bez BTC-a, dnevno, X = BTCUSDT (režim tržišta). Troškovi i podjela kao kripto
+  138 (test 2023-01 → 2026-11). BH kumulativno sa svim kripto bazenima (138, 139, 147, 154).
+**1 500 ideja po klasi**, sjeme 155. Prolaz → papirnato, NEPOTVRĐENO.
