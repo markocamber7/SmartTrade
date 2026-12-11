@@ -2,6 +2,7 @@
 
 PYTHONPATH=. python -m lab.hunt162 fetch      → lab/output/hunt162/*_H4.pkl (gitignore)
 PYTHONPATH=. python -m lab.hunt162 [n_ideja]  → lab/output/hunt162/kripto_novi_h4.json
+PYTHONPATH=. python -m lab.hunt162 163        → krug 163 (900 ideja, BH kumulativno s 162) → kripto_novi_h4_163.json
 """
 
 from __future__ import annotations
@@ -74,10 +75,10 @@ def _eval(item: tuple[int, dict]) -> dict:
     return {"id": i + 1, "idea": idea, "text": L.describe(idea), "result": res}
 
 
-def main(n: int = 600) -> None:
-    f = D / f"{CLS}.json"
+def main(n: int = 600, seed: str = "162", prev: list[Path] | None = None) -> None:
+    f = D / (f"{CLS}.json" if seed == "162" else f"{CLS}_{seed}.json")
     rows = json.loads(f.read_text()) if f.exists() else []
-    rng = random.Random("162")
+    rng = random.Random(seed)
     ideas = [{**L.random_idea(rng), "timeframe": "H4"} for _ in range(n)]
     todo = [(i, ideas[i]) for i in range(len(rows), n)]
     with Pool(4, initializer=_init) as pool:
@@ -86,9 +87,10 @@ def main(n: int = 600) -> None:
             if len(rows) % 10 == 0 or len(rows) == n:
                 f.write_text(json.dumps(rows, default=float))
                 print(CLS, len(rows), sum("test" in x["result"] for x in rows), flush=True)
+    older = [r for p in prev or [] for r in json.loads(p.read_text()) if "test" in r["result"]]
     tested = [r for r in rows if "test" in r["result"]]
-    pv = np.array([r["result"]["test_month"]["p_month_sum"] for r in tested])
-    mask = benjamini_hochberg(pv, 0.05)[0] if len(pv) else []
+    pv = np.array([r["result"]["test_month"]["p_month_sum"] for r in older + tested])
+    mask = benjamini_hochberg(pv, 0.05)[0][len(older) :] if len(pv) else []
     for r, m in zip(tested, mask, strict=True):
         te = r["result"]["test"]
         ok = bool(m) and te["n"] >= MINS[2] and (te["mean_r"] or 0) > 0
@@ -101,5 +103,7 @@ def main(n: int = 600) -> None:
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "fetch":
         fetch()
+    elif len(sys.argv) > 1 and sys.argv[1] == "163":
+        main(900, "163", [D / f"{CLS}.json"])
     else:
         main(int(sys.argv[1]) if len(sys.argv) > 1 else 600)
