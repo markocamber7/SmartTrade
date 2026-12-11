@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from engine.stats import p_value_positive_mean
 from lab import hunt139 as L
 from lab.hunt138 import Hunt, trade_list
 from lab.night_report import SOURCES, O, sets_for
@@ -38,11 +39,17 @@ def describe_r(tr: list[tuple[pd.Timestamp, float]], months: float) -> dict:
     dd = float(np.max(np.maximum.accumulate(np.r_[0.0, eq])[1:] - eq))
     pos, neg = r[r > 0].sum(), -r[r < 0].sum()
     last = [x for ts, x in tr if ts >= LAST12]
+    sr = pd.Series(r, index=pd.DatetimeIndex([ts for ts, _ in tr]))
+    by_day = sr.groupby(level=0).mean().to_numpy()
+    by_month = sr.groupby(sr.index.tz_localize(None).to_period("M")).mean().to_numpy()
     years: dict[str, list[float]] = {}
     for ts, x in tr:
         years.setdefault(str(ts.year), []).append(x)
     return {
         "years": {y: {"n": len(v), "mean_r": float(np.mean(v))} for y, v in sorted(years.items())},
+        "signal_days": int(len(by_day)),
+        "p_day": float(p_value_positive_mean(by_day)) if len(by_day) > 2 else None,
+        "p_month": float(p_value_positive_mean(by_month)) if len(by_month) > 2 else None,
         "n": int(len(r)),
         "mean_r": float(r.mean()),
         "sum_r": float(r.sum()),

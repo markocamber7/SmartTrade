@@ -4247,3 +4247,12 @@ testa, BH bazen 34; forex: 8 do testa, bazen 212 — nijedna ne prolazi. (kripto
 raslo. Tri ispod praga su dnevna kripto pravila 139 #479 (iznad SMA216), #644 (EMA21 > EMA22), #1286 (proboj 54
 dana): spori filtri koji su gotovo stalno uključeni, pa im je rezultat skoro isti kao kod nasumičnog ulaza → slabiji
 kandidati.
+
+**Ishod kruga 155 — kripto_x (altcoini | BTC): formalno 161 / 1 500 (125 + 36 sumnjivih), ali ručna provjera ih
+ruši.** Gotovo sva su "LONG altcoine kad je BTC z-vrijednost visoka / BTC iznad SMA" (p po tradeu do 10⁻¹⁵, PF do 5,5).
+Ručna provjera (PF > 2): nema budućih podataka (BTC i altcoin zatvaraju u istoj minuti, ulaz t+1), ali **jedan BTC
+signal otvara trade na 14 coinova istog dana** (npr. #401: 161 trade u samo 14 dana) → tradeovi nisu neovisni i p je
+napuhan. Uz ispravku kao u krugu 152 (p iz mjesečnih prosjeka R, BH preko 161): **0 / 161**; uz blažu ispravku po danu
+signala 91 / 161 (i dalje optimistično, tradeovi se preklapaju do 60 dana). **Presuda: ne ulazi na popis pobjednika**
+(sumnja na napuhan p). Detalji: `lab/output/hunt155/kripto_x_cluster.json`.
+- Posljedica: ista provjera klastera radi se informativno i za sve ostale kripto prolaze (138, 139, 147) u rang-listi.
