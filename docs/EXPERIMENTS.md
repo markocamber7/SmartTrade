@@ -4505,3 +4505,23 @@ prije signala; FRED tečajevi su podnevni NY, nafta i prinosi kasnije).
   podjela kruga 140 (test 2025-01 → 2026-11).
 - **zlato_realni:** isto, x = 10-godišnji realni prinos (DFII10).
 Prolaz → papirnato, NEPOTVRĐENO. PF > 2 ili win > 70 % → ručna provjera. Neuspjeh se objavljuje.
+
+### Krug 168 — ishod
+| Sektor (ICB) | n | Ø % neto | p | win | BH | kriteriji 81 (bez praga p) |
+|---|---|---|---|---|---|---|
+| 10 tehnologija | 128 | +0,38 | 0,010 | 69 % | da | **ne** — kontrola p95 0,45 > 0,38 (jaki drift sektora) |
+| 15 telekom | 101 | −0,00 | 0,51 | 57 % | ne | ne |
+| 20 zdravstvo | 121 | +0,34 | 0,005 | 69 % | da | **da** |
+| 30 financije | 134 | +0,25 | 0,053 | 71 % | ne | ne |
+| 35 nekretnine | 96 | −0,08 | 0,65 | 66 % | ne | ne |
+| 50 industrija | 133 | +0,34 | 0,006 | 75 % | da | **da** (win > 70 % → ručna provjera) |
+| 55 sirovine | 106 | −0,15 | 0,74 | 58 % | ne | ne |
+| 60 energija | 103 | +0,28 | 0,12 | 66 % | ne | ne |
+| 65 komunalije | 97 | −0,12 | 0,72 | 68 % | ne | ne |
+
+Skupno (9 sektora, mjesečni zbroj): n 1019, Ø +0,16 %, **p 0,051 — nije značajno**.
+**Prolaze 2/9 (zdravstvo, industrija)**, informativno — sektori nisu instrumenti u aplikaciji.
+Ručna provjera industrije (win 75 %): RSI(2) nema stop, izlaz na zatvaranju iznad SMA5, pa je visok win svojstven pravilu
+(i krug 81 ga ima). PF 1,76 < 2, lag-1 +0,38 %, kontrola p95 0,24 %, polovice +0,41/+0,26 → nema znaka greške.
+Zaključak: RSI(2) radi na širokim i defanzivnijim/cikličkim SAD sektorima, ne na sirovinama, nekretninama i komunalijama;
+skupni dokaz je granični. Ne mijenja ništa u aplikaciji (US100/US500 RSI(2) već su u njoj).
