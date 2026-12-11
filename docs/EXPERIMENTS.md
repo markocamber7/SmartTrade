@@ -4307,3 +4307,9 @@ razlikuje od sreće, jer dolazi iz malo bikovskih mjeseci.
 Isti 2 734 tradea, mjesečni zbroj R 2018-01 → 2026-11 (107 mjeseci): Ø +2,5 R / mjesec, 50 % pozitivnih mjeseci,
 **p 0,042** (p po tradeu bio je 0,00004). 2018–2021: p 0,027; **2022–2026: p 0,24**. Dokaz je stvaran, ali
 granični i slabiji u zadnjih 5 godina — rizik po tradeu treba držati malim.
+
+## Krug 157 — treći nastavak lova na H4: zlato i forex, još 3 000 pravila po klasi (predregistrirano 2026-12-11, prije izračuna)
+Identično krugu 150 (PAXGUSDT; EURUSDT + GBPUSDT, H4, bez vikenda, isti troškovi, podjela trening < 2023,
+validacija 2023–2024, test 2025-01 → 2026-11, gramatika i sito kruga 139), **sjeme 157, 3 000 ideja po klasi**.
+**BH-FDR q = 0,05 kumulativno** nad svim idejama iste klase koje su došle do testa: zlato = 140 + 142 (H1) + 150 +
+157; forex = 140 + 142 (H1) + 150 + 157. Presude ranijih krugova ostaju. Prolaz → papirnato, NEPOTVRĐENO.
