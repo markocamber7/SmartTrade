@@ -4869,3 +4869,17 @@ Podaci: Binance EURUSDT i PAXGUSDT 1m (krug 193), 2020-09 → 2026-11, radni dan
   zatvaranje u 17:00.
 Trošak po ulazu/izlazu (round trip): EUR 0,016 %, zlato 0,025 %. **K = 4** (2 strategije × 2 instrumenta).
 Prolaz: n ≥ 100, Ø neto > 0, p (mjesečni zbroj) < 0,05/4, obje polovice razdoblja Ø > 0. Informativno: CAGR bez poluge.
+
+## Krug 197 — TradingSignalBot TradingView strategije (predregistracija, prije računanja)
+Izvor: TradingSignalBot/tradingview-strategies (Pine v6, autor kaže da nisu testirane). Pine pročitan, pravila ručno u
+`lab/tsb197.py`, zadane postavke autora. Ulaz na zatvaranju signalne svijeće, SL autora, **TP2 = 2R** (primarno), izlaz
+najkasnije nakon 20 svijeća („Levels run for 20“); SL prije TP u istoj svijeći. Trošak kao krug 193.
+- **ORB** M5: raspon 9:30–9:45 NY; prvo zatvaranje izvan do 12:00 NY; SL druga strana raspona.
+- **LDN** M15: azijski raspon 19:00 NY → otvaranje Londona 08:00 London; proboj zatvaranjem do 11:00 London; preskoči ako
+  raspon > 0,6 × prosječni dnevni raspon (14); SL druga strana.
+- **SWEEP** M15: PDH/PDL; 3:00–12:00 NY probijanje pa zatvaranje natrag unutar ≤ 4 svijeće; SL iza ekstrema + 0,1 ATR.
+- **ST** H1: Supertrend(10, 3) promjena smjera; SL na liniji.
+- **EMA** M15: EMA9 × EMA21, filtar EMA200; SL najniži low/najviši high 10 svijeća (min 0,5 ATR).
+- **MACD** M15: MACD(12,26,9) križanje ispod/iznad nule, filtar EMA200; SL kao EMA.
+Instrumenti: PAXGUSDT, EURUSDT 2020-09 → 2026-11. **K = 12.** Prolaz: n ≥ 100, Ø neto R > 0, p (mjesečni zbroj R)
+< 0,05/12, obje polovice razdoblja Ø > 0. Informativno: TP1/TP3. Prolaz → papirnato, NEPOTVRĐENO.
