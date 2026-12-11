@@ -5306,3 +5306,9 @@ Sve NEPOTVRĐENO uživo; samo signali/papirnato. Informativno, nije financijski 
 | 5 | Forex | **Vikend gap**: gap otvaranja tjedna ≥ 0,25 ATR → prema zatvaranju petka, TP zatvaranje petka, SL 1 : 1, max 24 h (krug 216) | 7 parova 2005–26: n 661, +0,19 R, 7/7 | **slaba** (s ulazom 1 h kasnije rub nestaje) |
 Okvirno uz 1 % rizika ili 1 × izloženost: #1 ≈ 4–6 %/god., #2 ≈ 4,6 %/god. po indeksu, #3 ≈ 2,4 %/god. po indeksu,
 #4 ≈ 5 R/god., #5 ≈ 4 R/god. (prije realnih spreadova na otvaranju). **Ni jedna ne daje 40 % godišnje.**
+
+### Informativno (2026-12-11): portfelj strategija 1 + 2 + 3 + 5 zajedno, mjesečno, 2007-01 → 2026-11
+Pojedinačno (god. % / najveći pad): zlato Donchian 4,8 / −20,7; IBS 4,5 / −9,6; TT 2,7 / −11,9; vikend gap 6,1 / −10,6.
+Korelacije mjesečnih povrata −0,07 … 0,34. **Zajedno: +19,0 %/god., najveći pad −18,0 %**; × 2 rizik: +38,8 % / −34,3 %;
+× 3: +58,8 % / −48,8 %. Negativne godine: 2018 −0,8 %, 2022 −3,3 %, 2023 −9,7 %. Gotobi izostavljen (pad/povrat loš).
+Nije predregistrirano kao portfelj — samo zbroj već potvrđenih strategija; NEPOTVRĐENO uživo.
