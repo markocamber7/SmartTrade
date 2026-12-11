@@ -5245,3 +5245,9 @@ londonsko-njujorškim satima). OANDA H1 XAUUSD, **2007-01 → 2026-11**, UTC, ra
 Trošak 0,55 USD po krugu (`engine.costs` XAUUSD). **K = 2.** Prolaz: n ≥ 1000, Ø neto > 0, p < 0,025, obje
 polovice (2007–16, 2017–26) > 0, ≥ 15/20 godina bruto > 0 i Ø iznad p95 nasumičnog smjera (isti prozori, 1000 ×).
 Informativno: god. % uz 1 × izloženost.
+
+### Krug 214 — ishod: **0 / 2**
+N1 (zlato long 23–07 UTC): n 4111, **bruto +0,034 % po noći, pozitivno 18/20 godina** — efekt postoji i stabilan je,
+ali trošak 0,55 USD (≈ 0,039 %) ga pojede: neto −0,006 %, p 0,78. Ne prolazi (kriterij se ne mijenja). Informativno:
+prolaz bi tražio trošak po krugu < ~0,03 % (≈ 0,45 USD pri cijeni 1500) — to je pitanje brokera, ne pravila.
+N2 (short 13–20 UTC): bruto +0,003 %, 9/20 godina → nema efekta.
