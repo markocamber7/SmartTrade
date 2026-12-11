@@ -4932,3 +4932,7 @@ Konfiguracije: 99 × {A, B} = 198. Trening 2020-09 → 2023-12: n ≥ 100, Ø > 
 p < 0,05; test 2025-01 → 2026-11: n ≥ 100, Ø > 0, p < 0,05/k (k = preživjeli), bez 5 najboljih > 0, Ø > kontrole
 (slučajni smjer). PF > 2 ili win > 70 % → ručna provjera. **Informativno za sve:** godišnji povrat i najveći pad uz
 1 % rizika po trejdu (složeno), A vs B. Prolaz → papirnato, NEPOTVRĐENO.
+**Dopuna kruga 200 prije pokretanja na stvarnim podacima:** nulti test novog simulatora pokazao je da sićušni stopovi
+(nekoliko centi) uz izlaz u 16:00 daju R repove → **minimalni stop = 0,5 × ATR(14, M5)** (stop se udaljava, trejd ostaje).
+Provjera nakon dopune (slučajni hod, 3 sjemena): R ograničen na [−1, 2]; turtle 1:2 pogađa TP 33,3 %, SL 65,2 %,
+vrijeme 1,6 % = točno teorija bez ruba (2·⅓ − ⅔ ≈ 0); svi ulazi zajedno Ø 0,006 / −0,007 / 0,016 R (±0,035).
