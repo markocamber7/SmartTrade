@@ -5323,3 +5323,7 @@ Pojedinačno (god. % / najveći pad): zlato Donchian 4,8 / −20,7; IBS 4,5 / �
 Korelacije mjesečnih povrata −0,07 … 0,34. **Zajedno: +19,0 %/god., najveći pad −18,0 %**; × 2 rizik: +38,8 % / −34,3 %;
 × 3: +58,8 % / −48,8 %. Negativne godine: 2018 −0,8 %, 2022 −3,3 %, 2023 −9,7 %. Gotobi izostavljen (pad/povrat loš).
 Nije predregistrirano kao portfelj — samo zbroj već potvrđenih strategija; NEPOTVRĐENO uživo.
+Dopuna (`lab/pregled5.py`, `pregled5.json`): mjesečno 62 % pozitivnih mjeseci, Ø dobitni mjesec +3,8 %, Ø gubitni −2,2 %,
+zbroj dobitnih / zbroj gubitnih mjeseci = 2,86, najgori mjesec −8,5 %, 16/20 pozitivnih godina (najgore 2023 −9,4 %).
+Pola veličine: 9,4 %/god., pad −9,1 %, najgori mjesec −4,2 %. Mjesečni PF 2,86 > 2 provjeren ručno: na razini trejda PF
+komponenti je 1,2–1,6 (normalno); viši mjesečni omjer dolazi od zbrajanja 4 nekorelirana izvora po mjesecu, nije bug.

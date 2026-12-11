@@ -22,6 +22,29 @@ from lab.spec5 import common as C
 from lab.spec5 import donchian
 
 O = Path(__file__).parent / "output"
+MONTHLY: dict[str, pd.Series] = {}
+
+
+def portfolio(names: list[str], k: float) -> dict:
+    """Informativno: zbroj mjesečnih povrata odabranih strategija, svaka na punoj veličini × k."""
+    m = pd.concat([MONTHLY[n] for n in names], axis=1).fillna(0.0)
+    m = m[(m.index >= pd.Period("2007-01", "M"))].sum(axis=1) * k
+    eq = (1 + m).cumprod()
+    yrs = len(m) / 12
+    y = (1 + m).groupby(m.index.year).prod() - 1
+    pos, neg = m[m > 0], m[m < 0]
+    return {
+        "portfelj": " + ".join(names), "velicina": k, "razdoblje": f"{m.index[0]} → {m.index[-1]}",
+        "godisnje_%": round(float((eq.iloc[-1] ** (1 / yrs) - 1) * 100), 2),
+        "najveci_pad_%": round(float((eq / eq.cummax() - 1).min() * 100), 1),
+        "pozitivnih_mjeseci_%": round(float((m > 0).mean() * 100), 1),
+        "prosj_dobitni_mjesec_%": round(float(pos.mean() * 100), 2),
+        "prosj_gubitni_mjesec_%": round(float(neg.mean() * 100), 2),
+        "PF_mjesecno_dobit_/_gubitak": round(float(pos.sum() / -neg.sum()), 2),
+        "najgori_mjesec_%": round(float(m.min() * 100), 1),
+        "pozitivnih_godina": f"{int((y > 0).sum())}/{len(y)}",
+        "godine_%": {int(a): round(float(b * 100), 1) for a, b in y.items()},
+    }
 
 
 def report(name: str, ts: pd.DatetimeIndex, r: np.ndarray, scale: float, unit: str) -> dict:
@@ -30,6 +53,7 @@ def report(name: str, ts: pd.DatetimeIndex, r: np.ndarray, scale: float, unit: s
     m = s.groupby(s.index.to_period("M")).sum()
     full = pd.period_range(m.index.min(), m.index.max(), freq="M")
     m = m.reindex(full, fill_value=0.0)
+    MONTHLY[name.split(" (")[0] if "1 indeks" not in name else name] = m
     eq = (1 + m).cumprod()
     years = len(m) / 12
     win, loss = r[r > 0], r[r < 0]
@@ -99,6 +123,9 @@ def main() -> None:
     tr = [x for s in syms for x in G.trades(s, c2)]
     out.append(report("5 Forex vikend gap", pd.DatetimeIndex([x["ts"] for x in tr]).tz_localize(None),
                       np.array([x["r"] for x in tr]), 0.01, "1 % rizika po trejdu"))
+    four = ["1 Zlato Donchian H4", "2 Indeksi IBS", "3 Indeksi Turnaround Tuesday", "5 Forex vikend gap"]
+    for k in (0.5, 1.0, 2.0):
+        out.append(portfolio(four, k))
     for x in out:
         print(json.dumps(x, ensure_ascii=False), flush=True)
     (O / "pregled5.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
