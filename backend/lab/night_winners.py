@@ -72,6 +72,14 @@ def main() -> None:
             if k in rank:
                 rank[k]["p_month_sum"] = r["p_month_sum"]
                 rank[k]["pos_months"] = r["pos_months"]
+    for sf, cl in (("shift158.json", "zlato"), ("shift159.json", "kripto_h4"), ("shift160.json", "kripto")):
+        if (O / sf).exists():
+            for r in json.loads((O / sf).read_text()):
+                k = (r["krug"], cl, r["id"])
+                if k in rank:
+                    sh = [v["mean_r"] or 0 for kk, v in r["pomaci"].items() if kk != "+0h"]
+                    rank[k]["shift_ok"] = bool(r["robusno"])
+                    rank[k]["shift_ratio"] = float(sum(sh) / len(sh) / r["original_test"]["mean_r"])
     out = []
     for rnd, cls, f, gram, tf, syms, wd in SRC:
         if not f.exists():

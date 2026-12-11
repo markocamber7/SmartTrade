@@ -53,7 +53,8 @@ razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test 
 neovisni). **Kripto pravila uglavnom imaju p mjesečno > 0,05** — dobitak dolazi iz malo velikih bikovskih mjeseci;
 zlatna pravila drže (p mjesečno ≤ 0,013) i **drže i na pomaknutim 4-satnim svijećama** (+1/+2/+3 h, krug 158:
 Ø R > 0 na svim pomacima; #993 i #801 najčvršći). Svih 15 kripto H4 pravila također ostaje pozitivno na pomacima
-(krug 159), ali s ≈ 73 % originalnog Ø R — realno očekuj oko ¾ brojke iz tablice.
+(krug 159), ali s ≈ 73 % originalnog Ø R — realno očekuj oko ¾ brojke iz tablice. Dnevna kripto pravila drže i kad
+dan počinje u 06/12/18 h UTC (krug 160: 89 / 90, omjer ≈ 0,98); jedino označeno „⚠ ovisi o poravnanju svijeća“ pada.
 „Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
 Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
 prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova
@@ -101,6 +102,14 @@ def main() -> None:
         c = cc.get((r["krug"], r["klasa"], r["id"]))
         r["test"]["p_month"] = c["p_month_sum"] if c else None
         r["test"]["pos_months"] = c["pos_months"] if c else None
+    shift = {}
+    for sf, cl in (("shift158.json", "zlato"), ("shift159.json", "kripto_h4"), ("shift160.json", "kripto")):
+        if (O / sf).exists():
+            for x in json.loads((O / sf).read_text()):
+                shift[(x["krug"], cl, x["id"])] = x["robusno"]
+    for r in rank:
+        if shift.get((r["krug"], r["klasa"], r["id"])) is False:
+            r["pravilo"] += " ⚠ ovisi o poravnanju svijeća"
     xc = {}
     if (O / "xcoin152.json").exists():
         for r in json.loads((O / "xcoin152.json").read_text())["rules"]:

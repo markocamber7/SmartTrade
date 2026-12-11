@@ -25,7 +25,8 @@ razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test 
 neovisni). **Kripto pravila uglavnom imaju p mjesečno > 0,05** — dobitak dolazi iz malo velikih bikovskih mjeseci;
 zlatna pravila drže (p mjesečno ≤ 0,013) i **drže i na pomaknutim 4-satnim svijećama** (+1/+2/+3 h, krug 158:
 Ø R > 0 na svim pomacima; #993 i #801 najčvršći). Svih 15 kripto H4 pravila također ostaje pozitivno na pomacima
-(krug 159), ali s ≈ 73 % originalnog Ø R — realno očekuj oko ¾ brojke iz tablice.
+(krug 159), ali s ≈ 73 % originalnog Ø R — realno očekuj oko ¾ brojke iz tablice. Dnevna kripto pravila drže i kad
+dan počinje u 06/12/18 h UTC (krug 160: 89 / 90, omjer ≈ 0,98); jedino označeno „⚠ ovisi o poravnanju svijeća“ pada.
 „Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
 Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
 prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova
@@ -153,7 +154,7 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 | 139-1000 | LONG: rast zadnjih 29 svijeća veći od 7.11 %; stop 3.79 ATR, cilj 2.0 R, max 10 dana | 832 | +0.06 | 6.3e-03 | 0.214 | 1.27 | 45 % | −37.0 R | +0.05 | -0.09 (158) | 23: +0.11 24: +0.18 25: -0.05 26: -0.09 | +0.01 R (n 2821) |
 | 139-909 | LONG: dan četvrtak i rast zadnjih 22 svijeća veći od 4.85 %; stop 3.87 ATR, cilj 3.0 R, max 5 dana | 990 | +0.04 | 5.3e-03 | 0.239 | 1.29 | 47 % | −33.4 R | +0.03 | -0.03 (183) | 23: +0.06 24: +0.09 25: +0.01 26: -0.03 | +0.02 R (n 3344) |
 | 139-80 | LONG i SHORT (zrcalno): RSI(8) iznad 63.03; stop 3.97 ATR, cilj 3.0 R, max 9 dana | 1614 | +0.03 | 8.2e-03 | 0.170 | 1.19 | 47 % | −35.3 R | +0.03 | +0.03 (397) | 23: +0.06 24: +0.07 25: -0.03 26: +0.05 | +0.01 R (n 4524) |
-| 139-1173 | LONG: dan četvrtak i EMA28 iznad EMA65; stop 3.03 ATR, cilj 3.0 R, max 4 dana | 1323 | +0.03 | 6.5e-03 | 0.226 | 1.23 | 46 % | −41.5 R | +0.02 | +0.05 (178) | 23: +0.05 24: +0.10 25: -0.09 26: +0.05 | +0.01 R (n 4208) |
+| 139-1173 | LONG: dan četvrtak i EMA28 iznad EMA65; stop 3.03 ATR, cilj 3.0 R, max 4 dana ⚠ ovisi o poravnanju svijeća | 1323 | +0.03 | 6.5e-03 | 0.226 | 1.23 | 46 % | −41.5 R | +0.02 | +0.05 (178) | 23: +0.05 24: +0.10 25: -0.09 26: +0.05 | +0.01 R (n 4208) |
 
 ### Kripto (4 sata) — 15 pravila
 

@@ -4357,3 +4357,10 @@ UTC** (i 00 h kao provjera ispravnosti — mora približno ponoviti original, uz
 2017./2018.). Pravila nepromijenjena (gramatika 138 ili 139 prema krugu), trošak 0,18 %, test 2023-01 → 2026-11.
 - **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na početak dana“; inače „ovisi o početku dana“.
 - Izvještava se i medijan omjera Ø R na pomacima prema originalu. Informativno, NEPOTVRĐENO.
+
+**Ishod kruga 160: 89 / 90 dnevnih kripto pravila robusno na početak dana**, medijan omjera Ø R na pomacima prema
+originalu **0,98**. Pada samo 139 #1173 (LONG četvrtkom uz EMA28 > EMA65: +0,019 / +0,007 / −0,000 R) — pravilo s
+danom u tjednu prirodno ovisi o tome kad dan počinje; označeno „ovisi o poravnanju svijeća“. +0 h ponavlja original.
+**Napomena o grešci:** prvo pokretanje dalo je identične brojke za sve pomake jer pandas za dnevni `resample`
+ignorira `offset`; ispravljeno ručnim pomakom indeksa i izbacivanjem nepotpunih rubnih svijeća, pa ponovno pokrenuto
+(kriterij nepromijenjen). H4 krugovi 158/159 nisu imali taj problem (n se razlikuje po pomacima).
