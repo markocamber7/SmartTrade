@@ -4849,3 +4849,11 @@ forex D (EUR, GBP, JPY, CHF, AUD, NZD, CAD, NOK; FRED 1990 → 2026-11), indeksi
 Trošak po trejdu: zlato 0,025 %, forex 0,01 %, indeksi 0,02 %. Test = zadnjih 40 % vremena po klasi.
 Prolaz: test Ø neto povrat > 0, p < 0,05/36 (mjesečni zbroj povrata, jednostrani t), obje polovice testa Ø > 0.
 Informativno: godišnji povrat bez poluge (CAGR), cijelo razdoblje. Prolaz → papirnato, NEPOTVRĐENO.
+
+### Krug 195 — ishod: **0 / 36 prolaza**
+- Provjera: analitički p_up = doslovni MC s 10 000 putanja (najveća razlika 0,0097) → „MC predikcija“ = filtar trenda.
+- Zlato H4 (test ≈ 2024-07 → 2026-11): sve 12 kombinacija Ø > 0 (trend zlata), najbolje L120/H20 θ 0,55: n 174,
+  +0,33 %/trejd, p 0,037, ~23 % god.; θ 0,60: p 0,032 — sve iznad praga 0,05/36 = 0,0014 → ne prolazi.
+- Forex D: svih 12 negativno (−1 do −17 % god.). Indeksi D: 0 značajnih (najbolje L120/H20 θ 0,60 p 0,031).
+- Zaključak: Monte Carlo (GBM) ne daje predikciju iznad onoga što daje obični trend filtar; isti zaključak kao autor
+  je-suis-tm. Neuspjeh objavljen. Informativno, nije financijski savjet.
