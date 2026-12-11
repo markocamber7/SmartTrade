@@ -34,7 +34,13 @@ def bars(sym: str, offset: int) -> pd.DataFrame:
     return d.dropna()
 
 
-def run(rnd: int, cls: str, f: Path, rid: int) -> dict:
+def run(rnd: int, cls: str, f: Path, rid: int, gram: str = "139") -> dict:
+    if gram == "pa":
+        from lab import hunt188 as G
+
+        sigf, nbf = G.signals, G.neighbours
+    else:
+        sigf, nbf = L.signals, L.neighbours
     c = CLASSES[cls]
     r = next(x for x in json.loads(f.read_text()) if x["id"] == rid)
     idea = r["idea"]
@@ -43,7 +49,7 @@ def run(rnd: int, cls: str, f: Path, rid: int) -> dict:
     def tt(frames: dict[str, pd.DataFrame], idea_: dict, sig: dict | None = None) -> list[dict]:
         out = []
         for k, df in frames.items():
-            s = L.signals(df, idea_) if sig is None else sig[k]
+            s = sigf(df, idea_) if sig is None else sig[k]
             out += [t for t in trade_list(df, idea_, c["cost"], c["swap"], s) if A <= t["signal_ts"] < B]
         return out
 
@@ -60,14 +66,14 @@ def run(rnd: int, cls: str, f: Path, rid: int) -> dict:
         k: v for k, v in monthly_sum_p([(t["signal_ts"], t["net_r"]) for t in base], A, B).items() if k != "monthly"
     }
     out["pomaci"] = {f"+{k}h": H.stats([t["net_r"] for t in tt({s: bars(s, k) for s in sets}, idea)]) for k in range(4)}
-    nres = [H.stats([t["net_r"] for t in tt(sets, n)]) for n in L.neighbours(idea)]
+    nres = [H.stats([t["net_r"] for t in tt(sets, n)]) for n in nbf(idea)]
     out["susjedi"] = {"n": len(nres), "pozitivno": sum((x["mean_r"] or 0) > 0 for x in nres)}
     rng = random.Random(rnd * 100000 + rid)
     means = []
     for _ in range(500):
         sig = {}
         for k, df in sets.items():
-            s0 = L.signals(df, idea)
+            s0 = sigf(df, idea)
             cnt = int(((s0 != 0) & (df.index >= A) & (df.index < B)).sum())
             idx = np.where((df.index >= A) & (df.index < B))[0][:-12]
             s = np.zeros(len(df), dtype=int)
@@ -91,7 +97,7 @@ def run(rnd: int, cls: str, f: Path, rid: int) -> dict:
 
 
 if __name__ == "__main__":
-    res = run(int(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), int(sys.argv[4]))
+    res = run(int(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), int(sys.argv[4]), *(sys.argv[5:6]))
     print(
         json.dumps(
             {k: res[k] for k in ("pravilo", "test", "mjesecno", "susjedi", "nasumicno", "robusno_pomak", "prolaz")},

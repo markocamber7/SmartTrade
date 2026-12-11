@@ -4717,3 +4717,13 @@ trake (n, k); sve zrcalno za SHORT. `lab/hunt188.py`.
 - **BH kumulativno** sa svim prethodnim lovovima iste imovine (kao serija 178–185, uključujući sve krugove serije).
 - Prolaz → ručna provjera kao `check_rule` (mjesečni p < 0,05, pomaci +1/+2/+3 h > 0, ≥ 2/3 susjeda > 0, iznad p95
   nasumičnih ulaza) → noćni popis, NEPOTVRĐENO.
+
+## Krugovi 190–191 — dnevni lov s gramatikom za podatke samo sa zatvaranjem: indeksi i G10 forex (predregistrirano 2026-12-11, prije izračuna)
+Gramatika 139 + 5 novih uvjeta (svaka ideja ima barem jedan): pad ≥ d od najvišeg zatvaranja zadnjih n dana;
+z-vrijednost n-dnevnog povrata (prozor w) ispod −z; zatvaranje ≥ z σ ispod SMA n; dio mjeseca (1.–10., 11.–20.,
+21.+); n tjedana zaredom pad (tjedan poznat tek od idućeg ponedjeljka). Sve zrcalno za SHORT. `lab/hunt190.py`.
+- **190 indeksi_cl:** 12 indeksa kruga 138, troškovi i podjela kruga 138 (test 2018-01 → 2026-11).
+- **191 forex_cl:** 9 G10 valuta (FRED), trošak 0,02 %, swap 0,01 %, podjela 2010/2018/2026-12.
+- 3 000 ideja po klasi, sjeme „190-indeksi_cl“, „191-forex_cl“; sito kruga 139; **presuda po mjesečnom zbroju R, BH
+  q = 0,05 unutar klase** (kao krug 169).
+Prolaz → ručna provjera (polovice testa, susjedi, kontrola nasumičnim ulazima) → NEPOTVRĐENO.
