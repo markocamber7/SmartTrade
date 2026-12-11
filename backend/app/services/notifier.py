@@ -48,6 +48,13 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "2022–2025 +0,25 R po tradeu (n 882), ali p 0,03 nije prošao prag; papirnato u tijeku.",
         "status": "NEPOTVRĐENO",
     },
+    "PORTFELJ217": {
+        "name": "Portfelj IBS + TT + vikend gap (krug 217)",
+        "desc": "Indeksi: IBS < 0,2 i Turnaround Tuesday (long sljedeće otvaranje → zatvaranje). Forex: zatvaranje "
+        "vikend gapa ≥ 0,25 ATR (razine stižu prije otvaranja). Backtest 2007–2026 zajedno ≈ 13,7 %/god., pad −10,9 %; "
+        "papirni test od 2026-12-12, ocjena nakon 6 mjeseci i 100 trejdova.",
+        "status": "prošao backtest · papirnato u tijeku",
+    },
     "DVOL_STRETCH": {
         "name": "DVOL stretch BTC/ETH (krug 101)",
         "desc": "Long BTC/ETH kad je cijena iznad SMA200, a Deribit DVOL tri dana zaredom ≥ 5 % iznad SMA10; izlaz kad "

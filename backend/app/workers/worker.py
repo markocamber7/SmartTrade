@@ -68,6 +68,7 @@ register("forward_test", "app.services.forward.run_daily")
 register("trend_h4", "app.services.trend_h4.run_and_notify")
 register("rsi2_index", "app.services.rsi2_index.run_and_notify")
 register("orb5_paper", "app.services.orb5_paper.run_and_notify")
+register("paper217", "app.services.paper217.run_and_notify")
 register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("supertrend_1h", "app.services.supertrend_1h.run_and_notify")
 register("tsmom_weekly", "app.services.tsmom_weekly.run_and_notify")
@@ -138,6 +139,10 @@ async def rsi2_index(ctx: dict) -> Any:
 
 async def orb5_paper(ctx: dict) -> Any:
     return await _job(JOBS["orb5_paper"])
+
+
+async def paper217(ctx: dict) -> Any:
+    return await _job(JOBS["paper217"])
 
 
 async def dvol_stretch(ctx: dict) -> Any:
@@ -279,6 +284,7 @@ class WorkerSettings:
         trend_h4,
         rsi2_index,
         orb5_paper,
+        paper217,
         dvol_stretch,
         supertrend_1h,
         tsmom_weekly,
@@ -331,6 +337,9 @@ class WorkerSettings:
         cron(rsi2_index, hour={12, 20}, minute={43}, run_at_startup=True),
         # round 84 follow-up: US100 5-min ORB on paper, every 2 min in the NY cash session (signals only, no orders)
         cron(orb5_paper, weekday={0, 1, 2, 3, 4}, hour=set(range(13, 22)), minute=set(range(0, 60, 2))),
+        # round 217: paper test of the portfolio without gold (IBS + TT on 6 indices, FX weekend gap), hourly after the
+        # H1 close; weekend-gap levels are pushed from Friday's close (signals + paper, never orders)
+        cron(paper217, minute={9}, run_at_startup=True),
         # round 101 (passed, small n): DVOL stretch on BTC/ETH after the 00:00 UTC close (signals + paper, never orders)
         cron(dvol_stretch, hour={0, 6}, minute={17}, run_at_startup=True),
         # round 116 G1 (passed formally, fragile): Supertrend + EMA200 on 1h crypto after each hourly close (paper)

@@ -35,6 +35,12 @@ _BASE = {
     "DE40": 20000.0,
     "UK100": 8300.0,
     "GBPUSD": 1.27,
+    "JP225": 39000.0,
+    "USDJPY": 150.0,
+    "AUDUSD": 0.66,
+    "USDCAD": 1.36,
+    "USDCHF": 0.88,
+    "NZDUSD": 0.60,
 }
 _VOL = {"stock": 0.018, "etf": 0.010, "metal": 0.010, "crypto": 0.035, "fx": 0.005, "index": 0.011}
 

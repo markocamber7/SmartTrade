@@ -5335,3 +5335,26 @@ Izbaci jednu (puna veličina, informativno, odabir nakon gledanja = rizik prenau
 | IBS | 14,2 | −20,2 | 0,70 | 2,55 | 17/20 |
 | TT | 16,1 | −16,0 | 1,01 | 2,90 | 17/20 |
 | vikend gap | 12,1 | −23,2 | 0,52 | 2,28 | 14/20 |
+
+## Krug 217 — papirni (forward) test portfelja bez zlata: IBS + Turnaround Tuesday + vikend gap (predregistracija, 2026-12-11, prije prvog signala)
+Korisnik je odabrao portfelj bez zlata (vidi „izbaci jednu“ gore). Samo signali + push + papirnato, **nikad nalozi**;
+live ostaje isključen. Zlato A-H4 i dalje se prati odvojeno (krug 36) kao usporedba. Kod: `app/services/paper217.py`.
+**Podaci:** H1 svijeće iz konfiguriranog live izvora (OANDA, samo zatvorene svijeće, bid), dnevne svijeće = H1 → D s NY
+rolloverom (`engine.data.resample`, isto kao backtest). DEMO podaci se nikad ne broje; bez izvora → „nema podataka“.
+**Pravila (iz backtesta, bez promjene osim izvedivog ulaza):**
+- **IBS** na US500, US100, US30, DE40, UK100, JP225: dan zatvori s (C − L)/(H − L) < 0,2 → long na **otvaranju
+  sljedećeg dana** (provjereno u 208: +0,132 %), izlaz na zatvaranju tog dana; trošak 0,03 % + swap 0,02 %/noć.
+  Jedan trejd odjednom po indeksu. Veličina: 1/6 računa po indeksu, bez poluge.
+- **TT** na istih 6: ponedjeljak zatvori ispod petka → long na **otvaranju utorka** (provjereno u 215: +0,100 %), izlaz na
+  zatvaranju utorka; isti troškovi i veličina.
+- **Vikend gap** na EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD: prva H1 svijeća tjedna otvori ≥ 0,25 × ATR14
+  (dnevni) od petkovog zatvaranja → trejd prema zatvaranju gapa, ulaz na otvaranju, TP = petkovo zatvaranje, SL na istoj
+  udaljenosti s druge strane, najviše 24 H1 svijeće; trošak 0,032 %. Rizik 1 % računa po trejdu. Push s razinama šalje
+  se prije otvaranja (petak navečer / vikend), jer je ulaz 1 h kasnije u testu bio ≈ 0.
+**Start:** signali od 2026-12-12. **Ocjena** (ne mijenja se): najranije nakon 6 mjeseci **i** ≥ 100 zatvorenih trejdova
+IBS + TT zajedno; vikend gap se ocjenjuje zajedno s njima u portfelju.
+**Prolaz:** zbroj portfelja (% računa) > 0 **i** najveći pad portfelja (po zatvorenim trejdovima) ne gori od −12 % **i**
+svaka od 3 strategije Ø ≥ −0,05 % računa po trejdu (IBS/TT) odnosno Ø ≥ −0,05 R (gap). Inače **pad** → ne ide uživo.
+Prolaz znači samo da se smije razgovarati o malom pravom računu; i dalje NEPOTVRĐENO dok se ne provjeri i taj korak.
+Provjera koda (prije starta, OANDA 2005–2026, isti podaci kao backtest): `paper217` daje vikend gap n 661, +0,189 R,
+win 65,5 % (isto kao 216); TT n 2892, +0,080 %; IBS n 5115, +0,122 % po trejdu (s ulazom na otvaranju i 1 noć swapa).

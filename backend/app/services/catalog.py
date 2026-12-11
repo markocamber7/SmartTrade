@@ -161,6 +161,24 @@ DEFAULT_INSTRUMENTS: list[dict] = [
     *[{"symbol": t, "name": n, "asset_class": "etf", "in_watchlist": False} for t, n in UNIVERSE_ETFS],
     {"symbol": "EURUSD", "name": "EUR/USD", "asset_class": "fx", "provider_symbol": "EUR/USD"},
     {"symbol": "GBPUSD", "name": "GBP/USD", "asset_class": "fx", "provider_symbol": "GBP/USD"},
+    # round 217 paper portfolio: the other index / FX markets of the tested rules
+    {
+        "symbol": "JP225",
+        "name": "Nikkei 225 (indeks)",
+        "asset_class": "index",
+        "provider_symbol": "JP225_USD",
+        "in_watchlist": False,
+    },
+    *[
+        {
+            "symbol": f"{a}{b}",
+            "name": f"{a}/{b}",
+            "asset_class": "fx",
+            "provider_symbol": f"{a}/{b}",
+            "in_watchlist": False,
+        }
+        for a, b in (("USD", "JPY"), ("AUD", "USD"), ("USD", "CAD"), ("USD", "CHF"), ("NZD", "USD"))
+    ],
 ]
 
 

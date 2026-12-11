@@ -114,6 +114,7 @@ interface Acc {
   trend_h4?: TrendH4;
   rsi2_index?: Rsi2;
   orb5?: Orb5;
+  paper217?: P217;
   portfolio_bot?: PortfolioBot;
   dvol_stretch?: Dvol;
   supertrend_1h?: St1h;
@@ -209,6 +210,20 @@ interface TrendH4 {
   summary: { n?: number; mean_r?: number | null; sum_r?: number; win?: number | null; p?: number | null; state?: string; text?: string };
   backtest?: { mean_r: number; oos_mean_r: number }; markets: TH4Market[];
 }
+interface P217Trade {
+  key: string; model: "IBS" | "TT" | "GAP"; symbol: string; state: string; signal_day?: string; entry_day?: string; week?: string;
+  side?: number; entry?: number; exit?: number; tp?: number; sl?: number; net_pct?: number; open_pct?: number; r?: number; open_r?: number; exit_reason?: string;
+}
+interface P217Market {
+  symbol: string; kind: string; status: string; source?: string; price?: number; last_bar?: string; day?: { date: string; ibs: number };
+  plan?: { friday: string; friday_close: number; short_above: number; long_below: number } | null; trades: P217Trade[];
+}
+interface P217 {
+  status: string; message?: string; rule?: string; criteria?: string; forward_start?: string; updated_at?: string; disclaimer?: string;
+  backtest?: Record<string, string>; markets: P217Market[];
+  portfolio?: { n: number; total_pct: number; max_dd_pct: number; per: Record<string, { n: number; mean: number | null; win: number | null; unit: string }> };
+  summary?: { state?: string; text?: string };
+}
 interface Rsi2Trade { signal_date: string; entry_date: string; entry: number; exit_date?: string; exit?: number; net_pct?: number }
 interface Rsi2Market {
   symbol: string; name: string; status: string; date?: string; price?: number; rsi2?: number | null; sma200?: number; sma5?: number;
@@ -253,6 +268,74 @@ function TrendH4Panel({ t }: { t: TrendH4 | undefined }) {
             <span className="k">Σ R</span><span className="v">{sg(s.sum_r ?? 0)}</span>
           </div>
           <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""}</div>
+        </>
+      )}
+    </Panel>
+  );
+}
+/** Round 217: paper test of the chosen portfolio without gold — IBS + TT on 6 indices, FX weekend gap. Never orders. */
+function P217Panel({ t }: { t: P217 | undefined }) {
+  if (!t) return null;
+  const s = t.summary ?? {};
+  const p = t.portfolio;
+  const tone = s.state === "prolaz" ? "green" : s.state === "pad" ? "red" : "amber";
+  const live = t.markets.flatMap((m) => m.trades.filter((x) => x.state !== "zatvoren"));
+  const closed = t.markets.flatMap((m) => m.trades.filter((x) => x.state === "zatvoren"))
+    .sort((a, b) => String(b.entry_day ?? b.week).localeCompare(String(a.entry_day ?? a.week))).slice(0, 15);
+  const plans = t.markets.filter((m) => m.plan);
+  const label = (x: P217Trade) => x.model === "GAP" ? `vikend gap ${x.side && x.side > 0 ? "LONG" : "SHORT"}` : `${x.model} LONG`;
+  return (
+    <Panel title="Portfelj bez zlata: IBS + TT + vikend gap · papirnato (krug 217)" sub={t.forward_start ? `od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+      right={<span className={`tag ${tone}`} data-testid="p217-state">{s.state === "premalo" || !s.state ? `${(p?.per?.IBS?.n ?? 0) + (p?.per?.TT?.n ?? 0)}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
+      {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
+        <>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} NEPOTVRĐENO dok papirni test ne prođe.</div>
+          {plans.length ? (
+            <table className="t" data-testid="p217-plan" style={{ marginBottom: 8 }}><thead><tr><th>Vikend gap · razine za otvaranje</th><th className="n">Petak</th><th className="n">SHORT ako ≥</th><th className="n">LONG ako ≤</th></tr></thead>
+              <tbody>{plans.map((m) => (
+                <tr key={m.symbol}><td>{m.symbol}</td><td className="n">{px(m.plan!.friday_close)}</td><td className="n">{px(m.plan!.short_above)}</td><td className="n">{px(m.plan!.long_below)}</td></tr>
+              ))}</tbody>
+            </table>
+          ) : null}
+          <table className="t" data-testid="p217-markets"><thead><tr><th>Tržište</th><th>Strategija</th><th>Stanje</th><th className="n">Cijena</th><th className="n">Zatvoreno</th></tr></thead>
+            <tbody>{t.markets.map((m) => {
+              const cur = m.trades.find((x) => x.state !== "zatvoren");
+              return (
+                <tr key={m.symbol}>
+                  <td>{m.symbol}</td><td className="small">{m.kind}</td>
+                  <td className="small">{m.status !== "ok" ? <span className="dim">{m.status}</span>
+                    : cur ? <span className={`tag ${cur.state === "signal" ? "amber" : "green"}`}>{label(cur)} · {cur.state === "signal" ? "ulaz na otvaranju" : "otvoren"}</span>
+                    : m.day ? <span className="dim">{m.day.date} IBS {m.day.ibs.toFixed(2)}</span> : <span className="dim">bez pozicije</span>}</td>
+                  <td className="n">{px(m.price)}</td>
+                  <td className="n">{m.trades.filter((x) => x.state === "zatvoren").length}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+          {live.length || closed.length ? (
+            <table className="t" data-testid="p217-trades" style={{ marginTop: 8 }}><thead><tr><th>Trejd</th><th>Dan</th><th className="n">Ulaz</th><th className="n">Izlaz</th><th className="n">Rezultat</th></tr></thead>
+              <tbody>{[...live, ...closed].map((x) => {
+                const v = x.model === "GAP" ? (x.r ?? x.open_r) : (x.net_pct ?? x.open_pct);
+                return (
+                  <tr key={`${x.symbol}:${x.key}`}>
+                    <td>{x.symbol} <span className="small dim">{label(x)}</span></td>
+                    <td className="small">{x.entry_day ?? x.week ?? x.signal_day}</td>
+                    <td className="n">{px(x.entry)}</td>
+                    <td className="n">{x.exit != null ? px(x.exit) : x.exit_reason ?? (x.state === "zatvoren" ? "—" : "otvoren")}</td>
+                    <td className={`n ${(v ?? 0) >= 0 ? "up" : "down"}`}>{v == null ? "—" : x.model === "GAP" ? `${sg(v)} R` : `${sg(v)} %`}{x.state === "zatvoren" ? "" : " otv."}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          ) : null}
+          <div className="kv small" style={{ marginTop: 8 }}>
+            {(["IBS", "TT", "GAP"] as const).map((k) => { const v = p?.per?.[k]; return [
+              <span key={`${k}k`} className="k">{k === "GAP" ? "Vikend gap" : k}</span>,
+              <span key={`${k}v`} className="v">{v?.n ?? 0} zatvoreno · win {pc(v?.win)} · Ø {v?.mean == null ? "—" : `${sg(v.mean, 3)} ${k === "GAP" ? "R" : "%"}`} (backtest {t.backtest?.[k] ?? "—"})</span>,
+            ]; })}
+            <span className="k">Portfelj</span><span className="v">{p ? `${sg(p.total_pct)} % računa · najveći pad ${p.max_dd_pct.toFixed(1)} %` : "—"}</span>
+          </div>
+          <div className={`summary ${s.state === "prolaz" ? "good" : s.state === "pad" ? "bad" : "info"}`} style={{ marginTop: 8 }}>{s.text}{t.updated_at ? ` Ažurirano ${new Date(t.updated_at).toLocaleString("hr-HR")}.` : ""} {t.disclaimer}</div>
         </>
       )}
     </Panel>
@@ -671,6 +754,7 @@ export function AccuracyScreen() {
       </Panel>
       <BotTodayPanel t={a?.portfolio_bot} />
       <PortfolioBotPanel t={a?.portfolio_bot} />
+      <P217Panel t={a?.paper217} />
       <TrendH4Panel t={a?.trend_h4} />
       <Rsi2Panel t={a?.rsi2_index} />
       <DvolPanel t={a?.dvol_stretch} />

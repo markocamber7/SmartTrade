@@ -330,6 +330,12 @@ def _rsi2_index() -> dict:
     return rsi2_index.view()
 
 
+def _paper217() -> dict:
+    from app.services import paper217
+
+    return paper217.view()
+
+
 def _orb5() -> dict:
     from app.services import orb5_paper
 
@@ -448,6 +454,7 @@ def accuracy(user: User = Depends(current_user), db: Session = Depends(get_db)) 
         "trend_h4": _trend_h4(),
         "rsi2_index": _rsi2_index(),
         "orb5": _orb5(),
+        "paper217": _paper217(),
         "portfolio_bot": _portfolio_bot(),
         "dvol_stretch": _dvol(),
         "supertrend_1h": _supertrend_1h(),
