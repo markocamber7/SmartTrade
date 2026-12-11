@@ -4623,3 +4623,16 @@ ubijen i krug pokrenut ručno — nema utjecaja na rezultate.
 **Zbroj krugova 169–173: 0 prolaza na 19 500 nasumičnih pravila za forex, zlato i indekse** s vanjskim uvjetima
 (nafta, prinosi, realni prinos, GVZ, VIX, NASDAQ, BTC). Već na treningu samo ≈ 10 % pravila s dovoljno trejdova je
 pozitivno nakon troškova.
+
+## Krug 174 — povratak omjera parova indeksa (statistička arbitraža), predregistrirano 2026-12-11, prije izračuna
+Drugačija obitelj od nasumičnih pravila: tržišno neutralni parovi (Gatev, Goetzmann, Rouwenhorst, RFS 2006; na
+indeksima država npr. Balvers, Wu, Gilliland 2000 — povratak relativnih cijena indeksa).
+- Indeksi: NDX, Nikkei i 8 NASDAQ država (AU, CA, CH, DE, FR, GB, HK, KR) → 45 parova (SPX/DJIA isključeni, tek od 2016).
+- Odabir parova **samo na treningu 2002-01 → 2013-12**: korelacija tjednih log-povrata ≥ 0,7.
+- Signal na zatvaranju d: r = log(A/B), z = (r − SMA_L(r)) / σ_L(r). z > k → short A / long B; z < −k → long A / short B.
+  **Ulaz na zatvaranju d+1** (izbjegava asinkrona zatvaranja). Izlaz na zatvaranju kad z prijeđe 0 ili nakon 20 dana.
+- Povrat = rA − rB (po 1 jedinica nominale po nozi); trošak 0,06 % po trejdu (2 × 0,03 %), swap 0,04 % po noći (2 × 0,02 %).
+- Primarno: **L = 20, k = 2**. Test **2014-01 → 2026-11**.
+- Prolaz: portfelj svih odabranih parova, mjesečni zbroj neto povrata, Ø > 0 i p < 0,05; n ≥ 100; obje polovice testa
+  (2014–19, 2020–26) Ø > 0; robusnost L ∈ {10, 20, 60} × k ∈ {1,5, 2, 2,5}: ≥ 6/9 s Ø neto > 0 u testu. Win > 70 % ili
+  PF > 2 → ručna provjera. Prolaz → papirnato, NEPOTVRĐENO (parovi traže dvije pozicije).
