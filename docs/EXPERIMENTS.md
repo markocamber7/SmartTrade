@@ -5100,6 +5100,17 @@ Trening 2020-09 → 2023-12 (ništa se ne bira), test 2024-01 → 2026-11. **Pro
 p < 0,05/3, obje polovice testa > 0, Ø iznad p95 kontrole (isti ulazi, nasumičan smjer, 500 ×). PF > 2 ili win > 70 % →
 ručna provjera.
 
+### Krug 206 — ishod: **0/3, Bookmap/DeepChart proxy signali ne prolaze**
+Binance 1 min 2020-09 → 2026-11, PAXG + EUR, neto R (`lab/output/bm206.json`; velikih minuta: PAXG 6588, EUR 9903):
+| | trening n / Ø R | test n / Ø R | p | win | polovice testa | kontrola p95 |
+|---|---|---|---|---|---|---|
+| BM1 volume dots nastavak | 2935 / −0,25 | 2950 / −0,24 | 1,0 | 35 % | −0,20 / −0,27 | −0,20 |
+| BM2 apsorpcija | 2675 / −0,20 | 2360 / −0,29 | 1,0 | 35 % | −0,33 / −0,25 | −0,24 |
+| BM3 velike trgovine na ekstremu | 167 / +0,00 | 101 / −0,15 | 0,85 | 37 % | +0,26 / −0,39 | +0,01 |
+Ni jedan model nije bolji od nasumičnog smjera na istim ulazima (BM1 i BM2 su čak ispod kontrole): velike agresivne
+trgovine ne nose smjer, a uz SL 1 ATR M15 troškovi pojedu ≈ 0,2 R po trejdu. Heatmapa/icebergi (L2) i dalje „nema
+podataka“. Zaključak: Bookmap/DeepChart signali iz trgovina **ne rade** — negativan rezultat, objavljeno.
+
 ## Krug 207 — Donchian A-H4 i A-D1 (krug 35, najbliži promašaj) na neviđenim OANDA podacima 2005–2021 (predregistracija, 2026-12-11, prije izračuna)
 A-H4 je u krugu 35 (HistData 2022–2025) bio pozitivan na svih 7 tržišta, ali p 0,0097 > 0,0083. Sada se **isti kod bez
 promjene** (`lab/spec5/donchian.py`, `config.toml` [donchian]/[common]: Donchian 20, EMA 50/200, ATR14, 2 × ATR početni

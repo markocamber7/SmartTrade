@@ -1,0 +1,50 @@
+{
+ "BM1": {
+  "n_po_instrumentu": {
+   "PAXGUSDT": 2418,
+   "EURUSDT": 3467
+  },
+  "train_n": 2935,
+  "train_r": -0.2505,
+  "test_n": 2950,
+  "test_r": -0.2359,
+  "p": 1.0,
+  "win": 0.352,
+  "h1": -0.2034,
+  "h2": -0.2657,
+  "ctrl_p95": -0.1981,
+  "prolaz": false
+ },
+ "BM2": {
+  "n_po_instrumentu": {
+   "PAXGUSDT": 2619,
+   "EURUSDT": 2416
+  },
+  "train_n": 2675,
+  "train_r": -0.1959,
+  "test_n": 2360,
+  "test_r": -0.2896,
+  "p": 1.0,
+  "win": 0.346,
+  "h1": -0.3328,
+  "h2": -0.247,
+  "ctrl_p95": -0.2394,
+  "prolaz": false
+ },
+ "BM3": {
+  "n_po_instrumentu": {
+   "PAXGUSDT": 89,
+   "EURUSDT": 179
+  },
+  "train_n": 167,
+  "train_r": 0.0001,
+  "test_n": 101,
+  "test_r": -0.1456,
+  "p": 0.85018,
+  "win": 0.366,
+  "h1": 0.2571,
+  "h2": -0.3884,
+  "ctrl_p95": 0.0104,
+  "prolaz": false
+ }
+}
