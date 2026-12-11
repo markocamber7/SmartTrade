@@ -4957,3 +4957,22 @@ Neuspjeh objavljen. Informativno, nije financijski savjet.
 ### Krug 197 — ishod: **0 / 12** (TradingSignalBot)
 Sve 12 kombinacija negativne (TP 2R): ORB −0,14 / −0,11 R, London −0,06 / −0,02, Sweep −0,12 / −0,03, Supertrend
 −0,02 / −0,10, EMA −0,24 / −0,23, MACD −0,29 / −0,32 (zlato / EUR); n 547–3279. Neuspjeh objavljen.
+
+### Krug 200 — ishod: **0 / 198** (trening BH 0 → validacija 0 → test 0)
+Ispravljeni 1-min simulator, PAXG + EUR 2020-09 → 2026-11, „all“ sesija bez biasa, neto R / god. uz 1 % rizika / najveći pad:
+| ulaz | A fiksni 1:2 | B 50 % na 2R + BE | kontrola (slučajni smjer, A) |
+|---|---|---|---|
+| fvg | −0,21 R / −51 % / −99 % | −0,24 R | −0,23 |
+| fvg_ce | −0,30 | −0,32 | −0,34 |
+| ote | −0,36 | −0,42 | −0,38 |
+| ob | −0,23 | −0,27 | −0,24 |
+| breaker | −0,22 | −0,24 | −0,21 |
+| unicorn | −0,20 | −0,26 | −0,21 |
+| ifvg | −0,29 | −0,31 | −0,37 |
+| turtle | −0,32 | −0,33 | −0,37 |
+| silver bullet | −0,21 | −0,24 | −0,28 |
+- Svaki ulaz ≈ kontroli slučajnog smjera → **nema smjernog ruba**; gubitak ≈ trošak (spread na M5 stopovima ≥ 0,5 ATR).
+- **A (fiksni 1:2) je u svih 9 ulaza bolji od B** (50 % na 2R + ostatak); B0 bez BE između.
+- Najbolji na treningu: ote | ny_pm | sma20 A, n 141, +0,12 R, p 0,16 — daleko od praga.
+Zaključak: ni s ispravljenim simulatorom ni s korisnikovim upravljanjem ICT ulazi na M5 nisu profitabilni nakon troškova.
+Informativno, nije financijski savjet.
