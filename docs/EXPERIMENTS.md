@@ -4936,3 +4936,12 @@ p < 0,05; test 2025-01 → 2026-11: n ≥ 100, Ø > 0, p < 0,05/k (k = preživje
 (nekoliko centi) uz izlaz u 16:00 daju R repove → **minimalni stop = 0,5 × ATR(14, M5)** (stop se udaljava, trejd ostaje).
 Provjera nakon dopune (slučajni hod, 3 sjemena): R ograničen na [−1, 2]; turtle 1:2 pogađa TP 33,3 %, SL 65,2 %,
 vrijeme 1,6 % = točno teorija bez ruba (2·⅓ − ⅔ ≈ 0); svi ulazi zajedno Ø 0,006 / −0,007 / 0,016 R (±0,035).
+
+### Krug 196 — ishod: **0 / 4**
+| | n | Ø %/trejd | p (mj.) | god. | polovice |
+|---|---|---|---|---|---|
+| London Breakout EUR | 1070 | +0,004 | 0,37 | +0,5 % | +0,009 / −0,001 |
+| Dual Thrust EUR | 344 | −0,036 | 0,86 | −2,1 % | −0,03 / −0,04 |
+| London Breakout zlato | 1019 | −0,062 | 1,00 | −9,7 % | −0,10 / −0,03 |
+| Dual Thrust zlato | 287 | −0,028 | 0,73 | −1,4 % | −0,07 / +0,03 |
+Neuspjeh objavljen. Informativno, nije financijski savjet.
