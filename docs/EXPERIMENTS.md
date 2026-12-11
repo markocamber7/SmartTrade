@@ -4677,3 +4677,8 @@ Identično krugu 175 (gramatika 139, podaci/troškovi kruga 140, sito, presuda p
 svijeće, susjedi, nasumični long, preklapanje); prolaz ručne provjere → noćni popis, NEPOTVRĐENO.
 
 ### Krug 176 — ishod: **0 / 3000** (do testa 9, BH bazen 45). Negativan rezultat objavljen.
+
+## Krug 177 — nastavak 1-satnog lova na zlatu, 3 000 pravila (predregistrirano 2026-12-11, prije izračuna)
+Kao krug 142 za klasu zlato_h1 (PAXG H1, troškovi 0,025 % + swap 0,02 %, podjela 2023/2025/2026-12, gramatika 139,
+sito i presuda po p trejdova), sjeme „177-zlato_h1“, **BH kumulativno sa svim zlatnim krugovima** (140, 142, 150, 157,
+175, 176). Prolaz → ručna provjera kao `check175` → noćni popis, NEPOTVRĐENO.
