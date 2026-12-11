@@ -5053,3 +5053,15 @@ svijeća). Isti motor (`hunt139.signals`, `hunt138.trade_list`), troškovi klase
 Prolaz po pravilu (K = 4): n ≥ 100, Ø neto R > 0, p (jednostrani, po tradeu) < 0,0125, obje polovice (2007–2013,
 2014–2020) > 0 **i** Ø iznad p95 nasumičnih ulaza istog smjera (isti izlazi, isti broj, 1000 ×; kontrola za bikovsko
 tržište zlata). Informativno: OANDA 2020-09 → 2026-11 naspram PAXG (isti period, provjera podataka).
+
+### Krug 204 — ishod: **0 / 4 — zlatni H4 prolazi se ne potvrđuju na 2007–2020**
+| Pravilo | n | Ø R | p | PF | 2007–13 / 2014–20 | nasumično p95 | OANDA / PAXG 2020–26 |
+|---|---|---|---|---|---|---|---|
+| 140-186 EMA trend | 1425 | +0,006 | 0,35 | 1,03 | +0,005 / +0,006 | +0,008 | +0,021 / +0,046 |
+| 140-993 proboj 22 | 993 | +0,008 | 0,32 | 1,04 | +0,013 / +0,002 | 0,000 | +0,028 / +0,083 |
+| 150-801 SMA107+RSI11 | 1059 | +0,018 | 0,23 | 1,06 | +0,032 / +0,003 | +0,016 | +0,067 / +0,099 |
+| 175-1963 SMA135+RSI3 | 1079 | +0,020 | 0,040 | 1,16 | +0,015 / +0,026 | +0,009 | +0,044 / +0,055 |
+Na 14 godina neviđenih podataka rub je 4–10 × manji nego u testu 2025–26 i nije značajan. 175-1963 je najbliže
+(obje polovice > 0, iznad nasumičnih ulaza), ali p 0,04 > 0,0125. Zaključak: 4 zlatna pravila bila su većinom posljedica
+snažnog rasta zlata 2025–26; ostaju samo papirnato, **NEPOTVRĐENO**, i ne smiju se prikazivati kao dokazana. Na istom
+razdoblju 2020–26 OANDA daje manji rub od PAXG-a (razlika podataka/spreada), smjer isti.
