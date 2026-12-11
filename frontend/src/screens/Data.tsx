@@ -163,7 +163,7 @@ interface NightRule {
   key: string; round: number; class: string; tf: string; text: string; symbols: string[];
   backtest: { n: number; mean_r: number; p: number; win: number; pf: number };
   control?: { mean: number; ctrl_mean: number; ctrl_p95: number; p: number } | null; manual_check?: boolean;
-  rank?: { max_dd_r: number | null; sum_r: number | null; per_month: number | null; last12_n: number | null; last12_mean_r: number | null; double_cost_mean_r: number | null } | null;
+  rank?: { max_dd_r: number | null; sum_r: number | null; per_month: number | null; last12_n: number | null; last12_mean_r: number | null; double_cost_mean_r: number | null; p_month_sum?: number | null; pos_months?: number | null } | null;
   pending: NightPending[]; open: unknown[]; n: number; mean_r: number | null; p: number | null; state: string; error?: string;
 }
 interface Night { status: string; message?: string; criteria?: string; forward_start?: string; updated_at?: string; rounds?: string; rules: NightRule[]; winners?: number }
@@ -173,6 +173,7 @@ const NIGHT_SORT: Record<string, { label: string; key: (r: NightRule) => number 
   dd: { label: "najmanji pad", key: (r) => r.rank?.max_dd_r ?? 1e9 },
   last12: { label: "zadnjih 12 mj.", key: (r) => -(r.rank?.last12_mean_r ?? -1e9) },
   cost: { label: "2× trošak", key: (r) => -(r.rank?.double_cost_mean_r ?? -1e9) },
+  month: { label: "p mjesečno (portfelj)", key: (r) => r.rank?.p_month_sum ?? 9 },
 };
 const nr = (v: number | null | undefined, d = 2) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(d)}`);
 interface PbRow { key: string; name: string; annual_pct: number | null; sharpe: number | null; max_dd_pct: number | null; worst_month_pct: number | null; years_pct: Record<string, number> }
@@ -448,7 +449,7 @@ function NightPanel({ t }: { t: Night | undefined }) {
   const classes = ["sve", ...Array.from(new Set(rules.map((r) => r.class)))];
   const shown = rules.filter((r) => cls === "sve" || r.class === cls).sort((a, b) => NIGHT_SORT[sort].key(a) - NIGHT_SORT[sort].key(b));
   return (
-    <Panel title={`Noćni lov · pobjednici (krugovi ${t.rounds ?? "138–151"})`} sub={t.forward_start ? `papirnato od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
+    <Panel title={`Noćni lov · pobjednici (krugovi ${t.rounds ?? "138–155"})`} sub={t.forward_start ? `papirnato od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
       right={<span className="tag amber">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}{t.winners ? ` Pravila na popisu: ${t.winners}.` : ""}</div> : (
         <>
@@ -460,9 +461,9 @@ function NightPanel({ t }: { t: Night | undefined }) {
           <table className="t" data-testid="night-table"><thead><tr><th>Pravilo</th><th>TF</th><th className="n">Test n / Ø R / p</th><th className="n">PF / win</th><th className="n">Najveći pad · 2× trošak · 12 mj.</th><th className="n">Kontrola</th><th className="n">Papirnato</th><th>Signal sada</th></tr></thead>
             <tbody>{shown.map((r) => (
               <tr key={r.key}>
-                <td className="small"><b>#{r.key}</b> {r.manual_check ? <span className="tag amber">ručno provjereno</span> : null}<div className="dim">{r.text}</div><div className="dim">{r.symbols.join(", ")}</div></td>
+                <td className="small"><b>#{r.key}</b> {r.manual_check ? <span className="tag amber">ručno provjereno</span> : null}{r.rank?.p_month_sum != null && r.rank.p_month_sum >= 0.05 ? <span className="tag amber" title="p iz mjesečnog zbroja R portfelja ≥ 0,05: dobitak iz malo mjeseci">slab dokaz (mjesečno)</span> : null}<div className="dim">{r.text}</div><div className="dim">{r.symbols.join(", ")}</div></td>
                 <td>{r.tf}</td>
-                <td className="n small">{r.backtest.n} / {sg(r.backtest.mean_r)} / {r.backtest.p < 0.001 ? r.backtest.p.toExponential(1) : r.backtest.p.toFixed(3)}</td>
+                <td className="n small">{r.backtest.n} / {sg(r.backtest.mean_r)} / {r.backtest.p < 0.001 ? r.backtest.p.toExponential(1) : r.backtest.p.toFixed(3)}{r.rank?.p_month_sum != null ? <div className="dim">p mjesečno {r.rank.p_month_sum.toFixed(3)} · {Math.round((r.rank.pos_months ?? 0) * 100)} % mj. &gt; 0</div> : null}</td>
                 <td className="n small">{r.backtest.pf == null ? "—" : r.backtest.pf.toFixed(2)} / {Math.round(r.backtest.win * 100)} %</td>
                 <td className="n small">{r.rank ? `${r.rank.max_dd_r == null ? "—" : `−${r.rank.max_dd_r.toFixed(1)} R`} · ${nr(r.rank.double_cost_mean_r)} R · ${nr(r.rank.last12_mean_r)} R (n ${r.rank.last12_n ?? 0})` : "—"}</td>
                 <td className="n small">{r.control ? `${sg(r.control.ctrl_mean)} R (p ${r.control.p.toFixed(3)})` : "—"}</td>

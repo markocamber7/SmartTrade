@@ -59,6 +59,13 @@ def main() -> None:
                 "last12_mean_r": t.get("last12_mean_r"),
                 "double_cost_mean_r": r.get("dvostruki_trosak_mean_r"),
             }
+    cc = O / "cluster_check.json"
+    if cc.exists():
+        for r in json.loads(cc.read_text()):
+            k = (r["krug"], r["klasa"], r["id"])
+            if k in rank:
+                rank[k]["p_month_sum"] = r["p_month_sum"]
+                rank[k]["pos_months"] = r["pos_months"]
     out = []
     for rnd, cls, f, gram, tf, syms, wd in SRC:
         if not f.exists():

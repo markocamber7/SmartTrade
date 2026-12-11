@@ -44,10 +44,13 @@ papirnatom praćenju i tek forward test pokazuje radi li uživo. Nema automatski
 | 7 | Kripto BTC+ETH | **DVOL stretch** (krug 101) | n 74, Ø +1,02 %/trade, p 0,023, PF 2,05 | malo tradeova → slab dokaz | Točnost → „DVOL stretch BTC/ETH“ |
 | 8 | Kripto BTC/ETH/SOL/BNB 1h | **Supertrend + EMA200** (krug 116, Grok) | n 2 779, +0,28 %/trade, p 0,01 | krhak: druga polovica +0,06 % | Točnost → „Supertrend + EMA200 1h kripto“ |
 
-## 2. Noćni lov (krugovi 138–152): nasumična pravila koja su prošla sito
+## 2. Noćni lov (krugovi 138–155): nasumična pravila koja su prošla sito
 
 Sito: trening → validacija → stabilnost susjednih parametara → test protiv sreće (200 premještanja) → test
 razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
+„p mjesečno“ = p iz mjesečnog zbroja R portfelja (strože i poštenije: tradeovi na više coinova istog dana nisu
+neovisni). **Kripto pravila uglavnom imaju p mjesečno > 0,05** — dobitak dolazi iz malo velikih bikovskih mjeseci;
+zlatna pravila drže (p mjesečno ≤ 0,013).
 „Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
 Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
 prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova
@@ -75,6 +78,9 @@ TAIL = """
   drži izvan uzorka nakon troškova. Pošteno: na dostupnim besplatnim podacima forex nema pravilo koje bih preporučio.
 - Indeksi kroz nasumični lov (dnevno, tjedno, s indeksom volatilnosti, kreditnim rasponom, nagibom krivulje): 0.
   Za indekse vrijede samo posebni testovi iz dijela 1 (RSI(2), VRP, prodaja puta).
+- Kripto uz BTC kao vanjski signal (krug 155, 161 formalni prolaz): **odbačeno** — jedan BTC signal otvara 14
+  tradeova istog dana, pa je p po tradeu napuhan; na mjesečnoj razini 0 / 161 prolazi BH. Zlato uz EUR i forex uz
+  zlato (krug 155): 0. Zlato dnevno (PAXG, krug 153): premalo podataka, 0. BTC/ETH 1h (krug 154): 0.
 - Tjedan isteka opcija (krug 149), prodaja puta na zlatu/EUR (krug 146), tjedni TSMOM na altcoinima (krug 136): pad.
 
 Informativno, nije financijski savjet. NEPOTVRĐENO.
@@ -83,6 +89,13 @@ Informativno, nije financijski savjet. NEPOTVRĐENO.
 
 def main() -> None:
     rank = json.loads((O / "night_rank.json").read_text()) if (O / "night_rank.json").exists() else []
+    cc = {}
+    if (O / "cluster_check.json").exists():
+        cc = {(r["krug"], r["klasa"], r["id"]): r for r in json.loads((O / "cluster_check.json").read_text())}
+    for r in rank:
+        c = cc.get((r["krug"], r["klasa"], r["id"]))
+        r["test"]["p_month"] = c["p_month_sum"] if c else None
+        r["test"]["pos_months"] = c["pos_months"] if c else None
     xc = {}
     if (O / "xcoin152.json").exists():
         for r in json.loads((O / "xcoin152.json").read_text())["rules"]:
@@ -93,10 +106,11 @@ def main() -> None:
         by.setdefault(r["klasa"], []).append(r)
     lines.append(
         "\n### Najrobusniji kandidati (automatski filtar)\n\nUvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, "
-        "2× trošak > 0, kod dnevnog kripta i drugi coinovi Ø R > 0; unutar klase poredano po p. Ovo je kratka lista za izbor.\n"
+        "2× trošak > 0, p iz mjesečnog zbroja R < 0,05 (ispravka za istovremene tradeove), kod dnevnog kripta i drugi coinovi Ø R > 0; "
+        "unutar klase poredano po mjesečnom p. Ovo je kratka lista za izbor.\n"
     )
-    lines.append("| Klasa | # | Pravilo | Test n | Ø R | p | Pad |")
-    lines.append("|---|---|---|---|---|---|---|")
+    lines.append("| Klasa | # | Pravilo | Test n | Ø R | p | p mjesečno | Pad |")
+    lines.append("|---|---|---|---|---|---|---|---|")
     for cls, rows in by.items():
         good = []
         for r in rows:
@@ -109,14 +123,15 @@ def main() -> None:
                 and (t.get("last12_mean_r") or 0) > 0
                 and (r.get("dvostruki_trosak_mean_r") or 0) > 0
                 and (x is None or (x["test"]["mean_r"] or 0) > 0)
+                and (t.get("p_month") or 1) < 0.05
             )
             if ok:
                 good.append(r)
-        for r in sorted(good, key=lambda r: r["p_test"])[:5]:
+        for r in sorted(good, key=lambda r: r["test"].get("p_month") or 1)[:5]:
             t = r["test"]
             txt = r["pravilo"].replace(" dana", f" svijeća ({TF[cls]})") if cls in TF else r["pravilo"]
             lines.append(
-                f"| {LABEL.get(cls, cls)} | {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | −{t['max_dd_r']:.1f} R |"
+                f"| {LABEL.get(cls, cls)} | {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {t['p_month']:.3f} | −{t['max_dd_r']:.1f} R |"
             )
     order = ["zlato", "zlato_h1", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
     for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
@@ -135,11 +150,12 @@ def main() -> None:
                 xs = f"{xt['mean_r']:+.2f} R (n {xt['n']}){' ✔' if x.get('passes') else ''}"
             l12 = "—" if t.get("last12_mean_r") is None else f"{t['last12_mean_r']:+.2f} ({t['last12_n']})"
             pf = "—" if t.get("pf") is None else f"{t['pf']:.2f}"
+            pm = "—" if t.get("p_month") is None else f"{t['p_month']:.3f}"
             dbl = r.get("dvostruki_trosak_mean_r")
             txt = r["pravilo"].replace(" dana", f" svijeća ({TF[cls]})") if cls in TF else r["pravilo"]
             yrs = " ".join(f"{y[2:]}: {v['mean_r']:+.2f}" for y, v in t.get("years", {}).items())
             lines.append(
-                f"| {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {pf} | "
+                f"| {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {pm} | {pf} | "
                 f"{t['win'] * 100:.0f} % | −{t['max_dd_r']:.1f} R | {dbl:+.2f} | {l12} | {yrs} | {xs} |"
             )
     lines.append(TAIL)

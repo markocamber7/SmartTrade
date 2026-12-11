@@ -4256,3 +4256,24 @@ napuhan. Uz ispravku kao u krugu 152 (p iz mjesečnih prosjeka R, BH preko 161):
 signala 91 / 161 (i dalje optimistično, tradeovi se preklapaju do 60 dana). **Presuda: ne ulazi na popis pobjednika**
 (sumnja na napuhan p). Detalji: `lab/output/hunt155/kripto_x_cluster.json`.
 - Posljedica: ista provjera klastera radi se informativno i za sve ostale kripto prolaze (138, 139, 147) u rang-listi.
+
+### Provjera klastera za sve noćne prolaze (informativno, nakon testa; presude se ne mijenjaju, ali se ocjena mijenja)
+Povod: kripto_x (krug 155) je pokazao da p po tradeu može biti jako napuhan kad isti dan trguje više coinova.
+`lab/cluster_check.py`: p iz **mjesečnog zbroja R** portfelja (jednaki rizik po tradeu, mjeseci bez tradea = 0),
+test razdoblje, BH unutar klase. (Prosjek mjesečnih prosjeka iz `night_rank` daje svakom mjesecu istu težinu bez
+obzira na broj tradeova, pa je za ovu svrhu preoštar; zato je mjerodavan mjesečni zbroj.)
+
+| Klasa | Pravila | p < 0,05 | BH | Medijan Ø R / mjesec | Medijan udio pozitivnih mjeseci | Medijan p |
+|---|---|---|---|---|---|---|
+| Kripto dnevno (138 + 139) | 90 | 4 | **0** | +1,64 R | 36 % | 0,13 |
+| Kripto H4 (147) | 15 | 2 | **0** | +2,96 R | 38 % | 0,08 |
+| Kripto_x (155) | 161 | 21 | **0** | | | |
+| **Zlato H4 (140 + 150)** | 3 | 3 | **3** | +0,96 R | 61 % | < 0,001 – 0,013 |
+
+- **Zlato** drži i na razini portfelja: #993 (proboj 22, 78 % pozitivnih mjeseci, p < 0,001), #801 (p 0,004), #186
+  (p 0,013).
+- **Kripto:** očekivanje je pozitivno (Ø +1,6 do +3 R mjesečno), ali dobitak dolazi iz malo velikih bikovskih mjeseci
+  (pozitivno samo ≈ 36 % mjeseci), pa na 47 mjeseci **nije statistički dokazano** na razini portfelja. Najbliže:
+  139 #334 (p 0,027), 138 #68 (p 0,030), 138 #27 (p 0,041), 139 #234 (p 0,042), 147 #567 (p 0,024), 147 #49 (p 0,026).
+- Ocjena: noćni kripto prolazi su **slabiji dokaz nego što p po tradeu kaže**; isto vjerojatno vrijedi za krug 51
+  (p po tradeu na do 50 coinova), čiji je jači dokaz 7 / 9 pozitivnih godina. Prati se i dalje papirnato.
