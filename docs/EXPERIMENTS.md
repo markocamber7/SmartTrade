@@ -4217,3 +4217,12 @@ zatvorenih tradeova, Ø R > 0 i da njegov p preživi **BH-FDR q = 0,05 preko svi
 **Ishod kruga 154 — BTC/ETH H1: 0 / 600.** 500 pada već na treningu (trošak 0,18 % po krugu pojede kratke satne
 tradeove), 17 do testa, nijedna ne prolazi BH (kumulativni kripto bazen 386). Satni kripto ostaje samo krug 116
 (Supertrend + EMA200, krhak).
+
+**Ishod kruga 147 — kripto H4 (2026-12-11): 15 / 600 prolazi (14 + 1 nakon ručne provjere).** Kumulativni kripto BH
+bazen 459. Opet **trend / momentum, gotovo sve LONG** (RSI(10–21) iznad 60–88, cijena iznad SMA, EMA trend,
+proboj); dva SHORT zrcalna pravila. Najbolji: #567 RSI(11) > 78 i EMA13 > EMA146 (test n 493, +0,35 R, p 9·10⁻⁷,
+PF 1,84); #57 iznad SMA198 + RSI(16) > 61 + proboj 22 svijeće (n 1 052, +0,33 R, p 3·10⁻⁵); #49 EMA38 > EMA88 + iznad
+SMA34 + RSI(21) > 70,5 (n 565, +0,18 R, p 1,4·10⁻⁵).
+- Ručna provjera #515 (RSI(10) > 87,7, PF 2,33, win 34 %): isti uvjeti kao provjereni u 139 (RSI iz zatvaranja ≤ t,
+  ulaz na otvaranju t+1) → nema budućih podataka; visok PF je trend bez cilja → prolaz.
+- Ocjena: ista pojava kao 138/139 na drugom vremenskom okviru, ne neovisna strategija.
