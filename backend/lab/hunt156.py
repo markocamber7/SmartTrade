@@ -42,6 +42,11 @@ def universe() -> dict[str, pd.DataFrame]:
     return out
 
 
+def live_symbols() -> list[str]:
+    """Coinovi svemira koji se još trguju (podaci do kraja studenog 2026) — za papirnato praćenje."""
+    return [f"{k}USDT" for k, d in universe().items() if d.index[-1] >= END - pd.Timedelta(days=2)]
+
+
 _H: Hunt | None = None
 
 

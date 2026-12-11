@@ -10,6 +10,8 @@ from pathlib import Path
 
 from lab.hunt138 import CLASSES, COINS
 from lab.hunt147 import CLASSES as _C147  # noqa: F401  (registrira klase 147/148)
+from lab.hunt156 import CLASSES as _C156  # noqa: F401  (registrira klasu 156)
+from lab.hunt156 import live_symbols
 
 O = Path(__file__).parent / "output"
 SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
@@ -20,6 +22,7 @@ SRC = [  # (krug, klasa, datoteka, gramatika, tf, simboli, samo radni dani)
     (150, "zlato", O / "hunt150" / "zlato.json", "139", "H4", ["PAXGUSDT"], True),
     (150, "forex_h4", O / "hunt150" / "forex_h4.json", "139", "H4", ["EURUSDT"], True),
     (147, "kripto_h4", O / "hunt147" / "kripto_h4.json", "139", "H4", [f"{c}USDT" for c in COINS], False),
+    (156, "kripto_novi", O / "hunt156" / "kripto_novi.json", "139", "D", live_symbols(), False),
     (142, "zlato_h1", O / "hunt140" / "zlato_h1.json", "139", "H1", ["PAXGUSDT"], True),
     (142, "forex_h1", O / "hunt140" / "forex_h1.json", "139", "H1", ["EURUSDT"], True),
 ]
@@ -32,6 +35,7 @@ COST = {
 LABEL = {
     "kripto": "Kripto",
     "kripto_h4": "Kripto",
+    "kripto_novi": "Kripto",
     "zlato": "Zlato",
     "forex_h4": "Forex",
     "zlato_h1": "Zlato",

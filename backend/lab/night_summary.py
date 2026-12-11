@@ -22,6 +22,7 @@ LABEL = {
     "forex": "Forex (dnevno)",
     "kripto_h1": "Kripto BTC/ETH (1 sat)",
     "zlato_d": "Zlato (dnevno)",
+    "kripto_novi": "Kripto, novi svemir coinova (dnevno)",
 }
 TF = {"kripto_h4": "H4", "kripto_h1": "H1", "zlato": "H4", "zlato_h1": "H1", "forex_h4": "H4", "forex_h1": "H1"}
 
@@ -133,14 +134,14 @@ def main() -> None:
             lines.append(
                 f"| {LABEL.get(cls, cls)} | {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {t['p_month']:.3f} | −{t['max_dd_r']:.1f} R |"
             )
-    order = ["zlato", "zlato_h1", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
+    order = ["zlato", "zlato_h1", "kripto_novi", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
     for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
         rows = sorted(by[cls], key=lambda r: -(r["test"]["mean_r"] or 0))
         lines.append(f"\n### {LABEL.get(cls, cls)} — {len(rows)} pravila\n")
         lines.append(
-            "| # | Pravilo | Test n | Ø R | p | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |"
+            "| # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |"
         )
-        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for r in rows:
             t = r["test"]
             x = xc.get(f"{r['krug']}-{r['id']}")
