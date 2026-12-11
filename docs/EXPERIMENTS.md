@@ -5099,3 +5099,14 @@ prethodnih 30 dana; smjer d = predznak delte (2·taker_buy − volumen). Ulaz na
 Trening 2020-09 → 2023-12 (ništa se ne bira), test 2024-01 → 2026-11. **Prolaz:** trening Ø > 0, test n ≥ 50, Ø > 0,
 p < 0,05/3, obje polovice testa > 0, Ø iznad p95 kontrole (isti ulazi, nasumičan smjer, 500 ×). PF > 2 ili win > 70 % →
 ručna provjera.
+
+## Krug 207 — Donchian A-H4 i A-D1 (krug 35, najbliži promašaj) na neviđenim OANDA podacima 2005–2021 (predregistracija, 2026-12-11, prije izračuna)
+A-H4 je u krugu 35 (HistData 2022–2025) bio pozitivan na svih 7 tržišta, ali p 0,0097 > 0,0083. Sada se **isti kod bez
+promjene** (`lab/spec5/donchian.py`, `config.toml` [donchian]/[common]: Donchian 20, EMA 50/200, ATR14, 2 × ATR početni
+i trailing stop, bez TP-a; `common.run_engine`, troškovi `engine.costs` u cijeni — za 2005–2012 konzervativno jer je
+cijena bila niža) pokreće na OANDA H1 → H4 i D (`engine.data.resample`, NY rollover) za **iste instrumente**: EURUSD,
+GBPUSD, XAUUSD, US500 (= SPX500), US100 (= NAS100). Razdoblje signala **2005-01 → 2021-12** (prije HistData 2022–2025,
+nikad viđeno za ovo pravilo). **Primarni test (K = 2: A-H4, A-D1, svih 5 spojeno):** n ≥ 30, Ø neto R > 0, p < 0,025,
+Ø s udvostručenim troškovima > 0, obje polovice (2005–2012, 2013–2021) > 0. **Po klasi** (forex = EUR+GBP, zlato,
+indeksi = US500+US100; K = 6): isti uvjeti s p < 0,0083 → „potvrđeno za klasu“. PF > 2 / win > 70 % → ručna provjera.
+Prolaz → strategija ostaje papirnato, NEPOTVRĐENO do forward testa.
