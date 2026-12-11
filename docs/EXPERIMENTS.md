@@ -4338,3 +4338,9 @@ razdoblju 2025-01 → 2026-11. Pomak 0 iz H1 služi samo kao provjera ispravnost
 | 150 #801 SMA107 + RSI(11) | n 157, +0,198 R | n 159, +0,188 R, p 0,004 | n 159, +0,158 R, p 0,013 | n 157, +0,164 R, p 0,010 |
 
 #993 i #801 su najčvršći; #186 je slabiji (+3 h p 0,08), ali pozitivan svuda.
+
+## Krug 159 — robusnost 15 kripto H4 prolaza (krug 147) na pomaknutim svijećama (predregistrirano 2026-12-11, prije izračuna)
+Isti postupak kao krug 158: H1 svijeće 15 coinova kruga 147 (Binance, javni API, od 2019-01), H4 svijeće s pomakom
++1 h, +2 h, +3 h (i +0 h kao provjera ispravnosti), pravila nepromijenjena, trošak 0,18 %, test 2023-01 → 2026-11.
+- **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na poravnanje svijeća“; inače „ovisi o poravnanju“.
+- Informativno, NEPOTVRĐENO.
