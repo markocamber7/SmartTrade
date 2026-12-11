@@ -5140,3 +5140,22 @@ Trošak 0,03 % po krugu + 0,02 % po noći. **K = 2** (6 indeksa spojeno po trejd
 p < 0,025, obje polovice (2005–2015, 2016–2026) > 0, ≥ 4/6 indeksa > 0, i Ø iznad p95 nasumičnih long ulaza
 (isti broj, isto držanje, 1000 ×; kontrola za rast indeksa). Informativno: isto na forexu (7 parova) i zlatu, god. %
 uz 1 × izloženost, preklapanje s RSI(2) (krug 81).
+
+### Krug 208 — ishod: **IBS na indeksima PROLAZI; Double 7s ne prolazi**
+| | n | Ø neto % | p | win | 2005–15 / 2016–26 | indeksa > 0 | nasumično p95 |
+|---|---|---|---|---|---|---|---|
+| **IBS < 0,2, indeksi** | **5114** | **+0,117** | **< 10⁻⁶** | 55 % | **+0,142 / +0,092** | **6/6** | +0,011 |
+| D7, indeksi | 1331 | +0,091 | 0,15 | 69 % | +0,19 / −0,01 | 4/6 | +0,189 |
+| IBS forex (info) | 7110 | −0,054 | 1,00 | 45 % | | 0/7 | |
+| IBS zlato (info) | 794 | −0,027 | 0,74 | 52 % | | | |
+IBS po indeksu: SPX +0,144 %, NAS +0,195 %, US30 +0,124 %, DAX +0,064 %, FTSE +0,078 %, Nikkei +0,096 % po trejdu.
+≈ 4,6 % godišnje po indeksu uz 1 × izloženost (bez poluge), u tržištu ~24 % dana.
+**Ručne provjere:** (1) bez gledanja unaprijed — ulaz na *otvaranju sljedećeg dana* (ne na zatvaranju iz kojeg se
+računa IBS), izlaz na zatvaranju tog dana: n 5995, **+0,132 %**, p < 10⁻⁶, svih 6 > 0; (2) preklapanje s RSI(2) < 10
+(krug 81): 29 % IBS signala → većinom **novi** signali. Efekt je slabiji u drugoj polovici (+0,09 % naspram +0,14 %), ali
+i dalje jasno pozitivan. Na forexu i zlatu IBS ne radi (povratak prema prosjeku je obilježje dioničkih indeksa).
+Status: IBS indeksi → nova strategija, papirnato, **NEPOTVRĐENO uživo**.
+
+### Krug 205 — djelomični ishod: zlato **0 / 3000**, indeksi **0 / 3000**
+Zlato: 67 do testa (2006–2013), najbolji p 0,013 (BH ne prolazi). Indeksi: 15 do testa, 0 prolaza. Nasumično generirana
+H4 pravila ni na 20 godina ne nalaze ništa; jednostavna pravila zadana unaprijed (krugovi 207, 208) prolaze. Forex se vrti.

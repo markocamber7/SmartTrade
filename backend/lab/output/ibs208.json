@@ -1,0 +1,100 @@
+{
+ "IBS": {
+  "n": 5114,
+  "mean_pct": 0.1173,
+  "p": 0.0,
+  "win": 0.551,
+  "h1_pct": 0.1417,
+  "h2_pct": 0.0919,
+  "po_simbolu_pct": {
+   "SPX500USD": 0.1437,
+   "NAS100USD": 0.1948,
+   "US30USD": 0.1241,
+   "DE30EUR": 0.0636,
+   "UK100GBP": 0.0776,
+   "JP225USD": 0.0958
+  },
+  "god_pct_po_simbolu_1x": 4.56,
+  "ctrl_p95_pct": 0.0105,
+  "prolaz": true
+ },
+ "IBS_forex_info": {
+  "n": 7110,
+  "mean_pct": -0.0538,
+  "p": 1.0,
+  "win": 0.45,
+  "h1_pct": -0.0469,
+  "h2_pct": -0.0613,
+  "po_simbolu_pct": {
+   "EURUSD": -0.0554,
+   "GBPUSD": -0.0888,
+   "USDJPY": -0.0802,
+   "AUDUSD": -0.0308,
+   "USDCAD": -0.0311,
+   "USDCHF": -0.0539,
+   "NZDUSD": -0.0461
+  },
+  "god_pct_po_simbolu_1x": -2.5
+ },
+ "IBS_zlato_info": {
+  "n": 794,
+  "mean_pct": -0.0267,
+  "p": 0.73576,
+  "win": 0.519,
+  "h1_pct": -0.0751,
+  "h2_pct": 0.0141,
+  "po_simbolu_pct": {
+   "XAUUSD": -0.0267
+  },
+  "god_pct_po_simbolu_1x": -0.97
+ },
+ "D7": {
+  "n": 1331,
+  "mean_pct": 0.0909,
+  "p": 0.147503,
+  "win": 0.69,
+  "h1_pct": 0.1905,
+  "h2_pct": -0.0121,
+  "po_simbolu_pct": {
+   "SPX500USD": 0.2183,
+   "NAS100USD": 0.3591,
+   "US30USD": 0.1527,
+   "DE30EUR": 0.0777,
+   "UK100GBP": -0.2324,
+   "JP225USD": -0.1279
+  },
+  "god_pct_po_simbolu_1x": 0.92,
+  "ctrl_p95_pct": 0.1887,
+  "prolaz": false
+ },
+ "D7_forex_info": {
+  "n": 1131,
+  "mean_pct": -0.1936,
+  "p": 0.999947,
+  "win": 0.576,
+  "h1_pct": -0.1379,
+  "h2_pct": -0.2548,
+  "po_simbolu_pct": {
+   "EURUSD": -0.1586,
+   "GBPUSD": -0.2182,
+   "USDJPY": -0.2314,
+   "AUDUSD": -0.1564,
+   "USDCAD": -0.1174,
+   "USDCHF": -0.3205,
+   "NZDUSD": -0.1836
+  },
+  "god_pct_po_simbolu_1x": -1.43
+ },
+ "D7_zlato_info": {
+  "n": 180,
+  "mean_pct": 0.1988,
+  "p": 0.169016,
+  "win": 0.65,
+  "h1_pct": 0.1409,
+  "h2_pct": 0.243,
+  "po_simbolu_pct": {
+   "XAUUSD": 0.1988
+  },
+  "god_pct_po_simbolu_1x": 1.63
+ }
+}
