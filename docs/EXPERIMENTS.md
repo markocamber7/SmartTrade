@@ -5195,3 +5195,15 @@ prethodni petak) → USD/JPY raste prije fixa i djelomično se vraća poslije. O
 Trošak: `engine.costs` USDJPY (1,4 + 2 × 0,3 pipsa = 2,0 pipsa po krugu). **K = 2.** Prolaz: n ≥ 500, Ø neto > 0,
 p < 0,025, obje polovice (2005–15, 2016–26) > 0, nakon objave (2017-07 →) > 0, i gotobi Ø > Ø istog prozora na
 ne-gotobi dane (kontrola). Informativno: ne-gotobi dani, bruto u pipsima, god. % uz 1 × izloženost.
+
+### Krug 211 — ishod: **G2 (povratak nakon tokijskog fixa na gotobi dane) PROLAZI; G1 ne prolazi**
+| | n | Ø neto pips | p | 2005–15 / 2016–26 | nakon 2017-07 | ne-gotobi (kontrola) | bruto |
+|---|---|---|---|---|---|---|---|
+| G1 long 08:00→09:55 | 1673 | +0,02 | 0,48 | +0,10 / −0,06 | −0,11 | −1,77 | 2,0 pipsa |
+| **G2 short 09:55→11:00** | **1673** | **+0,96** | **0,0079** | **+0,35 / +1,59** | **+1,50** | −0,91 | **2,96 pipsa (0,026 %)** |
+G2 ispunjava sve predregistrirane uvjete; efekt je jači u novijem razdoblju. Rast prije fixa (G1) je bruto samo 2 pipsa
+i nakon troška nestaje. **Upozorenje:** rub je malen u odnosu na trošak (bruto ≈ 3 pipsa, trošak 2 pipsa) — ovisi o
+izvršenju u točno 9:55 JST i spreadu ≤ 2 pipsa. ≈ 80 trejdova godišnje; uz stop 15 pipsa ≈ +0,06 R po trejdu ≈ 5 R/god.
+Status: forex G2 → papirnato, **NEPOTVRĐENO uživo**.
+
+### Krug 205 — ishod forex: **0 / 3000** (3 do testa). Ukupno krug 205: 0 / 9000.
