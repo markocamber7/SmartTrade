@@ -150,3 +150,33 @@ def test_smt_divergence_and_pref(client):
     assert r["peer"] == "GBPUSD" and r["status"] == "nema podataka"  # tests run on DEMO, which never counts
     assert client.get("/api/signals/smt?symbol=JP225&side=long&time=1").json()["status"] == "nema para"
     assert client.put("/api/strategy-hub/ICT_FVG", json={"smt": True}).json()["smt"] is True
+
+
+def test_bias_context_fvg_sweep_and_pd():
+    from datetime import UTC, datetime, timedelta
+
+    from app.services.bias_context import describe
+    from app.services.providers.base import CandleDTO
+
+    t0 = datetime(2026, 1, 1, tzinfo=UTC)
+    rows = [(1.00, 1.01, 0.99, 1.00)] * 18 + [
+        (1.00, 1.02, 1.00, 1.02),  # a: high 1.02
+        (1.02, 1.06, 1.02, 1.06),  # impulse
+        (1.06, 1.08, 1.04, 1.07),  # c: low 1.04 → bullish FVG 1.02–1.04
+        (1.07, 1.075, 1.05, 1.06),
+        (1.06, 1.065, 1.03, 1.045),  # dips into the FVG, sweeps prev low 1.05, closes above it? no → inside FVG
+    ]
+    cs = [CandleDTO(t0 + timedelta(hours=4 * i), o, h, lo, c, 0) for i, (o, h, lo, c) in enumerate(rows)]
+    d = describe(cs, "H4")
+    texts = [n["text"] for n in d["notes"]]
+    assert any("H4 bikovski FVG" in t for t in texts), texts
+    assert any("raspona" in t for t in texts)
+
+
+def test_bias_endpoint(client):
+    r = client.get("/api/signals/bias", params={"symbol": "EURUSD", "side": "long", "time": 0})
+    assert r.status_code == 200
+    j = r.json()
+    assert [x["tf"] for x in j["rows"]] == ["W", "D", "H4", "H1"]
+    assert j["is_demo"] is True
+    assert client.get("/api/signals/bias", params={"symbol": "EURUSD", "side": "x"}).status_code == 400

@@ -325,6 +325,12 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
       return route.fulfill({ json: { ...it, ...JSON.parse(route.request().postData() ?? "{}") } });
     }
     if (key.startsWith("/api/strategy-hub/") && key.endsWith("/changes")) return route.fulfill({ json: method === "POST" ? { id: 1, text: "x", files: [], status: "zaprimljeno", created_at: null } : { items: [] } });
+    if (key === "/api/signals/bias") return route.fulfill({ json: { rows: [
+      { tf: "W", dir: 1, target: 1.09, notes: [{ dir: 1, kind: "pd", text: "W discount (30 % raspona zadnjih 20 svijeća)", with: true }] },
+      { tf: "D", dir: 1, target: 1.085, notes: [{ dir: 1, kind: "sweep", text: "uzela D low prethodne svijeće (1.0301) i zatvorila iznad", with: true }] },
+      { tf: "H4", dir: 1, target: 1.084, notes: [{ dir: 1, kind: "fvg", text: "cijena je ušla u H4 bikovski FVG 1.0305–1.0318", with: true }] },
+      { tf: "H1", dir: -1, target: 1.03, notes: [], missing: true },
+    ], headline: "uzela D low prethodne svijeće (1.0301) i zatvorila iznad", note: "Opis stanja u trenutku signala. NEPOTVRĐENO.", is_demo: false } });
     if (key === "/api/signals/smt") return route.fulfill({ json: { status: "potvrđen", text: "bikovski SMT: tržište je probilo dno, a drugi nije", peer: "GBPUSD", tf: "15m" } });
     if (key.startsWith("/api/candles/")) return route.fulfill({ json: { symbol: key.split("/").pop(), timeframe: url.searchParams.get("tf"), status: "ok", is_demo: false, source: "test", candles } });
     if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });

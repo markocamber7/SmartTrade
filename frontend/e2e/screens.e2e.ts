@@ -362,6 +362,8 @@ test("Signali: feed, bias/narativ/entry, SMT i jesam li uzeo trejd", async ({ pa
   const feed = page.getByTestId("signal-feed");
   await expect(feed).toContainText("H4 FVG bias gore");
   await expect(page.getByTestId("bias-narrative-entry")).toContainText("3 · Entry");
+  await expect(page.getByTestId("bias-narrative-entry")).toContainText("cijena je ušla u H4 bikovski FVG");
+  await expect(page.getByTestId("bias-headline")).toContainText("uzela D low");
   await expect(page.getByTestId("smt-check")).toContainText("potvrđen");
   await page.getByRole("button", { name: "Da, uzeo sam" }).click();
   await page.getByRole("button", { name: "Zapiši u dnevnik" }).click();

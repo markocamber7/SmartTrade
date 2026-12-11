@@ -8,24 +8,50 @@ import type { FeedItem } from "../lib/hub";
 
 const ARROW = (d: number | null | undefined) => (d == null ? <span className="dim">—</span> : d > 0 ? <span className="up">▲ gore</span> : <span className="down">▼ dolje</span>);
 
+interface BiasNote { dir: number; kind: string; text: string; with: boolean | null }
+interface BiasRow { tf: string; dir: number; target: number | null; notes: BiasNote[]; missing?: boolean }
+interface BiasCtx { rows: BiasRow[]; headline: string | null; note: string; is_demo: boolean }
+
 /** Signali: BIAS (higher timeframes) → NARATIV (the story / where price is drawn) → ENTRY (this strategy's trade). */
 export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
   const { data: an, error } = useQuery({ queryKey: ["desk", "analysis", x.symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${x.symbol}`), staleTime: 60_000 });
+  const { data: ctx } = useQuery({
+    queryKey: ["signal-bias", x.symbol, x.side, x.time],
+    queryFn: () => api<BiasCtx>(`/api/signals/bias?symbol=${x.symbol}&side=${x.side}${x.time ? `&time=${x.time}` : ""}`),
+    staleTime: 300_000,
+  });
   const long = x.side === "long";
   const tfs = ["W", "D", "H4", "H1"];
-  const agree = an ? tfs.filter((t) => an.bias?.[t] && (an.bias[t]!.dir > 0) === long).length : 0;
-  const known = an ? tfs.filter((t) => an.bias?.[t]).length : 0;
+  // Agreement at the signal time when we have it, otherwise the current bias.
+  const dirs = ctx ? ctx.rows.filter((r) => !r.missing && r.dir).map((r) => r.dir) : tfs.map((t) => an?.bias?.[t]?.dir).filter((d): d is number => !!d);
+  const agree = dirs.filter((d) => (d > 0) === long).length;
+  const known = dirs.length;
   return (
     <div className="bne" data-testid="bias-narrative-entry">
       <div className="bne-col">
         <div className="eyebrow">1 · Bias</div>
-        {error ? <div className="dim small">nema podataka</div> : !an ? <div className="dim small">Učitavanje…</div> : (
+        {!an && !ctx ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
           <>
-            {tfs.map((t) => <div key={t} className="row between small"><span className="mono dim">{t}</span>{ARROW(an.bias?.[t]?.dir)}</div>)}
+            {ctx?.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }} data-testid="bias-headline">{ctx.headline}</div> : null}
+            {tfs.map((t) => {
+              const r = ctx?.rows.find((z) => z.tf === t);
+              return (
+                <div key={t} style={{ marginBottom: 4 }}>
+                  <div className="row between small">
+                    <span className="mono dim">{t}</span>
+                    <span>{r && !r.missing ? <>u signalu {ARROW(r.dir)}</> : null}{an ? <span className="dim"> · sada </span> : null}{an ? ARROW(an.bias?.[t]?.dir) : null}</span>
+                  </div>
+                  {r?.missing ? <div className="dim small">· u trenutku signala: nema podataka</div> : (r?.notes ?? []).map((n, i) => (
+                    <div key={i} className={`small ${n.with === true ? "up" : n.with === false ? "down" : "dim"}`}>· {n.text}</div>
+                  ))}
+                </div>
+              );
+            })}
             <div className="small" style={{ marginTop: 6 }}>
               {known ? <>{agree}/{known} viših timeframeova {long ? "gore" : "dolje"}, u smjeru signala{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
             </div>
-            {an.is_demo ? <div className="warn small">DEMO podaci</div> : null}
+            {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
+            {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}
           </>
         )}
       </div>

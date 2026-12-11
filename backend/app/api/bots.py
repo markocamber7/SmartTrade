@@ -78,6 +78,26 @@ def signal_smt(
     return check(db, symbol, side, time, tf)
 
 
+@router.get("/signals/bias")
+def signal_bias(
+    symbol: str, side: str, time: int | None = None, _: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """W/D/H4/H1 bias at the signal time: FVG entered, liquidity swept, premium/discount."""
+    from app.models import Instrument
+    from app.services.bias_context import context
+    from app.services.providers.registry import choose_provider
+
+    if side not in ("long", "short"):
+        raise HTTPException(400, "smjer: long ili short")
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat instrument")
+    out = context(db, inst.symbol, side, time)
+    prov = choose_provider(inst.symbol, inst.asset_class).provider
+    out["is_demo"] = bool(prov is None or prov.is_demo)
+    return out
+
+
 class TakeIn(BaseModel):
     item_id: str = Field(max_length=200)
     taken: bool
