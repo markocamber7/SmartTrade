@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
+
 O = Path(__file__).parent / "output"
 DOC = Path(__file__).parents[2] / "docs" / "NOCNI_LOV.md"
 LABEL = {
@@ -127,6 +129,7 @@ def main() -> None:
     )
     lines.append("| Klasa | # | Pravilo | Test n | Ø R | p | p mjesečno | Pad |")
     lines.append("|---|---|---|---|---|---|---|---|")
+    short: dict[str, list] = {}
     for cls, rows in by.items():
         good = []
         for r in rows:
@@ -144,11 +147,25 @@ def main() -> None:
             if ok:
                 good.append(r)
         for r in sorted(good, key=lambda r: r["test"].get("p_month") or 1)[:5]:
+            short.setdefault(cls, []).append(r)
             t = r["test"]
             txt = r["pravilo"].replace(" dana", f" svijeća ({TF[cls]})") if cls in TF else r["pravilo"]
             lines.append(
                 f"| {LABEL.get(cls, cls)} | {r['krug']}-{r['id']} | {txt} | {t['n']} | {t['mean_r']:+.2f} | {r['p_test']:.1e} | {t['p_month']:.3f} | −{t['max_dd_r']:.1f} R |"
             )
+    pairs = []
+    for rs in short.values():
+        for i, a in enumerate(rs):
+            for b in rs[i + 1 :]:
+                ma, mb = (cc.get((x["krug"], x["klasa"], x["id"]), {}).get("monthly") for x in (a, b))
+                if ma and mb and len(ma) == len(mb) and np.std(ma) > 0 and np.std(mb) > 0:
+                    pairs.append(f"{a['krug']}-{a['id']} ↔ {b['krug']}-{b['id']}: {np.corrcoef(ma, mb)[0, 1]:.2f}")
+    if pairs:
+        lines.append(
+            "\n**Preklapanje (korelacija mjesečnih rezultata u testu, ista klasa):** "
+            + "; ".join(pairs)
+            + ". Blizu 1 = gotovo ista strategija — biraj par s nižom korelacijom ili jednu iz klase."
+        )
     order = ["zlato", "zlato_h1", "kripto_novi", "kripto", "kripto_h4", "indeksi", "forex", "forex_h4", "forex_h1"]
     for cls in sorted(by, key=lambda c: order.index(c) if c in order else 99):
         rows = sorted(by[cls], key=lambda r: -(r["test"]["mean_r"] or 0))

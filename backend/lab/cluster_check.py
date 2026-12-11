@@ -25,6 +25,7 @@ def monthly_sum_p(tr: list[tuple[pd.Timestamp, float]], a: pd.Timestamp, b: pd.T
     months = pd.period_range(a.tz_localize(None), (b - pd.Timedelta(days=1)).tz_localize(None), freq="M")
     m = sr.groupby(sr.index.tz_localize(None).to_period("M")).sum().reindex(months, fill_value=0.0).to_numpy()
     return {
+        "monthly": [round(float(x), 4) for x in m],
         "months": len(m),
         "mean_month_r": float(m.mean()),
         "p_month_sum": float(p_value_positive_mean(m)),

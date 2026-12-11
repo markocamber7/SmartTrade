@@ -55,6 +55,8 @@ Uvjeti: svaka godina testa Ø R > 0, zadnjih 12 mj. > 0, 2× trošak > 0, p iz m
 | Kripto (4 sata) | 147-567 | LONG: RSI(11) iznad 78.07 i EMA13 iznad EMA146; stop 3.98 ATR, bez cilja, max 40 svijeća (H4) | 493 | +0.35 | 8.9e-07 | 0.024 | −29.2 R |
 | Kripto (4 sata) | 147-49 | LONG: EMA38 iznad EMA88 i zatvaranje iznad SMA34 i RSI(21) iznad 70.52; stop 3.76 ATR, cilj 3.0 R, max 14 svijeća (H4) | 565 | +0.18 | 1.4e-05 | 0.026 | −15.0 R |
 
+**Preklapanje (korelacija mjesečnih rezultata u testu, ista klasa):** 139-334 ↔ 138-27: 0.73; 139-334 ↔ 139-234: 0.75; 138-27 ↔ 139-234: 0.96; 140-993 ↔ 150-801: 0.59; 140-993 ↔ 140-186: 0.48; 150-801 ↔ 140-186: 0.85; 147-567 ↔ 147-49: 0.87. Blizu 1 = gotovo ista strategija — biraj par s nižom korelacijom ili jednu iz klase.
+
 ### Zlato (4 sata) — 3 pravila
 
 | # | Pravilo | Test n | Ø R | p | p mjesečno | PF | win | Pad | 2× trošak | 12 mj. | Po godinama (Ø R) | Drugi coinovi |
