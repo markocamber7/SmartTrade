@@ -51,7 +51,8 @@ Sito: trening → validacija → stabilnost susjednih parametara → test protiv
 razdoblje s BH korekcijom za višestruko testiranje. Brojke u tablici su **test razdoblje** (nikad korišteno za izbor).
 „p mjesečno“ = p iz mjesečnog zbroja R portfelja (strože i poštenije: tradeovi na više coinova istog dana nisu
 neovisni). **Kripto pravila uglavnom imaju p mjesečno > 0,05** — dobitak dolazi iz malo velikih bikovskih mjeseci;
-zlatna pravila drže (p mjesečno ≤ 0,013).
+zlatna pravila drže (p mjesečno ≤ 0,013) i **drže i na pomaknutim 4-satnim svijećama** (+1/+2/+3 h, krug 158:
+Ø R > 0 na svim pomacima; #993 i #801 najčvršći).
 „Pad“ = najveći pad zbroja R u testu (1 R = rizik do stopa). „2× trošak“ = Ø R s dvostrukim troškom. „12 mj.“ =
 Ø R zadnjih 12 mjeseci (n). „Drugi coinovi“ = krug 152 (isto pravilo na coinovima na kojima nije pronađeno; ✔ =
 prošlo njegov kriterij — nijedno nije). **Pad u R je zbroj svih tradeova svih coinova pravila** (kripto: do 15 coinova

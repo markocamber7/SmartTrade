@@ -4327,3 +4327,14 @@ razdoblju 2025-01 → 2026-11. Pomak 0 iz H1 služi samo kao provjera ispravnost
 - **Kriterij po pravilu: Ø R > 0 na sva tri pomaka** → „robusno na poravnanje svijeća“; inače „ovisi o poravnanju“
   (oznaka u pregledu, pravilo se ne briše).
 - Informativno, NEPOTVRĐENO.
+
+**Ishod kruga 158: sva 3 zlatna pravila ROBUSNA na poravnanje svijeća.** Pomak +0 h iz H1 točno ponavlja original
+(n i Ø R identični → kod ispravan).
+
+| Pravilo | Original (test) | +1 h | +2 h | +3 h |
+|---|---|---|---|---|
+| 140 #993 proboj 22, zrcalno | n 134, +0,166 R | n 144, +0,143 R, p 0,0003 | n 138, +0,153 R, p 0,0003 | n 137, +0,183 R, p < 0,0001 |
+| 140 #186 EMA10 > EMA95 | n 212, +0,094 R | n 217, +0,071 R, p 0,031 | n 217, +0,081 R, p 0,020 | n 221, +0,054 R, p 0,083 |
+| 150 #801 SMA107 + RSI(11) | n 157, +0,198 R | n 159, +0,188 R, p 0,004 | n 159, +0,158 R, p 0,013 | n 157, +0,164 R, p 0,010 |
+
+#993 i #801 su najčvršći; #186 je slabiji (+3 h p 0,08), ali pozitivan svuda.
