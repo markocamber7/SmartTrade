@@ -4277,3 +4277,20 @@ obzira na broj tradeova, pa je za ovu svrhu preoštar; zato je mjerodavan mjese�
   139 #334 (p 0,027), 138 #68 (p 0,030), 138 #27 (p 0,041), 139 #234 (p 0,042), 147 #567 (p 0,024), 147 #49 (p 0,026).
 - Ocjena: noćni kripto prolazi su **slabiji dokaz nego što p po tradeu kaže**; isto vjerojatno vrijedi za krug 51
   (p po tradeu na do 50 coinova), čiji je jači dokaz 7 / 9 pozitivnih godina. Prati se i dalje papirnato.
+
+## Krug 156 — kripto lov na NOVOM svemiru coinova, presuda na razini portfelja (predregistrirano 2026-12-11, prije izračuna)
+
+Povod: provjera klastera pokazala je da p po tradeu za više coinova precjenjuje dokaz. Ovaj krug od početka
+presuđuje po **mjesečnom zbroju R portfelja**, na coinovima koji nikad nisu korišteni za izbor pravila.
+- **Svemir:** svi coinovi iz `survivor51/d` (Binance spot /USDT, uključujući kasnije delistane) **osim 15 coinova
+  lova 138/139/147**, s prvim danom prije 2020-07-01 i ≥ 730 dnevnih svijeća; bez stablecoina i fiat parova.
+  Delistani coinovi ostaju do zadnjeg dana podataka (manja pristranost preživljavanja).
+- Dnevne svijeće, gramatika i mehanika kruga 139 (signal na zatvaranju, ulaz na otvaranju sljedećeg dana, ATR stop),
+  **trošak 0,25 % po tradeu** (manji coinovi, širi spread; strože od 0,18 % kruga 138), swap 0.
+- Podjela: trening < 2021-01-01, validacija 2021–2022, **test 2023-01-01 → 2026-11-30**.
+- Sito: trening n ≥ 100 i Ø > 0 → validacija n ≥ 50 i Ø > 0 → stabilnost (≥ 2/3 susjeda) → sreća (200
+  premještanja, p < 0,05) → test.
+- **Presuda testa (novo):** test n ≥ 50 i Ø R > 0 **i** p iz mjesečnog zbroja R (mjeseci bez tradea = 0, 47 mjeseci)
+  prolazi BH-FDR q = 0,05 među svim idejama koje su stigle do testa u ovom krugu. PF > 2 ili win > 70 % → ručna
+  provjera. 1 500 ideja, sjeme „156“.
+- Prolaz → papirnato praćenje, NEPOTVRĐENO. Neuspjeh se objavljuje.
