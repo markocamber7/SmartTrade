@@ -5005,3 +5005,14 @@ Informativno: po valuti, izlaz T + 1, godišnje uz 1 % rizika nije primjenjivo (
 ### Krug 201 — ishod: **ne prolazi**
 308 mjeseci, Ø −0,011 %/mj., p 0,66, pogodak 50 %; polovice −0,03 / +0,01 %; nakon objave (2015-07 →) +0,018 %, p 0,31.
 Po valuti: GBP +0,06, JPY +0,03, ostale negativne. Izlaz T + 1: −0,006 %. Na dnevnim podnevnim tečajevima efekt se ne vidi.
+
+## Krug 202 — presječni momentum valuta (Menkhoff, Sarno, Schmeling, Schrimpf, JFE 2012) (predregistracija)
+Nije testirano za FX (samo kripto). Svaki kraj mjeseca rang 9 G10 valuta prema USD (EUR/DEM do 1998. nema → EUR od
+1999.; ostale od 1971., FRED H.10) po povratu zadnjih F mjeseci; **long 3 najjače, short 3 najslabije**, jednake težine,
+drži 1 mjesec. F ∈ {1, 3, 12} → **K = 3**. Trošak 0,02 % po promijenjenoj poziciji (promet). Razdoblje 1972 → 2026-11.
+Prolaz: Ø mjesečni neto > 0, p < 0,05/3, obje polovice > 0, nakon objave (2012-07 →) > 0. Informativno: god. %, Sharpe,
+najveći pad bez poluge. Bez kamatnog diferencijala (spot) — konzervativno za momentum.
+
+### Krug 202 — ishod: **0 / 3**
+F1: 668 mj., +0,074 %/mj., p 0,19, polovice +0,31 / −0,16, nakon 2012. −0,22 %; F3: +0,07, p 0,21, nakon 2012. −0,31;
+F12: +0,05, p 0,29, nakon 2012. −0,11. Momentum valuta radio je 1970-ih–90-ih, a od 2000-ih je negativan (pad do −66 %).
