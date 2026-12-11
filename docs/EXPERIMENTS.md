@@ -5265,3 +5265,8 @@ Nikkei +0,126, NAS +0,120, SPX +0,110, FTSE +0,156, US30 +0,029 %); nasumični p
 većinom drugi trejdovi, nova strategija. ≈ 2,4 % godišnje po indeksu uz 1 × izloženost (≈ 22 trejda godišnje po indeksu).
 **Ručna provjera bez gledanja unaprijed:** ulaz na otvaranju utorka (ne na zatvaranju ponedjeljka): +0,100 %, p 5 × 10⁻⁵,
 6/6 > 0. Efekt je u drugoj polovici upola manji — oprez. Status: papirnato, **NEPOTVRĐENO uživo**.
+
+### Krug 213 — ishod: **0 / 3**
+F1 (kraj mjeseca, povratak nakon fixa u 16:00): n 1570, bruto +0,023 %, neto −0,001 %, p 0,61; nakon 2018. negativno.
+F2 (svaki dan): n 33 825, bruto +0,004 %, neto −0,021 %. P (zlato, PM fix): bruto −0,004 %, neto −0,045 %.
+Povratak nakon fixa na kraju mjeseca postoji bruto (≈ 2 pipsa), ali je manji od spreada. Ne prolaze.
