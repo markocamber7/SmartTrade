@@ -5065,3 +5065,17 @@ Na 14 godina neviđenih podataka rub je 4–10 × manji nego u testu 2025–26 i
 (obje polovice > 0, iznad nasumičnih ulaza), ali p 0,04 > 0,0125. Zaključak: 4 zlatna pravila bila su većinom posljedica
 snažnog rasta zlata 2025–26; ostaju samo papirnato, **NEPOTVRĐENO**, i ne smiju se prikazivati kao dokazana. Na istom
 razdoblju 2020–26 OANDA daje manji rub od PAXG-a (razlika podataka/spreada), smjer isti.
+
+## Krug 205 — veliki H4 lov na 20 godina OANDA podataka, test na NAJSTARIJEM neviđenom razdoblju (predregistracija, 2026-12-11, prije izračuna)
+Krug 204 je pokazao da prolazi nađeni samo na 2020–26 mogu biti posljedica jednog režima. Zato: OANDA H1 → H4 (UTC 4 h,
+radni dani) s HuggingFacea (bunqi, licenca nenavedena, samo istraživanje, podaci se ne commitaju). Klase:
+- **zlato**: XAUUSD; **forex**: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD;
+- **indeksi**: SPX500, NAS100, US30, DE30, UK100, JP225.
+Podjela (obrnuta, jer je 2020–26 već iscrpljen ranijim lovovima): **trening 2014-01 → 2019-12, validacija 2020-01 →
+2026-11, test 2005-01 → 2013-12** (H4 tog razdoblja nikad nije gledan ni za jednu klasu). Gramatika 139 (H4), 3 000
+nasumičnih pravila po klasi, sjeme „205-{klasa}“. Isto sito kao 140 (trening n ≥ 100 i Ø > 0; validacija n ≥ 50 i Ø > 0;
+stabilnost ≥ 2/3 susjeda; sreća p < 0,05 na validaciji). Troškovi: zlato 0,025 % + 0,02 %/noć, forex 0,016 % + 0,01 %/noć,
+indeksi 0,03 % + 0,02 %/noć. **Prolaz:** BH-FDR q = 0,05 na test p (bazen samo ovog kruga, po klasi), test n ≥ 50,
+Ø > 0, PF ≤ 2 i win ≤ 70 % (inače ručna provjera). **Nova strategija** = prolaz + ručna provjera kao `check_rule`
+(pomaci H4 +1/+2/+3 h svi > 0 na testu, ≥ 2/3 susjeda > 0 na testu, Ø iznad p95 nasumičnih ulaza istog smjera na testu).
+Cilj korisnika: 5 novih, pokriveni forex, zlato i indeksi. Ishod se objavljuje kakav god bude.
