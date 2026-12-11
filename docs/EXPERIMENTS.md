@@ -5159,3 +5159,12 @@ Status: IBS indeksi → nova strategija, papirnato, **NEPOTVRĐENO uživo**.
 ### Krug 205 — djelomični ishod: zlato **0 / 3000**, indeksi **0 / 3000**
 Zlato: 67 do testa (2006–2013), najbolji p 0,013 (BH ne prolazi). Indeksi: 15 do testa, 0 prolaza. Nasumično generirana
 H4 pravila ni na 20 godina ne nalaze ništa; jednostavna pravila zadana unaprijed (krugovi 207, 208) prolaze. Forex se vrti.
+
+## Krug 209 — FX unutardnevna sezonalnost „valuta slabi u svojim radnim satima“ (Breedon i Ranaldo, JMCB 2013) (predregistracija, 2026-12-11, prije izračuna)
+OANDA H1 2005-01 → 2026-11 (UTC). Prozori bez preklapanja: Europa 07:00–12:00, SAD 16:00–21:00, Azija 23:00–06:00 UTC.
+- EUR/USD, GBP/USD, USD/CHF (europske valute): **short strane valute 07–12**, **long strane valute 16–21**.
+- USD/JPY, AUD/USD, NZD/USD (azijsko-pacifičke): **short strane valute 23–06**, **long strane valute 16–21**.
+(USD/CAD isključen: iste radne sate kao USD. Za USD/xxx parove smjer se okreće.) Ulaz na otvaranju prve H1 svijeće
+prozora, izlaz na zatvaranju zadnje. Trošak 0,016 % po trejdu (+ 0,01 % ako prozor prelazi ponoć UTC).
+**K = 1** (6 parova, svi prozori spojeno). Prolaz: n ≥ 1000, Ø neto > 0, p < 0,05, obje polovice (2005–15, 2016–26) > 0,
+nakon objave (2013-07 →) > 0, ≥ 5/6 parova > 0. Informativno: bruto, po prozoru, god. % uz 1 × izloženost.
