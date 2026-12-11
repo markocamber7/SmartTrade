@@ -5128,3 +5128,15 @@ na 17 godina neviđenih OANDA podataka. Informativno, OANDA po razdobljima: 2006
 2013–21 +0,132 R, 2022–26 +0,164 R. Uz 1 % rizika to je ≈ 4–6 R ≈ **4–6 % godišnje** — stvaran, ali malen rub,
 daleko od 40 %. Indeksi na H4 su jasno negativni (trend se na indeksima na H4 ne isplati), forex ≈ 0.
 Status: zlato A-H4 → papirnato praćenje (krug 36 već prati A-H4), **NEPOTVRĐENO uživo** dok forward ne prođe.
+
+## Krug 208 — IBS i Connors „Double 7s“ na dnevnim OHLC indeksima (OANDA 2005–2026) (predregistracija, 2026-12-11, prije izračuna)
+Dosad su indeksi imali samo dnevna zatvaranja (FRED), pa pravila koja trebaju high/low nisu bila moguća. OANDA H1 →
+D (NY rollover 17:00, `engine.data.resample`) za SPX500, NAS100, US30, DE30, UK100, JP225, **2005-01 → 2026-11**.
+Ulaz i izlaz na zatvaranju dnevne svijeće (CFD se trguje oko ponoći NY, pa je MOC izvediv). Samo LONG.
+- **IBS** (Pagonidis 2014, „The IBS effect“): IBS = (C − L)/(H − L) < 0,2 → long, izlaz na sljedećem zatvaranju.
+- **D7 Double 7s** (Connors i Alvarez 2009): C > SMA200 i C = najniže zatvaranje zadnjih 7 → long; izlaz kad je C =
+  najviše zatvaranje zadnjih 7 (ili najviše 20 dana).
+Trošak 0,03 % po krugu + 0,02 % po noći. **K = 2** (6 indeksa spojeno po trejdu). Prolaz: n ≥ 100, Ø neto % > 0,
+p < 0,025, obje polovice (2005–2015, 2016–2026) > 0, ≥ 4/6 indeksa > 0, i Ø iznad p95 nasumičnih long ulaza
+(isti broj, isto držanje, 1000 ×; kontrola za rast indeksa). Informativno: isto na forexu (7 parova) i zlatu, god. %
+uz 1 × izloženost, preklapanje s RSI(2) (krug 81).
