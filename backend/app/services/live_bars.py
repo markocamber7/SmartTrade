@@ -1,0 +1,32 @@
+"""Closed candles straight from the configured live source (never DEMO), as a pandas frame for signal jobs."""
+
+from __future__ import annotations
+
+import pandas as pd
+from sqlalchemy.orm import Session
+
+
+def frame(db: Session, symbol: str, tf: str, count: int) -> tuple[pd.DataFrame | None, str]:
+    """(UTC-indexed OHLC frame, source name) or (None, reason). Only closed candles; DEMO is refused."""
+    from app.models import Instrument
+    from app.services.market import asset_class_map
+    from app.services.providers.base import ProviderUnavailable
+    from app.services.providers.registry import choose_provider
+
+    inst = db.get(Instrument, symbol)
+    if inst is None:
+        return None, "nepoznat instrument"
+    prov = choose_provider(symbol, inst.asset_class, asset_classes=asset_class_map(db)).provider
+    if prov is None or prov.is_demo:
+        return None, "nema podataka (nema live izvora; DEMO se ne broji)"
+    try:
+        rows = prov.get_candles(symbol, tf, count, inst.provider_symbol)
+    except ProviderUnavailable as exc:
+        return None, f"izvor nedostupan: {exc}"[:120]
+    if not rows:
+        return None, "nema podataka"
+    df = pd.DataFrame(
+        [(c.ts, c.open, c.high, c.low, c.close) for c in rows], columns=["t", "open", "high", "low", "close"]
+    ).set_index("t")
+    df.index = pd.DatetimeIndex(df.index).tz_convert("UTC")
+    return df[~df.index.duplicated()].sort_index(), prov.name

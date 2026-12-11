@@ -61,28 +61,9 @@ CRITERIA = (
 
 def h1_frame(db: Session, symbol: str) -> tuple[pd.DataFrame | None, str]:
     """Closed H1 bars from the live source (never DEMO)."""
-    from app.models import Instrument
-    from app.services.market import asset_class_map
-    from app.services.providers.base import ProviderUnavailable
-    from app.services.providers.registry import choose_provider
+    from app.services.live_bars import frame
 
-    inst = db.get(Instrument, symbol)
-    if inst is None:
-        return None, "nepoznat instrument"
-    prov = choose_provider(symbol, inst.asset_class, asset_classes=asset_class_map(db)).provider
-    if prov is None or prov.is_demo:
-        return None, "nema podataka (nema live izvora; DEMO se ne broji)"
-    try:
-        rows = prov.get_candles(symbol, "1h", 1500, inst.provider_symbol)
-    except ProviderUnavailable as exc:
-        return None, f"izvor nedostupan: {exc}"[:120]
-    if not rows:
-        return None, "nema podataka"
-    df = pd.DataFrame(
-        [(c.ts, c.open, c.high, c.low, c.close) for c in rows], columns=["t", "open", "high", "low", "close"]
-    ).set_index("t")
-    df.index = pd.DatetimeIndex(df.index).tz_convert("UTC")
-    return df[~df.index.duplicated()].sort_index(), prov.name
+    return frame(db, symbol, "1h", 1500)
 
 
 def daily(h1: pd.DataFrame) -> pd.DataFrame:
@@ -119,7 +100,7 @@ def index_trades(d: pd.DataFrame, model: str, now: pd.Timestamp, start: pd.Times
         if j >= n:
             t["state"] = "signal"  # enter at the next daily open
         else:
-            t.update(entry_day=_day(ct.iloc[j]), entry=float(o[j]))
+            t.update(entry_day=_day(ct.iloc[j]), entry=float(o[j]), entry_ts=int(d.index[j].timestamp()))
             if done[j]:
                 net = c[j] / o[j] - 1 - COST_IDX - SWAP
                 t.update(state="zatvoren", exit=float(c[j]), net_pct=round(net * 100, 4))
@@ -163,6 +144,7 @@ def gap_trades(h1: pd.DataFrame, start: pd.Timestamp = FORWARD_START) -> list[di
             "tp": float(tp),
             "sl": float(sl),
             "friday_close": float(fri),
+            "entry_ts": int(ts.timestamp()),
             "gap_atr": round(float(abs(gap) / a.iloc[-1]), 2),
         }
         last = min(i + HOLD - 1, len(c) - 1)

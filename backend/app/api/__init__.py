@@ -4,6 +4,7 @@ from app.api import (
     admin,
     agents,
     backtest,
+    bots,
     council,
     desk,
     export,
@@ -40,6 +41,7 @@ router.include_router(council.router)
 router.include_router(market.router)
 router.include_router(notifications.router)
 router.include_router(trading.router)
+router.include_router(bots.router)
 router.include_router(investments.router)
 router.include_router(portfolio.router)
 router.include_router(desk.router)

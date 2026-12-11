@@ -67,6 +67,8 @@ def report(name: str, ts: pd.DatetimeIndex, r: np.ndarray, scale: float, unit: s
         "pozitivnih_mjeseci_%": round(float((m > 0).mean() * 100), 1),
         "najveci_pad_%": round(float((eq / eq.cummax() - 1).min() * 100), 1),
         "razdoblje": f"{full[0]} → {full[-1]}",
+        "godine_%": {int(a): round(float(b * 100), 1) for a, b in ((1 + m).groupby(m.index.year).prod() - 1).items()},
+        "krivulja": [[str(k), round(float((v - 1) * 100), 2)] for k, v in eq.items()],
     }
 
 

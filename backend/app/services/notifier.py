@@ -55,6 +55,26 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "papirni test od 2026-12-12, ocjena nakon 6 mjeseci i 100 trejdova.",
         "status": "prošao backtest · papirnato u tijeku",
     },
+    **{
+        cat: {
+            "name": name,
+            "desc": f"Uživo na M5 (EURUSD, GBPUSD, XAUUSD, US500, US100): {why}. Cilj 2 R. Model iz ICT zoološkog vrta "
+            "(krugovi 66–70, ponovljeno 198–200) NIJE prošao test, zato je push po zadanom isključen.",
+            "status": "NIJE PROŠLO TEST",
+            "default": "off",
+        }
+        for cat, name, why in (
+            ("ICT_FVG", "ICT FVG", "sweep → MSS → ulaz na rubu FVG-a"),
+            ("ICT_FVG_CE", "ICT FVG 50 % (CE)", "sweep → MSS → ulaz na sredini FVG-a"),
+            ("ICT_OTE", "ICT OTE", "sweep → MSS → ulaz u OTE zoni 62–79 %"),
+            ("ICT_OB", "ICT order block", "sweep → MSS → ulaz na order blocku"),
+            ("ICT_BREAKER", "ICT breaker", "ulaz na povratku na breaker"),
+            ("ICT_UNICORN", "ICT unicorn", "ulaz u preklopu breakera i FVG-a"),
+            ("ICT_IFVG", "ICT inverzni FVG", "ulaz na inverznom FVG-u"),
+            ("ICT_TURTLE", "ICT turtle soup", "lažni proboj vrha/dna i povratak"),
+            ("ICT_SB", "ICT silver bullet", "FVG u prozoru 03–04, 10–11, 14–15 NY"),
+        )
+    },
     "DVOL_STRETCH": {
         "name": "DVOL stretch BTC/ETH (krug 101)",
         "desc": "Long BTC/ETH kad je cijena iznad SMA200, a Deribit DVOL tri dana zaredom ≥ 5 % iznad SMA10; izlaz kad "
@@ -129,12 +149,6 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "desc": "Delta-neutralno: drži coin spot i short perpetual iste vrijednosti na Deribitu kad je funding zadnjih "
         "7 dana > 10 % godišnje, zatvori kad je zadnja 3 dana < 0. Backtest 2019–2026: ~6 % godišnje, prošao krug 59.",
         "status": "prošao backtest · papirnato u tijeku",
-    },
-    "DONCHIAN": {
-        "name": "Donchian trend H4 (krug 45, repo Tttiiimmm-code)",
-        "desc": "Donchian 20 proboj, SMA 100 filtar, SL 2×ATR, trailing 3×ATR, bez TP-a, 10 kripto tržišta. "
-        "Backtest reproduciran (4062 tradea, +0,15 R nakon troškova); papirnato od uključivanja.",
-        "status": "reproducirano · papirnato u tijeku",
     },
     "HUNT": {
         "name": "Lov na strategije (krug 38)",

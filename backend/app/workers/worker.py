@@ -69,6 +69,7 @@ register("trend_h4", "app.services.trend_h4.run_and_notify")
 register("rsi2_index", "app.services.rsi2_index.run_and_notify")
 register("orb5_paper", "app.services.orb5_paper.run_and_notify")
 register("paper217", "app.services.paper217.run_and_notify")
+register("ict_live", "app.services.ict_live.run")
 register("dvol_stretch", "app.services.dvol_stretch.run_and_notify")
 register("supertrend_1h", "app.services.supertrend_1h.run_and_notify")
 register("tsmom_weekly", "app.services.tsmom_weekly.run_and_notify")
@@ -143,6 +144,10 @@ async def orb5_paper(ctx: dict) -> Any:
 
 async def paper217(ctx: dict) -> Any:
     return await _job(JOBS["paper217"])
+
+
+async def ict_live(ctx: dict) -> Any:
+    return await _job(JOBS["ict_live"])
 
 
 async def dvol_stretch(ctx: dict) -> Any:
@@ -285,6 +290,7 @@ class WorkerSettings:
         rsi2_index,
         orb5_paper,
         paper217,
+        ict_live,
         dvol_stretch,
         supertrend_1h,
         tsmom_weekly,
@@ -340,6 +346,8 @@ class WorkerSettings:
         # round 217: paper test of the portfolio without gold (IBS + TT on 6 indices, FX weekend gap), hourly after the
         # H1 close; weekend-gap levels are pushed from Friday's close (signals + paper, never orders)
         cron(paper217, minute={9}, run_at_startup=True),
+        # ICT entry models (failed tests) live on M5 after each close; pushes only to users who switch them on
+        cron(ict_live, minute=set(range(2, 60, 5))),
         # round 101 (passed, small n): DVOL stretch on BTC/ETH after the 00:00 UTC close (signals + paper, never orders)
         cron(dvol_stretch, hour={0, 6}, minute={17}, run_at_startup=True),
         # round 116 G1 (passed formally, fragile): Supertrend + EMA200 on 1h crypto after each hourly close (paper)
@@ -359,12 +367,10 @@ class WorkerSettings:
         cron(news_bot, hour={0}, minute={29}),
         # Quarterly Theory bot: state, signals and a summary push at each daily quarter (never orders)
         cron(qt_bot, minute={1, 16, 31, 46}),
-        # round 45: reproduced Donchian trend rules on 10 crypto markets, paper signals after each H4 close
-        cron(donchian_ref, hour={0, 4, 8, 12, 16, 20}, minute={4}, run_at_startup=True),
+        # round 45 Donchian trend (crypto) and round 44 order flow model E: removed from the app at the user's request
+        # (2026-12-11); code and history stay, the jobs no longer run.
         # round 59 (passed): funding carry, daily after 00:00 UTC (signals + paper, never orders)
         cron(funding_carry, hour={0}, minute={19}, run_at_startup=True),
-        # round 44 model E: order book + 1-min sweep, live paper only (no history exists), every minute, never orders
-        cron(orderflow_e, second={20}),
         # knowledge lab: night run (new video metadata + all queued ideas), hourly queue, report 07:05 Zagreb (CET)
         cron(kb_nightly, hour={22}, minute={13}),
         cron(kb_queue, minute={49}),
