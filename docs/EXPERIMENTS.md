@@ -5168,3 +5168,8 @@ OANDA H1 2005-01 → 2026-11 (UTC). Prozori bez preklapanja: Europa 07:00–12:0
 prozora, izlaz na zatvaranju zadnje. Trošak 0,016 % po trejdu (+ 0,01 % ako prozor prelazi ponoć UTC).
 **K = 1** (6 parova, svi prozori spojeno). Prolaz: n ≥ 1000, Ø neto > 0, p < 0,05, obje polovice (2005–15, 2016–26) > 0,
 nakon objave (2013-07 →) > 0, ≥ 5/6 parova > 0. Informativno: bruto, po prozoru, god. % uz 1 × izloženost.
+
+### Krug 209 — ishod: **ne prolazi**
+64 725 prozora, bruto +0,0056 % po prozoru (Europa +0,013 %, SAD +0,008 %, Azija −0,009 %), neto **−0,013 %**, p 1,0;
+obje polovice i nakon objave negativno; 1/6 parova > 0 (EUR ≈ 0). Obrazac postoji u europskim satima, ali je manji od
+spreada (≈ 0,016 %). Ne prolazi.

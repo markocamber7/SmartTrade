@@ -1,0 +1,24 @@
+{
+ "n": 64725,
+ "mean_pct": -0.01255,
+ "p": 1.0,
+ "gross_pct": 0.00555,
+ "h1_pct": -0.00938,
+ "h2_pct": -0.01575,
+ "post_pub_pct": -0.01454,
+ "po_paru_pct": {
+  "AUDUSD": -0.01677,
+  "EURUSD": 0.00024,
+  "GBPUSD": -0.00268,
+  "NZDUSD": -0.0188,
+  "USDCHF": -0.00638,
+  "USDJPY": -0.03412
+ },
+ "po_prozoru_bruto_pct": {
+  "AS": -0.00921,
+  "EU": 0.01329,
+  "US": 0.0076
+ },
+ "god_pct_po_paru_1x": -6.18,
+ "prolaz": false
+}
