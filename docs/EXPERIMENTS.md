@@ -4991,3 +4991,17 @@ zlatu i EUR. Neuspjeh objavljen. Informativno, nije financijski savjet.
 | validacija 2023–24 | 163 | +0,048 | +3,9 % | −1,9 % |
 | test 2025–26 | 164 | +0,104 | +9,2 % | −2,3 % |
 Rub raste s uzlaznim trendom zlata; nije jamstvo. Bez promjene kriterija. Informativno, nije financijski savjet.
+
+## Krug 201 — dolarski tok zaštite tečaja na kraju mjeseca (Melvin i Prins, JIMF 2015) (predregistracija, prije računanja)
+Ideja (objavljena): strani fondovi koji drže američke dionice zaštićuju tečaj; ako su američke dionice tijekom mjeseca
+nadmašile domaće, na kraju mjeseca moraju **prodati USD** (i obrnuto) → USD slabi oko londonskog fixinga zadnjeg dana.
+Pravilo: T = zadnji radni dan mjeseca (FRED H.10, podnevni tečaj NY ≈ nakon fixinga), S = T − 3. rel = povrat US
+dionica (NASDAQ Composite, FRED) od kraja prošlog mjeseca do S − povrat domaćeg indeksa u lokalnoj valuti (NASDAQNQ
+DE+FR prosjek za EUR, GB, CH, CA, AU; Nikkei za JPY). rel > 0 → long strana valuta, rel < 0 → short; ulaz tečaj T − 2,
+izlaz tečaj T. Trošak 0,01 % po trejdu. Razdoblje 2001-05 → 2026-11, 6 valuta skupno (Ø po mjesecu). **K = 1.**
+Prolaz: Ø mjesečni neto > 0, jednostrani p < 0,05, obje polovice > 0 i razdoblje nakon objave (2015-07 →) > 0.
+Informativno: po valuti, izlaz T + 1, godišnje uz 1 % rizika nije primjenjivo (nema stopa) → povrat bez poluge.
+
+### Krug 201 — ishod: **ne prolazi**
+308 mjeseci, Ø −0,011 %/mj., p 0,66, pogodak 50 %; polovice −0,03 / +0,01 %; nakon objave (2015-07 →) +0,018 %, p 0,31.
+Po valuti: GBP +0,06, JPY +0,03, ostale negativne. Izlaz T + 1: −0,006 %. Na dnevnim podnevnim tečajevima efekt se ne vidi.

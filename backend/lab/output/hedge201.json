@@ -1,0 +1,21 @@
+{
+ "months": 308,
+ "mean_month_pct": -0.0113,
+ "p": 0.66239,
+ "half1_pct": -0.0291,
+ "half2_pct": 0.0066,
+ "post2015_pct": 0.0178,
+ "post2015_p": 0.3099,
+ "hit": 0.503,
+ "ann_pct_unlevered": -0.15,
+ "by_cur": {
+  "AUD": -0.0519,
+  "CAD": -0.0304,
+  "CHF": -0.0075,
+  "EUR": -0.0639,
+  "GBP": 0.0564,
+  "JPY": 0.0298
+ },
+ "exit_t1_pct": -0.0056,
+ "prolaz": false
+}
