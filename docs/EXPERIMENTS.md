@@ -4670,3 +4670,8 @@ Identično krugu 157 (gramatika 139, podaci i troškovi kruga 140, sito, presuda
   max pad −2,3 R. **Korelacija mjesečnih rezultata s postojećim zlatnim pravilima je visoka** (993: 0,61; 801: 0,80;
   186: 0,78) iako se trejdovi preklapaju samo ≈ 20 % → isti režim (trend zlata), nije neovisan izvor povrata. Ako se
   prati uz 801, smanjiti rizik po pravilu.
+
+## Krug 176 — peti nastavak H4 lova na zlatu, još 3 000 pravila (predregistrirano 2026-12-11, prije izračuna)
+Identično krugu 175 (gramatika 139, podaci/troškovi kruga 140, sito, presuda po p trejdova), sjeme „176-zlato“,
+**BH kumulativno** s 140 + 142 (H1) + 150 + 157 + 175. Prolaz → ručna provjera kao `check175` (mjesečni p, pomaknute
+svijeće, susjedi, nasumični long, preklapanje); prolaz ručne provjere → noćni popis, NEPOTVRĐENO.
