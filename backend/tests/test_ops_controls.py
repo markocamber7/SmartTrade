@@ -108,9 +108,15 @@ def test_backup_keeps_30(db, tmp_path):
 
 
 # ------------------------------------------------------------------ login protection + audit
+def test_same_stale_token_does_not_block(client):
+    for _ in range(security.FAIL_LIMIT * 3):
+        assert client.get("/api/me", headers={"Authorization": "Bearer stari"}).status_code == 401
+    assert client.get("/api/me").status_code == 200
+
+
 def test_wrong_tokens_block_the_ip(client):
-    for _ in range(security.FAIL_LIMIT):
-        assert client.get("/api/me", headers={"Authorization": "Bearer krivo"}).status_code == 401
+    for k in range(security.FAIL_LIMIT):
+        assert client.get("/api/me", headers={"Authorization": f"Bearer krivo{k}"}).status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer krivo"}).status_code == 429
     assert client.get("/api/me").status_code == 429  # also the right token, from that IP, for 15 min
     log = client.get("/api/admin/audit")

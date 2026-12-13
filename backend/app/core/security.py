@@ -7,7 +7,6 @@ import hmac
 import ipaddress
 import threading
 import time
-from collections import deque
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
@@ -53,10 +52,12 @@ def ensure_default_user(db: Session) -> User:
 
 
 # ------------------------------------------------------------------ brute-force protection
-FAIL_LIMIT = 20  # wrong tokens per IP ...
+FAIL_LIMIT = 20  # DIFFERENT wrong tokens per IP ...
 FAIL_WINDOW = 600  # ... within 10 minutes
 BLOCK_SECONDS = 900  # → that IP is blocked for 15 minutes
-_fails: dict[str, deque] = {}
+# ip -> {hash of wrong token: last seen}. A browser with one stale token fires many requests at once; that is one
+# wrong guess, not twenty, so only distinct tokens count towards the block.
+_fails: dict[str, dict[str, float]] = {}
 _blocked: dict[str, float] = {}
 _lock = threading.Lock()
 
@@ -86,12 +87,12 @@ def _is_blocked(ip: str, now: float) -> bool:
         return False
 
 
-def _fail(ip: str, now: float, db: Session) -> None:
+def _fail(ip: str, token_hash: str, now: float, db: Session) -> None:
     with _lock:
-        q = _fails.setdefault(ip, deque())
-        q.append(now)
-        while q and q[0] < now - FAIL_WINDOW:
-            q.popleft()
+        q = _fails.setdefault(ip, {})
+        q[token_hash] = now
+        for k in [k for k, t in q.items() if t < now - FAIL_WINDOW]:
+            del q[k]
         block = len(q) >= FAIL_LIMIT
         if block:
             _blocked[ip] = now + BLOCK_SECONDS
@@ -120,10 +121,11 @@ def current_user(
     now = time.time()
     if _is_blocked(ip, now):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Previše pogrešnih tokena. Pokušaj ponovno za 15 min.")
-    user = db.scalar(select(User).where(User.token_hash == hash_token(token)))
+    th = hash_token(token)
+    user = db.scalar(select(User).where(User.token_hash == th))
     if user is None:
-        _fail(ip, now, db)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Neispravan token")
+        _fail(ip, th, now, db)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Neispravan token. Upiši ispravan token u Postavkama.")
     if not user.active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Račun je deaktiviran")
     return user

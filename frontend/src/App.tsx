@@ -21,7 +21,7 @@ import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
 import Notifications from "./screens/Notifications";
 import JournalScreen from "./screens/Journal";
 import Settings from "./screens/Settings";
-import GlossaryScreen from "./screens/Glossary";
+import HelpScreen from "./screens/Help";
 
 /** Puls tržišta now lives inside Signali (keeps the chosen element). */
 function PulsRedirect() {
@@ -76,7 +76,8 @@ export default function App() {
           <Route path="/strategije" element={<Navigate to="/moje-strategije" replace />} />
           <Route path="/trading" element={<Navigate to="/moje-strategije" replace />} />
           <Route path="/portfelj" element={<JournalScreen />} />
-          <Route path="/rjecnik" element={<GlossaryScreen />} />
+          <Route path="/pomoc" element={<HelpScreen />} />
+          <Route path="/rjecnik" element={<Navigate to="/pomoc" replace />} />
           <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

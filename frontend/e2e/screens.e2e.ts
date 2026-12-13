@@ -120,9 +120,6 @@ test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async
 test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
-  await expect(page.getByTestId("sessions")).toContainText("London");
-  await expect(page.getByTestId("market-cards")).toBeVisible();
-  await page.getByRole("tab", { name: "Napredak" }).click();
   await expect(page.getByTestId("current-strategy")).toContainText("Donchian BTC");
   await expect(page.getByTestId("current-strategy")).toContainText("5/30");
   const h = page.getByTestId("signal-history");
@@ -137,9 +134,6 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await page.goto("/");
   await expect(page.getByTestId("first-steps")).toContainText("Odradi 10 tradeova");
   await expect(page.getByTestId("upcoming")).toContainText(/USD CPI m\/m.*za 4\d min/);
-  await page.getByRole("button", { name: "Sakrij" }).click();
-  await expect(page.getByTestId("first-steps")).toHaveCount(0);
-  await page.getByRole("tab", { name: "Napredak" }).click();
   await expect(page.getByTestId("weekly")).toContainText("1 zatvoreno");
   await expect(page.getByTestId("discipline")).toContainText("Premalo");
   await expect(page.getByTestId("decide-11")).toHaveText("ušao");
@@ -147,6 +141,8 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "strah" }).click();
   await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "preskočio" }).click();
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signals/12/decision"))).toContain('"tags":["strah"]');
+  await page.getByRole("button", { name: "Sakrij" }).click();
+  await expect(page.getByTestId("first-steps")).toHaveCount(0);
 });
 
 test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", async ({ page }) => {
@@ -383,20 +379,21 @@ test("Signali: feed, bias/narativ/entry, SMT i jesam li uzeo trejd", async ({ pa
   await expect.poll(() => posts.filter((p) => p.startsWith("POST /api/signals/take")).pop()).toContain('"taken":false');
 });
 
-test("Za početnike: objašnjenje pojma na klik, rječnik i 'Kako čitati ovaj ekran'", async ({ page }) => {
+test("Pomoć: upute za ekrane i rječnik su u Pomoći, ne na ekranima", async ({ page, isMobile }) => {
   await mockApi(page);
   await page.goto("/signali");
-  await expect(page.getByTestId("howto-signali")).toContainText("jesi li uzeo trejd");
-  await page.getByTestId("bias-narrative-entry").getByRole("button", { name: "Bias" }).click();
-  await expect(page.getByTestId("term-bias")).toContainText("Smjer u koji očekuješ");
-  await page.getByTestId("term-bias").getByRole("link", { name: "Više u rječniku →" }).click();
-  await expect(page).toHaveURL(/\/rjecnik#bias/);
+  await expect(page.getByTestId("bias-narrative-entry")).toBeVisible();
+  await expect(page.getByText("Kako čitati ovaj ekran")).toHaveCount(0);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  if (isMobile) await page.goto("/pomoc");
+  else await page.getByRole("navigation", { name: "Glavna navigacija" }).getByRole("link", { name: "Pomoć" }).click();
+  await expect(page).toHaveURL(/\/pomoc/);
+  await expect(page.getByTestId("help-signali")).toContainText("jesi li uzeo trejd");
+  await expect(page.getByTestId("help-status")).toContainText("Potvrđeno");
   await page.getByLabel("Traži pojam").fill("fvg");
   await expect(page.getByText("FVG (fair value gap)")).toBeVisible();
   await expect(page.getByText("Sharpe omjer")).toHaveCount(0);
-  await page.goto("/");
-  await page.getByTestId("howto-pregled").getByRole("button", { name: /Kako čitati/ }).click();
-  await page.reload();
-  await expect(page.getByTestId("howto-pregled")).not.toContainText("Signali danas");
+  await page.goto("/rjecnik");
+  await expect(page).toHaveURL(/\/pomoc/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

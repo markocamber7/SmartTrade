@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { HowToRead, Term } from "../components/Term";
+import { Term } from "../components/Term";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SymbolSearch } from "../components/SymbolSearch";
@@ -331,15 +331,6 @@ export function FundamentalScreen() {
     <div className="qf-scroll">
       <PageHead eyebrow="ANALIZA · FUNDAMENTI · VIJESTI · MAKRO" title="Fundamentalna analiza"
         lead="Upiši bilo koje tržište (npr. EURUSD, zlato, US100, bitcoin) i vidi zašto bi se cijena mogla kretati." />
-      <HowToRead id="fundamentalna">
-        <p><Term k="fa">Fundamentalna analiza</Term> gleda <b>zašto</b> bi se cijena kretala: ekonomiju, kamate, inflaciju, vijesti i poslovanje. Graf (tehnička analiza) gleda <b>kada</b>.</p>
-        <ul>
-          <li><b>Dubinska analiza</b> ima tri dijela: <Term k="makro">Makro</Term> (zašto se kreće), <Term k="opcije">Opcije</Term> (gdje je cijena privučena) i <Term k="orderflow">Order flow</Term> (kada ući). Na dnu su <b>kratkoročni i dugoročni</b> smjer i razine s vjerojatnošću dodira.</li>
-          <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od <b>−2</b> (jako loše za cijenu) do <b>+2</b> (jako dobro). Prosjek daje <Term k="rec">preporuku</Term>: +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
-          <li>Ispod svake ocjene piše <b>zašto</b> (iz kojih podataka). Gdje nema podataka, piše „nema podataka“, ništa se ne izmišlja.</li>
-          <li>Sve je opis trenutnog stanja, a ne jamstvo. Klikni na podcrtanu riječ za objašnjenje.</li>
-        </ul>
-      </HowToRead>
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
         <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); if (view === "objave") n.set("v", "dubinska"); setSp(n); }} />
         <div className="seg" style={{ marginTop: 10 }}>

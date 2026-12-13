@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { HowToRead, Term } from "../components/Term";
+import { Term } from "../components/Term";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Spark, StatusBadge } from "../components/Shell";
@@ -327,13 +327,6 @@ export default function TradingBot() {
         </div>
         <button className="btn primary" onClick={() => setAdding(!adding)}>{adding ? "Zatvori" : "+ Dodaj strategiju"}</button>
       </div>
-      <HowToRead id="bot">
-        <ul>
-          <li>Lijevo su strategije u botu. <b>Ulaze u trejd</b> znači da bot sam prati <Term k="papirno">papirni trejd</Term> do <Term k="sl">stop lossa</Term> ili <Term k="tp">cilja</Term> i zapiše rezultat. <b>Šalju signale</b> znači da ti samo dobiješ obavijest, a ti odlučuješ.</li>
-          <li>Kod svake strategije su rezultati <Term k="backtest">backtesta</Term>: <Term k="winrate">winrate</Term>, <Term k="rr">R:R</Term>, <Term k="ocekivanje">očekivanje</Term> i <Term k="dd">najveći pad</Term>. Važnije od winratea je da je očekivanje iznad 0.</li>
-          <li>Status piše jednom, kod naziva strategije: <b>Backtest</b> (prošla povijesni test), <Term k="livetest">Live test · dan N</Term> (prati se na novim podacima) i <Term k="potvrdeno">Potvrđeno</Term> (prošla i <Term k="forward">forward test</Term>). Pravi nalozi su zaključani.</li>
-        </ul>
-      </HowToRead>
       {adding ? <AddStrategy items={items} onDone={(k) => { setAdding(false); pick(k); }} /> : null}
       {error || hubErr ? <div className="nodata">nema podataka: {((error || hubErr) as Error).message}</div> : null}
       {isLoading ? <div className="nodata">Učitavanje…</div> : null}

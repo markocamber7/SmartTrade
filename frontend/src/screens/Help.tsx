@@ -1,0 +1,115 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Disclaimer, PageHead, Panel } from "../components/Shell";
+import { GLOSSARY, GROUPS } from "../lib/glossary";
+
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
+  {
+    id: "pregled", title: "Pregled", to: "/",
+    body: (
+      <ul>
+        <li><b>Rezultati</b>: koliko je ideja zapisano, testirano i koliko ih je prošlo test, te status strategije.</li>
+        <li><b>Trenutna strategija</b> i <b>Aktivni signal</b>: što strategija trenutno radi i zadnji signal s ulazom, stop lossom i ciljem.</li>
+        <li><b>Povijest signala</b> i <b>Ovaj tjedan</b>: što je strategija javila i kako je završilo. Uz signal možeš zapisati svoju odluku (ušao / preskočio i zašto).</li>
+        <li><b>Nadolazeće objave</b>: važne vijesti (npr. CPI, NFP) s odbrojavanjem.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "signali", title: "Signali", to: "/signali",
+    body: (
+      <ul>
+        <li>Svaki signal je prilika koju je javila neka strategija. Klikom vidiš bias (smjer na većem timeframeu), narativ (zašto) i entry (ulaz, stop loss i cilj).</li>
+        <li>Ispod signala označiš jesi li uzeo trejd; ako jesi, zapisuje se u Portfelj i dnevnik.</li>
+        <li><b>Izvješće</b> pokazuje dnevni, tjedni, mjesečni i godišnji winrate, R:R i rezultat u R.</li>
+        <li><b>Odaberi strategije</b>: biraš od kojih strategija dobivaš obavijesti. <b>Prop pravila</b> te čuvaju ako trguješ na funded računu.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "bot", title: "Trading Bot", to: "/bot",
+    body: (
+      <ul>
+        <li><b>Ulaze u trejd</b>: bot sam prati papirni trejd do stop lossa ili cilja i zapiše rezultat. <b>Šalju signale</b>: dobiješ samo obavijest, a odluka je tvoja.</li>
+        <li>Kod svake strategije su rezultati backtesta: winrate, R:R, očekivanje i najveći pad. Važnije od winratea je da je očekivanje iznad 0.</li>
+        <li>Pravi nalozi se nikad ne šalju; aplikacija šalje samo signale i obavijesti.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "status", title: "Status strategije", to: "/bot",
+    body: (
+      <ul>
+        <li><b>Backtest ✓ · live test</b>: strategija je prošla povijesni test i sad se prati na novim podacima (dan N od početka).</li>
+        <li><b>Backtest: slab dokaz · live test</b>: povijesni test je pozitivan, ali dokaz je slab.</li>
+        <li><b>Potvrđeno</b>: prošla je i forward (live) test prema kriterijima zapisanim unaprijed.</li>
+        <li><b>Backtest: negativan</b>: nije prošla povijesni test.</li>
+        <li>Prošli rezultati ne jamče buduće.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "fundamentalna", title: "Fundamentalna analiza", to: "/fundamentalna",
+    body: (
+      <ul>
+        <li>Fundamentalna analiza gleda <b>zašto</b> bi se cijena kretala (ekonomija, kamate, inflacija, vijesti, poslovanje); graf gleda <b>kada</b>.</li>
+        <li><b>Dubinska analiza</b>: Makro (zašto se kreće), Opcije (gdje je cijena privučena) i Order flow (kada ući); na dnu kratkoročni i dugoročni smjer i razine.</li>
+        <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od −2 (jako loše za cijenu) do +2 (jako dobro). Prosjek +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
+        <li>Ispod svake ocjene piše iz kojih podataka dolazi. Gdje nema podataka, piše „nema podataka“.</li>
+      </ul>
+    ),
+  },
+];
+
+/** Pomoć: how to read each screen + the glossary of every term, kept off the working screens. */
+export default function HelpScreen() {
+  const [q, setQ] = useState("");
+  const loc = useLocation();
+  const hash = loc.hash.slice(1);
+  useEffect(() => {
+    if (hash) document.getElementById(`g-${hash}`)?.scrollIntoView({ block: "center" });
+  }, [hash]);
+  const items = useMemo(() => {
+    const n = norm(q.trim());
+    return Object.entries(GLOSSARY).filter(([, g]) => !n || norm(`${g.term} ${g.short} ${g.long ?? ""}`).includes(n));
+  }, [q]);
+  return (
+    <>
+      <PageHead eyebrow="POMOĆ" title="Pomoć" lead="Kako čitati ekrane i što znači koji pojam." />
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 16, marginBottom: 16 }}>
+        {SCREENS.map((x) => (
+          <Panel key={x.id} title={x.title} right={<Link className="small" to={x.to}>Otvori →</Link>}>
+            <div className="help-sec" data-testid={`help-${x.id}`}>{x.body}</div>
+          </Panel>
+        ))}
+      </div>
+      <h2 style={{ margin: "8px 0 10px", fontSize: 18 }}>Rječnik pojmova</h2>
+      <input aria-label="Traži pojam" placeholder="Traži pojam (npr. FVG, R:R, COT, inflacija)…" value={q} onChange={(e) => setQ(e.target.value)}
+        style={{ width: "100%", maxWidth: 520, marginBottom: 18 }} />
+      {GROUPS.map((grp) => {
+        const rows = items.filter(([, g]) => g.group === grp);
+        if (!rows.length) return null;
+        return (
+          <section key={grp} className="panel" style={{ marginBottom: 16 }}>
+            <div className="ph"><span>{grp}</span></div>
+            <div className="pb gloss">
+              {rows.map(([k, g]) => (
+                <div key={k} id={`g-${k}`} className={`gloss-row ${hash === k ? "hl" : ""}`}>
+                  <div className="gloss-t">{g.term}</div>
+                  <div>
+                    <div>{g.short}</div>
+                    {g.long ? <div className="muted small" style={{ marginTop: 4 }}>{g.long}</div> : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      {!items.length ? <div className="nodata">Nema pojma „{q}“. Pokušaj drugu riječ.</div> : null}
+      <Disclaimer />
+    </>
+  );
+}
