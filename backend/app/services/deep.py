@@ -482,10 +482,12 @@ def deep(db: Session, user: User, symbol: str, fetch: bool = True) -> dict:
     d_res = get_series(db, sym, "1d", 400)
     h4_res = get_series(db, sym, "4h", 300)
     h1_res = get_series(db, sym, "1h", 300)
-    demo = bool(a["is_demo"] or d_res.is_demo or h1_res.is_demo)
-    daily = d_res.candles if d_res.status == "ok" else []
-    h4 = h4_res.candles if h4_res.status == "ok" else []
-    h1 = h1_res.candles if h1_res.status == "ok" else []
+    # DEMO candles would give made-up levels: they are left out (indices then use FRED daily closes below)
+    daily = d_res.candles if d_res.status == "ok" and not d_res.is_demo else []
+    h4 = h4_res.candles if h4_res.status == "ok" and not h4_res.is_demo else []
+    h1 = h1_res.candles if h1_res.status == "ok" and not h1_res.is_demo else []
+    no_price = d_res.is_demo and not QS.index_close(sym)
+    demo = bool(a["is_demo"] or (no_price and (d_res.is_demo or h1_res.is_demo)))
     # freshest close of the same source the levels come from (daily candles can lag the hourly ones)
     last = max((x[-1] for x in (daily, h4, h1) if x), key=lambda c: c.ts, default=None)
     price = last.close if last else a.get("price")
@@ -499,7 +501,7 @@ def deep(db: Session, user: User, symbol: str, fetch: bool = True) -> dict:
         stat_src, stat_demo = lp["source"], bool(lp["demo"])
     elif len(daily) > 70:
         logp = np.log(np.array([c.close for c in daily if c.close > 0], dtype=np.float64))
-        stat_src, stat_demo = d_res.source + (" (DEMO)" if d_res.is_demo else ""), d_res.is_demo
+        stat_src, stat_demo = d_res.source, False
     else:
         logp, stat_src, stat_demo = np.array([], dtype=np.float64), lp.get("error", "nema podataka"), False
     demo = demo or stat_demo

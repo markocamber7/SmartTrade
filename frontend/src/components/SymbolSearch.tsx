@@ -31,7 +31,7 @@ export function SymbolSearch({ value, onPick, placeholder = "Upiši element: SP5
   }, []);
   const pick = (s: string) => { onPick(s); setQ(""); setOpen(false); };
   return (
-    <div ref={box} style={{ position: "relative", width: "100%", maxWidth: 520 }} data-testid="symbol-search">
+    <div ref={box} style={{ position: "relative", zIndex: 50, width: "100%", maxWidth: 520 }} data-testid="symbol-search">
       <div className="row" style={{ gap: 8 }}>
         <input
           value={q}
@@ -50,10 +50,10 @@ export function SymbolSearch({ value, onPick, placeholder = "Upiši element: SP5
         {value ? <span className="tag amber" style={{ whiteSpace: "nowrap" }}>{value}</span> : null}
       </div>
       {open && items.length ? (
-        <div role="listbox" style={{ position: "absolute", zIndex: 30, top: 42, left: 0, right: 0, background: "var(--panel)", border: "1px solid var(--border-2)", borderRadius: 4, maxHeight: 340, overflowY: "auto", boxShadow: "0 8px 24px rgba(0,0,0,.4)" }}>
+        <div role="listbox" style={{ position: "absolute", zIndex: 60, top: 42, left: 0, right: 0, background: "var(--panel-solid)", border: "1px solid var(--border-2)", borderRadius: 4, maxHeight: 340, overflowY: "auto", boxShadow: "0 8px 24px rgba(0,0,0,.4)" }}>
           {items.map((f, i) => (
             <div key={f.symbol} role="option" aria-selected={i === hi} onMouseEnter={() => setHi(i)} onMouseDown={(e) => { e.preventDefault(); pick(f.symbol); }}
-              style={{ padding: "8px 10px", cursor: "pointer", background: i === hi ? "var(--panel-2)" : "transparent", display: "flex", gap: 8, alignItems: "baseline" }}>
+              style={{ padding: "8px 10px", cursor: "pointer", background: i === hi ? "var(--hover)" : "transparent", display: "flex", gap: 8, alignItems: "baseline" }}>
               <b className="mono" style={{ minWidth: 80 }}>{f.symbol}</b>
               <span className="small" style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
               <span className="dim small">{CLASS[f.asset_class] ?? f.asset_class}</span>
@@ -61,7 +61,7 @@ export function SymbolSearch({ value, onPick, placeholder = "Upiši element: SP5
           ))}
         </div>
       ) : open && q && data && !items.length ? (
-        <div style={{ position: "absolute", zIndex: 30, top: 42, left: 0, right: 0, background: "var(--panel)", border: "1px solid var(--border-2)", borderRadius: 4 }} className="nodata">nema takvog elementa</div>
+        <div style={{ position: "absolute", zIndex: 60, top: 42, left: 0, right: 0, background: "var(--panel-solid)", border: "1px solid var(--border-2)", borderRadius: 4 }} className="nodata">nema takvog elementa</div>
       ) : null}
     </div>
   );

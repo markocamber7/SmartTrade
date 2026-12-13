@@ -414,10 +414,10 @@ def micro_score(db: Session, symbol: str) -> tuple[float | None, list[str], bool
     row = db.scalars(
         select(ScanResult).where(ScanResult.symbol == symbol).order_by(ScanResult.created_at.desc()).limit(1)
     ).first()
-    if row is None or row.fundamental_score is None:
-        return None, [], False
+    if row is None or row.fundamental_score is None or row.is_demo:
+        return None, [], False  # a scan of DEMO prices is not a fundamental: show "nema podataka" instead
     sc = float(np.clip((row.fundamental_score - 50) / 20, -2, 2))
-    return sc, list((row.payload.get("fundamental") or {}).get("why") or []), bool(row.is_demo)
+    return sc, list((row.payload.get("fundamental") or {}).get("why") or []), False
 
 
 def linked_news(db: Session, inst: Instrument, days: int = 7) -> list[NewsItem]:
@@ -510,6 +510,12 @@ def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None)
     if inst.asset_class == "crypto":
         risks.append("Kripto: visoka volatilnost, nema klasičnih fundamenata.")
     v = instrument_view(db, inst, set(), None)
+    if v["is_demo"]:  # US index CFD without the MT5 bridge: the official daily close from FRED, not DEMO prices
+        from app.services.quant import index_close
+
+        ic = index_close(inst.symbol)
+        if ic:
+            v = {**v, "price": ic["price"], "change_1d": ic["price"] / ic["prev"] - 1, "is_demo": False}
     alloc = SZ.investment_allocation(user.account_size, inst.asset_class)
     return {
         "symbol": inst.symbol,

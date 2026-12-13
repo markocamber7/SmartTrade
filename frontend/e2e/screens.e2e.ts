@@ -171,6 +171,19 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   await expect(page.getByTestId("deep-reaction")).toContainText("nije značajno");
   await expect(page.getByTestId("deep")).toContainText("opisna analiza");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  // the search dropdown must sit on top of the tab row below it (was see-through and covered)
+  await page.getByTestId("symbol-search").locator("input").fill("e");
+  const opt = page.getByRole("listbox").getByRole("option").first();
+  await expect(opt).toBeVisible();
+  const box = (await opt.boundingBox())!;
+  const onTop = await page.evaluate(
+    ([x, y]) => !!document.elementFromPoint(x, y)?.closest("[role=listbox]"),
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(onTop).toBe(true);
+  // and opaque, so the tabs underneath don't show through the text
+  const bg = await page.getByRole("listbox").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toMatch(/^rgb\(/);
 });
 
 test("Quarterly Theory bot: ciklusi, očekivanje, signal", async ({ page }) => {

@@ -86,6 +86,30 @@ def _fred(sid: str) -> pd.Series:
     return _cached(f"fred:{sid}", load)
 
 
+# Index CFDs have no free intraday source here (only the MT5 bridge). FRED publishes the official daily close of the
+# cash index (one business day late), which is real data, unlike DEMO prices.
+INDEX_FRED: dict[str, str] = {"US500": "SP500", "US100": "NASDAQ100", "US30": "DJIA"}
+
+
+def index_close(symbol: str) -> dict | None:
+    """{"price", "prev", "date", "source"} from FRED for a US index CFD, or None (other symbol / FRED unreachable)."""
+    sid = INDEX_FRED.get(symbol.upper())
+    if sid is None:
+        return None
+    try:
+        s = _fred(sid)
+    except (httpx.HTTPError, ValueError):
+        return None
+    if len(s) < 2:
+        return None
+    return {
+        "price": float(s.iloc[-1]),
+        "prev": float(s.iloc[-2]),
+        "date": s.index[-1].date().isoformat(),
+        "source": f"FRED {sid} (dnevno zatvaranje)",
+    }
+
+
 def _usd_value(ccy: str) -> pd.Series | None:
     """log(USD per 1 unit of ccy); USD itself is 0."""
     if ccy not in FX_LEGS:
@@ -148,6 +172,13 @@ def daily_log_prices(db: Session, symbol: str) -> dict:
     if inst is None:
         return {"error": f"{sym}: nepoznat instrument (FX parovi, *USDT kripto ili instrument iz kataloga)"}
     res = get_series(db, sym, "1d", limit=1000)
+    if res.is_demo and sym in INDEX_FRED:  # real daily closes instead of DEMO prices
+        try:
+            s = _fred(INDEX_FRED[sym])
+            if len(s) > 70:
+                return {"series": np.log(s), "source": f"FRED {INDEX_FRED[sym]}", "asset_class": "index", "demo": False}
+        except (httpx.HTTPError, ValueError):
+            pass
     if not res.candles:
         return {"error": f"{sym}: nema podataka ({res.message or res.status})"}
     s = pd.Series(

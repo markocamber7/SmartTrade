@@ -227,3 +227,17 @@ def test_fx_cross_from_usd_legs(monkeypatch):
     usdchf = np.exp(QS.fx_series("USDCHF"))
     assert usdchf.iloc[2] == pytest.approx(0.92)
     assert QS.fx_series("EURXXX") is None
+
+
+def test_index_close_uses_fred_daily_close(monkeypatch):
+    """US indices have no free live source; without MT5 they show the FRED daily close instead of DEMO."""
+    import pandas as pd
+
+    from app.services import quant as QS
+
+    s = pd.Series([5000.0, 5050.0], index=pd.to_datetime(["2026-12-10", "2026-12-11"]))
+    monkeypatch.setattr(QS, "_fred", lambda sid: s if sid == "SP500" else pd.Series(dtype=float))
+    got = QS.index_close("us500")
+    assert got == {"price": 5050.0, "prev": 5000.0, "date": "2026-12-11", "source": "FRED SP500 (dnevno zatvaranje)"}
+    assert QS.index_close("US100") is None  # FRED gave too little data -> no invented price
+    assert QS.index_close("EURUSD") is None
