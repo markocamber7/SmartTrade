@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
+import { Disclaimer, PageHead, Panel } from "../components/Shell";
 import { api } from "../lib/api";
 import { IntradayCfd } from "../components/IntradayCfd";
 
@@ -64,7 +64,7 @@ export default function MyLab() {
       <div className="summary info" style={{ marginBottom: 16, display: "block" }} data-testid="next-step">
         <b>Sljedeći korak:</b> {firstOpen.next} <button className="btn primary" style={{ marginLeft: 8 }} onClick={() => nav(firstOpen.to)}>{firstOpen.action} →</button>
       </div>
-      <Panel title="Tok" sub={cur ? `strategija: ${cur.name}` : "još nema strategije"} right={<Unverified />}>
+      <Panel title="Tok" sub={cur ? `strategija: ${cur.name}` : "još nema strategije"}>
         <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) 300px", alignItems: "stretch" }}>
           <div className="m2" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 8 }} data-testid="stations">
             {stations.map((s) => {

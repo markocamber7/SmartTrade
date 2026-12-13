@@ -6,7 +6,7 @@ import { DecisionCell, DisciplinePanel, type Decision } from "../components/Disc
 import { Orb } from "../components/Orb";
 import { Sessions } from "../components/Sessions";
 import { UpcomingEvents } from "../components/Upcoming";
-import { DemoTag, MiniCandles, PageHead, Panel, Unverified } from "../components/Shell";
+import { DemoTag, MiniCandles, PageHead, Panel, StatusBadge } from "../components/Shell";
 import { api } from "../lib/api";
 import { hhmm, int, pct, type Overview as OV } from "../lib/desk";
 import { fmtPrice, fmtPct } from "../lib/format";
@@ -47,7 +47,7 @@ function CurrentStrategy() {
     : fw.criteria_met ? "Forward test prolazi kriterije. Faza 4 i dalje traži tvoje odobrenje."
     : `Forward test: čeka se još ${Math.max(0, need - fw.closed)} zatvorenih signala.`;
   return (
-    <Panel title="Trenutna strategija" sub={STATUS[cur.status] ?? cur.status} right={<Unverified />}>
+    <Panel title="Trenutna strategija" sub={STATUS[cur.status] ?? cur.status} right={<StatusBadge status={cur.status} />}>
       <div data-testid="current-strategy">
         <div style={{ fontSize: 18 }}>{cur.name}</div>
         <div className="dim small mono">{[cur.symbols.join(", ") || "tržište nije odabrano", cur.tf].filter(Boolean).join(" · ")}</div>
@@ -207,7 +207,6 @@ export default function Overview() {
                 <>
                   <div className="row between">
                     <span style={{ fontSize: 18 }}>{sig.symbol} <span className={sig.direction === "long" ? "up" : "down"}>{sig.direction.toUpperCase()}</span></span>
-                    <Unverified />
                   </div>
                   <div className="kv" style={{ marginTop: 10 }}>
                     <span className="k">Faza</span><span className="v">{PHASE[sig.phase] ?? sig.phase}</span>
@@ -257,7 +256,7 @@ export default function Overview() {
               <div className="kpi"><div className="l">Ideje</div><div className="v">{int(f?.ideas)}</div><div className="s">zapisano unaprijed</div></div>
               <div className="kpi"><div className="l">Testirano</div><div className="v">{int(f?.tested)}</div><div className="s">s troškovima</div></div>
               <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Prošlo test</div><div className="v">{f?.passed_test ?? 0}</div><div className="s">na neviđenim podacima</div></div>
-              <div className="kpi"><div className="l" style={{ color: "var(--amber)" }}>Status</div><div className="v" style={{ fontSize: 15, marginTop: 12 }}><Unverified /></div><div className="s">dok forward test ne prođe</div></div>
+              <div className="kpi"><div className="l">Status</div><div className="v" style={{ fontSize: 15, marginTop: 12 }}><StatusBadge status={f?.passed_test ? "prošao backtest" : "live test"} /></div><div className="s">forward test na novim podacima</div></div>
               <div className="kpi">
                 <div className="l">Prosjek R</div>
                 <div className="v" style={{ color: f?.mean_r == null ? "var(--dim)" : undefined }}>{f?.mean_r == null ? "—" : f.mean_r.toFixed(2)}</div>

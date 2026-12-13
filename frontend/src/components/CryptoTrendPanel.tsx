@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { fmtNum, fmtPrice } from "../lib/format";
-import { Card, DemoBadge, Disclaimer, Loading, NoData, UnverifiedBadge } from "./ui";
+import { Card, DemoBadge, Disclaimer, Loading, NoData, LiveTestBadge } from "./ui";
 
 interface Cell { n: number; win: number | null; mean_r: number | null; ci: (number | null)[] }
 interface Coin {
@@ -24,7 +24,7 @@ export function CryptoTrendPanel() {
   return (
     <>
       <Card>
-        <div className="row between"><h3 style={{ margin: 0 }}>{d.name}</h3><UnverifiedBadge show={!d.validated} /></div>
+        <div className="row between"><h3 style={{ margin: 0 }}>{d.name}</h3><LiveTestBadge show={!d.validated} /></div>
         <div className="small muted" style={{ margin: "6px 0" }}>{d.rule}</div>
         <div className="banner">{d.note}</div>
         {all?.n ? (
@@ -47,7 +47,7 @@ export function CryptoTrendPanel() {
         </table>
       </Card>
       <Card>
-        <div className="row between"><h3 style={{ margin: 0 }}>Papirnato praćenje</h3><UnverifiedBadge show /></div>
+        <div className="row between"><h3 style={{ margin: 0 }}>Papirnato praćenje</h3><LiveTestBadge show /></div>
         {!d.paper?.since ? <div className="small muted" style={{ marginTop: 6 }}>Počinje sa sljedećim dnevnim pokretanjem (00:11 UTC).</div> : (
           <div data-testid="ctrend-paper">
             <div className="small" style={{ margin: "6px 0" }}>Od <b>{d.paper.since}</b>: zatvoreno <b>{d.paper.n}</b> · Ø <b>{fmtNum(d.paper.mean_r, 2)} R</b>

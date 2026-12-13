@@ -51,7 +51,7 @@ export const HUB = {
       mode: "paper", in_bot: true, push: true, smt: false, push_shared_with: ["IBS indeksi"], live: { ...LIVE0, open: 1 }, last: [] },
     { key: "TRADING", kind: "simpleict", name: "SimpleICT strategy", group: "SimpleICT", push_key: "TRADING", status: "NIJE PROŠLO TEST", tone: "amber", tf: "5m",
       markets: ["EURUSD", "GBPUSD", "XAUUSD"], rule: "W/D/H4/H1 FVG → sweep + SMT + CISD → limit.", how: "Bot redovito učita svježe M5 svijeće.",
-      backtest: { period: "test dio", win_pct: 18.5, rr: null, expectancy: -0.3, unit: "R", trades: 252, total: -40.2, max_dd: -29.5, max_dd_unit: "R", note: "NEPOTVRĐENO" },
+      backtest: { period: "test dio", win_pct: 18.5, rr: null, expectancy: -0.3, unit: "R", trades: 252, total: -40.2, max_dd: -29.5, max_dd_unit: "R", note: "test dio" },
       mode: "signal", in_bot: false, push: true, smt: false, push_shared_with: [], live: LIVE0, last: [] },
     { key: "ICT_FVG", kind: "ict", name: "ICT FVG", group: "ICT modeli", push_key: "ICT_FVG", status: "NIJE PROŠLO TEST", tone: "red", tf: "5m",
       markets: ["EURUSD"], rule: "sweep likvidnosti → MSS → ulaz limitom na rubu FVG-a", how: "Bot redovito učita svježe M5 svijeće.",
@@ -163,7 +163,7 @@ const ROUTES: Record<string, unknown> = {
   },
   "/api/fundamental/deep/US500": {
     symbol: "US500", name: "S&P 500", asset_class: "index", price: 6000, is_demo: false, validated: false,
-    note: "Informativno, nije financijski savjet. NEPOTVRĐENO: pravila nisu prošla testiranje na podacima.",
+    note: "Informativno, nije financijski savjet. Pravila su opisna i nisu zasebno backtestirana.",
     agreement: { all: false, dir: 0, n: 2, text: "Usklađenost 2/3" },
     pillars: {
       macro: { dir: -1, score: -0.6, why: ["FRED DGS2 (2-g. prinos SAD) 4.10 %, promjena 20 dana +15 bp"], how: ["Kako: viši kratkoročni prinosi znače skuplji novac → pritisak na dionice."], cot: [], news_score: null, calendar: [{ time: "2026-12-05T13:30:00Z", title: "USD Non-Farm Payrolls", ccy: ["USD"], is_demo: false }], status: "ok" },
@@ -188,7 +188,7 @@ const ROUTES: Record<string, unknown> = {
   },
   "/api/agents/EURUSD": {
     symbol: "EURUSD", name: "EUR/USD", asset_class: "fx", price: 1.1, is_demo: false, round: 28,
-    note: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    note: "Informativno, nije financijski savjet.",
     bull: { score: 6, args: [{ name: "Order flow (5D profil)", w: 2, text: "položaj prema VAH/VAL", horizon: "short" }, { name: "Makro (FRED)", w: 2, text: "ocjena +0.80", horizon: "long" }, { name: "H4 bias", w: 1, text: "", horizon: "short" }, { name: "Tjedni bias (W)", w: 1, text: "", horizon: "long" }] },
     bear: { score: 1, args: [{ name: "Moment 20D", w: 1, text: "-0.40 %, t=-1.2", horizon: "short" }] },
     risk: { veto: [], notes: ["Omjer nagrada/rizik 1.60.", "Veličina pozicije: ~0.5 lot (rizik 0,5 % = 50 EUR)"] },
@@ -203,7 +203,7 @@ const ROUTES: Record<string, unknown> = {
     ],
   },
   "/api/council": {
-    round: 39, hermes: "fiksno pravilo (Claude isključen)", validated: false, note: "NEPOTVRĐENO. Vijeće samo preporučuje; nalog se nikad ne šalje. Informativno, nije financijski savjet.",
+    round: 39, hermes: "fiksno pravilo (Claude isključen)", validated: false, note: "Vijeće samo preporučuje; nalog se nikad ne šalje. Informativno, nije financijski savjet.",
     measure: { take: { n: 4, mean_r: 0.3 }, skip: { n: 2, mean_r: -0.4 }, p: null, passed: false, state: "premalo: UZMI 4/50, PRESKOČI 2/20 zatvorenih", criteria: "n(UZMI) ≥ 50" },
     items: [{ id: 7, symbol: "EURUSD", direction: "long", strategy: "marko_v4", phase: "order_ready", created_at: "2026-12-05T09:05:00Z", result_r: null, validated: false,
       decision: "PRESKOČI", shared_decision: "UZMI", my_decision: null,
@@ -218,7 +218,7 @@ const ROUTES: Record<string, unknown> = {
       ] }],
   },
   "/api/qt": {
-    updated_at: "2026-12-07T05:31:00Z", backtest_note: "U backtestu (krug 20/21) QT nije prošao, pa je signal NEPOTVRĐEN.", disclaimer: "Informativno, nije financijski savjet.",
+    updated_at: "2026-12-07T05:31:00Z", backtest_note: "U backtestu (krug 20/21) QT nije prošao, pa signal služi samo kao opis.", disclaimer: "Informativno, nije financijski savjet.",
     paper: { n: 0, mean_r: null, win: null },
     signals: [{ key: "qt:EURUSD:2026-12-06", symbol: "EURUSD", dir: 1, entry: 1.103, stop: 1.099, target: 1.11, rr: 1.75, at: "2026-12-07T05:31:00Z", why: "Q2 je uzeo Q1 low.", result_r: null }],
     states: [{ symbol: "EURUSD", status: "ok", price: 1.103, day_quarter_name: "London", cycles: [
@@ -234,7 +234,7 @@ const ROUTES: Record<string, unknown> = {
     rules: "pravila", source: "Deribit", disclaimer: "Informativno, nije financijski savjet.",
   },
   "/api/donchian": {
-    rules: "Donchian 20, SMA 100, SL 2×ATR, trailing 3×ATR.", source: "github.com/Tttiiimmm-code/trading-bot", disclaimer: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    rules: "Donchian 20, SMA 100, SL 2×ATR, trailing 3×ATR.", source: "github.com/Tttiiimmm-code/trading-bot", disclaimer: "Informativno, nije financijski savjet. Prošli rezultati ne jamče buduće.",
     live: { since: "2026-12-07T00:00:00Z", paper: { n: 0, mean_r: null }, markets: [
       { market: "BTC", status: "ok", last: { time: "2026-12-07T00:00:00Z", close: 60000, atr: 900, upper: 61000, lower: 57000, regime: 58000 }, pending: null,
         position: { side: "long", entry: 59000, stop: 58100, trail: 2700, atr: 900, signal: "2026-12-06T16:00:00Z", open: "2026-12-06T20:00:00Z", initial_stop: 57200, size: { risk_pct: 0.5, risk_usd: 50, units: 0.0556, notional: 3280, account: 10000 } },
@@ -250,7 +250,7 @@ const ROUTES: Record<string, unknown> = {
     vwap_video: { video_claim: { n: 396, win: 0.566, pf: 1.92 }, no_volume: "FX nema volumen.", variants: { EMA9: { train: { n: 9000, mean_r: -0.9 }, test: { n: 8000, mean_r: -0.95, gross_mean_r: -0.05, cost_in_r_median: 0.9 }, passes: false } } },
   },
   "/api/orderflow": {
-    rules_e: "Model E (samo uživo): order book + sweep.", descr: {}, disclaimer: "Informativno, nije financijski savjet. NEPOTVRĐENO.",
+    rules_e: "Model E (samo uživo): order book + sweep.", descr: {}, disclaimer: "Informativno, nije financijski savjet. Prošli rezultati ne jamče buduće.",
     report: { no_data: { US30: "nema besplatnih podataka" }, alpha: 0.0029, k_tests: 17, news_events: 120, passed: [],
       sources: { "BTCUSDT, ETHUSDT": "Binance taker buy volumen." },
       groups: { crypto: { A: { text: "CVD divergencija + sweep", tp_r: 2, in_sample: { n: 300, mean_r: -0.1 }, validation: { n: 80, mean_r: -0.05 },
@@ -295,9 +295,9 @@ const ROUTES: Record<string, unknown> = {
   "/api/signals/take": { ok: true, taken: true, trade_id: 5 },
   "/api/signals/feed": FEED,
   "/api/trading/signal-sources": { items: [
-    { key: "TRADING", name: "SimpleICT strategy (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "NEPOTVRĐENO", enabled: true },
+    { key: "TRADING", name: "SimpleICT strategy (zajednička, intraday)", desc: "FVG → sweep → CISD", status: "live test", enabled: true },
     { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
-    { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "NEPOTVRĐENO", enabled: false },
+    { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "live test", enabled: false },
   ] },
   "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
   "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
@@ -330,7 +330,7 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
       { tf: "D", dir: 1, target: 1.085, notes: [{ dir: 1, kind: "sweep", text: "uzela D low prethodne svijeće (1.0301) i zatvorila iznad", with: true }] },
       { tf: "H4", dir: 1, target: 1.084, notes: [{ dir: 1, kind: "fvg", text: "cijena je ušla u H4 bikovski FVG 1.0305–1.0318", with: true }] },
       { tf: "H1", dir: -1, target: 1.03, notes: [], missing: true },
-    ], headline: "uzela D low prethodne svijeće (1.0301) i zatvorila iznad", note: "Opis stanja u trenutku signala. NEPOTVRĐENO.", is_demo: false } });
+    ], headline: "uzela D low prethodne svijeće (1.0301) i zatvorila iznad", note: "Opis stanja u trenutku signala.", is_demo: false } });
     if (key === "/api/signals/smt") return route.fulfill({ json: { status: "potvrđen", text: "bikovski SMT: tržište je probilo dno, a drugi nije", peer: "GBPUSD", tf: "15m" } });
     if (key.startsWith("/api/candles/")) return route.fulfill({ json: { symbol: key.split("/").pop(), timeframe: url.searchParams.get("tf"), status: "ok", is_demo: false, source: "test", candles } });
     if (method === "POST" && key === "/api/backtest/manual") return route.fulfill({ json: { id: 99 } });

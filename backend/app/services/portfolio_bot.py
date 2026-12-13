@@ -19,7 +19,7 @@ NAMES = {
     "portfolio": "Portfelj 1/3 svakoj",
 }
 DISCLAIMER = (
-    "Informativno, nije financijski savjet. NEPOTVRĐENO: brojke su backtest strategija izabranih nakon ~90 krugova, "
+    "Informativno, nije financijski savjet. Brojke su backtest strategija izabranih nakon ~90 krugova, "
     "realno očekivanje je niže. Nema automatskih naloga; samo signali i papirnato praćenje."
 )
 

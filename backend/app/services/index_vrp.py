@@ -172,7 +172,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"ivrp:in:{sym}:{op['start']}",
-                    f"NEPOTVRĐENO · {sym}: prodaja 30-dnevnog straddlea",
+                    f"{sym}: prodaja 30-dnevnog straddlea",
                     f"{m['name']} {op['start']} zatvorio na {op['s0']:,.0f}, volatilnost {op['iv']:.1f}. Premija "
                     f"{op['premium_pct']:.1f} %; dobit ako je {op['end_due']} između {op['breakeven_low']:,.0f} i "
                     f"{op['breakeven_high']:,.0f}. Samo put (krug 145): premija {op['put_premium_pct']:.1f} %, "

@@ -119,5 +119,5 @@ def context(db: Session, symbol: str, side: str, ts: int | None) -> dict:
         "time": int(at),
         "rows": rows,
         "headline": key[0]["text"] if key else None,
-        "note": "Opis stanja u trenutku signala (zatvorene svijeće). Kao filtar nije testirano (NEPOTVRĐENO).",
+        "note": "Opis stanja u trenutku signala (zatvorene svijeće). Kao filtar nije zasebno testirano.",
     }

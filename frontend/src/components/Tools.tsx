@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api, del, post } from "../lib/api";
 import { hhmm } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
-import { DemoTag, Panel, Unverified } from "./Shell";
+import { DemoTag, Panel } from "./Shell";
 
 interface TM {
   status: string; message?: string; is_demo: boolean; source: string; setup_source: string; direction: number; entry: number; stop: number; target: number;
@@ -102,7 +102,7 @@ function BullBear({ symbol }: { symbol: string }) {
       </div>
       <div className="row between" style={{ marginTop: 12 }}>
         <span><b className="mono">Odluka tima za rizik:</b> <span className={d.verdict.startsWith("ODOBRENO") ? "up" : "warn"}>{d.verdict}</span></span>
-        <span className="row" style={{ gap: 6 }}><Unverified /><DemoTag show={d.is_demo} /></span>
+        <DemoTag show={d.is_demo} />
       </div>
       <div className="muted small" style={{ marginTop: 8, whiteSpace: "pre-line" }}>{d.summary.text}</div>
       <div className="dim small" style={{ marginTop: 4 }}>{d.summary.source === "fallback" ? "Sažetak bez AI-a (nema ključa)." : "Claude sažetak samo iz gornjih činjenica."} Argumenti dolaze iz vijesti, fundamenata i biasa; ništa se ne dodaje.</div>

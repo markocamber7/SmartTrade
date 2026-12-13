@@ -166,4 +166,4 @@ def test_api_view(client):
     r = client.get("/api/council")
     assert r.status_code == 200
     j = r.json()
-    assert j["round"] == 39 and j["items"] == [] and "NEPOTVRĐENO" in j["note"]
+    assert j["round"] == 39 and j["items"] == [] and "nalog se nikad ne šalje" in j["note"]

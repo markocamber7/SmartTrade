@@ -170,7 +170,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"dvol:in:{sym}:{m['date']}",
-                    f"NEPOTVRĐENO · {sym} DVOL stretch: LONG",
+                    f"{sym} DVOL stretch: LONG",
                     f"{sym} zatvorio {m['date']} na {_px(m['price'])} iznad SMA200; DVOL {m['dvol']:.1f} "
                     "tri dana ≥ 5 % "
                     "iznad SMA10 (strah raste). Papirnati ulaz na ovom zatvaranju; izlaz kad RSI(2) > 65. Bez naloga.",

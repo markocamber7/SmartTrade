@@ -107,7 +107,7 @@ def test_deep_endpoint_eurusd(client, monkeypatch):
     assert d["stats"]["sigma_d_pct"] > 0 and len(d["stats"]["ranges"]) == 4
     assert d["levels"] and all("touch_5d" in lv for lv in d["levels"])
     assert d["synthesis"]["short"]["word"] in ("GORE", "DOLJE", "NEUTRALNO")
-    assert "NEPOTVRĐENO" in d["note"] and "nije financijski savjet" in d["note"]
+    assert "nisu zasebno backtestirana" in d["note"] and "nije financijski savjet" in d["note"]
     assert d["validated"] is False
     assert any("USD" in h for h in d["pillars"]["macro"]["how"])
     assert client.get("/api/fundamental/deep/NEPOSTOJI").status_code == 404

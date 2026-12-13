@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Disclaimer, PageHead, Panel, Unverified } from "../components/Shell";
+import { Disclaimer, PageHead, Panel } from "../components/Shell";
 import { Replay, type Challenge, type MarketInfo } from "../components/Replay";
 import { CandleChart, type Marker, type PriceLevel } from "../components/CandleChart";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -178,7 +178,7 @@ function Results({ r, onActivate }: { r: BT; onActivate?: () => void }) {
         <tbody>{Object.entries(r.cells).map(([k, c]) => <tr key={k}><td>{k}</td><td className="n">{c.n}</td><td className="n">{pct(c.win)}</td><td className={`n ${(c.mean_r ?? 0) >= 0 ? "up" : "down"}`}>{r2(c.mean_r)}</td><td className="n">{r2(c.sum_r)}</td></tr>)}</tbody>
       </table>
       <div className="row between" style={{ marginTop: 10 }}>
-        <span className="row" style={{ gap: 6 }}><Unverified /><span className="dim small">{r.note}</span></span>
+        <span className="dim small">{r.note}</span>
         {onActivate ? <button className="btn primary" onClick={onActivate}>Spremi u Moje strategije i uključi signale</button> : null}
       </div>
     </div>
@@ -227,7 +227,7 @@ function StrategyBacktest({ fams }: { fams: Families }) {
       <Panel title="Rezultat" sub={res ? res.name : ""} right={fams.active ? <span className="tag amber">aktivna: {fams.active.name}</span> : undefined}>
         {status?.status === "error" ? <div className="summary bad">{status.error}</div> : null}
         {res ? <Results r={res} onActivate={() => activate.mutate()} /> : <div className="nodata">{status?.status === "running" ? status.message : "odaberi postavke i pokreni backtest"}</div>}
-        {activate.isSuccess ? <div className="summary good" style={{ marginTop: 8 }}>Spremljeno u <Link to="/moje-strategije">Moje strategije</Link> i uključeno: signali idu samo tebi (forward test, NEPOTVRĐENO). Backtest 70/30 radi u pozadini.</div> : null}
+        {activate.isSuccess ? <div className="summary good" style={{ marginTop: 8 }}>Spremljeno u <Link to="/moje-strategije">Moje strategije</Link> i uključeno: signali idu samo tebi (forward test). Backtest 70/30 radi u pozadini.</div> : null}
         {activate.error ? <div className="summary bad" style={{ marginTop: 8 }}>{(activate.error as Error).message}</div> : null}
         {res?.trades?.length ? (
           <table className="t" style={{ marginTop: 12 }}>

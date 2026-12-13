@@ -233,7 +233,7 @@ def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
                 "push_key": None,
                 "user_strategy_id": st.id,
                 "active": st.status == "active",
-                "status": "moja strategija · NEPOTVRĐENO",
+                "status": "moja strategija · live test",
                 "tone": "amber",
                 "tf": st.tf,
                 "markets": list(st.symbols or []),

@@ -252,14 +252,24 @@ export function DemoTag({ show }: { show: boolean }) {
   return show ? <span className="tag demo" title="Ovo nisu stvarni tržišni podaci">DEMO</span> : null;
 }
 
-export function Unverified() {
-  return (
-    <span className="tag amber" title="Strategija nije prošla test na neviđenim podacima">
-      NEPOTVRĐENO
-    </span>
-  );
+/** One calm status per strategy: Backtest → Live test → Potvrđeno (failed ones stay labelled honestly). */
+export function statusInfo(raw: string | null | undefined): { label: string; tone: string; hint: string } {
+  const s = (raw ?? "").toLowerCase();
+  if (!s) return { label: "—", tone: "", hint: "" };
+  if (/ugašen/.test(s)) return { label: "Ugašeno", tone: "", hint: "Strategija je isključena." };
+  if (/nije prošl|ne prolazi|negativ/.test(s)) return { label: "Backtest: negativan", tone: "muted", hint: "Na povijesnim podacima nije prošla unaprijed zapisane kriterije." };
+  if (!/nepotvr/.test(s) && /potvrđen/.test(s)) return { label: "Potvrđeno", tone: "green", hint: "Prošla je i backtest i forward test na novim podacima." };
+  if (/slab|krh/.test(s)) return { label: "Backtest: slab dokaz · live test", tone: "", hint: "Backtest je pozitivan, ali dokaz je slab; sad se prati na novim podacima." };
+  if (/prošao|prošla|prolazi/.test(s)) return { label: "Backtest ✓ · live test", tone: "green", hint: "Prošla je backtest; sad se prati na novim podacima (forward test)." };
+  return { label: "Live test", tone: "", hint: "Prati se na novim podacima (forward test) prije potvrde." };
+}
+
+export function StatusBadge({ status, day, testId }: { status: string | null | undefined; day?: number | null; testId?: string }) {
+  const i = statusInfo(status);
+  const d = day != null && /live test/i.test(i.label) ? ` · dan ${day}` : "";
+  return <span className={`tag status ${i.tone}`} title={i.hint} data-testid={testId}>{i.label}{d}</span>;
 }
 
 export function Disclaimer() {
-  return <div className="footnote">Informativno, nije financijski savjet. Aplikacija ne izvršava naloge.</div>;
+  return <div className="footnote">Informativno, nije financijski savjet. Prošli rezultati ne jamče buduće. Aplikacija ne izvršava naloge.</div>;
 }

@@ -408,7 +408,7 @@ def analyse(job: str, family: str, trades: list[dict], db: Any = None) -> dict:
             },
             "note": "Kod traži postavke strategija koje ponavljaju najviše tvojih tradeova (isti smjer, unutar "
             "±2 h na unutardnevnim, ±1,5 svijeće na dnevnim). Backtest ovdje je samo na razdoblju tvojih tradeova "
-            "(in-sample). Spremi strategiju za puni backtest 70/30 i forward test. NEPOTVRĐENO.",
+            "(in-sample). Spremi strategiju za puni backtest 70/30 i forward test.",
         }
     finally:
         if own:
@@ -483,7 +483,7 @@ def run_on(ctxs: dict, cfg, mk: dict) -> dict:
         "equity": np.cumsum(rs).round(3).tolist()[-400:],
         "cells": {s: _stats([x["r"] for x in tr if x["symbol"] == s]) for s in ctxs},
         "validated": False,
-        "note": "In-sample na razdoblju tvojih tradeova. NEPOTVRĐENO.",
+        "note": "In-sample na razdoblju tvojih tradeova.",
     }
 
 
@@ -553,7 +553,7 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
         "trades": tr[-200:],
         "oos_pass": passes,
         "verdict": (
-            "OOS prolazi (n ≥ 30, Ø R > 0, p < 0,05) — i dalje NEPOTVRĐENO dok forward test ne prođe."
+            "OOS prolazi (n ≥ 30, Ø R > 0, p < 0,05) — sljedeći korak je forward test."
             if passes
             else "OOS ne prolazi kriterije (n ≥ 30, Ø R > 0, p < 0,05). Može se forward testirati, ali bez dokaza."
         ),
@@ -561,7 +561,7 @@ def backtest(db: Any, family: str, params: dict, symbols: list[str], progress=No
         "controls": controls,
         "validated": False,
         "note": "Prvih 70 % vremena = in-sample (na tome je strategija izabrana), zadnjih 30 % = out-of-sample. "
-        "S troškovima (spread + slippage). NEPOTVRĐENO.",
+        "S troškovima (spread + slippage).",
     }
 
 
@@ -623,7 +623,7 @@ def _stability(ranked: list[dict], n: int, boots: int = 300, seed: int = 11) -> 
             "Dodaj još tradeova."
         )
     else:
-        advice = "Izbor je razmjerno stabilan za ovaj broj tradeova (i dalje NEPOTVRĐENO)."
+        advice = "Izbor je razmjerno stabilan za ovaj broj tradeova."
     return {
         "n_trades": n,
         "same_config": round(same_cfg, 2),

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PageHead, Panel, Unverified } from "../components/Shell";
+import { PageHead, Panel, StatusBadge } from "../components/Shell";
 import { api } from "../lib/api";
 
 interface MacroRow { id: string; label: string; unit: string; value: number | null; change: number | null; change_label: string; date: string | null; meaning: string; url: string }
@@ -246,7 +246,7 @@ function TrendH4Panel({ t }: { t: TrendH4 | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="th4-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push.</div>
           <table className="t" data-testid="th4-table"><thead><tr><th>Tržište</th><th>Stanje</th><th className="n">Ulaz</th><th className="n">SL sada</th><th className="n">Cijena</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -289,7 +289,7 @@ function P217Panel({ t }: { t: P217 | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="p217-state">{s.state === "premalo" || !s.state ? `${(p?.per?.IBS?.n ?? 0) + (p?.per?.TT?.n ?? 0)}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} NEPOTVRĐENO dok papirni test ne prođe.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Live test u tijeku.</div>
           {plans.length ? (
             <table className="t" data-testid="p217-plan" style={{ marginBottom: 8 }}><thead><tr><th>Vikend gap · razine za otvaranje</th><th className="n">Petak</th><th className="n">SHORT ako ≥</th><th className="n">LONG ako ≤</th></tr></thead>
               <tbody>{plans.map((m) => (
@@ -351,7 +351,7 @@ function Rsi2Panel({ t }: { t: Rsi2 | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="rsi2-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/30` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push.</div>
           <table className="t" data-testid="rsi2-table"><thead><tr><th>Tržište</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">RSI(2)</th><th className="n">SMA200</th><th className="n">SMA5</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -390,7 +390,7 @@ function DvolPanel({ t }: { t: Dvol | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="dvol-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/30` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO, slab dokaz: backtest n 74 (mali uzorak), a na DJIA, nafti i EURUSD isto pravilo ne radi (krug 102).</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. Slab dokaz: backtest n 74 (mali uzorak), a na DJIA, nafti i EURUSD isto pravilo ne radi (krug 102).</div>
           <table className="t" data-testid="dvol-table"><thead><tr><th>Coin</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">SMA200</th><th className="n">DVOL</th><th className="n">vs SMA10</th><th className="n">RSI(2)</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -429,7 +429,7 @@ function St1hPanel({ t }: { t: St1h | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="st1h-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO, slab i krhak dokaz: backtest +0,28 % po tradeu, ali +0,13 % (p 0,12) s ulazom svijeću kasnije; gotovo sva dobit iz 2021.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. Slab i krhak dokaz: backtest +0,28 % po tradeu, ali +0,13 % (p 0,12) s ulazom svijeću kasnije; gotovo sva dobit iz 2021.</div>
           <table className="t" data-testid="st1h-table"><thead><tr><th>Coin</th><th>Stanje</th><th className="n">Zatvaranje</th><th className="n">EMA200</th><th className="n">Supertrend</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -465,7 +465,7 @@ function TsmPanel({ t }: { t: Tsm | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="tsm-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/52` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO: backtest 2019–2026 +0,81 % neto tjedno (p 0,005), Sharpe 0,92 vs 0,88 kupi-i-drži, najveći pad −36 %, 2022 −10 % i 2026 −19 %.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. Backtest 2019–2026 +0,81 % neto tjedno (p 0,005), Sharpe 0,92 vs 0,88 kupi-i-drži, najveći pad −36 %, 2022 −10 % i 2026 −19 %.</div>
           <table className="t" data-testid="tsm-table"><thead><tr><th>Coin</th><th>Tjedan do</th><th className="n">Povrat 7 d</th><th>Idući tjedan</th><th className="n">Tjedana</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -498,7 +498,7 @@ function IvrpPanel({ t }: { t: Ivrp | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="ivrp-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/36` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. NEPOTVRĐENO i krhko: backtest +0,39 % nominala po ciklusu (p 0,005), ali uz malo skuplje opcije p 0,06; najgori ciklus −27 %.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Ništa se ne trguje: samo signal i push. Krhko: backtest +0,39 % nominala po ciklusu (p 0,005), ali uz malo skuplje opcije p 0,06; najgori ciklus −27 %.</div>
           <table className="t" data-testid="ivrp-table"><thead><tr><th>Indeks</th><th>Ciklus</th><th className="n">Premija</th><th className="n">Dobit između</th><th className="n">Sada</th><th className="n">Zatvoreno</th></tr></thead>
             <tbody>{t.markets.map((m) => (
               <tr key={m.symbol}>
@@ -533,7 +533,7 @@ function NightPanel({ t }: { t: Night | undefined }) {
   const shown = rules.filter((r) => cls === "sve" || r.class === cls).sort((a, b) => NIGHT_SORT[sort].key(a) - NIGHT_SORT[sort].key(b));
   return (
     <Panel title={`Noćni lov · pobjednici (krugovi ${t.rounds ?? "138–155"})`} sub={t.forward_start ? `papirnato od ${t.forward_start} · ${t.criteria ?? ""}` : "čeka prvo pokretanje"}
-      right={<span className="tag amber">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      right={<StatusBadge status="live test" />} style={{ marginBottom: 16 }}>
       {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}{t.winners ? ` Pravila na popisu: ${t.winners}.` : ""}</div> : (
         <>
           <div className="small muted" style={{ marginBottom: 8 }}>Tisuće nasumičnih pravila prošlo je sito trening → validacija → stabilnost → sreća → test (BH korekcija). Ovo su ona koja su prošla. Mnoga su ista pojava (trend), pa nisu neovisne strategije. Samo signal i push, ništa se ne trguje.</div>
@@ -572,7 +572,7 @@ function BotTodayPanel({ t }: { t: PortfolioBot | undefined }) {
   const sc = t.plan?.scales.find((s) => s.k === k);
   return (
     <Panel title="Bot danas · što napraviti i s koliko" sub="Sve strategije koje su prošle testove na jednom mjestu; ti odlučuješ i izvršavaš"
-      right={<span className="tag amber">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      right={<StatusBadge status="live test" />} style={{ marginBottom: 16 }}>
       <table className="t" data-testid="bot-today"><thead><tr><th>Strategija</th><th>Tržište</th><th>Danas</th></tr></thead>
         <tbody>{(t.today ?? []).map((a, i) => (
           <tr key={i}><td className="small">{a.strategy}</td><td>{a.market}</td>
@@ -610,7 +610,7 @@ function PortfolioBotPanel({ t }: { t: PortfolioBot | undefined }) {
   const years = bt?.rows[0] ? Object.keys(bt.rows[0].years_pct) : [];
   return (
     <Panel title="Portfelj bot · tri strategije koje su prošle (krug 94)" sub={t.allocation}
-      right={<span className="tag amber" data-testid="pb-state">NEPOTVRĐENO</span>} style={{ marginBottom: 16 }}>
+      right={<StatusBadge status="live test" testId="pb-state" />} style={{ marginBottom: 16 }}>
       {bt ? (
         <table className="t" data-testid="pb-backtest"><thead><tr><th>Backtest {bt.period[0].slice(0, 4)}–{bt.period[1].slice(0, 4)}</th><th className="n">God.</th><th className="n">Sharpe</th><th className="n">Max DD</th>{years.map((y) => <th key={y} className="n">{y}</th>)}</tr></thead>
           <tbody>{bt.rows.map((r) => (
@@ -647,7 +647,7 @@ function Orb5Panel({ t }: { t: Orb5 | undefined }) {
       right={<span className={`tag ${tone}`} data-testid="orb5-state">{s.state === "premalo" || !s.state ? `${s.n ?? 0}/100` : s.state.toUpperCase()}</span>} style={{ marginBottom: 16 }}>
       {t.message ? <div className="nodata" style={{ textAlign: "left" }}>{t.message}</div> : (
         <>
-          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} NEPOTVRĐENO (backtest p 0,03 nije prošao prag). Izvor: {t.source ?? "—"}{t.last_bar ? ` · zadnja svijeća ${t.last_bar}` : ""}.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>{t.rule} Backtest p 0,03 nije prošao prag. Izvor: {t.source ?? "—"}{t.last_bar ? ` · zadnja svijeća ${t.last_bar}` : ""}.</div>
           {t.status !== "ok" ? <div className="nodata" style={{ textAlign: "left" }}>nema podataka (US100 M1: pokreni MT5 DEMO most ili dodaj izvor)</div> : null}
           {days.length ? (
             <table className="t" data-testid="orb5-table"><thead><tr><th>Dan</th><th>Stanje</th><th className="n">Raspon</th><th className="n">Ulaz</th><th className="n">Stop</th><th className="n">Izlaz</th><th className="n">R</th></tr></thead>
@@ -764,8 +764,8 @@ export function AccuracyScreen() {
       <NightPanel t={a?.night_hunt} />
       <Orb5Panel t={a?.orb5} />
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata" right={<Unverified />}>{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
-        <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ" right={<Unverified />}>
+        <Panel title="Puls tržišta" sub="KUPI / PRODAJ iz vijesti i fundamenata">{a ? <EvTable e={a.puls} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Smjer ocjene" sub="je li ocjena (iznad ili ispod 0) pogodila smjer, i kad nije bila KUPI / PRODAJ">
           {a?.lean && Object.values(a.lean.horizons).some((h) => h.n) ? (
             <table className="t" data-testid="lean">
               <thead><tr><th>Nakon</th><th className="n">Izmjereno</th><th className="n">Smjer točan</th><th className="n">Ø prinos u smjeru</th></tr></thead>
@@ -776,7 +776,7 @@ export function AccuracyScreen() {
           ) : <div className="nodata" style={{ textAlign: "left" }}>Još nema izmjerenog ishoda{a?.lean?.n ? ` (${a.lean.n} ocjena čeka 1 dan)` : ""}. Slabiji pokazatelj od KUPI / PRODAJ, ali stiže brže.</div>}
           <div className="dim small" style={{ marginTop: 6 }}>Ispod ~30 izmjerenih ishoda rezultat je slučajnost, ne dokaz.</div>
         </Panel>
-        <Panel title="Prilike za ulaganje" sub="kupnja" right={<Unverified />}>{a ? <EvTable e={a.prilike} bench={a.bench_real} /> : null}</Panel>
+        <Panel title="Prilike za ulaganje" sub="kupnja">{a ? <EvTable e={a.prilike} bench={a.bench_real} /> : null}</Panel>
         <Panel title="Zajednička strategija" sub="zatvoreni signali, stvarne cijene">
           {a?.signals.n ? (
             <div className="kv">

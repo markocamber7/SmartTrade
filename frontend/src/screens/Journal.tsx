@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DisciplinePanel } from "../components/Discipline";
-import { DemoTag, PageHead, Panel, Unverified } from "../components/Shell";
+import { DemoTag, PageHead, Panel } from "../components/Shell";
 import { api, del, post } from "../lib/api";
 import { pct, useWatchlist, type Guard } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
@@ -118,7 +118,7 @@ export default function JournalScreen() {
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
-        <Panel title="Signali strategije" sub="automatski, nisu tvoji tradeovi" right={<Unverified />}>
+        <Panel title="Signali strategije" sub="automatski, nisu tvoji tradeovi">
           {j?.signals?.length ? (
             <table className="t">
               <tbody>

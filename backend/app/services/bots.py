@@ -502,7 +502,7 @@ def catalogue() -> list[dict[str, Any]]:
             "tf": "5m",
             "markets": ["US100"],
             "round": "84",
-            "evidence": "NEPOTVRĐENO",
+            "evidence": "live test",
             "tone": "amber",
             "rule": "Raspon prvih 5 min od 09:30 NY; prvi proboj do 15:30 → ulaz u smjeru proboja "
             "na rubu raspona, stop "
@@ -570,7 +570,7 @@ def catalogue() -> list[dict[str, Any]]:
             "tf": "1h",
             "markets": [],
             "round": "138–144",
-            "evidence": "NEPOTVRĐENO",
+            "evidence": "live test",
             "tone": "amber",
             "rule": "Pravila koja su u noćnom lovu prošla trening, validaciju i test; svako ima svoja tržišta i TF.",
             "backtest": {

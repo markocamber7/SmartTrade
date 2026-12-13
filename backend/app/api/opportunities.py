@@ -28,7 +28,7 @@ def latest(user: User = Depends(current_user)) -> dict:
         "rules": RULES,
         "notify": user.notify_opportunities,
         "validated": False,
-        "note": "NEPOTVRĐENO. Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži.",
+        "note": "Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži.",
     }
 
 

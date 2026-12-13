@@ -109,7 +109,7 @@ def test_model_e_run_records_paper_trade(monkeypatch, tmp_path):
     out = S.run(datetime(2024, 1, 1, 4, tzinfo=UTC))
     assert out["open"] == 2  # both markets (same fake data), paper only
     v = S.view()
-    assert v["live_e"]["open"][0]["side"] == "long" and "NEPOTVRĐENO" in v["disclaimer"]
+    assert v["live_e"]["open"][0]["side"] == "long" and "live test" in v["disclaimer"]
 
 
 def test_api(client):

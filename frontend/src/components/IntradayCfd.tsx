@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
-import { Panel, Unverified } from "./Shell";
+import { Panel } from "./Shell";
 
 interface Mk { symbol: string; histdata: string; years: number[]; missing: number[]; ready: boolean; files: string[] }
 interface Res { markets: string[]; n_rows?: number; n_pass?: number; per_market?: Record<string, { rows: number; basic_pass: number; pass: number }>; message?: string }
@@ -10,7 +10,7 @@ interface Cfd { markets: Mk[]; n_configs: number; result: Res | null; label: str
 export function IntradayCfd() {
   const { data: d, error } = useQuery({ queryKey: ["intraday-cfd"], queryFn: () => api<Cfd>("/api/strategies/intraday-cfd") });
   return (
-    <Panel title="Intraday bot: zlato, nafta, US indeksi" sub="krug 27 · naša pravila, samo signali" right={<Unverified />} style={{ marginTop: 16 }}>
+    <Panel title="Intraday bot: zlato, nafta, US indeksi" sub="krug 27 · naša pravila, samo signali" style={{ marginTop: 16 }}>
       {error ? <div className="nodata">nema podataka (status se nije učitao)</div> : !d ? <div className="nodata">Učitavanje…</div> : (
         <div data-testid="cfd">
           <div className="small muted" style={{ marginBottom: 10, lineHeight: 1.5 }}>
@@ -39,7 +39,7 @@ export function IntradayCfd() {
           ) : null}
           {d.result ? (
             <div className={`summary ${d.result.n_pass ? "good" : "bad"}`} style={{ marginTop: 10, display: "block" }}>
-              {d.result.message ?? (d.result.n_pass ? `${d.result.n_pass} kombinacija prolazi train i validaciju — sljedeći korak je forward test (i dalje NEPOTVRĐENO).` : "Nijedno pravilo ne prolazi unaprijed zapisane kriterije. Kriteriji se ne mijenjaju naknadno.")}
+              {d.result.message ?? (d.result.n_pass ? `${d.result.n_pass} kombinacija prolazi train i validaciju — sljedeći korak je forward test.` : "Nijedno pravilo ne prolazi unaprijed zapisane kriterije. Kriteriji se ne mijenjaju naknadno.")}
             </div>
           ) : null}
         </div>

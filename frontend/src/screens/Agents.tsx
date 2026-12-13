@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
-import { PageHead, Panel } from "../components/Shell";
+import { PageHead, Panel, StatusBadge } from "../components/Shell";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { StrategyHunt } from "../components/StrategyHunt";
 import { NewsBot } from "../components/NewsBot";
@@ -67,7 +67,7 @@ function DebateView({ symbol }: { symbol: string }) {
           <div><div className="eyebrow">Presuda suca · {d.asset_class}</div><div style={{ fontSize: 20, fontWeight: 600 }}>{d.name} <span className="dim mono small">{d.symbol}</span> <span className="mono">{fp(d.price)}</span></div></div>
           <div className="row wrap" style={{ gap: 8 }}>
             {d.is_demo ? <span className="tag demo">DEMO</span> : null}
-            <span className="tag amber">NEPOTVRĐENO</span>
+            <StatusBadge status="live test" />
             <span className={`tag ${v.cls}`} style={{ fontSize: 14 }}>{v.label}</span>
           </div>
         </div>

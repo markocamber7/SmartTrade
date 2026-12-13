@@ -42,7 +42,7 @@ HORIZONS = (("1 dan", 1), ("1 tjedan", 5), ("1 mjesec", 21), ("3 mjeseca", 63))
 OPT_TTL = 1800
 _opt_cache: dict[str, tuple[float, dict]] = {}
 _opt_lock = threading.Lock()
-DISCLAIMER = "Informativno, nije financijski savjet. NEPOTVRĐENO: pravila nisu prošla testiranje na podacima."
+DISCLAIMER = "Informativno, nije financijski savjet. Pravila su opisna i nisu zasebno backtestirana."
 DIR_WORD = {1: "GORE", -1: "DOLJE", 0: "NEUTRALNO"}
 
 

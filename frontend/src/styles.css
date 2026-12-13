@@ -474,3 +474,8 @@ input, select, textarea { border-radius: 8px; }
 .gloss-row.hl { background: var(--hover); border-radius: 8px; padding-left: 8px; }
 .gloss-t { font-weight: 600; }
 @media (max-width: 767px) { .gloss-row { grid-template-columns: 1fr; gap: 4px; } }
+
+/* calm strategy status: one neutral badge, no alarm colour */
+.tag.status { text-transform: none; letter-spacing: .02em; font-size: 10.5px; color: var(--text); background: transparent; border-color: var(--border); }
+.tag.status.green { color: var(--green); border-color: rgba(110,231,160,.3); background: transparent; }
+.tag.status.muted { color: var(--muted); }

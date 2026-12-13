@@ -6,7 +6,7 @@ import {
 } from "lightweight-charts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { DemoTag, Panel, Unverified } from "../components/Shell";
+import { DemoTag, Panel } from "../components/Shell";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { api, post } from "../lib/api";
@@ -575,7 +575,7 @@ function ChartScreen() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12, overflowY: "auto", minWidth: 0 }}>
-        <Panel title="Bias" right={<Unverified />}>
+        <Panel title="Bias">
           <div className="kv">
             {(["W", "D", "H4", "H1"] as const).map((t) => {
               const b = an?.bias[t];

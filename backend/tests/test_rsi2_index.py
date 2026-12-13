@@ -47,7 +47,7 @@ def test_pending_entry_on_last_close_and_messages_dedup_keys():
     assert len(msgs) == 1
     key, title, _ = msgs[0]
     assert key == f"rsi2:in:US100:{st['pending_entry']['signal_date']}"
-    assert "NEPOTVRĐENO" in title
+    assert "RSI(2)" in title
 
 
 def test_too_short_series_is_no_data():

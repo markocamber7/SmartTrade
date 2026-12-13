@@ -67,4 +67,4 @@ def test_api(client):
     r = client.get("/api/qt")
     assert r.status_code == 200
     j = r.json()
-    assert "NEPOTVRĐEN" in j["backtest_note"] and isinstance(j["states"], list)
+    assert "nije prošao" in j["backtest_note"] and isinstance(j["states"], list)

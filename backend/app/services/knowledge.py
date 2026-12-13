@@ -1113,7 +1113,7 @@ STATUS_HR = {
     "queued": "čeka backtest",
     "running": "testira se",
     "rejected": "odbačeno (ne prolazi kriterije)",
-    "passed": "prošlo filtar — NEPOTVRĐENO",
+    "passed": "prošlo filtar",
     "error": "greška",
 }
 
@@ -1244,7 +1244,7 @@ def morning_report(db: Session, notify_users: bool = True) -> dict:
                 u,
                 "LAB",
                 "Jutarnji izvještaj laboratorija",
-                " ".join(rep["lines"][:2]) + " NEPOTVRĐENO.",
+                " ".join(rep["lines"][:2]) + "",
                 url="/znanje",
                 dedup_key=f"kb:{datetime.now(UTC).date()}",
             )

@@ -89,7 +89,7 @@ export function StrategyHunt({ family = "base" }: { family?: "base" | "ict" }) {
             </div>
           )}
           <div className="dim small" style={{ marginTop: 6 }}>
-            freqtrade izvoz je samo za dry-run (papirnato, bez ključeva burze). Pravo trgovanje nije uključeno. NEPOTVRĐENO. {data.disclaimer}
+            freqtrade izvoz je samo za dry-run (papirnato, bez ključeva burze). Pravo trgovanje nije uključeno. {data.disclaimer}
           </div>
         </div>
       )}

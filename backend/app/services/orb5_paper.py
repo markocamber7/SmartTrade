@@ -219,7 +219,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
         out.append(
             (
                 f"orb5:in:{d['date']}",
-                f"NEPOTVRĐENO · US100 ORB 5 min: {s}",
+                f"US100 ORB 5 min: {s}",
                 f"Proboj raspona {_px(d['range_low'])}–{_px(d['range_high'])} u {d['entry_time']} NY. Papirnati ulaz "
                 f"{_px(d['entry'])}, stop {_px(d['stop'])}, izlaz na zatvaranju 15:59 NY. Bez naloga.",
             )

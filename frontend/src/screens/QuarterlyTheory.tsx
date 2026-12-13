@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PageHead, Panel } from "../components/Shell";
+import { PageHead, Panel, StatusBadge } from "../components/Shell";
 import { api } from "../lib/api";
 
 interface Cycle {
@@ -28,7 +28,7 @@ export function QuarterlyTheoryScreen() {
         <>
           <Panel title="Signali" sub="London uzme stranu azijskog raspona, cijena se vrati preko true opena → ulaz prema drugoj strani raspona">
             <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
-              <span className="tag amber">NEPOTVRĐENO</span>
+              <StatusBadge status="NIJE PROŠLO TEST" />
               <span className="tag">papirnato: {data.paper.n} · {data.paper.mean_r == null ? "—" : `${data.paper.mean_r >= 0 ? "+" : ""}${data.paper.mean_r.toFixed(2)} R`}</span>
             </div>
             {data.signals.length === 0 ? <div className="nodata" data-testid="qt-nosig">Još nema signala.</div> : (

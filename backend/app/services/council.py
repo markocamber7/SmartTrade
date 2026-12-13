@@ -248,7 +248,7 @@ def for_user(db: Session, sig: TradeSignal, user: User, now: datetime | None = N
 
 def _title(sig: TradeSignal, decision: str) -> str:
     arrow = "▲ KUPNJA" if sig.direction == "long" else "▼ PRODAJA"
-    tag = "" if sig.validated else "NEPOTVRĐENO · "
+    tag = "" if sig.validated else ""
     return f"{tag}Vijeće: {decision} · {sig.symbol} {arrow}"
 
 
@@ -376,5 +376,5 @@ def view(db: Session, user: User, limit: int = 30) -> dict[str, Any]:
         "hermes": "Claude" if llm_enabled() else "fiksno pravilo (Claude isključen)",
         "discipline": journal.discipline(db, user),
         "validated": False,
-        "note": "NEPOTVRĐENO. Vijeće samo preporučuje; nalog se nikad ne šalje. " + DISCLAIMER,
+        "note": "Vijeće samo preporučuje; nalog se nikad ne šalje. " + DISCLAIMER,
     }

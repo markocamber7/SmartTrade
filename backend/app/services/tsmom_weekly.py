@@ -150,7 +150,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
         out.append(
             (
                 f"tsmom:{sym}:{we}",
-                f"NEPOTVRĐENO · {sym} tjedni momentum: {'DRŽI idući tjedan' if hold else 'GOTOVINA idući tjedan'}",
+                f"{sym} tjedni momentum: {'DRŽI idući tjedan' if hold else 'GOTOVINA idući tjedan'}",
                 f"{sym} tjedan do {we}: {m['ret7_pct']:+.1f} % (zatvaranje {m['close']:,.0f}). "
                 f"{'Povrat > 0 → long do iduće nedjelje.' if hold else 'Povrat ≤ 0 → bez pozicije do iduće nedjelje.'} "
                 "Papirnato, bez naloga.",

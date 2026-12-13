@@ -44,7 +44,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"th4:sig:{sym}:{p['signal_time']}:{p['direction']}",
-                    f"NEPOTVRĐENO · {sym} Trend H4: {p['direction'].upper()}",
+                    f"{sym} Trend H4: {p['direction'].upper()}",
                     f"Signal na zatvaranju H4 svijeće {_t(p['signal_time'])} (Zagreb). "
                     f"Ulaz na otvaranju sljedeće ~{_px(p['entry_est'])}, početni SL ~{_px(p['sl_est'])} (2×ATR), "
                     "zatim trailing. Bez TP-a. Papirnato, bez naloga.",

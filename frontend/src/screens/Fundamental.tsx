@@ -48,7 +48,7 @@ function MacroEvents() {
           {inst ? <InstView inst={inst} label={label} /> : null}
           <Panel title="Pravila trgovanja: presuda (unaprijed zapisani kriteriji)" sub="n ≥ 30, Ø > 0 na svakom instrumentu i u obje polovice, BH-FDR p < 0,05">
             <div className="row wrap" style={{ gap: 8 }}>
-              {Object.entries(data.verdicts ?? {}).map(([k, v]) => <span key={k} className={`tag ${v.passed ? "green" : "red"}`}>{RULE_HR[k]}: {v.passed ? "PROLAZI (NEPOTVRĐENO)" : "NE PROLAZI"}</span>)}
+              {Object.entries(data.verdicts ?? {}).map(([k, v]) => <span key={k} className={`tag ${v.passed ? "green" : "red"}`}>{RULE_HR[k]}: {v.passed ? "PROLAZI" : "NE PROLAZI"}</span>)}
             </div>
           </Panel>
         </>
@@ -337,7 +337,7 @@ export function FundamentalScreen() {
           <li><b>Dubinska analiza</b> ima tri dijela: <Term k="makro">Makro</Term> (zašto se kreće), <Term k="opcije">Opcije</Term> (gdje je cijena privučena) i <Term k="orderflow">Order flow</Term> (kada ući). Na dnu su <b>kratkoročni i dugoročni</b> smjer i razine s vjerojatnošću dodira.</li>
           <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od <b>−2</b> (jako loše za cijenu) do <b>+2</b> (jako dobro). Prosjek daje <Term k="rec">preporuku</Term>: +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
           <li>Ispod svake ocjene piše <b>zašto</b> (iz kojih podataka). Gdje nema podataka, piše „nema podataka“, ništa se ne izmišlja.</li>
-          <li>Sve je opis trenutnog stanja, <Term k="nepotvrdeno">NEPOTVRĐENO</Term>, a ne jamstvo. Klikni na podcrtanu riječ za objašnjenje.</li>
+          <li>Sve je opis trenutnog stanja, a ne jamstvo. Klikni na podcrtanu riječ za objašnjenje.</li>
         </ul>
       </HowToRead>
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>

@@ -6,7 +6,7 @@ import { SignalReport } from "../components/SignalReport";
 import { PropGuard } from "../components/PropGuard";
 import { SignalFeed } from "../components/SignalFeed";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { DemoTag, Panel, Unverified } from "../components/Shell";
+import { DemoTag, Panel } from "../components/Shell";
 import { api } from "../lib/api";
 import { SymbolSearch } from "../components/SymbolSearch";
 import { PulsSection, REC_LABEL, REC_TAG, type Assess } from "./NewsDesk";
@@ -73,7 +73,7 @@ function Hub({ d, onPick, picked }: { d: SignalDesk; onPick: (k: string) => void
       <text x={CX} y={CY + 8} textAnchor="middle" fontSize={13} fontWeight={500} fill={decCol}>{d.decision}</text>
       <text x={CX} y={CY + 22} textAnchor="middle" fontSize={9} fill="#E9ECEF">{d.symbol}</text>
       <text x={CX} y={CY + 76} textAnchor="middle" fontSize={10} fill="#8A93A1">
-        {d.decision === "NEMA" ? "SmartTrade · nema signala, čeka setup" : "SmartTrade · signal poslan na push · NEPOTVRĐENO"}
+        {d.decision === "NEMA" ? "SmartTrade · nema signala, čeka setup" : "SmartTrade · signal poslan na push"}
       </text>
     </svg>
   );
@@ -259,7 +259,7 @@ export default function Signals() {
         </>
       ) : null}
       <div className="row between wrap" style={{ marginTop: 12, gap: 8 }}>
-        <span className="row"><Unverified /><span className="dim small">Signali nisu potvrđeni forward testom.</span></span>
+        <span className="dim small">Status svake strategije piše u njenom detalju. Prošli rezultati ne jamče buduće.</span>
         <span className="dim small">Informativno, nije financijski savjet. Samo push, bez izvršavanja naloga.</span>
       </div>
     </>

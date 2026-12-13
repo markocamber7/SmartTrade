@@ -240,8 +240,7 @@ def run(db: Session) -> dict:
                 u,
                 "OPPORTUNITY",
                 f"Prilika: {it['symbol']} ({it['kind']})",
-                f"{it['name']} · ocjena {it['score']:.0f}/100 · {tag}. "
-                f"{it['why'][0] if it['why'] else ''} NEPOTVRĐENO.",
+                f"{it['name']} · ocjena {it['score']:.0f}/100 · {tag}. {it['why'][0] if it['why'] else ''}",
                 url=f"/trzista/{it['symbol']}",
                 dedup_key=f"opp:{it['symbol']}:{day0.date()}",
             )

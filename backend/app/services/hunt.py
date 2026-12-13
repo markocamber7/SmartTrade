@@ -305,7 +305,7 @@ def track(
             msgs.append(
                 (
                     f"hunt:{family}:{iid}:{q['symbol']}:{q['signal_time']}",
-                    f"NEPOTVRĐENO · {FAMILY_NAME[family]} #{iid}: {q['symbol']} {side}",
+                    f"{FAMILY_NAME[family]} #{iid}: {q['symbol']} {side}",
                     f"{row['text'][:120]}. Ulaz na otvaranju sljedeće svijeće, stop {idea['stop_atr']}×ATR. "
                     "Papirnato, bez naloga. " + DISCLAIMER,
                 )
@@ -367,7 +367,7 @@ def view(family: str = "base") -> dict[str, Any]:
                 "since": p["since"],
                 "paper": st,
                 "pending": p.get("pending") or [],
-                "status": "NEPOTVRĐENO",
+                "status": "live test",
             }
         )
     recent = [

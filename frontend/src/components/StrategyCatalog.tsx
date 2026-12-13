@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Term } from "./Term";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Panel } from "./Shell";
+import { Panel, StatusBadge } from "./Shell";
 import { TradeChart } from "./TradeChart";
 import { api, getToken } from "../lib/api";
 import { fmtPrice } from "../lib/format";
@@ -145,7 +145,7 @@ export function StrategyDetail({ x, compact = false }: { x: HubItem; compact?: b
           <div className="eyebrow">{x.group}{x.tf ? ` · ${x.tf}` : ""}</div>
           <h2 style={{ margin: "4px 0 6px", fontSize: 22 }}>{x.name}</h2>
           <div className="pillrow">
-            <span className={`tag ${x.tone}`}>{x.status}{x.tone !== "green" && !/NEPOTVR|NIJE/.test(x.status) ? " · NEPOTVRĐENO" : ""}</span>
+            <StatusBadge status={x.status} testId="strategy-status" />
             {x.markets.slice(0, 8).map((s) => <span key={s} className="tag">{s}</span>)}
           </div>
         </div>

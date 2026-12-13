@@ -170,7 +170,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"rsi2:in:{sym}:{d}",
-                    f"NEPOTVRĐENO · {sym} RSI(2): LONG",
+                    f"{sym} RSI(2): LONG",
                     f"{m['name']} zatvorio {d} na {_px(m['price'])}, RSI(2) {m['rsi2']:.1f} < 10, iznad SMA200. "
                     "Papirnati ulaz na današnjem zatvaranju; izlaz kad zatvaranje prijeđe SMA5. Bez naloga.",
                 )

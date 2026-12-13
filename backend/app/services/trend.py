@@ -146,7 +146,7 @@ def refresh_and_notify(db: Session) -> dict:
                     db,
                     u,
                     "TREND",
-                    f"NEPOTVRĐENO · Trend: {s['name']} → {'LONG' if s['direction'] == 'long' else 'SHORT'}",
+                    f"Trend: {s['name']} → {'LONG' if s['direction'] == 'long' else 'SHORT'}",
                     f"Povrat 12 mj. {s['past_12m'] * 100:+.1f} % · udio {abs(s['weight']) * 100:.1f} % kapitala",
                     url="/ulaganja?tab=trend",
                     dedup_key=f"trend:{s['market']}:{s['decided_at']}:{s['direction']}",

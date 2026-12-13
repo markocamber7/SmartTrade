@@ -26,7 +26,7 @@ IMB_MIN = 0.2  # (bids − asks) / (bids + asks) at least +0.2 for a long (−0.
 TP_R = 2.0
 MAX_MIN = 60
 COST = L.CRYPTO_COST
-DISCLAIMER = "Informativno, nije financijski savjet. NEPOTVRĐENO: samo istraživanje i papirnato praćenje."
+DISCLAIMER = "Informativno, nije financijski savjet. Istraživanje i live test (papirnato)."
 RULES_E = (
     "Model E (samo uživo): zadnja zatvorena 1-min svijeća probije najniži low prethodnih 60 svijeća i zatvori iznad "
     "(short zrcalno), a order book unutar ±0,25 % od sredine ima neravnotežu kupaca ≥ +0,2 (prodavača ≤ −0,2). "

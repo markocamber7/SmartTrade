@@ -77,5 +77,5 @@ def test_messages_and_summary(tmp_path, monkeypatch):
     keys = [k for k, _, _ in O.messages(data)]
     assert "orb5:in:2027-01-04" in keys and "orb5:close:2027-01-04" in keys
     assert data["summary"]["state"] == "premalo" and data["summary"]["n"] == 1
-    assert "NEPOTVRĐENO" in O.messages(data)[0][1]
+    assert "ORB" in O.messages(data)[0][1]
     assert O.view()["status"] == "čeka"

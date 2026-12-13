@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { fmtNum } from "../lib/format";
-import { Card, Disclaimer, Loading, NoData, UnverifiedBadge } from "./ui";
+import { Card, Disclaimer, Loading, NoData, LiveTestBadge } from "./ui";
 
 interface Sig { market: string; name: string; asset_class: string; direction: string; weight: number; past_12m: number; decided_at: string }
 interface St { sharpe: number; sharpe_ci: number[]; p: number; win_months: number; cagr_at_10vol: number; max_dd_at_target: number; growth_of_10000: number; start: string; end: string }
@@ -47,12 +47,12 @@ export function TrendPanel() {
       <Card>
         <div className="row between">
           <h3 style={{ margin: 0 }}>Trend-following (time-series momentum)</h3>
-          <UnverifiedBadge show={!d.validated} />
+          <LiveTestBadge show={!d.validated} />
         </div>
         <div className="small muted" style={{ margin: "6px 0" }}>{d.rule}</div>
         <div className="banner">
           Na povijesti do 2011. strategija je jako značajna (kao u objavljenom radu), ali <b>od 2012.</b> prinos je mali i
-          nije statistički dokazan (p ≈ 0,17). Zato je oznaka NEPOTVRĐENO.
+          nije statistički dokazan (p ≈ 0,17). Zato je status Live test.
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="small mono" style={{ width: "100%", borderCollapse: "collapse" }}>

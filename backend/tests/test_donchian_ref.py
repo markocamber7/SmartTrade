@@ -68,7 +68,7 @@ def test_service_run_view_and_messages(monkeypatch, tmp_path):
     assert btc["status"] == "ok" and (btc["position"] or btc["pending"])
     assert next(m for m in data["markets"] if m["market"] == "ETH")["status"] == "nema podataka"
     v = S.view()
-    assert v["live"]["markets"] and "NEPOTVRĐENO" in v["disclaimer"]
+    assert v["live"]["markets"] and "ne jamče" in v["disclaimer"]
     pos = btc["position"] or btc["pending"]
     assert S.size(pos["entry"], pos["stop"])["risk_usd"] == 50.0
 

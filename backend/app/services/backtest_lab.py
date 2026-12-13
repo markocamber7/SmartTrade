@@ -262,7 +262,7 @@ def run_backtest(family: str, params: dict, years: tuple[int, ...]) -> dict:
         "trades_per_week": round(len(rs) / _week_count(t0, t1) / 1, 2),
         "trades": trades_out[-400:],
         "validated": False,
-        "note": "In-sample backtest na odabranim godinama, s troškovima (spread + slippage). NEPOTVRĐENO.",
+        "note": "In-sample backtest na odabranim godinama, s troškovima (spread + slippage).",
     }
 
 
@@ -576,7 +576,7 @@ def job_analyse(job: str, family: str, trades: list[dict]) -> dict:
         "note": "Kod pronalazi postavke postojeće strategije koje ponavljaju najviše tvojih tradeova "
         "(±2 h, isti smjer). "
         "Ako ih nijedna ne ponavlja, pravilo koje koristiš nije u parametrima: izvezi tradeove i pošalji ih Claudeu da "
-        "napiše novi kod. NEPOTVRĐENO.",
+        "napiše novi kod.",
     }
 
 
@@ -683,7 +683,7 @@ def code_text(family: str, cfg_params: dict, rules: list[str], n_trades: int) ->
         f"# SmartTrade · generirana strategija iz tvojih {n_trades} ručnih tradeova ({datetime.now(UTC).date()})",
         "# Pravila:",
         *[f"#  {i + 1}. {r}" for i, r in enumerate(rules)],
-        "# Pokreće je isti engine kao backtest i signale uživo (backend/engine/strategies). NEPOTVRĐENO.",
+        "# Pokreće je isti engine kao backtest i signale uživo (backend/engine/strategies).",
         "from engine.strategies.registry import StrategyConfig, generate_signals",
         "",
         "STRATEGY = StrategyConfig(",

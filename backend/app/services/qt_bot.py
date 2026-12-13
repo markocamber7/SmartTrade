@@ -31,7 +31,9 @@ PHASE = {1: "A · akumulacija", 2: "M · manipulacija", 3: "D · distribucija", 
 DAY_NAMES = {1: "Azija", 2: "London", 3: "New York AM", 4: "New York PM"}
 URL = "/qt"
 DISCLAIMER = "Informativno, nije financijski savjet."
-BACKTEST_NOTE = "U backtestu (krug 20/21, 144 varijante na FX, zlatu i kripto) QT nije prošao, pa je signal NEPOTVRĐEN."
+BACKTEST_NOTE = (
+    "U backtestu (krug 20/21, 144 varijante na FX, zlatu i kripto) QT nije prošao, pa signal služi samo kao opis."
+)
 
 Bar = tuple[datetime, float, float, float, float]  # (time UTC, open, high, low, close)
 
@@ -287,7 +289,7 @@ def run(db: Session, now: datetime | None = None) -> dict[str, Any]:
             continue
         st["signals"].append({**sig, "key": key, "symbol": s["symbol"], "at": now.isoformat(), "result_r": None})
         side = "LONG" if sig["dir"] > 0 else "SHORT"
-        title = f"NEPOTVRĐENO · QT: {s['symbol']} {side}"
+        title = f"QT: {s['symbol']} {side}"
         body = (
             f"{sig['why']} Ulaz ~{_fmt(sig['entry'])}, SL {_fmt(sig['stop'])}, cilj {_fmt(sig['target'])} "
             f"(RR {sig['rr']}). {BACKTEST_NOTE} Papirnato, bez naloga. {DISCLAIMER}"

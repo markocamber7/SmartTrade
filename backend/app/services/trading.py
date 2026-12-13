@@ -129,7 +129,7 @@ def build_live_contexts(db: Session, symbols: list[str]) -> dict[str, tuple[Cont
 
 
 def _prefix(is_demo: bool) -> str:
-    tag = "" if shipped().get("validated") else "NEPOTVRĐENO · "
+    tag = "" if shipped().get("validated") else ""
     return ("[DEMO] " if is_demo else "") + tag
 
 

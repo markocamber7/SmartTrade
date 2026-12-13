@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { DemoTag, Disclaimer, Panel, Unverified } from "../components/Shell";
+import { DemoTag, Disclaimer, Panel } from "../components/Shell";
 import { api, del, post } from "../lib/api";
 import { ASSET_TABS, hhmm, pct, useWatchlist, type Analysis } from "../lib/desk";
 import { RecPanel, type Assess } from "./NewsDesk";
@@ -93,7 +93,7 @@ function Detail({ symbol }: { symbol: string }) {
               </div>
             </>
           ) : <div className="nodata">nema podataka</div>}
-          <div style={{ marginTop: 10 }}><Unverified /> <span className="dim small">procjena iz pravila, nije potvrđena backtestom</span></div>
+          <div style={{ marginTop: 10 }}><span className="dim small">procjena iz pravila, nije potvrđena backtestom</span></div>
         </Panel>
         <Panel title="Veličina pozicije" sub={r.setup ? `za ${r.setup.dir > 0 ? "KUPNJU (long)" : "PRODAJU (short)"} u smjeru trenda` : ""}>
           {p ? (

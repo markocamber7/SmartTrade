@@ -315,7 +315,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"p217:plan:{sym}:{p['friday']}",
-                    f"NEPOTVRĐENO · {sym} vikend gap: razine za otvaranje",
+                    f"{sym} vikend gap: razine za otvaranje",
                     f"Petak {_px(p['friday_close'])}. Ako tjedan otvori ≥ {_px(p['short_above'])} → SHORT, ako ≤ "
                     f"{_px(p['long_below'])} → LONG; TP = {_px(p['friday_close'])}, SL ista udaljenost s druge strane, "
                     "najviše 24 h, 1 % rizika. Samo papirnato, bez naloga.",
@@ -329,7 +329,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
                     out.append(
                         (
                             k + ":in",
-                            f"NEPOTVRĐENO · {sym} vikend gap: {side}",
+                            f"{sym} vikend gap: {side}",
                             f"Otvorilo na {_px(t['entry'])} ({t['gap_atr']} × ATR od petka). TP {_px(t['tp'])}, "
                             f"SL {_px(t['sl'])}, najviše 24 h. Papirnato.",
                         )
@@ -347,7 +347,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
                 out.append(
                     (
                         k + ":in",
-                        f"NEPOTVRĐENO · {sym} {t['model']}: LONG na otvaranju",
+                        f"{sym} {t['model']}: LONG na otvaranju",
                         f"{IDX.get(sym, sym)} zatvorio {t['signal_day']} na {_px(t['signal_close'])} ({why}). "
                         "Papirnati ulaz na sljedećem otvaranju, izlaz na zatvaranju istog dana (17:00 NY). "
                         "1/6 računa, bez poluge, bez naloga.",

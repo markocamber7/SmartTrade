@@ -272,7 +272,7 @@ def ticker(db: Session, limit: int = 30) -> list[dict]:
             {
                 "time": t.created_at.isoformat(),
                 "kind": "SIGNAL",
-                "text": f"{tag}{t.symbol} {t.direction.upper()} · {t.phase} · NEPOTVRĐENO",
+                "text": f"{tag}{t.symbol} {t.direction.upper()} · {t.phase}",
             }
         )
     for nl in db.scalars(select(NotificationLog).order_by(NotificationLog.created_at.desc()).limit(8)):
@@ -347,7 +347,7 @@ def overview(db: Session, user: User) -> dict:
         "sources": sources(db),
         "outputs": outputs(db),
         "contexts": contexts,
-        "strategy_status": "NEPOTVRĐENO",
+        "strategy_status": "live test",
         "guard": A.risk_today(db),
     }
 

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SymbolSearch } from "../components/SymbolSearch";
-import { PageHead, Panel, Unverified } from "../components/Shell";
+import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER } from "../lib/api";
 
 /* ------------------------------------------------------------------ types */
@@ -54,7 +54,7 @@ function Overview({ symbol }: { symbol: string }) {
           ))}</tbody>
         </table>
       </Panel>
-      <Panel title="Dva jednostavna pravila na ovom elementu" sub={`zadnjih 30 % povijesti (out-of-sample), trošak ${d.cost_pct.toFixed(2)} % po krugu`} right={<Unverified />}>
+      <Panel title="Dva jednostavna pravila na ovom elementu" sub={`zadnjih 30 % povijesti (out-of-sample), trošak ${d.cost_pct.toFixed(2)} % po krugu`}>
         <table className="t"><thead><tr><th>Pravilo</th><th className="n">Rezultat izvan uzorka</th><th className="n">Usporedba: kupi i drži</th></tr></thead>
           <tbody>
             <tr><td>Povrat na sredinu (z ±2 na 20 dana)</td><td className="n">{mr ? `${mr.n} tradeova · ${pct(mr.total_pct, 1)} · win ${mr.win == null ? "—" : Math.round(mr.win * 100) + " %"}` : "premalo podataka"}</td><td className="n">—</td></tr>

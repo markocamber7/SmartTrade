@@ -9,7 +9,7 @@ test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ pa
   await expect(page.getByTestId("controls")).toContainText("Nije bolje od slučaja");
   await expect(page.getByTestId("forward-band")).toContainText("pojas");
   await expect(page.getByTestId("exec-quality")).toContainText("42 s");
-  await expect(page.getByText("NEPOTVRĐENO").first()).toBeVisible();
+  await expect(page.getByText("NEPOTVRĐENO")).toHaveCount(0);
   await expect(page.getByText("nije financijski savjet").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Poglavlje „Rezultati“ (.md)" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -173,7 +173,7 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   await expect(page.getByTestId("deep-synth")).toContainText("DOLJE");
   await expect(page.getByTestId("deep-updown")).toContainText("83 %");
   await expect(page.getByTestId("deep-reaction")).toContainText("nije značajno");
-  await expect(page.getByTestId("deep")).toContainText("NEPOTVRĐENO");
+  await expect(page.getByTestId("deep")).toContainText("opisna analiza");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
@@ -201,7 +201,7 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   await mockApi(page);
   await page.goto("/agenti?s=EURUSD");
   await expect(page.getByTestId("agents-verdict")).toContainText("KUPI");
-  await expect(page.getByTestId("agents-verdict")).toContainText("NEPOTVRĐENO");
+  await expect(page.getByTestId("agents-verdict")).toContainText("Live test");
   await expect(page.getByTestId("agent-bull")).toContainText("Order flow (5D profil)");
   await expect(page.getByTestId("agent-bear")).toContainText("Moment 20D");
   await expect(page.getByTestId("agent-risk")).toContainText("Veličina pozicije");
@@ -347,6 +347,8 @@ test("Trading Bot: ulazi u trejd / šalje signale, dodavanje strategije, pravila
   await expect(page.getByRole("option", { name: /Vikend gap FX/ })).toBeVisible();
   await expect(page.getByText("Ulaze u trejd (papirno) · 1")).toBeVisible();
   await expect(page.getByTestId("bot-stats")).toContainText("65,5 %");
+  await expect(page.getByTestId("bot-status")).toHaveText(/^Backtest: slab dokaz · live test/);
+  await expect(page.getByText("NEPOTVRĐENO")).toHaveCount(0);
   await page.getByRole("radio", { name: "Samo šalje signal" }).click();
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/strategy-hub/gap"))).toContain('"mode":"signal"');
   await page.getByRole("tab", { name: "Pravila" }).click();

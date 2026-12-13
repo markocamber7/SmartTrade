@@ -26,7 +26,7 @@ URL = "/donchian"
 RISK_PCT = 0.5  # the reference's portfolio risk per trade
 ACCOUNT = 10_000.0
 BARS = 450
-DISCLAIMER = "Informativno, nije financijski savjet. NEPOTVRĐENO dok papirnato praćenje ne prođe."
+DISCLAIMER = "Informativno, nije financijski savjet. Prošli rezultati ne jamče buduće."
 
 
 def _file():  # noqa: ANN202
@@ -112,7 +112,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"dch:sig:{m['market']}:{p['signal']}",
-                    f"NEPOTVRĐENO · {m['market']} Donchian H4: {p['side'].upper()}",
+                    f"{m['market']} Donchian H4: {p['side'].upper()}",
                     f"Limit {_px(p['entry'])}, SL {_px(p['stop'])} (2×ATR, ATR {_px(p['atr'])}), "
                     "trailing 3×ATR na zatvaranju, "
                     f"bez TP-a. Veličina uz {RISK_PCT} % rizika na {ACCOUNT:,.0f} USD: {sz['units']:.4g} jedinica. "

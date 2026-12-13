@@ -91,7 +91,7 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
           <div><div className="eyebrow">Dubinska analiza · {d.asset_class}</div><div style={{ fontSize: 20, fontWeight: 600 }}>{d.name} <span className="dim mono small">{d.symbol}</span> <span className="mono">{fp(d.price)}</span></div></div>
           <div className="row wrap" style={{ gap: 8 }}>
             {d.is_demo ? <span className="tag demo">DEMO</span> : null}
-            <span className="tag amber">NEPOTVRĐENO</span>
+            <span className="tag status" title="Opis stanja po fiksnim pravilima; pravila nisu zasebno backtestirana">opisna analiza</span>
           </div>
         </div>
         <div className="small" style={{ marginTop: 8 }} data-testid="deep-agree">

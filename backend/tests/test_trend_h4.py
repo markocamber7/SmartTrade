@@ -79,7 +79,7 @@ def test_pending_signal_on_newest_bar_and_messages():
     }
     msgs = trend_h4.messages(data)
     assert [m[0] for m in msgs] == ["th4:sig:ETHUSDT:1796436000:long", "th4:close:ETHUSDT:1796400000"]
-    assert "NEPOTVRĐENO" in msgs[0][1] and "bez naloga" in msgs[0][2] and "+0.61 R" in msgs[1][1]
+    assert "Trend H4" in msgs[0][1] and "bez naloga" in msgs[0][2] and "+0.61 R" in msgs[1][1]
 
 
 def test_summary_states():

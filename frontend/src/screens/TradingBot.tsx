@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { HowToRead, Term } from "../components/Term";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Spark } from "../components/Shell";
+import { Spark, StatusBadge } from "../components/Shell";
 import { StrategyDetail } from "../components/StrategyCatalog";
 import { metrics, useHub, useHubSet, type HubItem } from "../lib/hub";
 import { TradeChart, type TradeLike } from "../components/TradeChart";
@@ -36,9 +36,11 @@ const STATE: Record<string, string> = { signal: "signal", otvoren: "otvoren", za
 const STAG: Record<string, string> = { signal: "blue", otvoren: "amber", zatvoren: "", isteklo: "" };
 const when = (t?: number | null) => (t ? new Date(t * 1000).toLocaleString("hr-HR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
-export function Evidence({ tone, text }: { tone: string; text: string }) {
-  const nepotvrdeno = tone !== "green";
-  return <span className={`tag ${tone}`} title={nepotvrdeno ? "Nije prošlo cijeli test; tretiraj kao NEPOTVRĐENO" : undefined}>{text}{nepotvrdeno && !/NEPOTVR/.test(text) ? " · NEPOTVRĐENO" : ""}</span>;
+/** Day N of the live (paper) test, counted from the paper start date; null when unknown. */
+export function liveDay(since?: string | null): number | null {
+  if (!since) return null;
+  const t = Date.parse(since);
+  return Number.isFinite(t) && t <= Date.now() ? Math.floor((Date.now() - t) / 86_400_000) + 1 : null;
 }
 
 function Equity({ curve }: { curve: [string, number][] }) {
@@ -163,7 +165,7 @@ function Detail({ b }: { b: Bot }) {
           <div className="eyebrow">{b.group} · {b.tf} · krug {b.round}</div>
           <h2 style={{ margin: "4px 0 6px", fontSize: 24 }}>{b.name}</h2>
           <div className="pillrow">
-            <Evidence tone={b.tone} text={b.evidence} />
+            <StatusBadge status={b.evidence} day={liveDay(b.paper.since)} testId="bot-status" />
             {b.markets.map((m) => <span key={m} className="tag">{m}</span>)}
           </div>
         </div>
@@ -329,7 +331,7 @@ export default function TradingBot() {
         <ul>
           <li>Lijevo su strategije u botu. <b>Ulaze u trejd</b> znači da bot sam prati <Term k="papirno">papirni trejd</Term> do <Term k="sl">stop lossa</Term> ili <Term k="tp">cilja</Term> i zapiše rezultat. <b>Šalju signale</b> znači da ti samo dobiješ obavijest, a ti odlučuješ.</li>
           <li>Kod svake strategije su rezultati <Term k="backtest">backtesta</Term>: <Term k="winrate">winrate</Term>, <Term k="rr">R:R</Term>, <Term k="ocekivanje">očekivanje</Term> i <Term k="dd">najveći pad</Term>. Važnije od winratea je da je očekivanje iznad 0.</li>
-          <li>Oznaka <Term k="nepotvrdeno">NEPOTVRĐENO</Term> znači da strategija još nije prošla <Term k="forward">forward test</Term>. Pravi nalozi su zaključani dok ne prođe.</li>
+          <li>Status piše jednom, kod naziva strategije: <b>Backtest</b> (prošla povijesni test), <Term k="livetest">Live test · dan N</Term> (prati se na novim podacima) i <Term k="potvrdeno">Potvrđeno</Term> (prošla i <Term k="forward">forward test</Term>). Pravi nalozi su zaključani.</li>
         </ul>
       </HowToRead>
       {adding ? <AddStrategy items={items} onDone={(k) => { setAdding(false); pick(k); }} /> : null}

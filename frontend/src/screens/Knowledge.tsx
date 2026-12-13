@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { PageHead, Panel, Unverified } from "../components/Shell";
+import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER, post, upload } from "../lib/api";
 
 interface Source { id: number; name: string; platform: string; url: string | null; note: string | null; active: boolean; docs: number }
@@ -48,7 +48,7 @@ export function KnowledgeScreen() {
           <div className="kpi"><div className="l">Materijali</div><div className="v">{kb?.docs.length ?? "—"}</div><div className="s">videa, objave, bilješke</div></div>
           <div className="kpi"><div className="l" style={{ color: "var(--amber)" }}>Čeka test</div><div className="v">{kb?.counts.queued ?? "—"}</div><div className="s">radnik testira svaki sat</div></div>
           <div className="kpi"><div className="l" style={{ color: "var(--red)" }}>Odbačeno</div><div className="v">{kb?.counts.rejected ?? "—"}</div><div className="s">ne prolazi kriterije</div></div>
-          <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Prošlo filtar</div><div className="v">{kb?.counts.passed ?? "—"}</div><div className="s">NEPOTVRĐENO</div></div>
+          <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Prošlo filtar</div><div className="v">{kb?.counts.passed ?? "—"}</div><div className="s">sljedeće: forward test</div></div>
         </div>
       </section>
       <div className="row between wrap" style={{ margin: "16px 0 10px", gap: 8 }}>
@@ -174,7 +174,7 @@ function IdeasPanel({ ideas, protocol }: { ideas: Idea[]; protocol: string }) {
   const [msg, setMsg] = useState<string | null>(null);
   const auto = useMutation({
     mutationFn: ({ id, cid }: { id: number; cid: string }) => post(`/api/knowledge/ideas/${id}/automate`, { config_id: cid }),
-    onSuccess: () => setMsg("Aktivirano kao strategija za signale (NEPOTVRĐENO). Nalozi se nikad ne šalju."),
+    onSuccess: () => setMsg("Aktivirano kao strategija za signale (live test). Nalozi se nikad ne šalju."),
     onError: (e) => setMsg(e instanceof ApiError ? e.message : "Greška"),
   });
   const retest = useMutation({ mutationFn: (id: number) => post(`/api/knowledge/ideas/${id}/retest`), onSuccess: () => qc.invalidateQueries({ queryKey: ["kb"] }) });
@@ -220,7 +220,7 @@ function IdeasPanel({ ideas, protocol }: { ideas: Idea[]; protocol: string }) {
                       ) : <div className="dim small">još nije testirano</div>}
                       {i.passed_variants.length ? (
                         <div style={{ marginTop: 8 }}>
-                          <Unverified />{" "}
+                          
                           <button className="btn primary" onClick={() => auto.mutate({ id: i.id, cid: i.passed_variants[0] })}>Automatiziraj (samo signali)</button>
                         </div>
                       ) : i.status === "rejected" ? <div className="dim small" style={{ marginTop: 8 }}>Automatizacija nije dopuštena: strategija nije dokazana na podacima.</div> : null}

@@ -59,7 +59,7 @@ export function CouncilScreen() {
                   <span className={`tag ${it.decision === "UZMI" ? "green" : "red"}`} data-testid="council-decision">{it.decision}</span>
                   <b>{it.symbol} {it.direction === "long" ? "▲ KUPNJA" : "▼ PRODAJA"}</b>
                   <span className="dim small">{it.strategy} · {t(it.created_at)} · {it.phase}</span>
-                  {!it.validated && <span className="tag amber">NEPOTVRĐENO</span>}
+                  
                   {it.result_r != null && <span className="tag">{r2(it.result_r)}</span>}
                   <span style={{ marginLeft: "auto" }}><DecisionCell id={it.id} d={it.my_decision} /></span>
                 </div>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { DemoTag, Panel, Unverified } from "../components/Shell";
+import { DemoTag, Panel } from "../components/Shell";
 import { CongressPanel } from "../components/Tools";
 import { api, post } from "../lib/api";
 import { hhmm } from "../lib/desk";
@@ -72,7 +72,7 @@ function Hub({ d }: { d: Desk }) {
       <text x={CX} y={CY + 3} textAnchor="middle" fontSize={s.rec === "NEMA" ? 10 : 13} fontWeight={500} fill={col}>{s.rec === "NEMA" ? "NEMA PODATAKA" : s.rec === "DRZI" ? "DRŽI" : s.rec}</text>
       <text x={CX} y={CY + 18} textAnchor="middle" fontSize={10} fill="#E9ECEF">{s.symbol} · {fmtScore(s.total)}</text>
       <text x={CX} y={CY + 30} textAnchor="middle" fontSize={8} fill="#8A93A1">sigurnost {s.confidence}</text>
-      <text x={CX} y={CY + 80} textAnchor="middle" fontSize={10} fill="#8A93A1">samo vijesti i fundamenti · bez tehnike · NEPOTVRĐENO</text>
+      <text x={CX} y={CY + 80} textAnchor="middle" fontSize={10} fill="#8A93A1">samo vijesti i fundamenti · bez tehnike</text>
     </svg>
   );
 }
@@ -102,7 +102,7 @@ export function RecPanel({ a, history }: { a: Assess; history?: { time: string; 
     <div className="grid g2">
       <Panel title="Vijesti i fundamenti" sub="bez tehničke analize" right={<span className={`tag ${REC_TAG[a.rec]}`}>{REC_LABEL[a.rec]}</span>}>
         <Bars3 a={a} />
-        <div className="row" style={{ gap: 6, marginTop: 8 }}><Unverified /><span className="tag">sigurnost: {a.confidence}</span><DemoTag show={a.is_demo} /></div>
+        <div className="row" style={{ gap: 6, marginTop: 8 }}><span className="tag">sigurnost: {a.confidence}</span><DemoTag show={a.is_demo} /></div>
         <div className="eyebrow" style={{ marginTop: 12 }}>Razlozi (s izvorima)</div>
         {a.reasons.length ? a.reasons.map((r, i) => (
           <div key={i} className={`reason ${r.tone}`}>

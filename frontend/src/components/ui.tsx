@@ -9,9 +9,9 @@ export function DemoBadge({ show = true }: { show?: boolean }) {
   return show ? <span className="badge demo" title="Ovo nisu stvarni tržišni podaci">DEMO PODACI</span> : null;
 }
 
-export function UnverifiedBadge({ show = true }: { show?: boolean }) {
+export function LiveTestBadge({ show = true }: { show?: boolean }) {
   return show ? (
-    <span className="badge unverified" title="Strategija nije prošla test na neviđenim podacima">NEPOTVRĐENO</span>
+    <span className="badge" title="Prati se na novim podacima (forward test) prije potvrde">Live test</span>
   ) : null;
 }
 

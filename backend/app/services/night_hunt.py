@@ -197,7 +197,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
         out.append(
             (
                 f"night:{cls}:{bar}",
-                f"NEPOTVRĐENO · Noćni lov {cls}: {len(uniq)} signal(a)",
+                f"Noćni lov {cls}: {len(uniq)} signal(a)",
                 "; ".join(uniq[:8]) + (" …" if len(uniq) > 8 else "") + f". Svijeća {bar[:16]} UTC, ulaz na "
                 "otvaranju sljedeće. Papirnato, bez naloga. " + DISCLAIMER,
             )

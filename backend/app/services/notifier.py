@@ -34,7 +34,7 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "name": "Trend Following H4 (Donchian, krug 36)",
         "desc": "EMA 50/200 + Donchian 20 proboj na H4, SL i trailing 2×ATR. BTC, ETH (+ FX, zlato, US500, US100 "
         "uz OANDA ključ). Backtest blizu prolaza (p 0,0097); papirnato u tijeku.",
-        "status": "NEPOTVRĐENO",
+        "status": "live test",
     },
     "RSI2_INDEX": {
         "name": "RSI(2) povratak na indeksima (Connors, krug 81)",
@@ -46,7 +46,7 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "name": "ORB 5 min US100 (krug 84)",
         "desc": "Proboj raspona prvih 5 min od 09:30 NY, stop na drugoj strani, izlaz na zatvaranju 15:59. Backtest "
         "2022–2025 +0,25 R po tradeu (n 882), ali p 0,03 nije prošao prag; papirnato u tijeku.",
-        "status": "NEPOTVRĐENO",
+        "status": "live test",
     },
     "PORTFELJ217": {
         "name": "Portfelj IBS + TT + vikend gap (krug 217)",
@@ -129,7 +129,7 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
     "NEWS": {
         "name": "Bot za vijesti (krug 40)",
         "desc": "Dnevni papirnati signali nakon US objava i iz tona vijesti, samo za pravila koja su prošla backtest.",
-        "status": "NEPOTVRĐENO",
+        "status": "live test",
     },
     "NEWS_ALL": {
         "name": "Bot za vijesti: sva pravila (i ona koja NISU prošla test)",
@@ -154,12 +154,12 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
         "name": "Lov na strategije (krug 38)",
         "desc": "Ideje koje su prošle trening, validaciju i jedan pogled na test (uz Bonferroni). Papirnato praćenje "
         "od dana prolaza; push za nove signale i zatvorene trgovine.",
-        "status": "NEPOTVRĐENO",
+        "status": "live test",
     },
     "TREND": {
         "name": "Trend 12 mjeseci (ulaganja)",
         "desc": "Mjesečni trend po tržištima za dugoročna ulaganja; push kad se smjer promijeni.",
-        "status": "NEPOTVRĐENO",
+        "status": "live test",
     },
 }
 

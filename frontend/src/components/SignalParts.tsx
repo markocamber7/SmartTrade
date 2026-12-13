@@ -93,7 +93,7 @@ export function SmtCheck({ x }: { x: FeedItem }) {
       {error ? <span className="dim">nema podataka</span> : !data ? <span className="dim">provjeravam…</span> : (
         <><span className={`tag ${tone}`}>{data.status}</span><span>{data.peer ? `${x.symbol} ↔ ${data.peer} · ${data.tf}: ` : ""}{data.text}</span></>
       )}
-      <span className="dim">· SMT kao filtar nije testiran (NEPOTVRĐENO)</span>
+      <span className="dim">· SMT je dodatna provjera, nije dio testiranih pravila</span>
     </div>
   );
 }

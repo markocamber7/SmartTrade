@@ -331,4 +331,4 @@ def test_backtest_split_uses_time_70_30(monkeypatch):
     t0, t1 = res["period"]
     assert res["cut"] == int(t0 + 0.7 * (t1 - t0))
     assert res["in_sample"]["n"] + res["out_of_sample"]["n"] == res["all"]["n"]
-    assert res["validated"] is False and "NEPOTVRĐENO" in res["note"]
+    assert res["validated"] is False and "out-of-sample" in res["note"]

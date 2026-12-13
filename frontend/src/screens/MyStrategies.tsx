@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Disclaimer, PageHead, Panel, Spark, Unverified } from "../components/Shell";
+import { Disclaimer, PageHead, Panel, Spark } from "../components/Shell";
 import type { MarketInfo } from "../components/Replay";
 import { api, del, download, post } from "../lib/api";
 import { fmtPrice } from "../lib/format";
@@ -90,7 +90,7 @@ function ControlsTable({ c }: { c: Controls }) {
         </tbody>
       </table>
       <div className={`summary ${c.beats_chance ? "good" : "warn"}`} style={{ marginTop: 6 }}>
-        {c.beats_chance ? "Bolje od obje kontrole (p < 0,05). I dalje NEPOTVRĐENO dok forward test ne prođe." : "Nije bolje od slučaja: rezultat se može objasniti nasumičnim ulazima ili smjerom tržišta."}
+        {c.beats_chance ? "Bolje od obje kontrole (p < 0,05). Sljedeći korak: forward test." : "Nije bolje od slučaja: rezultat se može objasniti nasumičnim ulazima ili smjerom tržišta."}
       </div>
       <div className="dim small" style={{ marginTop: 4 }}>{c.note}</div>
     </div>
@@ -149,7 +149,7 @@ function Detail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
       <Panel title={s.name} sub={`${s.family_name} · ${s.symbols.join(", ")} · ulazni TF ${s.tf}`}
-        right={<span className="row wrap" style={{ gap: 6 }}><Unverified /><span className={`tag ${stCls}`}>{stLabel}</span></span>}>
+        right={<span className={`tag ${stCls}`}>{stLabel}</span>}>
         <div className="row wrap" style={{ gap: 8 }}>
           {s.status !== "active"
             ? <button className="btn primary" onClick={() => setStatus.mutate("active")} disabled={setStatus.isPending}>Uključi signale (forward test)</button>

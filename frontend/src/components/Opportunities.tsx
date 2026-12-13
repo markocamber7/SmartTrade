@@ -5,7 +5,7 @@ import { api, post } from "../lib/api";
 import type { Analysis } from "../lib/desk";
 import { hhmm } from "../lib/desk";
 import { fmtPrice } from "../lib/format";
-import { DemoTag, Panel, Unverified } from "./Shell";
+import { DemoTag, Panel } from "./Shell";
 import { Meaning } from "./Meaning";
 
 interface Opp {
@@ -41,7 +41,7 @@ export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void 
           <div>
             <div className="eyebrow">PRILIKA ZA ULAGANJE · {CLS[o.asset_class] ?? o.asset_class}</div>
             <div style={{ fontSize: 24, fontWeight: 500 }}>{o.name} <span className="mono dim" style={{ fontSize: 16 }}>{o.symbol}</span></div>
-            <div className="row" style={{ gap: 6, marginTop: 4 }}><span className="mono">{fmtPrice(o.price)}</span><Unverified /><DemoTag show={o.is_demo} />{o.followed ? <span className="tag amber">pratiš</span> : null}</div>
+            <div className="row" style={{ gap: 6, marginTop: 4 }}><span className="mono">{fmtPrice(o.price)}</span><DemoTag show={o.is_demo} />{o.followed ? <span className="tag amber">pratiš</span> : null}</div>
           </div>
           <div style={{ textAlign: "right" }}><div className="mono up" style={{ fontSize: 30 }}>{o.score.toFixed(0)}</div><div className="dim small">ocjena /100</div><button className="btn" style={{ marginTop: 6 }} onClick={onClose}>Zatvori ✕</button></div>
         </div>
@@ -88,7 +88,7 @@ export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void 
           <button className="btn" onClick={() => nav(`/trzista/${o.symbol}`)}>Detalj instrumenta i alarmi</button>
           <button className="btn" onClick={() => nav(`/chart?s=${o.symbol}&tf=D`)}>Chart</button>
         </div>
-        <div className="footnote">Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži. NEPOTVRĐENO.</div>
+        <div className="footnote">Nije financijski savjet. Vijesti su javne i cijena ih često već sadrži.</div>
       </div>
     </div>
   );
@@ -108,7 +108,7 @@ export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
           <div className="eyebrow">NAJBOLJE PO PRAVILIMA · DIONICE · ETF · INDEKSI · KRIPTO</div>
           <h2 style={{ margin: "4px 0 0", fontSize: 20, fontWeight: 500 }}>Trenutne prilike za ulaganje</h2>
         </div>
-        <span className="row" style={{ gap: 6 }}><Unverified /><span className="dim small mono">{data?.at ? new Date(data.at).toLocaleString("hr-HR") : "još nije provjereno"}</span></span>
+        <span className="row" style={{ gap: 6 }}><span className="dim small mono">{data?.at ? new Date(data.at).toLocaleString("hr-HR") : "još nije provjereno"}</span></span>
       </div>
       {best.length ? (
         <div className="m2" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
@@ -203,7 +203,7 @@ export function OpportunitiesPanel({ cls: outer }: { cls?: string } = {}) {
         </table>
       ) : <div className="nodata">{data?.at ? "trenutačno nema prilika po pravilima" : "klikni „Traži sada“ ili pričekaj noćnu provjeru"}</div>}
       {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
-      <div className="row" style={{ gap: 6, marginTop: 8 }}><Unverified /><span className="dim small">{data?.rules}</span></div>
+      <div className="row" style={{ gap: 6, marginTop: 8 }}><span className="dim small">{data?.rules}</span></div>
       {data && data.n_demo > 0 ? <div className="dim small" style={{ marginTop: 4 }}>DEMO redovi se ne šalju kao push. Za stvarne cijene dionica i ETF-ova dodaj u .env TWELVEDATA_API_KEY (besplatno na twelvedata.com).</div> : null}
     </Panel>
   );

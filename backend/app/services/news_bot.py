@@ -201,7 +201,7 @@ def run(db: Session, now: datetime | None = None) -> dict[str, Any]:
     for s in fresh:
         good = s["rule"] in ok
         cat = "NEWS" if good else "NEWS_ALL"
-        tag = "NEPOTVRĐENO" if good else "NIJE PROŠLO TEST"
+        tag = "live test" if good else "NIJE PROŠLO TEST"
         side = "LONG" if s["dir"] > 0 else "SHORT"
         title = f"{tag} · Vijesti {s['rule']}: {s['symbol']} {side}"
         body = (

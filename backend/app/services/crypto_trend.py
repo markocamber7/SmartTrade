@@ -225,7 +225,7 @@ def view(db: Session) -> dict:
         "~12 % godišnje, najveći pad ~24 %, 2024. ≈ −21 %. Krug 51 (bez pristranosti preživljavanja: svi Binance USDT "
         "parovi uključujući 192 ugašena, svaki dan top 50 po prometu, 2018–2026): n = 2734, Ø +0,098 R, p = 0,00004, "
         "7 od 9 godina pozitivno, plato n 20–120 pozitivan, suprotno pravilo −0,02 R. Zato se prati svemir top 50 po "
-        "prometu. 2024. bila je loša (−0,22 R/trade). NEPOTVRĐENO dok forward test ne potvrdi.",
+        "prometu. 2024. bila je loša (−0,22 R/trade). Live test u tijeku.",
         "stats": backtest_stats(),
         "paper": paper_view(),
         "coins": coins,
@@ -300,7 +300,7 @@ def run_and_notify(db: Session) -> dict:
                 db,
                 u,
                 "CRYPTO_TREND",
-                f"{pre}NEPOTVRĐENO · {c['symbol']} dnevni trend: {pos['direction'].upper()}",
+                f"{pre}{c['symbol']} dnevni trend: {pos['direction'].upper()}",
                 f"Od {pos['since']} · ulaz ~{pos['entry']:.4g} · početni SL {pos['initial_stop']:.4g}, zatim trailing "
                 f"3×ATR. Uz {RISK_PCT} % rizika na {ACCOUNT:,.0f} USD: "
                 f"{size(pos['entry'], pos['initial_stop'])['units']:.4g} jedinica. Samo signal, bez naloga.",

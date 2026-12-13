@@ -173,7 +173,7 @@ def messages(data: dict[str, Any]) -> list[tuple[str, str, str]]:
             out.append(
                 (
                     f"st1h:in:{sym}:{op['entry_time']}",
-                    f"NEPOTVRĐENO · {sym} Supertrend 1h: {side}",
+                    f"{sym} Supertrend 1h: {side}",
                     f"{sym} satna svijeća {m['time']} UTC zatvorila na {_px(m['price'])}; Supertrend okrenuo "
                     f"{'gore' if op['side'] == 1 else 'dolje'}, EMA200 {_px(m['ema200'])}. Stop/izlaz: linija "
                     f"{_px(m['supertrend'])}. Papirnato, bez naloga. Slab dokaz.",

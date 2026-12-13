@@ -660,7 +660,7 @@ def run(db: Session) -> dict:
                     user,
                     "news_desk",
                     f"{inst.symbol}: {label} (vijesti i fundamenti)",
-                    f"Ocjena {a['total']:+.1f}, sigurnost {a['confidence']}. NEPOTVRĐENO."
+                    f"Ocjena {a['total']:+.1f}, sigurnost {a['confidence']}."
                     + (" DEMO podaci." if a["is_demo"] else ""),
                     url=f"/trzista/{inst.symbol}",
                     dedup_key=f"news_desk:{inst.symbol}:{a['rec']}:{day0.date()}",
@@ -733,10 +733,7 @@ def evaluate(db: Session, recs: tuple[str, ...] = ("KUPI", "PRODAJ")) -> dict:
         )
         edge = None
     elif (h20.get("t") or 0) > 2 and h20.get("split", {}).get("test", 0) > 0:
-        verdict = (
-            "Preporuke su do sada bile bolje od indeksa (t > 2, pozitivno i na test trećini). "
-            "I dalje NEPOTVRĐENO dok traje praćenje."
-        )
+        verdict = "Preporuke su do sada bile bolje od indeksa (t > 2, pozitivno i na test trećini). Live test traje."
         edge = True
     else:
         verdict = (
