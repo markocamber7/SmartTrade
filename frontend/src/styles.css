@@ -405,3 +405,5 @@ table.t tr.sel td { background: var(--panel-2); }
 .gloss-row.hl { background: var(--hover); border-radius: 8px; padding-left: 8px; }
 .gloss-t { font-weight: 600; }
 @media (max-width: 767px) { .gloss-row { grid-template-columns: 1fr; gap: 4px; } }
+
+.auth-banner { padding: 14px 16px; margin-bottom: 16px; border-color: rgba(233,169,74,.45); }

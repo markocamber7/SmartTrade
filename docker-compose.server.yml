@@ -13,6 +13,9 @@ services:
     restart: unless-stopped
   web:
     restart: unless-stopped
+    build:
+      args:
+        VITE_API_TOKEN: ${WEB_PREFILL_TOKEN:-}  # public site: never bake API_TOKEN into the page
     ports: !reset []  # web is reachable only through Caddy (HTTPS)
   caddy:
     image: caddy:2-alpine

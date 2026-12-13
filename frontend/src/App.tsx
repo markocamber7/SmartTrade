@@ -7,6 +7,7 @@ import { KnowledgeScreen } from "./screens/Knowledge";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNav, SideNav, TopBar } from "./components/Shell";
+import { AuthBanner } from "./components/AuthBanner";
 import Overview from "./screens/Overview";
 import Markets from "./screens/Markets";
 import ChartScreen from "./screens/ChartScreen";
@@ -43,6 +44,7 @@ export default function App() {
       <TopBar />
       <SideNav />
       <main className="main">
+        <AuthBanner />
         <ErrorBoundary key={loc.pathname} name={loc.pathname}>
         <Routes>
           <Route path="/" element={<Overview />} />

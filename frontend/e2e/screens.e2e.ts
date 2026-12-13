@@ -397,3 +397,20 @@ test("Pomoć: upute za ekrane i rječnik su u Pomoći, ne na ekranima", async ({
   await expect(page).toHaveURL(/\/pomoc/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Krivi token: stari token u pregledniku se sam zamijeni, a traka se pokaže samo kad ni to ne pomogne", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => localStorage.setItem("smarttrade_token", "stari"));
+  await page.route("**/api/**", (r) =>
+    r.request().headers()["authorization"] === "Bearer stari"
+      ? r.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ detail: "Neispravan token." }) })
+      : r.fallback());
+  await page.goto("/");
+  await expect(page.getByTestId("current-strategy")).toContainText("Donchian BTC");
+  await expect(page.getByTestId("auth-banner")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("smarttrade_token"))).not.toBe("stari");
+
+  await page.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ detail: "Neispravan token." }) }));
+  await page.reload();
+  await expect(page.getByTestId("auth-banner")).toContainText("API_TOKEN");
+});

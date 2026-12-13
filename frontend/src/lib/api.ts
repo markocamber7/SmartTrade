@@ -26,12 +26,15 @@ export class ApiError extends Error {
 
 const BASE = import.meta.env.VITE_API_BASE ?? "";
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+const PREFILL: string = import.meta.env.VITE_API_TOKEN ?? "";
+
+export async function api<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+  const sent = getToken();
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getToken()}`,
+      Authorization: `Bearer ${sent}`,
       ...(init.headers ?? {}),
     },
   });
@@ -41,6 +44,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       msg = (await res.json()).detail ?? msg;
     } catch {
       /* ignore */
+    }
+    // a stale token saved in this browser: fall back to the one this local install was built with, once
+    // (many requests start at once with the stale token, so compare with the token this request sent)
+    if (res.status === 401 && !retried && PREFILL && sent !== PREFILL) {
+      if (getToken() === sent) setToken(PREFILL);
+      return api<T>(path, init, true);
+    }
+    if (res.status === 401 || (res.status === 429 && /token/i.test(String(msg)))) {
+      window.dispatchEvent(new CustomEvent("st-auth", { detail: String(msg) }));
     }
     throw new ApiError(res.status, String(msg));
   }
