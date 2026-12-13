@@ -138,6 +138,7 @@ def _how(tf: str, markets: list[str], extra: str = "") -> str:
 def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
     from app.services.bots import catalogue as bot_catalogue
     from app.services.ict_live import EXIT_MIN, EXPIRY, MODELS, RR, SYMBOLS
+    from app.services.lab_stats import fill as lab_fill
     from app.services.notifier import SIGNAL_SOURCES
 
     out: list[dict[str, Any]] = []
@@ -157,7 +158,7 @@ def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
                 "markets": b["markets"],
                 "rule": b["rule"],
                 "how": _how(b["tf"], b["markets"]),
-                "backtest": _bot_bt(b),
+                "backtest": lab_fill(_bot_bt(b), b["key"]),
                 "default_mode": "paper",
                 "default_in_bot": True,
             }
@@ -218,7 +219,7 @@ def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
                 "markets": [],
                 "rule": v.get("desc", ""),
                 "how": "Strategija radi u pozadini i šalje push kad se pojavi signal. Detalji su u njenom opisu.",
-                "backtest": None,
+                "backtest": lab_fill(None, k),
                 "default_mode": "signal",
                 "default_in_bot": False,
             }

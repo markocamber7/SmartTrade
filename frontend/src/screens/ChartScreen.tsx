@@ -41,6 +41,7 @@ function ChartScreen() {
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["desk", "chart", symbol, tf, source, source === "histdata" ? sp.get("t") : null],
     retry: 2,
+    refetchInterval: source === "histdata" ? false : 30_000,  // live: follow the forming candle
     queryFn: () => api<ChartData>(`/api/desk/chart/${symbol}?tf=${tf}&source=${source}${source === "histdata" && sp.get("t") ? `&around=${sp.get("t")}` : ""}`),
   });
   const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`) });

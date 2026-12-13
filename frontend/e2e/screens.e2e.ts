@@ -204,12 +204,7 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   await expect(page.getByTestId("agent-judge")).toContainText("+5");
   await expect(page.getByTestId("agents-state")).toHaveText("3/100");
   await expect(page.getByTestId("agents-rows")).toContainText("XAUUSD");
-  await expect(page.getByTestId("ai-tools")).toContainText("Kronos");
-  await expect(page.getByTestId("ai-tools")).toContainText("ne prolazi analitički");
-  await expect(page.getByTestId("hunt-ideas")).toContainText("pao na testu");
-  await expect(page.getByTestId("hunt-nowin")).toBeVisible();
-  await expect(page.getByTestId("news-bot-rules")).toContainText("nije prošlo");
-  await expect(page.getByTestId("news-bot")).toContainText("BTCUSDT");
+  for (const id of ["ai-tools", "hunt-ideas", "news-bot"]) await expect(page.getByTestId(id)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 

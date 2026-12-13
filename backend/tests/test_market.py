@@ -116,3 +116,47 @@ def test_oanda_only_complete_candles():
     c = p.get_candles("EURUSD", "5m", 10)
     assert len(c) == 1 and c[0].ts == datetime(2024, 1, 2, 10, 0, tzinfo=UTC)
     assert parse_rfc3339("2024-01-02T10:05:00Z").minute == 5
+
+
+def test_open_chart_refreshes_forming_candle(db, monkeypatch):
+    """An open chart (max_age_s) refetches once the last fetch is older than max_age; background reads do not."""
+    from datetime import timedelta
+
+    from app.core import state
+    from app.services import market
+    from app.services.providers.base import CandleDTO
+
+    s = get_settings()
+    monkeypatch.setattr(s, "data_mode", "live")
+    calls = []
+
+    class Prov:
+        name, is_demo = "fake", False
+
+        def supports(self, symbol, asset_class):
+            return True
+
+        def get_candles(self, symbol, tf, limit, provider_symbol=None):
+            calls.append(tf)
+            t0 = datetime.now(UTC).replace(minute=0, second=0, microsecond=0) - timedelta(hours=3)
+            px = 1.0 + len(calls) / 100  # the forming candle moves between fetches
+            return [CandleDTO(t0 + timedelta(hours=i), 1.0, px, 0.9, px, 0) for i in range(4)]
+
+    monkeypatch.setattr("app.services.providers.registry.live_providers", lambda _s: [Prov()])
+    from app.models import Instrument
+
+    db.add(Instrument(symbol="BTCUSDT", name="Bitcoin", asset_class="crypto", currency="USD"))
+    db.commit()
+    market._last_attempt.clear()
+    market._last_error.clear()
+    state.put(market._fetched_key("BTCUSDT", "1h"), None)
+    a = market.get_series(db, "BTCUSDT", "1h", 10, max_age_s=300)
+    assert len(calls) == 1 and a.candles[-1].close == 1.01
+    market.get_series(db, "BTCUSDT", "1h", 10, max_age_s=300)
+    market.get_series(db, "BTCUSDT", "1h", 10)
+    assert len(calls) == 1  # fresh enough: no new call
+    state.put(market._fetched_key("BTCUSDT", "1h"), (datetime.now(UTC) - timedelta(seconds=400)).isoformat())
+    market.get_series(db, "BTCUSDT", "1h", 10)
+    assert len(calls) == 1  # background read keeps the old rule
+    b = market.get_series(db, "BTCUSDT", "1h", 10, max_age_s=300)
+    assert len(calls) == 2 and b.candles[-1].close == 1.02

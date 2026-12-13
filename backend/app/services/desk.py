@@ -19,7 +19,7 @@ from app.models import Instrument, NewsItem, NotificationLog, ScanResult, TradeS
 from app.services import analysis as A
 from app.services import forward as FW
 from app.services.ai import tokens_used_today
-from app.services.market import get_series, instrument_view
+from app.services.market import LIVE_MAX_AGE, get_series, instrument_view
 from app.services.providers.base import CandleDTO
 from app.services.providers.registry import live_providers
 
@@ -781,7 +781,8 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
             candles = []
         src = "HistData M1 (povijest, isti izvor kao backtest)"
     else:
-        res = get_series(db, symbol, TF_MAP[tf], 1000 if tf in ("M30", "H2", "MN") else 500)
+        base = TF_MAP[tf]
+        res = get_series(db, symbol, base, 1000 if tf in ("M30", "H2", "MN") else 500, max_age_s=LIVE_MAX_AGE.get(base))
         candles, is_demo, src = res.candles, res.is_demo, res.source
     candles = aggregate(candles, tf)
     if not candles:

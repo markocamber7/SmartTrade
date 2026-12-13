@@ -333,7 +333,7 @@ class WorkerSettings:
         cron(price_alerts, minute=set(range(3, 60, 5))),
         cron(congress, hour={6}, minute={41}, run_at_startup=True),
         cron(opportunities, hour={0, 14}, minute={37}, run_at_startup=True),
-        cron(warm_queue, minute=set(range(1, 60, 2)), run_at_startup=True),
+        cron(warm_queue, minute=set(range(60)), run_at_startup=True),  # open charts stay within ~1-2 min of live
         cron(trend_refresh, hour={23}, minute={37}, run_at_startup=True),
         cron(crypto_trend, hour={0}, minute={11}),
         cron(forward_test, hour={0}, minute={23}, run_at_startup=True),

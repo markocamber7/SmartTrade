@@ -180,3 +180,16 @@ def test_bias_endpoint(client):
     assert [x["tf"] for x in j["rows"]] == ["W", "D", "H4", "H1"]
     assert j["is_demo"] is True
     assert client.get("/api/signals/bias", params={"symbol": "EURUSD", "side": "x"}).status_code == 400
+
+
+def test_lab_stats_fill_missing_numbers():
+    """Strategies that only had a sentence get winrate / R:R from the saved lab results; nothing is invented."""
+    from app.services import lab_stats as L
+
+    assert L.rr_from(0.5, 2.0) == 2.0 and L.rr_from(None, 1.5) is None
+    p = L.pool([{"n": 10, "win": 0.5, "mean_r": 0.2, "pf": 1.5}, {"n": 10, "win": 0.4, "mean_r": -0.1, "pf": 0.8}])
+    assert p["n"] == 20 and abs(p["total_r"] - 1.0) < 1e-9 and p["pf"] > 1
+    bt = L.fill({"expectancy": 0.43, "trades": 159, "win_pct": None, "rr": None, "unit": "%"}, "rsi2")
+    if L.for_key("rsi2"):  # lab file present
+        assert bt["win_pct"] == 67.9 and bt["rr"] == 0.87 and bt["expectancy"] == 0.43
+    assert L.fill(None, "nepostojeci") is None

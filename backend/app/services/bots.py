@@ -590,11 +590,28 @@ def _safe(load: Any) -> dict[str, Any]:
         return {"trades": [], "paper": {}, "status": "greška", "message": str(exc)[:200]}
 
 
+def _with_lab_numbers(bt: dict | None, key: str) -> dict | None:
+    """Winrate / R:R / drawdown the catalogue entry left empty, from the saved lab results (never estimated)."""
+    from app.services.lab_stats import for_key
+
+    lab = for_key(key)
+    if bt is None or lab is None:
+        return bt
+    out = dict(bt)
+    for k in ("win_pct", "rr", "expectancy", "trades", "period"):
+        if out.get(k) is None and lab.get(k) is not None:
+            out[k] = lab[k]
+    if out.get("max_dd_pct") is None and lab.get("max_dd") is not None and lab.get("max_dd_unit") == "%":
+        out["max_dd_pct"] = lab["max_dd"]
+    return out
+
+
 def overview(with_trades: bool = True) -> dict[str, Any]:
     out = []
     for b in catalogue():
         live = _safe(b["load"])
         row = {k: v for k, v in b.items() if k != "load"}
+        row["backtest"] = _with_lab_numbers(row.get("backtest"), b["key"])
         trades = sorted(live.get("trades", []), key=lambda t: t.get("time") or 0, reverse=True)
         open_n = sum(t["state"] in ("signal", "otvoren") for t in trades)
         row.update(

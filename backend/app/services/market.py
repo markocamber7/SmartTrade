@@ -45,13 +45,31 @@ def process_warm_queue(db: Session, max_items: int = 12) -> dict:
     done = {}
     for sym, tf in todo:
         _last_attempt.pop((sym, tf), None)
-        res = get_series(db, sym, tf, 500 if tf != "1d" else 400)
+        res = get_series(db, sym, tf, 500 if tf != "1d" else 400, force=True)
         done[f"{sym}/{tf}"] = res.status
     return {"fetched": len(todo), "left": len(rest), "status": done}
 
 
 _last_attempt: dict[tuple[str, str], datetime] = {}
 _last_error: dict[tuple[str, str], str] = {}
+
+# A chart that is open needs its last (forming) candle refreshed; background jobs do not (Twelve Data free tier:
+# 800 calls/day). Seconds after which an open chart asks for fresh candles, per timeframe.
+LIVE_MAX_AGE = {"1m": 60, "5m": 60, "15m": 120, "30m": 120, "1h": 300, "4h": 300, "1d": 900}
+
+
+def _fetched_key(symbol: str, timeframe: str) -> str:
+    return f"fetched:{symbol}:{timeframe}"
+
+
+def _fetched_at(symbol: str, timeframe: str) -> datetime | None:
+    from app.core import state
+
+    v = state.get(_fetched_key(symbol, timeframe))
+    try:
+        return datetime.fromisoformat(v) if v else None
+    except ValueError:
+        return None
 
 
 @dataclass
@@ -73,7 +91,8 @@ def upsert_candles(db: Session, symbol: str, timeframe: str, candles: list[Candl
         return 0
     lo, hi = candles[0].ts, candles[-1].ts
     db.execute(
-        delete(Candle).where(Candle.symbol == symbol, Candle.timeframe == timeframe, Candle.ts >= lo, Candle.ts <= hi)
+        delete(Candle).where(Candle.symbol == symbol, Candle.timeframe == timeframe, Candle.ts >= lo, Candle.ts <= hi),
+        execution_options={"synchronize_session": "fetch"},  # rows of an earlier fetch may be in this session
     )
     db.add_all(
         Candle(
@@ -108,8 +127,16 @@ def _as_utc(ts: datetime) -> datetime:
 
 
 def get_series(
-    db: Session, symbol: str, timeframe: str = "1d", limit: int = 400, fetch_if_stale: bool = True
+    db: Session,
+    symbol: str,
+    timeframe: str = "1d",
+    limit: int = 400,
+    fetch_if_stale: bool = True,
+    max_age_s: int | None = None,
+    force: bool = False,
 ) -> SeriesResult:
+    """Stored candles, refreshed from the live source when stale. max_age_s (an open chart): also refresh when the
+    last fetch is older than that, so the forming candle follows the market. force: fetch now (worker queue)."""
     inst = db.get(Instrument, symbol)
     if inst is None:
         return SeriesResult(symbol, [], "none", False, "no_data", "Nepoznat instrument")
@@ -129,10 +156,24 @@ def get_series(
 
     rows = stored_candles(db, symbol, timeframe, limit)
     step = TIMEFRAME_SECONDS[timeframe]
-    stale = not rows or datetime.now(UTC) - _as_utc(rows[-1].ts) > timedelta(seconds=step * 2 + 3600)
-    key = (symbol, timeframe)
     now = datetime.now(UTC)
-    recently_tried = now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < _ATTEMPT_COOLDOWN
+    if force or not rows:
+        stale = True
+    else:
+        old = now - _as_utc(rows[-1].ts) > timedelta(seconds=step * 2 + 3600)  # no new candle (or market closed)
+        if not old and max_age_s is None:
+            stale = False
+        else:  # ask the source again only if nobody fetched this series recently (shared by API and worker)
+            limit_s = (1800 if max_age_s is not None else 600) if old else max_age_s
+            got = _fetched_at(symbol, timeframe)
+            stale = got is None or now - got > timedelta(seconds=limit_s)
+    key = (symbol, timeframe)
+    # after a failure wait before trying again; after a success the freshness rules above decide
+    recently_tried = (
+        not force
+        and key in _last_error
+        and now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < _ATTEMPT_COOLDOWN
+    )
     if stale and fetch_if_stale and not recently_tried and DEFER_SLOW_FETCH and is_slow(prov):
         queue_warm(symbol, timeframe)
     elif stale and fetch_if_stale and not recently_tried:
@@ -141,6 +182,9 @@ def get_series(
             fetched = prov.get_candles(symbol, timeframe, limit, inst.provider_symbol)
             upsert_candles(db, symbol, timeframe, fetched, prov.name)
             _last_error.pop(key, None)
+            from app.core import state
+
+            state.put(_fetched_key(symbol, timeframe), now.isoformat())
             rows = stored_candles(db, symbol, timeframe, limit)
         except ProviderUnavailable as exc:
             _last_error[key] = str(exc)
