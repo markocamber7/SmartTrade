@@ -5396,3 +5396,15 @@ kao „rotacija kapitala“, **bez podešavanja** (jedan prozor, jedan prag):
 
 K = 2 → α = 0,025. PF > 2 ili win > 70 % → ručna provjera. Prolaz → u aplikaciju kao papirni signal
 (NEPOTVRĐENO) dok forward test ne prođe; pad → objavljuje se negativni rezultat, ništa se ne dodaje.
+
+**Ishod kruga 218 (2026-12-13): 0 od 2 prolazi — rotacija kapitala ne dodaje ništa; ništa se ne dodaje u aplikaciju.**
+- **R1 kripto faze (412 tjedana 2019–2026):** gotovina 183, BTC 116, ETH 10, altovi 103 tjedna. Ø tjedne razlike
+  prema „BTC s istim filtrom“ **+0,02 %**, p 0,46; polovice +0,51 % / **−0,47 %**; 5/8 godina > 0, ali 2023, 2024 i
+  2026 jako < 0 (−26 %, −37 %, −36 % zbroj tjedana); bez 5 najboljih tjedana **−0,22 %**; ispod kontrole (p95
+  +0,07 %). Sharpe: rotacija 1,11, sam BTC filtar **1,35**, BTC kupi-i-drži 0,88; najveći pad −56 % vs −44 % (filtar).
+  Faza „altovi“ je zaradila samo u 2019–2021; od 2023. altovi zaostaju za BTC-om i rotacija u njih gubi. Ono što
+  radi je samo BTC trend filtar (već poznato iz kruga 119), ne rotacija.
+- **R2 risk-on/off AUD/JPY (479 mjeseci 1987–2026):** Sharpe 0,59 vs NASDAQ100 0,68 i 60/40 0,82; p 0,92; godišnje
+  8,9 % vs 14,1 % / 11,2 %; razlika Sharpea u obje polovice < 0; ispod kontrole (p95 0,79). Dionice su u „risk-off“
+  mjesecima prosječno rasle **više** (+1,6 %) nego u „risk-on“ (+1,1 %) — AUD/JPY ne predviđa idući mjesec dionica.
+Kod: `backend/lab/rotation218.py`, rezultat `backend/lab/output/rotation218/result.json`.
