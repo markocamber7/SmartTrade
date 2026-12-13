@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Term } from "./Term";
 
 /** Trading sessions in the viewer's time: open / closed and ICT killzones (New York time). Real clocks, no data. */
 const SESSIONS = [
@@ -53,7 +54,7 @@ export function Sessions() {
       })}
       <div className="sess-kz small">
         {closed ? <span className="dim">Forex je zatvoren za vikend (otvara se u nedjelju 17:00 po New Yorku).</span>
-          : kz ? <>Killzona sada: <b>{kz.name}</b></> : <span className="dim">Trenutno nije killzona.</span>}
+          : kz ? <><Term k="killzona">Killzona</Term> sada: <b>{kz.name}</b></> : <span className="dim">Trenutno nije <Term k="killzona">killzona</Term>.</span>}
       </div>
     </div>
   );

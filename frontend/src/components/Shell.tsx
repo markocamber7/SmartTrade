@@ -12,6 +12,7 @@ const NAV: { grp: string; fold?: boolean; items: { to: string; label: string; ba
       { to: "/chart", label: "Chart" },
       { to: "/trzista", label: "Tržišta" },
       { to: "/portfelj", label: "Portfelj i dnevnik" },
+      { to: "/rjecnik", label: "Rječnik pojmova" },
     ],
   },
   {
@@ -34,7 +35,7 @@ const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "STRATEGIJE", bot: "STRATEGIJE", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
   fundamentalna: "ANALIZA", agenti: "ANALIZA", znanje: "ANALIZA",
   laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE", carry: "STRATEGIJE",
-  portfelj: "NOVAC", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
+  portfelj: "NOVAC", rjecnik: "RJEČNIK", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
 };
 
 function Clock() {

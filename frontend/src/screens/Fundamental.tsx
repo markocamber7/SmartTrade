@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { HowToRead, Term } from "../components/Term";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SymbolSearch } from "../components/SymbolSearch";
@@ -235,7 +236,7 @@ interface FaSym {
 const sc = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(1).replace(".", ",")}`);
 const big = (v: number | null | undefined) => (v == null ? "—" : Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(1)} mlrd` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(0)} mil` : v.toLocaleString("hr-HR"));
 
-function Comp({ label, v, why, src }: { label: string; v: number | null | undefined; why: string[]; src: string }) {
+function Comp({ label, v, why, src }: { label: React.ReactNode; v: number | null | undefined; why: string[]; src: string }) {
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 12, background: "var(--panel-2)", minWidth: 0 }}>
       <div className="row between"><span className="eyebrow">{label}</span><span className={`mono ${(v ?? 0) > 0 ? "up" : (v ?? 0) < 0 ? "down" : ""}`} style={{ fontSize: 18 }}>{sc(v)}</span></div>
@@ -259,17 +260,17 @@ function SymbolFA({ symbol }: { symbol: string }) {
           <div><div className="eyebrow">{d.asset_class}</div><div style={{ fontSize: 20, fontWeight: 600 }}>{d.name} <span className="dim mono small">{d.symbol}</span></div></div>
           <div className="row wrap" style={{ gap: 8 }}>
             {d.is_demo ? <span className="tag demo">DEMO</span> : null}
-            <span className={`tag ${REC_TAG[d.rec] ?? ""}`}>{REC_LABEL[d.rec] ?? d.rec}</span>
-            <span className="mono">ocjena {sc(d.total)}</span><span className="dim small">pouzdanost: {d.confidence}</span>
+            <Term k="rec"><span className={`tag ${REC_TAG[d.rec] ?? ""}`}>{REC_LABEL[d.rec] ?? d.rec}</span></Term>
+            <span className="mono"><Term k="fa">ocjena</Term> {sc(d.total)}</span><span className="dim small">pouzdanost: {d.confidence}</span>
           </div>
         </div>
         <div className="small muted" style={{ marginTop: 6 }}>{d.risks.join(" ")}</div>
       </section>
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginTop: 12 }}>
-        <Comp label="Makro" v={d.components.macro} why={d.macro_why} src={`FRED · ${d.macro_status}`} />
-        <Comp label={d.asset_class === "crypto" ? "Mikro (coin)" : "Mikro (tvrtka)"} v={d.components.micro} why={d.micro_why} src={d.micro_demo ? "DEMO" : d.asset_class === "crypto" ? "CoinGecko" : "SEC / fundamenti"} />
-        <Comp label="Vijesti (ton)" v={d.components.news} why={[`${d.news.length} povezanih vijesti u ${d.news_days} dana`]} src="RSS, središnje banke, Finnhub" />
-        <Comp label="COT (pozicije velikih)" v={d.components.cot} why={d.cot_why} src="CFTC" />
+        <Comp label={<Term k="makro">Makro</Term>} v={d.components.macro} why={d.macro_why} src={`FRED · ${d.macro_status}`} />
+        <Comp label={<Term k="mikro">{d.asset_class === "crypto" ? "Mikro (coin)" : "Mikro (tvrtka)"}</Term>} v={d.components.micro} why={d.micro_why} src={d.micro_demo ? "DEMO" : d.asset_class === "crypto" ? "CoinGecko" : "SEC / fundamenti"} />
+        <Comp label={<Term k="ton">Vijesti (ton)</Term>} v={d.components.news} why={[`${d.news.length} povezanih vijesti u ${d.news_days} dana`]} src="RSS, središnje banke, Finnhub" />
+        <Comp label={<Term k="cot">COT (pozicije velikih)</Term>} v={d.components.cot} why={d.cot_why} src="CFTC" />
       </div>
       {sec ? (
         <Panel title="Financije tvrtke (SEC)" sub={sec.status === "ok" ? `${sec.form ?? ""} · kvartal do ${sec.period_end ?? "—"}` : "SEC EDGAR"} style={{ marginTop: 12 }}>
@@ -277,8 +278,8 @@ function SymbolFA({ symbol }: { symbol: string }) {
             <div className="kpis" style={{ border: "1px solid var(--border)", borderRadius: 4 }}>
               <div className="kpi"><div className="l">Prihod</div><div className="v">{big(sec.revenue)}</div><div className="s">g/g {sec.revenue_yoy == null ? "—" : `${(sec.revenue_yoy * 100).toFixed(1)} %`}</div></div>
               <div className="kpi"><div className="l">Neto dobit</div><div className="v">{big(sec.net_income)}</div><div className="s">marža {sec.net_margin == null ? "—" : `${(sec.net_margin * 100).toFixed(1)} %`}</div></div>
-              <div className="kpi"><div className="l">EPS (razrijeđeni)</div><div className="v">{sec.eps_diluted ?? "—"}</div></div>
-              <div className="kpi"><div className="l">Dug / kapital</div><div className="v">{sec.debt_to_equity == null ? "—" : sec.debt_to_equity.toFixed(2)}</div></div>
+              <div className="kpi"><div className="l"><Term k="eps">EPS (razrijeđeni)</Term></div><div className="v">{sec.eps_diluted ?? "—"}</div></div>
+              <div className="kpi"><div className="l"><Term k="dug">Dug / kapital</Term></div><div className="v">{sec.debt_to_equity == null ? "—" : sec.debt_to_equity.toFixed(2)}</div></div>
             </div>
           ) : <div className="nodata">{sec.message ?? "nema podataka"} {sec.message?.includes("pročitani") ? "(za SEC treba SEC_USER_AGENT u .env)" : ""}</div>}
         </Panel>
@@ -329,7 +330,16 @@ export function FundamentalScreen() {
   return (
     <div className="qf-scroll">
       <PageHead eyebrow="ANALIZA · FUNDAMENTI · VIJESTI · MAKRO" title="Fundamentalna analiza"
-        lead="Upiši bilo koji element (npr. EURUSD, zlato, US100, bitcoin): dubinska analiza po okviru Makro (zašto) · Opcije (gdje) · Order flow (kada) + vjerojatnosti razina, kratkoročno i dugoročno. Uz to fundamenti, COT i vijesti." />
+        lead="Upiši bilo koje tržište (npr. EURUSD, zlato, US100, bitcoin) i vidi zašto bi se cijena mogla kretati." />
+      <HowToRead id="fundamentalna">
+        <p><Term k="fa">Fundamentalna analiza</Term> gleda <b>zašto</b> bi se cijena kretala: ekonomiju, kamate, inflaciju, vijesti i poslovanje. Graf (tehnička analiza) gleda <b>kada</b>.</p>
+        <ul>
+          <li><b>Dubinska analiza</b> ima tri dijela: <Term k="makro">Makro</Term> (zašto se kreće), <Term k="opcije">Opcije</Term> (gdje je cijena privučena) i <Term k="orderflow">Order flow</Term> (kada ući). Na dnu su <b>kratkoročni i dugoročni</b> smjer i razine s vjerojatnošću dodira.</li>
+          <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od <b>−2</b> (jako loše za cijenu) do <b>+2</b> (jako dobro). Prosjek daje <Term k="rec">preporuku</Term>: +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
+          <li>Ispod svake ocjene piše <b>zašto</b> (iz kojih podataka). Gdje nema podataka, piše „nema podataka“, ništa se ne izmišlja.</li>
+          <li>Sve je opis trenutnog stanja, <Term k="nepotvrdeno">NEPOTVRĐENO</Term>, a ne jamstvo. Klikni na podcrtanu riječ za objašnjenje.</li>
+        </ul>
+      </HowToRead>
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
         <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); if (view === "objave") n.set("v", "dubinska"); setSp(n); }} />
         <div className="seg" style={{ marginTop: 10 }}>

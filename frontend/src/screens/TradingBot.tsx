@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { HowToRead, Term } from "../components/Term";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Spark } from "../components/Shell";
@@ -71,11 +72,11 @@ function Stats({ b }: { b: Bot }) {
   if (!bt) return <div className="nodata">nema izvješća o backtestu</div>;
   return (
     <div className="stats5" data-testid="bot-stats">
-      <div><div className="l">Winrate</div><div className="v">{n(bt.win_pct, 1, " %")}</div><div className="s">{bt.trades ? `${bt.trades} trejdova` : ""}</div></div>
-      <div><div className="l">Prosj. R:R</div><div className="v">{bt.rr == null ? "—" : `1:${n(bt.rr, 2)}`}</div><div className="s">dobitak / gubitak</div></div>
-      <div><div className="l">Očekivanje</div><div className={`v ${(bt.expectancy ?? 0) >= 0 ? "up" : "down"}`}>{ex(bt)}</div><div className="s">po trejdu</div></div>
+      <div><div className="l"><Term k="winrate">Winrate</Term></div><div className="v">{n(bt.win_pct, 1, " %")}</div><div className="s">{bt.trades ? `${bt.trades} trejdova` : ""}</div></div>
+      <div><div className="l"><Term k="rr">Prosj. R:R</Term></div><div className="v">{bt.rr == null ? "—" : `1:${n(bt.rr, 2)}`}</div><div className="s">dobitak / gubitak</div></div>
+      <div><div className="l"><Term k="ocekivanje">Očekivanje</Term></div><div className={`v ${(bt.expectancy ?? 0) >= 0 ? "up" : "down"}`}>{ex(bt)}</div><div className="s">po trejdu</div></div>
       <div><div className="l">Godišnje</div><div className={`v ${(bt.annual_pct ?? 0) >= 0 ? "up" : "down"}`}>{n(bt.annual_pct, 1, " %")}</div><div className="s">{bt.monthly_pct != null ? `${n(bt.monthly_pct, 2, " %")} mjesečno` : "nema podataka"}</div></div>
-      <div><div className="l">Najveći pad</div><div className="v down">{n(bt.max_dd_pct, 1, " %")}</div><div className="s">{bt.period ?? ""}</div></div>
+      <div><div className="l"><Term k="dd">Najveći pad</Term></div><div className="v down">{n(bt.max_dd_pct, 1, " %")}</div><div className="s">{bt.period ?? ""}</div></div>
     </div>
   );
 }
@@ -324,6 +325,13 @@ export default function TradingBot() {
         </div>
         <button className="btn primary" onClick={() => setAdding(!adding)}>{adding ? "Zatvori" : "+ Dodaj strategiju"}</button>
       </div>
+      <HowToRead id="bot">
+        <ul>
+          <li>Lijevo su strategije u botu. <b>Ulaze u trejd</b> znači da bot sam prati <Term k="papirno">papirni trejd</Term> do <Term k="sl">stop lossa</Term> ili <Term k="tp">cilja</Term> i zapiše rezultat. <b>Šalju signale</b> znači da ti samo dobiješ obavijest, a ti odlučuješ.</li>
+          <li>Kod svake strategije su rezultati <Term k="backtest">backtesta</Term>: <Term k="winrate">winrate</Term>, <Term k="rr">R:R</Term>, <Term k="ocekivanje">očekivanje</Term> i <Term k="dd">najveći pad</Term>. Važnije od winratea je da je očekivanje iznad 0.</li>
+          <li>Oznaka <Term k="nepotvrdeno">NEPOTVRĐENO</Term> znači da strategija još nije prošla <Term k="forward">forward test</Term>. Pravi nalozi su zaključani dok ne prođe.</li>
+        </ul>
+      </HowToRead>
       {adding ? <AddStrategy items={items} onDone={(k) => { setAdding(false); pick(k); }} /> : null}
       {error || hubErr ? <div className="nodata">nema podataka: {((error || hubErr) as Error).message}</div> : null}
       {isLoading ? <div className="nodata">Učitavanje…</div> : null}

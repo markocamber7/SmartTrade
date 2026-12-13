@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Term } from "./Term";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
@@ -29,7 +30,7 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
   return (
     <div className="bne" data-testid="bias-narrative-entry">
       <div className="bne-col">
-        <div className="eyebrow">1 · Bias</div>
+        <div className="eyebrow">1 · <Term k="bias">Bias</Term></div>
         {!an && !ctx ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
           <>
             {ctx?.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }} data-testid="bias-headline">{ctx.headline}</div> : null}
@@ -56,7 +57,7 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
         )}
       </div>
       <div className="bne-col">
-        <div className="eyebrow">2 · Narativ{an ? ` (${an.narrative_tf})` : ""}</div>
+        <div className="eyebrow">2 · <Term k="narativ">Narativ</Term>{an ? ` (${an.narrative_tf})` : ""}</div>
         {!an ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
           <>
             <div className="small">{an.summary?.text || "nema podataka"}</div>
@@ -67,7 +68,7 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
         )}
       </div>
       <div className="bne-col">
-        <div className="eyebrow">3 · Entry{an ? ` (${an.entry_tf})` : ""}</div>
+        <div className="eyebrow">3 · <Term k="entry">Entry</Term>{an ? ` (${an.entry_tf})` : ""}</div>
         <div className={long ? "up" : "down"} style={{ fontWeight: 600 }}>{long ? "▲ KUPNJA" : "▼ PRODAJA"} {x.symbol}</div>
         <div className="mono small">ulaz {fmtPrice(x.entry)} · SL {fmtPrice(x.sl)} · TP {fmtPrice(x.tp)}{x.rr ? ` · 1:${x.rr.toFixed(1)}` : ""}</div>
         <div className="small" style={{ marginTop: 4 }}>{x.reason || "Strategija nije zapisala razlog za ovaj signal."}</div>
@@ -88,7 +89,7 @@ export function SmtCheck({ x }: { x: FeedItem }) {
   const tone = data?.status === "potvrđen" ? "green" : data?.status === "nije" ? "red" : "";
   return (
     <div className="row wrap small" style={{ gap: 8, margin: "10px 0" }} data-testid="smt-check">
-      <span className="eyebrow">SMT</span>
+      <span className="eyebrow"><Term k="smt">SMT</Term></span>
       {error ? <span className="dim">nema podataka</span> : !data ? <span className="dim">provjeravam…</span> : (
         <><span className={`tag ${tone}`}>{data.status}</span><span>{data.peer ? `${x.symbol} ↔ ${data.peer} · ${data.tf}: ` : ""}{data.text}</span></>
       )}

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Term } from "./Term";
 import { useState } from "react";
 import { Panel } from "./Shell";
 import { api } from "../lib/api";
@@ -26,8 +27,8 @@ export function SignalReport() {
           <div className="stats5">
             <div><div className="l">Signala</div><div className="v">{data.signals}</div><div className="s">{data.open} aktivnih</div></div>
             <div><div className="l">Zatvoreno (R)</div><div className="v">{t?.n ?? 0}</div><div className="s">strategije u R</div></div>
-            <div><div className="l">Winrate</div><div className="v">{t?.win_pct == null ? "—" : `${num(t.win_pct)} %`}</div></div>
-            <div><div className="l">Prosj. R:R</div><div className="v">{t?.rr == null ? "—" : `1:${num(t.rr, 2)}`}</div></div>
+            <div><div className="l"><Term k="winrate">Winrate</Term></div><div className="v">{t?.win_pct == null ? "—" : `${num(t.win_pct)} %`}</div></div>
+            <div><div className="l"><Term k="rr">Prosj. R:R</Term></div><div className="v">{t?.rr == null ? "—" : `1:${num(t.rr, 2)}`}</div></div>
             <div><div className="l">Rezultat</div><div className={`v ${(t?.total ?? 0) >= 0 ? "up" : "down"}`}>{unitFmt(t?.total, "R", 1)}</div><div className="s">najgori {unitFmt(t?.worst, "R", 1)}</div></div>
           </div>
           {data.rows.length ? (

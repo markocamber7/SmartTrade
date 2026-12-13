@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Term } from "./Term";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Panel } from "./Shell";
@@ -31,7 +32,7 @@ function sortItems(xs: HubItem[], s: Sort): HubItem[] {
   return [...xs].sort((a, b) => by(a, b) || a.name.localeCompare(b.name, "hr"));
 }
 
-export function Stat({ l, v, s, tone }: { l: string; v: string; s?: string; tone?: string }) {
+export function Stat({ l, v, s, tone }: { l: React.ReactNode; v: string; s?: string; tone?: string }) {
   return <div><div className="l">{l}</div><div className={`v ${tone ?? ""}`} style={{ fontSize: 19 }}>{v}</div>{s ? <div className="s">{s}</div> : null}</div>;
 }
 
@@ -167,9 +168,9 @@ export function StrategyDetail({ x, compact = false }: { x: HubItem; compact?: b
         </div>
       ) : null}
       <div className="stats5" style={{ marginTop: 14 }}>
-        <Stat l="Winrate" v={m.win == null ? "—" : `${num(m.win)} %`} s={m.source} />
-        <Stat l="Prosj. R:R" v={(x.live.n >= 10 ? x.live.rr : bt?.rr) == null ? "—" : `1:${num(x.live.n >= 10 ? x.live.rr : bt?.rr, 2)}`} />
-        <Stat l="Očekivanje" v={bt?.expectancy == null ? "—" : unitFmt(bt.expectancy, bt.unit)} s="po trejdu (backtest)" tone={(bt?.expectancy ?? 0) >= 0 ? "up" : "down"} />
+        <Stat l={<Term k="winrate">Winrate</Term>} v={m.win == null ? "—" : `${num(m.win)} %`} s={m.source} />
+        <Stat l={<Term k="rr">Prosj. R:R</Term>} v={(x.live.n >= 10 ? x.live.rr : bt?.rr) == null ? "—" : `1:${num(x.live.n >= 10 ? x.live.rr : bt?.rr, 2)}`} />
+        <Stat l={<Term k="ocekivanje">Očekivanje</Term>} v={bt?.expectancy == null ? "—" : unitFmt(bt.expectancy, bt.unit)} s="po trejdu (backtest)" tone={(bt?.expectancy ?? 0) >= 0 ? "up" : "down"} />
         <Stat l="Dobitak" v={m.profit == null ? "—" : unitFmt(m.profit, m.profitUnit, 1)} s={bt?.total_label ?? (bt?.total != null ? "ukupno" : "uživo ukupno")} tone={(m.profit ?? 0) >= 0 ? "up" : "down"} />
         <Stat l="Najveći gubitak" v={m.loss == null ? "—" : unitFmt(m.loss, m.lossUnit, 1)} s={bt?.max_dd != null ? "najveći pad" : "najgori trejd"} tone="down" />
       </div>

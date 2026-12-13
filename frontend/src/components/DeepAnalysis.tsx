@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Term } from "./Term";
 import { Panel } from "./Shell";
 import { api } from "../lib/api";
 
@@ -46,7 +47,7 @@ function DirTag({ d }: { d: number | null | undefined }) {
   return <span className={`tag ${d === 1 ? "green" : d === -1 ? "red" : "blue"}`}>{WORD[String(d)]}</span>;
 }
 
-function Pillar({ title, role, d, children, testid }: { title: string; role: string; d: number | null | undefined; children: React.ReactNode; testid: string }) {
+function Pillar({ title, role, d, children, testid }: { title: React.ReactNode; role: string; d: number | null | undefined; children: React.ReactNode; testid: string }) {
   return (
     <div data-testid={testid} style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 12, background: "var(--panel-2)", minWidth: 0 }}>
       <div className="row between" style={{ gap: 8 }}>
@@ -104,14 +105,14 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
       </section>
 
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginTop: 12 }}>
-        <Pillar title="Makro" role="1 · zašto se cijena kreće" d={macro.dir} testid="deep-macro">
+        <Pillar title={<Term k="makro">Makro</Term>} role="1 · zašto se cijena kreće" d={macro.dir} testid="deep-macro">
           {macro.how.map((t) => <p key={t} style={{ margin: "0 0 6px" }}>{t}</p>)}
           {macro.why.length ? <ul style={{ margin: "0 0 6px 16px", padding: 0 }}>{macro.why.map((t) => <li key={t}>{t}</li>)}</ul> : <div className="dim">FRED: nema podataka</div>}
           {macro.cot.length ? <div>COT: {macro.cot[0]}</div> : null}
           <div style={{ marginTop: 6 }}><b>Važne objave (7 dana):</b> {macro.calendar.length ? null : <span className="dim">nema podataka</span>}</div>
           {macro.calendar.length ? <ul style={{ margin: "4px 0 0 16px", padding: 0 }}>{macro.calendar.map((c) => <li key={c.time + c.title}>{new Date(c.time).toLocaleString("hr-HR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {c.title} ({c.ccy.join(", ")}){c.is_demo ? " · DEMO" : ""}</li>)}</ul> : null}
         </Pillar>
-        <Pillar title="Opcije" role="2 · gdje je cijena privučena / odbijena" d={o.dir} testid="deep-options">
+        <Pillar title={<Term k="opcije">Opcije</Term>} role="2 · gdje je cijena privučena / odbijena" d={o.dir} testid="deep-options">
           {o.ok ? (
             <>
               <div className="mono">max pain {fp(o.max_pain)} ({o.main_expiry}) · call zid {fp(o.call_wall)} · put zid {fp(o.put_wall)} · P/C {o.pcr == null ? "—" : o.pcr.toFixed(2)}</div>
@@ -120,7 +121,7 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
             </>
           ) : <div>{owhy.join(" ") || "nema podataka"}</div>}
         </Pillar>
-        <Pillar title="Order flow" role="3 · kada ući" d={of.dir} testid="deep-orderflow">
+        <Pillar title={<Term k="orderflow">Order flow</Term>} role="3 · kada ući" d={of.dir} testid="deep-orderflow">
           {of.profile_5d ? (
             <>
               <div className="mono">5 dana: POC {fp(of.profile_5d.poc)} · VAH {fp(of.profile_5d.vah)} · VAL {fp(of.profile_5d.val)}</div>
@@ -144,8 +145,8 @@ export function DeepAnalysis({ symbol }: { symbol: string }) {
           <div data-testid="deep-stats">
             <div className="row wrap" style={{ gap: 16 }}>
               <div className="kpi"><div className="l">Dnevna volatilnost (60 d)</div><div className="v">{st.sigma_d_pct.toFixed(2)} %</div></div>
-              <div className="kpi"><div className="l">Godišnja volatilnost</div><div className="v">{st.sigma_y_pct == null ? "—" : `${st.sigma_y_pct.toFixed(1)} %`}</div></div>
-              <div className="kpi"><div className="l">ATR (D, 14)</div><div className="v">{fp(st.atr_d)}</div></div>
+              <div className="kpi"><div className="l"><Term k="volatilnost">Godišnja volatilnost</Term></div><div className="v">{st.sigma_y_pct == null ? "—" : `${st.sigma_y_pct.toFixed(1)} %`}</div></div>
+              <div className="kpi"><div className="l"><Term k="atr">ATR (D, 14)</Term></div><div className="v">{fp(st.atr_d)}</div></div>
               <div className="kpi"><div className="l">Moment 20 d</div><div className="v">{st.drift_20 ? `${st.drift_20.ret_pct.toFixed(2)} % (t ${st.drift_20.t.toFixed(1)})` : "—"}</div></div>
             </div>
             {st.updown ? (

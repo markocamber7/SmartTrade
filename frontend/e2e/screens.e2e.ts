@@ -380,3 +380,21 @@ test("Signali: feed, bias/narativ/entry, SMT i jesam li uzeo trejd", async ({ pa
   await page.getByRole("button", { name: "Ne, nisam" }).click();
   await expect.poll(() => posts.filter((p) => p.startsWith("POST /api/signals/take")).pop()).toContain('"taken":false');
 });
+
+test("Za početnike: objašnjenje pojma na klik, rječnik i 'Kako čitati ovaj ekran'", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/signali");
+  await expect(page.getByTestId("howto-signali")).toContainText("jesi li uzeo trejd");
+  await page.getByTestId("bias-narrative-entry").getByRole("button", { name: "Bias" }).click();
+  await expect(page.getByTestId("term-bias")).toContainText("Smjer u koji očekuješ");
+  await page.getByTestId("term-bias").getByRole("link", { name: "Više u rječniku →" }).click();
+  await expect(page).toHaveURL(/\/rjecnik#bias/);
+  await page.getByLabel("Traži pojam").fill("fvg");
+  await expect(page.getByText("FVG (fair value gap)")).toBeVisible();
+  await expect(page.getByText("Sharpe omjer")).toHaveCount(0);
+  await page.goto("/");
+  await page.getByTestId("howto-pregled").getByRole("button", { name: /Kako čitati/ }).click();
+  await page.reload();
+  await expect(page.getByTestId("howto-pregled")).not.toContainText("Signali danas");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

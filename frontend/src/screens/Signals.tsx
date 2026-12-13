@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { HowToRead, Term } from "../components/Term";
 import { useState } from "react";
 import { StrategyCatalog } from "../components/StrategyCatalog";
 import { SignalReport } from "../components/SignalReport";
@@ -219,6 +220,14 @@ export default function Signals() {
           <div className="dim small mono">samo za izračun rizika · bez izvršavanja</div>
         </div>
       </div>
+      <HowToRead id="signali">
+        <ul>
+          <li><b>Signali</b>: svaka prilika koju je javila neka strategija. Klikni signal: vidiš <Term k="bias">bias</Term> (smjer na većem timeframeu), <Term k="narativ">narativ</Term> (zašto) i <Term k="entry">entry</Term> (gdje ulaz, <Term k="sl">stop loss</Term> i <Term k="tp">cilj</Term>).</li>
+          <li>Ispod signala označiš <b>jesi li uzeo trejd</b>. Ako jesi, zapisuje se u Portfelj i dnevnik.</li>
+          <li><b>Izvješće</b> pokazuje dnevni, tjedni, mjesečni i godišnji <Term k="winrate">winrate</Term>, <Term k="rr">R:R</Term> i rezultat u <Term k="r">R</Term>.</li>
+          <li><b>Odaberi strategije</b>: biraš od kojih strategija dobivaš obavijesti, a <b>Prop pravila</b> te čuvaju ako trguješ na <Term k="prop">funded računu</Term>.</li>
+        </ul>
+      </HowToRead>
       <div className="tabs" role="tablist" style={{ marginBottom: 16 }}>
         {([["feed", "Signali"], ["izvjesce", "Izvješće"], ["izvori", "Odaberi strategije"], ["prop", "Prop pravila"], ["tech", "Tehnika po elementu"], ["puls", "Vijesti i fundamenti (Puls)"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} className={`tab ${view === k ? "active" : ""}`} onClick={() => set("v", k)}>{l}</button>

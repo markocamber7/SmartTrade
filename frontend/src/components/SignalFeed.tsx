@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Term } from "./Term";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { DemoTag, Panel } from "./Shell";
@@ -91,9 +92,9 @@ export function SignalFeed() {
             </div>
             <div className="stats5" style={{ marginBottom: 12 }}>
               <div><div className="l">Ulaz</div><div className="v" style={{ fontSize: 18 }}>{fmtPrice(sel.entry)}</div></div>
-              <div><div className="l">Stop loss</div><div className="v down" style={{ fontSize: 18 }}>{fmtPrice(sel.sl)}</div></div>
-              <div><div className="l">Take profit</div><div className="v up" style={{ fontSize: 18 }}>{fmtPrice(sel.tp)}</div></div>
-              <div><div className="l">R:R</div><div className="v" style={{ fontSize: 18 }}>{sel.rr != null ? `1:${sel.rr.toFixed(1)}` : "—"}</div></div>
+              <div><div className="l"><Term k="sl">Stop loss</Term></div><div className="v down" style={{ fontSize: 18 }}>{fmtPrice(sel.sl)}</div></div>
+              <div><div className="l"><Term k="tp">Take profit</Term></div><div className="v up" style={{ fontSize: 18 }}>{fmtPrice(sel.tp)}</div></div>
+              <div><div className="l"><Term k="rr">R:R</Term></div><div className="v" style={{ fontSize: 18 }}>{sel.rr != null ? `1:${sel.rr.toFixed(1)}` : "—"}</div></div>
               <div><div className="l">Rezultat</div><div className={`v ${(sel.result ?? 0) >= 0 ? "up" : "down"}`} style={{ fontSize: 18 }}>{res(sel) ?? "—"}</div></div>
             </div>
             <BiasNarrativeEntry key={`bne:${sel.id}`} x={sel} />

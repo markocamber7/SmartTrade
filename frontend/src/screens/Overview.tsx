@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { HowToRead, Term } from "../components/Term";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DecisionCell, DisciplinePanel, type Decision } from "../components/Discipline";
@@ -177,16 +178,26 @@ export default function Overview() {
 
       {view === "danas" ? (
         <>
+          <HowToRead id="pregled">
+            <ul>
+              <li><b>Signali danas</b>: koliko su strategije danas javile prilika. Svaki signal ima ulaz, <Term k="sl">stop loss</Term> i <Term k="tp">cilj</Term>.</li>
+              <li><Term k="rizik">Dnevni rizik</Term>: koliko si danas već riskirao od dopuštenih 2 % računa.</li>
+              <li><Term k="forward">Papirni test</Term>: strategije se 30 dana prate bez novca da se vidi rade li i na novim podacima.</li>
+              <li><Term k="sesija">Sesije</Term>: koje su burze sada otvorene; najviše kretanja je kad su otvoreni London i New York.</li>
+              <li><b>Tržišta</b>: cijena, promjena danas i <Term k="bias">bias</Term> po <Term k="tf">timeframeu</Term> (▲ gore, ▼ dolje).</li>
+            </ul>
+            <p className="dim">Ne znaš neku riječ? Klikni na podcrtani izraz ili otvori <Link to="/rjecnik">Rječnik pojmova</Link>.</p>
+          </HowToRead>
           <FirstSteps />
           <div className="tiles" data-testid="today-tiles">
             <div className="tile"><div className="l">Signali danas</div><div className="v">{signalsToday}</div></div>
             <div className="tile">
-              <div className="l">Dnevni rizik</div>
+              <div className="l"><Term k="rizik">Dnevni rizik</Term></div>
               <div className="v">{g ? pct(g.used_today, 1) : "—"}<small> / 2 %</small></div>
               <div className={`bar ${g && g.used_today >= 0.015 ? "amber" : ""}`}><i style={{ width: `${Math.min(100, ((g?.used_today ?? 0) / 0.02) * 100)}%` }} /></div>
             </div>
-            <div className="tile"><div className="l">Papirni test</div><div className="v">{f?.paper_day ?? 0}<small> / 30 dana</small></div></div>
-            <div className="tile"><div className="l">Papirni trejdovi</div><div className="v">{f?.paper_trades ?? 0}</div></div>
+            <div className="tile"><div className="l"><Term k="forward">Papirni test</Term></div><div className="v">{f?.paper_day ?? 0}<small> / 30 dana</small></div></div>
+            <div className="tile"><div className="l"><Term k="papirno">Papirni trejdovi</Term></div><div className="v">{f?.paper_trades ?? 0}</div></div>
           </div>
 
           <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr)", marginTop: 18, alignItems: "stretch" }}>
