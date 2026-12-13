@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DecisionCell, DisciplinePanel, type Decision } from "../components/Discipline";
 import { Orb } from "../components/Orb";
+import { Sessions } from "../components/Sessions";
 import { UpcomingEvents } from "../components/Upcoming";
 import { DemoTag, MiniCandles, PageHead, Panel, Unverified } from "../components/Shell";
 import { api } from "../lib/api";
@@ -148,7 +149,11 @@ function Arrow({ d }: { d: number | null | undefined }) {
   return d > 0 ? <span className="up">▲</span> : <span className="down">▼</span>;
 }
 
+const TABS = [["danas", "Danas"], ["napredak", "Napredak"]] as const;
+
 export default function Overview() {
+  const [sp, setSp] = useSearchParams();
+  const view = sp.get("v") === "napredak" ? "napredak" : "danas";
   const { data: ov } = useQuery({ queryKey: ["desk", "overview"], queryFn: () => api<OV>("/api/desk/overview"), refetchInterval: 60_000 });
   const sym = ov?.active_signal?.symbol ?? "EURUSD";
   const { data: live } = useQuery({ queryKey: ["trading", "live", sym], queryFn: () => api<Live>(`/api/trading/live/${sym}`), refetchInterval: 120_000 });
@@ -160,114 +165,110 @@ export default function Overview() {
   }));
   const right = (ov?.outputs ?? []).map((o) => ({ label: o.label, value: String(o.today), spark: o.spark, sub: o.sub, active: o.today > 0 }));
   const signalsToday = ov?.outputs.find((o) => o.key === "signals")?.today ?? 0;
-  const { data: mine } = useQuery({ queryKey: ["my-strategies"], queryFn: () => api<{ items: Strat[] }>("/api/strategies") });
-  const curName = (mine?.items.find((x) => x.status === "active") ?? mine?.items[mine.items.length - 1])?.name;
   return (
     <>
-      <PageHead
-        eyebrow="FOREX · ZLATO · INDEKSI · KRIPTO · DIONICE · MJERENO NA TVOJIM PODACIMA"
-        title="Pregled"
-        lead="Čita izvore, prati tržišta i testira strategije na povijesnim podacima. Aplikacija šalje samo signale i push obavijesti, pozicije otvaraš ti."
-        now={`trenutna strategija: ${curName ?? "još nema"} · NEPOTVRĐENO`}
-      />
-      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 2.6fr) minmax(280px, 1fr)", marginBottom: 16, alignItems: "stretch" }} data-testid="core-row">
-        <Panel title="Jezgra" sub="izvori ulaze, signali i obavijesti izlaze" right={<span style={{ color: "var(--green)" }}>● RADI</span>} bodyClass="">
-          <div style={{ padding: "4px 8px 8px" }} data-testid="core">
-            <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
-          </div>
-          <div className="dim small" style={{ padding: "0 16px 12px" }}>
-            Točkice teku samo po linijama koje danas imaju stvarne događaje. Brojke su iz baze; izvori bez ključa pišu „nema ključa“.
-          </div>
-        </Panel>
-          <Panel title="Aktivni signal" sub={sym} right={<DemoTag show={!!live?.is_demo} />}>
-            {sig ? (
-              <>
-                <div className="row between">
-                  <span style={{ fontSize: 18 }}>{sig.symbol} <span className={sig.direction === "long" ? "up" : "down"}>{sig.direction.toUpperCase()}</span></span>
-                  <Unverified />
-                </div>
-                <div className="kv" style={{ marginTop: 10 }}>
-                  <span className="k">Faza</span><span className="v">{PHASE[sig.phase] ?? sig.phase}</span>
-                  <span className="k">Ulaz / stop</span><span className="v">{fmtPrice(sig.entry)} / {fmtPrice(sig.stop)}</span>
-                  <span className="k">Cilj</span><span className="v">{fmtPrice(sig.target)}</span>
-                  <span className="k">Vrijeme</span><span className="v">{hhmm(sig.created_at)}</span>
-                </div>
-              </>
-            ) : (
-              <div className="muted" style={{ marginBottom: 8 }}>
-                Nema aktivnog signala. Faza strategije za {sym}: <span className="mono">{PHASE[live?.phase ?? ""] ?? "čeka zonu"}</span>.
-              </div>
-            )}
-            <div style={{ marginTop: 12, border: "1px solid var(--border)", borderRadius: 4, padding: 6 }}>
-              <MiniCandles c={(live?.candles ?? []).slice(-60).map((x) => ({ o: x.open, h: x.high, l: x.low, c: x.close }))} w={300} h={120} />
+      <PageHead eyebrow={new Date().toLocaleDateString("hr-HR", { weekday: "long", day: "numeric", month: "long" }).toUpperCase()} title="Pregled" />
+      <div className="tabs" role="tablist">
+        {TABS.map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={view === k} className={`tab ${view === k ? "active" : ""}`}
+            onClick={() => setSp((p) => { const n = new URLSearchParams(p); if (k === "danas") n.delete("v"); else n.set("v", k); return n; }, { replace: true })}>{l}</button>
+        ))}
+      </div>
+
+      {view === "danas" ? (
+        <>
+          <FirstSteps />
+          <div className="tiles" data-testid="today-tiles">
+            <div className="tile"><div className="l">Signali danas</div><div className="v">{signalsToday}</div></div>
+            <div className="tile">
+              <div className="l">Dnevni rizik</div>
+              <div className="v">{g ? pct(g.used_today, 1) : "—"}<small> / 2 %</small></div>
+              <div className={`bar ${g && g.used_today >= 0.015 ? "amber" : ""}`}><i style={{ width: `${Math.min(100, ((g?.used_today ?? 0) / 0.02) * 100)}%` }} /></div>
             </div>
-            <div className="row between" style={{ marginTop: 10 }}>
-              <span className="dim small mono">M5 · zadnjih 5 h</span>
-              <Link className="btn" to={`/chart?s=${sym}&tf=M5`}>Otvori chart</Link>
+            <div className="tile"><div className="l">Papirni test</div><div className="v">{f?.paper_day ?? 0}<small> / 30 dana</small></div></div>
+            <div className="tile"><div className="l">Papirni trejdovi</div><div className="v">{f?.paper_trades ?? 0}</div></div>
+          </div>
+
+          <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr)", marginTop: 18, alignItems: "stretch" }}>
+            <Panel title="Sesije" sub="tvoje vrijeme"><Sessions /></Panel>
+            <Panel title="Aktivni signal" sub={sym} right={<DemoTag show={!!live?.is_demo} />}>
+              {sig ? (
+                <>
+                  <div className="row between">
+                    <span style={{ fontSize: 18 }}>{sig.symbol} <span className={sig.direction === "long" ? "up" : "down"}>{sig.direction.toUpperCase()}</span></span>
+                    <Unverified />
+                  </div>
+                  <div className="kv" style={{ marginTop: 10 }}>
+                    <span className="k">Faza</span><span className="v">{PHASE[sig.phase] ?? sig.phase}</span>
+                    <span className="k">Ulaz / stop</span><span className="v">{fmtPrice(sig.entry)} / {fmtPrice(sig.stop)}</span>
+                    <span className="k">Cilj</span><span className="v">{fmtPrice(sig.target)}</span>
+                    <span className="k">Vrijeme</span><span className="v">{hhmm(sig.created_at)}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="muted" style={{ marginBottom: 8 }}>
+                  Nema aktivnog signala. Faza strategije za {sym}: <span className="mono">{PHASE[live?.phase ?? ""] ?? "čeka zonu"}</span>.
+                </div>
+              )}
+              <div style={{ marginTop: 12 }}>
+                <MiniCandles c={(live?.candles ?? []).slice(-60).map((x) => ({ o: x.open, h: x.high, l: x.low, c: x.close }))} w={300} h={90} />
+              </div>
+              <div className="row between" style={{ marginTop: 10 }}>
+                <span className="dim small mono">M5 · zadnjih 5 h</span>
+                <Link className="btn sm" to={`/chart?s=${sym}&tf=M5`}>Otvori chart</Link>
+              </div>
+            </Panel>
+            <UpcomingEvents />
+          </div>
+
+          <Panel title="Tržišta" sub="smjer prema najbližoj likvidnosti" style={{ marginTop: 18 }}>
+            <div className="mkts" data-testid="market-cards">
+              {(ov?.contexts ?? []).map((c) => (
+                <Link key={c.symbol} to={`/trzista/${c.symbol}`} className="mkt">
+                  <div className="row between"><span className="mono small dim">{c.symbol}</span><DemoTag show={c.is_demo} /></div>
+                  <div className="row between" style={{ marginTop: 6 }}>
+                    <span className="mono" style={{ fontSize: 17 }}>{fmtPrice(c.price)}</span>
+                    <span className={`mono small ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</span>
+                  </div>
+                  <div className="row small mono" style={{ gap: 10, marginTop: 8 }}>
+                    {(["W", "D", "H4", "H1"] as const).map((tf) => <span key={tf}><span className="dim">{tf}</span> <Arrow d={c.bias[tf]} /></span>)}
+                  </div>
+                </Link>
+              ))}
+              {!ov ? <div className="nodata">Učitavanje…</div> : null}
             </div>
           </Panel>
-      </div>
-      <FirstSteps />
-      <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
-        <div className="kpis">
-          <div className="kpi"><div className="l">Aktivni signali</div><div className="v">{signalsToday}</div><div className="s">danas</div></div>
-          <div className="kpi">
-            <div className="l">Dnevni rizik</div>
-            <div className="v">{g ? pct(g.used_today, 1) : "—"}<small> / 2 %</small></div>
-            <div className={`bar ${g && g.used_today >= 0.015 ? "amber" : ""}`}><i style={{ width: `${Math.min(100, ((g?.used_today ?? 0) / 0.02) * 100)}%` }} /></div>
-            <div className="s">{g?.reason ?? ""}</div>
+        </>
+      ) : (
+        <>
+          <Panel title="Rezultati" sub="od ideje do papirnatog trgovanja" bodyClass="">
+            <div className="kpis">
+              <div className="kpi"><div className="l">Ideje</div><div className="v">{int(f?.ideas)}</div><div className="s">zapisano unaprijed</div></div>
+              <div className="kpi"><div className="l">Testirano</div><div className="v">{int(f?.tested)}</div><div className="s">s troškovima</div></div>
+              <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Prošlo test</div><div className="v">{f?.passed_test ?? 0}</div><div className="s">na neviđenim podacima</div></div>
+              <div className="kpi"><div className="l" style={{ color: "var(--amber)" }}>Status</div><div className="v" style={{ fontSize: 15, marginTop: 12 }}><Unverified /></div><div className="s">dok forward test ne prođe</div></div>
+              <div className="kpi">
+                <div className="l">Prosjek R</div>
+                <div className="v" style={{ color: f?.mean_r == null ? "var(--dim)" : undefined }}>{f?.mean_r == null ? "—" : f.mean_r.toFixed(2)}</div>
+                <div className="s">{f?.mean_r == null ? <span className="pending">čeka 30 tradeova ({f?.paper_n ?? 0})</span> : "papirnato"}</div>
+              </div>
+            </div>
+          </Panel>
+          <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 18 }}>
+            <CurrentStrategy />
+            <SignalHistory />
           </div>
-          <div className="kpi">
-            <div className="l">Papirnato</div>
-            <div className="v">{f?.paper_trades ?? 0}<small> tradeova</small></div>
-            <div className="bar"><i style={{ width: `${((f?.paper_day ?? 0) / 30) * 100}%` }} /></div>
-            <div className="s">dan {f?.paper_day ?? 0} od 30</div>
+          <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.4fr)", marginTop: 18 }}>
+            <ThisWeek />
+            <DisciplinePanel />
           </div>
-          <div className="kpi"><div className="l" style={{ color: "var(--amber)" }}>Status strategije</div><div className="v" style={{ fontSize: 15, marginTop: 12 }}><Unverified /></div><div className="s">dok backtest ne prođe protokol</div></div>
-          <div className="kpi"><div className="l">Ideje</div><div className="v">{int(f?.ideas)}</div><div className="s">zapisano unaprijed</div></div>
-          <div className="kpi"><div className="l">Testirano</div><div className="v">{int(f?.tested)}</div><div className="s">s troškovima</div></div>
-          <div className="kpi"><div className="l" style={{ color: "var(--green)" }}>Prošlo test</div><div className="v">{f?.passed_test ?? 0}</div><div className="s">kripto dnevni trend</div></div>
-          <div className="kpi">
-            <div className="l">Prosjek R</div>
-            <div className="v" style={{ color: f?.mean_r == null ? "var(--dim)" : undefined }}>{f?.mean_r == null ? "—" : f.mean_r.toFixed(2)}</div>
-            <div className="s">{f?.mean_r == null ? <span className="pending">čeka 30 tradeova ({f?.paper_n ?? 0})</span> : "papirnato"}</div>
-          </div>
-        </div>
-      </Panel>
-
-
-      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2.2fr)", marginTop: 16 }}>
-        <CurrentStrategy />
-        <SignalHistory />
-      </div>
-      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr)", marginTop: 16 }}>
-        <ThisWeek />
-        <UpcomingEvents />
-        <DisciplinePanel />
-      </div>
-
-      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr)", marginTop: 16 }}>
-        <Panel title="Kontekst tržišta" sub="smjer prema najbližoj likvidnosti po timeframeu + fundamentalni rezultat">
-          <table className="t">
-            <thead>
-              <tr><th>Instrument</th><th className="n">Cijena</th><th className="n">1 d</th><th className="n">W</th><th className="n">D</th><th className="n">H4</th><th className="n">H1</th><th className="n">Fundamenti</th><th /></tr>
-            </thead>
-            <tbody>
-              {(ov?.contexts ?? []).map((c) => (
-                <tr key={c.symbol}>
-                  <td><Link to={`/trzista/${c.symbol}`} style={{ color: "var(--text)" }}>{c.name}</Link> <span className="dim mono small">{c.symbol}</span></td>
-                  <td className="n">{fmtPrice(c.price)}</td>
-                  <td className={`n ${(c.change_1d ?? 0) >= 0 ? "up" : "down"}`}>{fmtPct(c.change_1d)}</td>
-                  {(["W", "D", "H4", "H1"] as const).map((tf) => <td className="n" key={tf}><Arrow d={c.bias[tf]} /></td>)}
-                  <td className="n">{c.fund === null ? <span className="dim">nema podataka</span> : <span className={c.fund > 0 ? "up" : c.fund < 0 ? "down" : ""}>{c.fund > 0 ? "+" : ""}{c.fund}</span>}</td>
-                  <td className="n"><DemoTag show={c.is_demo} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!ov ? <div className="nodata">Učitavanje…</div> : null}
-        </Panel>
-      </div>
+          <Panel title="Jezgra" sub="izvori ulaze, signali i obavijesti izlaze" style={{ marginTop: 18 }} bodyClass="">
+            <div style={{ padding: "4px 8px 8px" }} data-testid="core">
+              <Orb left={left} right={right} label="Izvori podataka teku u jezgru, a iz nje izlaze signali, obavijesti i fundamentalni rezultati" />
+            </div>
+          </Panel>
+        </>
+      )}
     </>
   );
 }

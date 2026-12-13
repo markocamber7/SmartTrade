@@ -120,6 +120,9 @@ test("Točnost: objašnjava zašto je prazno i prikazuje moje strategije", async
 test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
+  await expect(page.getByTestId("sessions")).toContainText("London");
+  await expect(page.getByTestId("market-cards")).toBeVisible();
+  await page.getByRole("tab", { name: "Napredak" }).click();
   await expect(page.getByTestId("current-strategy")).toContainText("Donchian BTC");
   await expect(page.getByTestId("current-strategy")).toContainText("5/30");
   const h = page.getByTestId("signal-history");
@@ -134,6 +137,9 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await page.goto("/");
   await expect(page.getByTestId("first-steps")).toContainText("Odradi 10 tradeova");
   await expect(page.getByTestId("upcoming")).toContainText(/USD CPI m\/m.*za 4\d min/);
+  await page.getByRole("button", { name: "Sakrij" }).click();
+  await expect(page.getByTestId("first-steps")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Napredak" }).click();
   await expect(page.getByTestId("weekly")).toContainText("1 zatvoreno");
   await expect(page.getByTestId("discipline")).toContainText("Premalo");
   await expect(page.getByTestId("decide-11")).toHaveText("ušao");
@@ -141,8 +147,6 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "strah" }).click();
   await page.getByRole("dialog", { name: "Moja odluka" }).getByRole("button", { name: "preskočio" }).click();
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signals/12/decision"))).toContain('"tags":["strah"]');
-  await page.getByRole("button", { name: "Sakrij" }).click();
-  await expect(page.getByTestId("first-steps")).toHaveCount(0);
 });
 
 test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", async ({ page }) => {

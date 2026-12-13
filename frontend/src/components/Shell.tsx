@@ -1,38 +1,33 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { hhmm, pct, useStatus, useTicker } from "../lib/desk";
+import { hhmm, useStatus, useTicker } from "../lib/desk";
 
-const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions" }[] }[] = [
-  { grp: "PREGLED", items: [{ to: "/", label: "Pregled" }] },
+const NAV: { grp: string; fold?: boolean; items: { to: string; label: string; badge?: "decisions" }[] }[] = [
   {
-    grp: "TRŽIŠTE",
+    grp: "",
     items: [
-      { to: "/trzista", label: "Tržišta" },
+      { to: "/", label: "Pregled" },
+      { to: "/signali", label: "Signali", badge: "decisions" },
+      { to: "/bot", label: "Trading Bot" },
       { to: "/chart", label: "Chart" },
-      { to: "/ulaganja", label: "Ulaganja" },
-      { to: "/obavijesti", label: "Vijesti i makro" },
+      { to: "/trzista", label: "Tržišta" },
+      { to: "/portfelj", label: "Portfelj i dnevnik" },
     ],
   },
   {
-    grp: "ANALIZA",
+    grp: "Analiza",
+    fold: true,
     items: [
+      { to: "/obavijesti", label: "Vijesti i makro" },
+      { to: "/ulaganja", label: "Ulaganja" },
       { to: "/fundamentalna", label: "Fundamentalna analiza" },
       { to: "/agenti", label: "Agentski stol" },
       { to: "/qt", label: "Quarterly Theory bot" },
       { to: "/znanje", label: "Učenje iz videa" },
     ],
   },
-  {
-    grp: "STRATEGIJE",
-    items: [
-      { to: "/laboratorij", label: "Moj laboratorij" },
-      { to: "/backtesting", label: "Backtesting" },
-      { to: "/bot", label: "Trading Bot" },
-      { to: "/signali", label: "Signali", badge: "decisions" },
-    ],
-  },
-  { grp: "NOVAC", items: [{ to: "/portfelj", label: "Portfelj i dnevnik" }] },
-  { grp: "SUSTAV", items: [{ to: "/sustav", label: "Zdravlje sustava" }, { to: "/pouzdanost", label: "Pouzdanost podataka" }, { to: "/postavke", label: "Postavke" }] },
+  { grp: "Laboratorij", fold: true, items: [{ to: "/laboratorij", label: "Moj laboratorij" }, { to: "/backtesting", label: "Backtesting" }] },
+  { grp: "Sustav", fold: true, items: [{ to: "/sustav", label: "Zdravlje sustava" }, { to: "/pouzdanost", label: "Pouzdanost podataka" }, { to: "/postavke", label: "Postavke" }] },
 ];
 
 const SECTION: Record<string, string> = {
@@ -61,7 +56,6 @@ export function TopBar() {
   const loc = useLocation();
   const sec = SECTION[loc.pathname.split("/")[1] ?? ""] ?? "MARKET";
   const srcTone = !st ? "" : st.sources_running === st.sources_total ? "ok" : st.sources_running > 0 ? "warn" : "bad";
-  const riskTone = st && st.risk_used_today >= st.risk_limit ? "bad" : "ok";
   return (
     <header className="topbar">
       <span className="logo">
@@ -71,29 +65,11 @@ export function TopBar() {
           <span className="tagline">{sec}</span>
         </span>
       </span>
-      <div className="live-pill" aria-label="Zadnji događaji">
-        <span className="lv"><span className="blink">●</span>LIVE</span>
-        <Ticker bare />
-      </div>
-      <span className="chip" title="Izvori podataka koji trenutačno rade">
-        <span className={`dot ${srcTone} blink`}>●</span>IZVORI <b>{st ? `${st.sources_running}/${st.sources_total}` : "…"}</b>
-      </span>
-      <span className="chip hide-m" title="Papirnato trgovanje (forward test) od 1. 12. 2026.">
-        <span className="dot ok">●</span>PAPIRNATO <b>{st ? `${st.paper_day}/${st.paper_days}` : "…"}</b>
-      </span>
-      <span className="chip hide-m" title="Iskorišteni dnevni rizik od limita 2 %">
-        <span className={`dot ${riskTone}`}>●</span>RIZIK DANAS <b>{st ? pct(st.risk_used_today, 1) : "…"}</b> / 2 %
-      </span>
-      <span className="chip hide-m" title="AI sažeci (Claude) — potrošeni tokeni danas od dnevnog limita">
-        AI {st?.ai_enabled ? <b>{Math.round((st.ai_tokens_today / Math.max(1, st.ai_token_budget)) * 100)} %</b> : <b>isključen</b>}
-        {st?.ai_enabled ? " proračuna" : ""}
-      </span>
       <span className="right">
-        <span className="hide-m">
-          KONFIGURACIJA <b>{st ? st.lab_configs.toLocaleString("hr-HR") : "…"}</b>
-        </span>
-        <span className="hide-m">
-          ODLUKE <b style={{ color: "var(--amber)" }}>{st?.decisions_pending ?? 0}</b>
+        {st?.any_demo ? <span className="tag demo hide-m" title="Dio cijena je demo (nema ključa izvora)">DEMO PODACI</span> : null}
+        <span className="status-dot" title={st ? `Izvori podataka: ${st.sources_running}/${st.sources_total} rade` : "Učitavanje…"}>
+          <span className={`dot ${srcTone}`}>●</span>
+          <span className="hide-m">izvori {st ? `${st.sources_running}/${st.sources_total}` : "…"}</span>
         </span>
         <Clock />
       </span>
@@ -127,31 +103,51 @@ export function Ticker({ bare = false }: { bare?: boolean }) {
   );
 }
 
+function readFolds(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem("st_nav_open") ?? "{}") as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
 export function SideNav() {
   const { data: st } = useStatus();
+  const loc = useLocation();
+  const [open, setOpen] = useState<Record<string, boolean>>(readFolds);
+  const toggle = (g: string, cur: boolean) => {
+    const next = { ...open, [g]: !cur };
+    setOpen(next);
+    try {
+      localStorage.setItem("st_nav_open", JSON.stringify(next));
+    } catch {
+      /* private mode */
+    }
+  };
+  const link = (it: (typeof NAV)[number]["items"][number]) => (
+    <NavLink key={it.to} to={it.to} end={it.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
+      {it.label}
+      {it.badge === "decisions" && st && st.decisions_pending > 0 ? <span className="badge-n">{st.decisions_pending}</span> : null}
+    </NavLink>
+  );
   return (
     <nav className="sidenav" aria-label="Glavna navigacija">
-      {NAV.map((g) => (
-        <div key={g.grp} style={{ display: "contents" }}>
-          <span className="grp">{g.grp}</span>
-          {g.items.map((it) => (
-            <NavLink key={it.to} to={it.to} end={it.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              {it.label}
-              {it.badge === "decisions" && st && st.decisions_pending > 0 ? <span className="badge-n">{st.decisions_pending}</span> : null}
-            </NavLink>
-          ))}
-        </div>
-      ))}
+      {NAV.map((g) => {
+        if (!g.fold) return <div key="main" style={{ display: "contents" }}>{g.items.map(link)}</div>;
+        const here = g.items.some((it) => loc.pathname.startsWith(it.to));
+        const isOpen = open[g.grp] ?? here;
+        return (
+          <div key={g.grp} style={{ display: "contents" }}>
+            <button className="grp fold" aria-expanded={isOpen} onClick={() => toggle(g.grp, isOpen)}>
+              <span>{g.grp}</span>
+              <span className="chev" aria-hidden="true">{isOpen ? "–" : "+"}</span>
+            </button>
+            {isOpen ? g.items.map(link) : null}
+          </div>
+        );
+      })}
       <div className="foot">
-        {st?.any_demo ? (
-          <span className="demo-tag">
-            DEMO PODACI
-            <small>Dio cijena je demo. Spoji izvore u Postavkama.</small>
-          </span>
-        ) : null}
-        <div className="dim small" style={{ marginTop: 10, padding: "0 4px" }}>
-          Samo signali i obavijesti. Aplikacija ne izvršava naloge.
-        </div>
+        <div className="dim small" style={{ padding: "0 4px" }}>Samo signali i obavijesti. Aplikacija ne izvršava naloge.</div>
       </div>
     </nav>
   );
