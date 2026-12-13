@@ -5371,3 +5371,28 @@ Dnevni P&L po zatvaranju (bez plutajućeg unutardnevnog pada), 2007–2026, star
 | 1,5× | 75 % | 23 % | 3,7 mj | 42 % | −11,1 % |
 | 2× | 65 % | 33 % | 2,6 mj | 19 % | −14,8 % |
 Nije predregistrirano; NEPOTVRĐENO. Pravila firmi se razlikuju (vikend gap / trgovanje na otvaranju može biti zabranjeno).
+
+## Krug 218 — rotacija kapitala („capital rotation“): kripto BTC → ETH → altovi i risk-on/risk-off (predregistracija, 2026-12-13, prije izračuna)
+Korisnik: „testiraj capital rotation i ako valja ubaci u aplikaciju“. Već testirani i pali srodni oblici: momentum
+država (124 C2), dual momentum GEM (125), kripto presječni momentum (60). Ovdje dva oblika koja se najčešće opisuju
+kao „rotacija kapitala“, **bez podešavanja** (jedan prozor, jedan prag):
+
+- **R1 kripto faze (tjedno, nedjelja 00:00 UTC zatvaranje, drži 7 dana).** Svemir kruga 51 (top 50 po volumenu tog
+  dana, s delistanima). 28-dnevni povrati: rB = BTC, rE = ETH/BTC omjer, rA = prosjek povrata svih prihvatljivih
+  altova (bez BTC i ETH) − rB. Faza: rB ≤ 0 → **gotovina**; inače rA > 0 i rE > 0 → **altovi** (jednake težine
+  svih prihvatljivih altova); inače rE > 0 → **ETH**; inače → **BTC**. Trošak 0,1 % po strani za BTC/ETH,
+  0,2 % po strani za altove (na promet težina). Razdoblje 2019-01-06 → 2026-11-29.
+  Usporedba: **(b) BTC s istim filtrom** (BTC kad rB > 0, inače gotovina) — mjeri dodaje li sama rotacija išta;
+  i BTC kupi-i-drži. **Prolaz:** Ø tjedne razlike R1 − (b) > 0 uz jednostrani p < α; obje polovice > 0; ≥ 60 %
+  godina > 0; Sharpe R1 > Sharpe BTC kupi-i-drži; Ø razlike iznad 95. percentila kontrole (1000 × nasumično
+  dodijeljena faza BTC/ETH/altovi u risk-on tjednima, iste učestalosti); Ø razlike bez 5 najboljih tjedana > 0.
+- **R2 risk-on / risk-off (mjesečno, FRED).** Na kraju mjeseca: AUD/JPY (DEXUSAL × DEXJPUS) 3-mjesečna promjena > 0
+  → idući mjesec **NASDAQ100** (cjenovni povrat), inače **10-godišnja obveznica** (ukupni povrat konstantne
+  ročnosti kao krug 106 = višak + T-bill). Trošak 0,05 % po zamjeni. Razdoblje 1987-01 → 2026-11.
+  Usporedbe: NASDAQ100 kupi-i-drži i statični 60/40 (mjesečno rebalansiranje). **Prolaz:** Sharpe R2 > Sharpe obiju
+  usporedbi; blok-bootstrap (12 mj., 2000×) p < α za razliku Sharpea prema boljoj usporedbi; razlika > 0 u obje
+  polovice; najveći pad manji od NASDAQ100; Sharpe iznad 95. percentila kontrole (1000 × kružni pomak signala).
+  Napomena: NASDAQ100 bez dividendi (≈ 1 %/god. na štetu dionica, tj. u korist R2 ako je R2 češće u obveznicama).
+
+K = 2 → α = 0,025. PF > 2 ili win > 70 % → ručna provjera. Prolaz → u aplikaciju kao papirni signal
+(NEPOTVRĐENO) dok forward test ne prođe; pad → objavljuje se negativni rezultat, ništa se ne dodaje.
