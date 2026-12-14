@@ -216,6 +216,11 @@ test("Quarterly Theory bot: ciklusi, očekivanje, signal", async ({ page }) => {
   await expect(page.getByTestId("qt-markets")).toContainText("PREMA GORE");
   await expect(page.getByTestId("qt-markets")).toContainText("nema podataka");
   await expect(page.getByTestId("qt-signals")).toContainText("EURUSD");
+  await page.getByLabel("Traži element").fill("sp500");
+  await page.getByRole("option", { name: /US500/ }).click();
+  await expect(page).toHaveURL(/\/qt\?s=US500/);
+  await expect(page.getByTestId("qt-searched")).toContainText("PREMA DOLJE");
+  await expect(page.getByTestId("qt-searched")).toContainText("New York AM");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 

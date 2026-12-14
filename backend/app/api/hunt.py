@@ -51,6 +51,21 @@ def qt_view(_: User = Depends(current_user), db: Session = Depends(get_db)) -> d
     return qt_bot.view(db)
 
 
+@qt_router.get("/market/{symbol}")
+def qt_market(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """QT state of any element the user searches for (same cycle reading; its signal is not paper-tracked)."""
+    from fastapi import HTTPException
+
+    from app.models import Instrument
+    from app.services import qt_bot
+
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat element")
+    st = qt_bot.market_state(db, inst.symbol)
+    return {**st, "tracked": inst.symbol in qt_bot.MARKETS}
+
+
 @news_router.get("")
 def news_bot_view(_: User = Depends(current_user)) -> dict:
     """Round 40: news bot (backtest of the 6 pre-registered rules, live paper signals)."""

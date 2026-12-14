@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { PageHead, Panel, StatusBadge } from "../components/Shell";
+import { SymbolSearch } from "../components/SymbolSearch";
 import { api } from "../lib/api";
 
 interface Cycle {
@@ -118,12 +120,31 @@ function SignalCard({ s }: { s: Sig }) {
 }
 
 /** Quarterly Theory bot: state per cycle, what happened, what QT expects, signals. Never orders. */
+/** Any element the user searches for: same cycle reading, shown above the tracked markets. */
+function SearchedMarket({ symbol }: { symbol: string }) {
+  const { data: m, isLoading, error } = useQuery({ queryKey: ["qt", "market", symbol], queryFn: () => api<MarketState & { tracked: boolean }>(`/api/qt/market/${symbol}`), refetchInterval: 120_000 });
+  if (isLoading) return <div className="nodata">Računam QT za {symbol}…</div>;
+  if (error || !m) return <div className="nodata">nema podataka za {symbol}{error ? `: ${(error as Error).message}` : ""}</div>;
+  return (
+    <div data-testid="qt-searched">
+      <MarketCard m={m} />
+      {!m.tracked ? <div className="dim small" style={{ marginTop: 6 }}>{symbol} nije na stalnom popisu bota: stanje se računa kad ga otvoriš, signali za njega ne šalju push i ne ulaze u papirnato praćenje.</div> : null}
+    </div>
+  );
+}
+
 export function QuarterlyTheoryScreen() {
+  const [sp, setSp] = useSearchParams();
+  const picked = sp.get("s")?.toUpperCase() ?? null;
   const { data, isLoading, error } = useQuery({ queryKey: ["qt"], queryFn: () => api<QtRes>("/api/qt"), refetchInterval: 120_000 });
   return (
     <div className="qf-scroll">
       <PageHead eyebrow="ANALIZA · QUARTERLY THEORY · A M D X" title="Quarterly Theory bot"
         lead="Za svako tržište: u kojem je kvartalu svaki ciklus, što se dogodilo i što QT očekuje. Push na početku dnevnog kvartala i kad se pojavi signal." />
+      <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
+        <SymbolSearch value={picked ?? ""} onPick={(x) => { const n = new URLSearchParams(sp); n.set("s", x); setSp(n); }} />
+        {picked ? <div style={{ marginTop: 12 }}><SearchedMarket key={picked} symbol={picked} /></div> : <div className="dim small" style={{ marginTop: 8 }}>Upiši bilo koji element (npr. AUDUSD, srebro, ETH) i vidi u kojem je kvartalu svaki njegov ciklus.</div>}
+      </section>
       {isLoading ? <div className="nodata">učitavam…</div> : error || !data ? <div className="nodata">nema podataka</div> : (
         <>
           <div className="small muted" style={{ marginBottom: 12, lineHeight: 1.6 }}>

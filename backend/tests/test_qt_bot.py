@@ -68,3 +68,12 @@ def test_api(client):
     assert r.status_code == 200
     j = r.json()
     assert "nije prošao" in j["backtest_note"] and isinstance(j["states"], list)
+
+
+def test_api_any_searched_element(client):
+    r = client.get("/api/qt/market/audusd")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["symbol"] == "AUDUSD" and j["tracked"] is False and "cycles" in j
+    assert client.get("/api/qt/market/EURUSD").json()["tracked"] is True
+    assert client.get("/api/qt/market/NEPOSTOJI").status_code == 404

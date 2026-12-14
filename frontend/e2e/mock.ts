@@ -307,6 +307,8 @@ const ROUTES: Record<string, unknown> = {
       { tf: "H1", dir: 1, target: 1.095, notes: [] },
     ],
     smt: { peers: ["GBPUSD", "AUDUSD"], found: [{ peer: "GBPUSD", tf: "1h", side: "short", text: "medvjeđi SMT: EURUSD je probio vrh zadnjih 20 svijeća, a GBPUSD nije" }], checked: [], text: "SMT se formira", note: "SMT je dodatna provjera." } },
+  "/api/qt/market/US500": { symbol: "US500", status: "ok", tracked: true, price: 7066.17, day_quarter_name: "New York AM", is_demo: false, cycles: [
+    { cycle: "day", quarter: 3, phase: "D · distribucija", true_open: 7050, vs_true_open: "iznad", bias: -1, happened: "Q2 je uzeo Q1 high 7080 (manipulacija prema gore).", expect: "QT očekuje distribuciju PREMA DOLJE." } ] },
   "/api/news-desk": { symbol: "US500", label: {}, cards: [], radar: [], note: "Vijesti su javne i cijena ih često već sadrži.",
     modules: [{ key: "macro", label: "MAKRO", value: "-0,9 · ok", state: "ok" }],
     log: [], stats: { n_recs: 0, news_archive_from: null, verdict: "čeka podatke", edge: null, historical_backtest: "", horizons: {} },
