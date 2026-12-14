@@ -124,11 +124,131 @@ DOVE = [
     "spuštanje kamata",
 ]
 CCY_WORDS = {
-    "USD": ["fed", "fomc", "powell", "u.s.", "united states", "dollar", "treasury"],
-    "EUR": ["ecb", "lagarde", "euro", "eurozone", "euro area"],
-    "GBP": ["bank of england", "boe", "sterling", "pound", "uk "],
-    "JPY": ["boj", "bank of japan", "yen"],
+    "USD": [
+        "fed",
+        "fomc",
+        "powell",
+        "u.s.",
+        "us ",
+        "united states",
+        "american",
+        "dollar",
+        "treasury",
+        "nonfarm",
+        "sad ",
+    ],
+    "EUR": ["ecb", "lagarde", "euro", "eurozone", "euro area", "german", "germany", "france", "french", "ifo", "zew"],
+    "GBP": ["bank of england", "boe", "sterling", "pound", "uk ", "britain", "british", "bailey"],
+    "JPY": ["boj", "bank of japan", "yen", "japan", "japanese", "tankan", "ueda"],
+    "AUD": ["rba", "reserve bank of australia", "australia", "aussie"],
+    "NZD": ["rbnz", "new zealand", "kiwi"],
+    "CAD": ["bank of canada", "boc ", "canada", "canadian", "loonie"],
+    "CHF": ["snb", "swiss", "franc ", "switzerland"],
 }
+ASSET_WORDS = {"XAU": ["gold", "zlato", "bullion"], "XAG": ["silver", "srebro"]}
+# economic data: (Croatian label, keywords, True when a higher number is bad for the currency)
+TOPICS = [
+    ("inflacija", ["cpi", "inflation", "pce", "consumer prices", "ppi", "producer prices", "inflacij"], False),
+    ("zaposlenost", ["payrolls", "non-farm", "nfp", "jobs report", "employment change", "job growth", "hiring"], False),
+    ("nezaposlenost", ["unemployment", "jobless", "nezaposlen"], True),
+    ("BDP / rast gospodarstva", ["gdp", "bdp", "economic growth"], False),
+    ("PMI / aktivnost tvrtki", ["pmi", "ism "], False),
+    ("maloprodaja / potrošnja", ["retail sales", "consumer spending", "maloprodaj"], False),
+    ("plaće", ["wages", "wage growth", "average earnings"], False),
+]
+STRONG = [
+    "higher than expected",
+    "above expectations",
+    "above forecast",
+    "beats",
+    "rises",
+    "rose",
+    "jumps",
+    "jumped",
+    "accelerates",
+    "accelerated",
+    "hotter",
+    "rise",
+    "stronger",
+    "strong",
+    "surges",
+    "surged",
+    "climbs",
+    "climbed",
+    "rebounds",
+    "expands",
+    "expanded",
+    "gains",
+    "higher",
+    "raste",
+    "porasla",
+    "porastao",
+    "iznad očekivanja",
+]
+WEAK = [
+    "lower than expected",
+    "below expectations",
+    "below forecast",
+    "misses",
+    "missed",
+    "falls",
+    "fell",
+    "slows",
+    "slowed",
+    "cools",
+    "cooled",
+    "fall",
+    "weaker",
+    "weak",
+    "drops",
+    "dropped",
+    "declines",
+    "declined",
+    "contracts",
+    "contraction",
+    "shrinks",
+    "slumps",
+    "lower",
+    "eases",
+    "eased",
+    "pada",
+    "pala",
+    "pao",
+    "ispod očekivanja",
+]
+MOVE_UP = ["rises", "gains", "strengthens", "jumps", "rallies", "climbs", "surges", "firms", "jača", "raste"]
+MOVE_DN = ["falls", "weakens", "slides", "drops", "tumbles", "slumps", "sinks", "slabi", "pada"]
+GEO_OFF = [
+    "war",
+    "attack",
+    "attacks",
+    "missile",
+    "missiles",
+    "airstrike",
+    "airstrikes",
+    "sanctions",
+    "tensions",
+    "conflict",
+    "escalation",
+    "escalates",
+    "invasion",
+    "hormuz",
+    "red sea",
+    "houthi",
+    "houthis",
+    "rat",
+    "napad",
+    "sukob",
+    "napetosti",
+    "eskalacija",
+]
+GEO_ON = ["ceasefire", "truce", "peace deal", "peace talks", "de-escalation", "trade deal", "primirje"]
+OIL_WORDS = ["oil", "crude", "brent", "wti", "opec", "nafta"]
+INTERVENTION = ["intervention", "intervene", "intervened", "intervenes", "intervencij"]
+# how a currency usually reacts: SAFE to risk-off (fear), OIL to a rising oil price
+SAFE = {"JPY": 1.0, "CHF": 1.0, "XAU": 1.0, "USD": 0.5, "XAG": 0.4, "EUR": 0.0, "GBP": -0.2, "CAD": -0.5}
+SAFE |= {"NOK": -0.5, "AUD": -1.0, "NZD": -1.0}
+OILS = {"CAD": 1.0, "NOK": 1.0, "JPY": -0.5, "EUR": -0.2}
 
 
 # ------------------------------------------------------------------ pure, tested functions
@@ -144,62 +264,217 @@ def _has(text: str, words: list[str]) -> int:
     return sum(1 for w in words if re.search(rf"(?<![a-zčćšđž]){re.escape(w)}", text))
 
 
-def sentiment(title: str, summary: str, asset_class: str, symbol: str) -> float:
-    """-1..+1 for the instrument. For currencies: hawkish news about the base currency is positive, about the quote
-    currency negative (and the opposite for dovish news). Gold reacts to USD policy like a quote currency."""
+def _hasx(text: str, words: list[str]) -> int:
+    """Whole-word count (so "war" does not match "warns" and "oil" not "toil")."""
+    return sum(1 for w in words if re.search(rf"(?<![a-zčćšđž]){re.escape(w)}(?![a-zčćšđž])", text))
+
+
+CCY_NAME = {
+    "USD": "dolar",
+    "EUR": "euro",
+    "GBP": "funta",
+    "JPY": "jen",
+    "AUD": "australski dolar",
+    "NZD": "novozelandski dolar",
+    "CAD": "kanadski dolar",
+    "CHF": "švicarski franak",
+    "XAU": "zlato",
+    "XAG": "srebro",
+}
+
+
+def _adj(ccy: str, strong: bool) -> str:
+    """Croatian adjective that agrees with the currency's gender: jači dolar, jača funta, jače zlato."""
+    end = "a" if ccy == "GBP" else "e" if ccy in ("XAU", "XAG") else "i"
+    return ("jač" if strong else "slabij") + end
+
+
+def _move_of(text: str, names: list[str]) -> int:
+    """+1 / -1 when a move word follows one of `names` within 3 words ("dollar weakens"), else 0."""
+    for nm in names:
+        for w, sgn in [(x, 1) for x in MOVE_UP] + [(x, -1) for x in MOVE_DN]:
+            pat = rf"(?<![a-zčćšđž]){re.escape(nm.strip())}\w*(?:\W+\w+){{0,3}}?\W+{re.escape(w)}(?![a-zčćšđž])"
+            if re.search(pat, text):
+                return sgn
+    return 0
+
+
+def _arrow(up: bool) -> str:
+    return "GORE" if up else "DOLJE"
+
+
+def read_news(title: str, summary: str, asset_class: str, symbol: str) -> tuple[float, str]:
+    """(tone -1..+1 for the instrument, one plain sentence why). Fixed keyword rules, in this order: calendar
+    announcement, central-bank tone, intervention, economic data, geopolitics, oil, the currency's own move.
+    For a pair, news that makes the base currency stronger is positive and the quote currency negative."""
     t = f" {title} {summary} ".lower()
-    if asset_class in ("fx", "metal") and len(symbol) == 6:
-        base, quote = symbol[:3], symbol[3:]
-        hawk, dove = _has(t, HAWK), _has(t, DOVE)
-        if hawk == dove:
-            return 0.0
-        sign = 1 if hawk > dove else -1
-        if any(w in t for w in CCY_WORDS.get(base, [])):
-            return float(sign)
-        if any(w in t for w in CCY_WORDS.get(quote, [])):
-            return float(-sign)
-        return 0.0
-    p, n = _has(t, POS), _has(t, NEG)
-    if p == n:
-        return 0.0
-    return float(np.clip((p - n) / max(p + n, 1), -1, 1))
+    sym = symbol.upper()
+    pair = asset_class in ("fx", "metal") and len(sym) == 6
+    base, quote = (sym[:3], sym[3:]) if pair else ("", "")
+    what = "zlato" if sym.startswith("XAU") else "srebro" if sym.startswith("XAG") else sym
+    sides = ((base, 1), (quote, -1)) if pair else ()
+
+    def mentioned(ccy: str) -> bool:
+        return bool(_has(t, CCY_WORDS.get(ccy, []) + ASSET_WORDS.get(ccy, [])))
+
+    # 0) calendar announcement "USD: CPI m/m" (future event: no tone, but what each outcome would mean)
+    m = re.match(r"\s*([A-Z]{3}):\s*(.+)$", title)
+    if m and m.group(1) in CCY_NAME:
+        ccy, ev = m.group(1), m.group(2).strip()
+        fc = re.search(r"forecast:\s*([^,]+)", summary or "")
+        fc_s = f" (prognoza {fc.group(1).strip()})" if fc else ""
+        inverse = bool(_has(ev.lower(), ["unemployment", "jobless", "claims"]))
+        good = "niža od prognoze" if inverse else "jača / viša od prognoze"
+        bad = "viša od prognoze" if inverse else "slabija / niža od prognoze"
+        if pair and ccy in (base, quote):
+            up = ccy == base
+            return 0.0, (
+                f"Najava: {ev} za {ccy}{fc_s}. Ako objava bude {good} → obično {_adj(ccy, True)} "
+                f"{CCY_NAME[ccy]} → {what} češće ide {'gore' if up else 'dolje'}; ako bude {bad} → češće "
+                f"{'dolje' if up else 'gore'}. Bez ulaza ±15 min oko objave."
+            )
+        if not pair and ccy == "USD":
+            return 0.0, (
+                f"Najava: {ev} za SAD{fc_s}. Jači podaci ili viša inflacija znače dulje visoke kamate → {sym} "
+                "češće dolje; slabiji podaci → češće gore. Bez ulaza ±15 min oko objave."
+            )
+        return 0.0, f"Najava: {ev} za {ccy}. To nije valuta iz {sym}, pa je izravni utjecaj obično mali."
+
+    hawk, dove = _has(t, HAWK), _has(t, DOVE)
+    # 1) central-bank tone about one of the pair's currencies
+    if pair and hawk != dove:
+        tight = hawk > dove
+        policy = "strože (više kamate ili dulje visoke)" if tight else "blaže (niže kamate)"
+        for ccy, sign in sides:
+            if mentioned(ccy) and ccy in CCY_WORDS:
+                up = (1 if tight else -1) * sign > 0
+                return float(1 if up else -1), (
+                    f"Vijest zvuči {policy} za {ccy} → obično {_adj(ccy, tight)} {CCY_NAME.get(ccy, ccy)} → "
+                    f"{what} češće ide {_arrow(up)}."
+                )
+    if not pair:  # company / coin specific words first
+        p, n = _has(t, POS), _has(t, NEG)
+        if p != n:
+            up = p > n
+            why = (
+                "dobre vijesti (rast, odobrenje, priljev, bolji rezultat)"
+                if up
+                else "loše vijesti (pad, gubitak, istraga, odljev)"
+            )
+            return float(np.clip((p - n) / max(p + n, 1), -1, 1)), (
+                f"Zvuči kao {why} → to obično gura {sym} {_arrow(up)}."
+            )
+        if hawk != dove and (mentioned("USD") or asset_class in ("index", "crypto")):
+            up = dove > hawk
+            return (0.5 if up else -0.5), (
+                f"Vijest zvuči {'blaže (niže kamate)' if up else 'strože (više kamate)'} za Fed → "
+                f"{'jeftiniji' if up else 'skuplji'} novac → {sym} češće ide {_arrow(up)}."
+            )
+    strong, weak = _hasx(t, STRONG), _hasx(t, WEAK)
+    # 2) intervention to support a currency (mostly the yen)
+    if pair and _has(t, INTERVENTION):
+        for ccy, sign in sides:
+            if mentioned(ccy):
+                up = sign > 0
+                return (0.8 if up else -0.8), (
+                    f"Moguća intervencija za {CCY_NAME.get(ccy, ccy)} → {CCY_NAME.get(ccy, ccy)} obično naglo "
+                    f"{'jača' if ccy != 'XAU' else 'raste'} → {what} češće ide {_arrow(up)}."
+                )
+    # 3) economic data
+    topic = next(((lab, inv) for lab, words, inv in TOPICS if _has(t, words)), None)
+    if topic and strong != weak:
+        lab, inverse = topic
+        higher = strong > weak
+        good = higher != inverse  # good for the currency / economy
+        if pair:
+            for ccy, sign in sides:
+                if mentioned(ccy) and ccy in CCY_WORDS:
+                    up = (sign > 0) == good
+                    name = CCY_NAME.get(ccy, ccy)
+                    if lab == "inflacija":
+                        why = (
+                            f"Inflacija za {ccy} {'viša' if higher else 'niža'} → središnja banka može "
+                            f"{'dulje držati visoke kamate' if higher else 'prije spustiti kamate'}"
+                        )
+                    else:
+                        why = f"Podaci ({lab}) za {ccy} su {'bolji' if good else 'slabiji'}"
+                    return (
+                        0.6 if up else -0.6
+                    ), f"{why} → obično {_adj(ccy, good)} {name} → {what} češće ide {_arrow(up)}."
+        elif not any(mentioned(c) for c in CCY_WORDS if c != "USD"):
+            if lab == "inflacija":
+                up = not higher
+                return (0.5 if up else -0.5), (
+                    f"Inflacija u SAD {'viša' if higher else 'niža'} → kamate "
+                    f"{'dulje visoke' if higher else 'mogu pasti'} → {sym} češće ide {_arrow(up)}."
+                )
+            return (0.4 if good else -0.4), (
+                f"Podaci ({lab}) su {'bolji' if good else 'slabiji'} → {'dobro' if good else 'loše'} za tvrtke i "
+                f"potražnju → {sym} češće ide {_arrow(good)} (ali jaki podaci mogu i dići kamate)."
+            )
+    # 4) geopolitics: fear sends money to safe havens, calm back to risk
+    off, on = _hasx(t, GEO_OFF), _hasx(t, GEO_ON)
+    if off != on:
+        fear = off > on
+        head = (
+            "Geopolitičke napetosti → novac bježi u sigurno (jen, franak, dolar, zlato)"
+            if fear
+            else "Smirivanje napetosti → novac se vraća u rizičnu imovinu"
+        )
+        if pair:
+            d = SAFE.get(base, 0.0) - SAFE.get(quote, 0.0)
+            if d:
+                up = (d > 0) == fear
+                return (0.5 if up else -0.5), f"{head} → {what} češće ide {_arrow(up)}."
+        elif asset_class in ("index", "stock", "etf", "crypto"):
+            up = not fear
+            return (
+                0.5 if up else -0.5
+            ), f"{head} → dionice i kripto češće {'rastu' if up else 'padaju'} → {sym} {_arrow(up)}."
+    # 5) oil price
+    if pair and _hasx(t, OIL_WORDS) and strong != weak:
+        d = OILS.get(base, 0.0) - OILS.get(quote, 0.0)
+        if d:
+            oil_up = strong > weak
+            up = (d > 0) == oil_up
+            return (0.4 if up else -0.4), (
+                f"Nafta {'raste' if oil_up else 'pada'} → valute izvoznika nafte (CAD, NOK) obično "
+                f"{'jačaju' if oil_up else 'slabe'}, a jen {'slabi' if oil_up else 'jača'} → {what} češće ide "
+                f"{_arrow(up)}."
+            )
+    # 6) the currency's (or metal's) own move: "dollar weakens", "yen slides" (move word within 3 words after the name)
+    if pair:
+        for ccy, sign in sides:
+            mv = _move_of(t, CCY_WORDS.get(ccy, []) + ASSET_WORDS.get(ccy, []))
+            if mv:
+                up = (sign > 0) == (mv > 0)
+                return (0.4 if up else -0.4), (
+                    f"Vijest kaže da {CCY_NAME.get(ccy, ccy)} {'jača' if mv > 0 else 'slabi'} → {what} "
+                    f"češće ide {_arrow(up)} (često već ugrađeno u cijenu)."
+                )
+        named = [CCY_NAME.get(c, c) for c, _ in sides if mentioned(c)]
+        if named:
+            return 0.0, (
+                f"Vijest spominje {' i '.join(named)}, ali bez jasnog smjera (nije jasno je li dobra ili loša), "
+                f"pa sama po sebi ne pomiče {sym}."
+            )
+        if hawk != dove:
+            return 0.0, f"Vijest spominje kamate, ali ne valutu iz para {sym}, pa je utjecaj nejasan."
+        return 0.0, (
+            f"Vijest nije izravno o {base}/{quote} ni o kamatama, pa je izravni utjecaj na {sym} vjerojatno mali."
+        )
+    return 0.0, f"Vijest je neutralnog tona za {sym} — sama po sebi ne govori kamo će cijena."
 
 
-CCY_NAME = {"USD": "dolar", "EUR": "euro", "GBP": "funta", "JPY": "jen"}
+def sentiment(title: str, summary: str, asset_class: str, symbol: str) -> float:
+    """-1..+1 for the instrument (see `read_news`)."""
+    return read_news(title, summary, asset_class, symbol)[0]
 
 
 def explain(title: str, summary: str, asset_class: str, symbol: str) -> str:
     """One plain-language sentence: what this headline usually means for the instrument and why.
-    Built from the same keyword rules as `sentiment`, so it never claims more than the score does."""
-    t = f" {title} {summary} ".lower()
-    if asset_class in ("fx", "metal") and len(symbol) == 6:
-        base, quote = symbol[:3], symbol[3:]
-        hawk, dove = _has(t, HAWK), _has(t, DOVE)
-        if hawk == dove:
-            return f"Ne vidim jasan znak o kamatama, pa ova vijest sama po sebi ne pomiče {symbol} ni gore ni dolje."
-        tight = hawk > dove
-        policy = "strože (više kamate ili dulje visoke)" if tight else "blaže (niže kamate)"
-        for ccy, sign in ((base, 1), (quote, -1)):
-            if any(w in t for w in CCY_WORDS.get(ccy, [])):
-                name = CCY_NAME.get(ccy, ccy)
-                ccy_dir = "jači" if tight else "slabiji"
-                up = (1 if tight else -1) * sign > 0
-                what = "zlato" if asset_class == "metal" else symbol
-                return (
-                    f"Vijest zvuči {policy} za {ccy} → obično {ccy_dir} {name} → {what} češće ide "
-                    f"{'GORE' if up else 'DOLJE'}."
-                )
-        return f"Vijest spominje kamate, ali ne valutu iz para {symbol}, pa je utjecaj nejasan."
-    p, n = _has(t, POS), _has(t, NEG)
-    if p == n:
-        return f"Vijest je neutralnog tona za {symbol} — sama po sebi ne govori kamo će cijena."
-    up = p > n
-    why = (
-        "dobre vijesti (rast, odobrenje, priljev, bolji rezultat)"
-        if up
-        else "loše vijesti (pad, gubitak, istraga, odljev)"
-    )
-    return f"Zvuči kao {why} → to obično gura {symbol} {'GORE' if up else 'DOLJE'}."
+    Same rules as `sentiment`, so the text never claims more than the score does."""
+    return read_news(title, summary, asset_class, symbol)[1]
 
 
 def freshness(age_hours: float) -> float:

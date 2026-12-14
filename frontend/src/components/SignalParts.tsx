@@ -136,3 +136,86 @@ export function TakeBox({ x }: { x: FeedItem }) {
     </div>
   );
 }
+
+interface SmtNow { peers: string[]; found: { peer: string; tf: string; side: string; text: string }[]; checked: { peer: string; tf: string; status: string }[]; text: string; note?: string }
+interface ElementNowRes { symbol: string; rows: BiasRow[]; overall: number; up: number; down: number; known: number; headline: string | null; smt: SmtNow; is_demo: boolean; note: string }
+
+/** Agentski stol: the same BIAS → NARATIV → ENTRY view for any element right now, plus SMT with correlated markets. */
+export function ElementNow({ symbol }: { symbol: string }) {
+  const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`), staleTime: 60_000, refetchInterval: 120_000 });
+  const { data: d, error } = useQuery({ queryKey: ["element-now", symbol], queryFn: () => api<ElementNowRes>(`/api/signals/now/${symbol}`), refetchInterval: 120_000 });
+  const dir = d?.overall ?? 0;
+  const setup = an?.risk.setup;
+  const dirWord = dir > 0 ? "▲ KUPNJA" : dir < 0 ? "▼ PRODAJA" : "NEUTRALNO";
+  return (
+    <section className="panel" style={{ padding: 12, marginBottom: 12 }} data-testid="element-now">
+      <div className="row between wrap" style={{ gap: 8, marginBottom: 8 }}>
+        <div>
+          <div className="eyebrow">BIAS · NARATIV · ENTRY · SADA</div>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>{symbol} <span className={dir > 0 ? "up" : dir < 0 ? "down" : "dim"}>{d ? dirWord : ""}</span></div>
+        </div>
+        <div className="row wrap" style={{ gap: 6 }}>
+          {d ? <span className="tag">{d.known ? `${Math.max(d.up, d.down)}/${d.known} TF ${d.up >= d.down ? "gore" : "dolje"}` : "nema podataka"}</span> : null}
+          {d?.is_demo || an?.is_demo ? <span className="tag demo">DEMO</span> : null}
+        </div>
+      </div>
+      <div className="bne">
+        <div className="bne-col">
+          <div className="eyebrow">1 · <Term k="bias">Bias</Term></div>
+          {!d ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
+            <>
+              {d.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }}>{d.headline}</div> : null}
+              {d.rows.map((r) => (
+                <div key={r.tf} style={{ marginBottom: 4 }}>
+                  <div className="row between small"><span className="mono dim">{r.tf}</span><span>{r.missing ? <span className="dim">nema podataka</span> : ARROW(r.dir || null)}</span></div>
+                  {r.notes.map((n, i) => <div key={i} className={`small ${n.dir > 0 ? "up" : n.dir < 0 ? "down" : "dim"}`}>· {n.text}</div>)}
+                </div>
+              ))}
+              <div className="small" style={{ marginTop: 6 }}>{d.known ? `${d.up} gore · ${d.down} dolje od ${d.known} viših timeframeova` : "nema podataka"}</div>
+              <div className="dim small" style={{ marginTop: 4 }}>{d.note}</div>
+            </>
+          )}
+        </div>
+        <div className="bne-col">
+          <div className="eyebrow">2 · <Term k="narativ">Narativ</Term>{an ? ` (${an.narrative_tf})` : ""}</div>
+          {!an ? <div className="dim small">Učitavanje…</div> : (
+            <>
+              <div className="small">{an.summary?.text || "nema podataka"}</div>
+              {an.fvg_h4 ? <div className="small" style={{ marginTop: 4 }}>H4 FVG {an.fvg_h4.dir > 0 ? "bikovski" : "medvjeđi"}: {fmtPrice(an.fvg_h4.bottom)} – {fmtPrice(an.fvg_h4.top)}</div> : null}
+              {an.bias?.D ? <div className="small dim" style={{ marginTop: 4 }}>Dnevna meta likvidnosti: {fmtPrice(an.bias.D.target)}</div> : null}
+              {(an.reasons ?? []).slice(0, 2).map((r, i) => <div key={i} className={`small ${r.tone === "bad" ? "down" : "dim"}`} style={{ marginTop: 2 }}>· {r.text}</div>)}
+            </>
+          )}
+        </div>
+        <div className="bne-col">
+          <div className="eyebrow">3 · <Term k="entry">Entry</Term>{an ? ` (${an.entry_tf})` : ""}</div>
+          {setup ? (
+            <>
+              <div className={setup.dir > 0 ? "up" : "down"} style={{ fontWeight: 600 }}>{setup.dir > 0 ? "▲ KUPNJA" : "▼ PRODAJA"} {symbol}</div>
+              <div className="mono small">ulaz {fmtPrice(setup.entry)} · SL {fmtPrice(setup.stop)}{setup.target != null ? ` · TP ${fmtPrice(setup.target)}` : ""}</div>
+              <div className="small dim" style={{ marginTop: 4 }}>izvor: {setup.source}{dir && setup.dir !== dir ? <span className="warn"> · setup ide protiv biasa</span> : null}</div>
+            </>
+          ) : (
+            <div className="small">Nema aktivnog setupa. {dir ? <>Čekaj ulaz na {an?.entry_tf ?? "nižem TF"} u smjeru biasa ({dir > 0 ? "kupnja" : "prodaja"}){an?.fvg_h4 && an.fvg_h4.dir === dir ? `, npr. reakcija u H4 FVG ${fmtPrice(an.fvg_h4.bottom)} – ${fmtPrice(an.fvg_h4.top)}` : ""}.</> : "Bias nije jasan: bolje čekati."}</div>
+          )}
+        </div>
+      </div>
+      <div style={{ marginTop: 4 }} data-testid="smt-now">
+        <div className="row wrap small" style={{ gap: 8 }}>
+          <span className="eyebrow"><Term k="smt">SMT</Term></span>
+          {!d ? <span className="dim">provjeravam…</span> : d.smt.peers.length === 0 ? <span className="dim">{d.smt.text}</span> : (
+            <span className={`tag ${d.smt.found.length ? "amber" : ""}`}>{d.smt.text}</span>
+          )}
+          {d?.smt.peers.length ? <span className="dim">uspoređeno s: {d.smt.peers.join(", ")} · 15m / 1h / 4h</span> : null}
+        </div>
+        {d?.smt.found.map((f, i) => (
+          <div key={i} className={`small ${f.side === "long" ? "up" : "down"}`} style={{ marginTop: 4 }}>
+            {f.side === "long" ? "▲" : "▼"} {symbol} ↔ {f.peer} · {f.tf}: {f.text}
+          </div>
+        ))}
+        {d?.smt.found.length === 0 && d.smt.checked.some((c) => c.status === "nema podataka") ? <div className="dim small" style={{ marginTop: 4 }}>Za dio parova nema stvarnih svijeća (nema podataka).</div> : null}
+        {d?.smt.note ? <div className="dim small" style={{ marginTop: 4 }}>{d.smt.note}</div> : null}
+      </div>
+    </section>
+  );
+}

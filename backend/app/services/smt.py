@@ -57,10 +57,11 @@ def divergence(a: pd.DataFrame, b: pd.DataFrame, t: pd.Timestamp, side: str) -> 
     sa, sb = swept(a), swept(b)
     word = "dno" if side == "long" else "vrh"
     if sa != sb:
-        who = "tržište" if sa else "par"
+        who = "tržište je probilo" if sa else "par je probio"
         return {
             "status": "potvrđen",
-            "text": f"{'bikovski' if side == 'long' else 'medvjeđi'} SMT: {who} je probio {word} zadnjih {LOOKBACK} "
+            "swept": "a" if sa else "b",
+            "text": f"{'bikovski' if side == 'long' else 'medvjeđi'} SMT: {who} {word} zadnjih {LOOKBACK} "
             f"svijeća, a drugi nije",
         }
     if sa and sb:
@@ -80,3 +81,60 @@ def check(db: Session, symbol: str, side: str, ts: int, tf: str) -> dict[str, An
         return {**base, "status": "nema podataka", "text": src if a is None else src_b}
     out = divergence(a, b, pd.Timestamp(ts, unit="s", tz="UTC"), side)
     return {**base, **out, "source": src}
+
+
+# every correlated market an element is compared with for "SMT right now" (agent desk); the signal check keeps PEERS
+PEER_GROUPS = {
+    "EURUSD": ["GBPUSD", "AUDUSD"],
+    "GBPUSD": ["EURUSD"],
+    "AUDUSD": ["NZDUSD", "EURUSD"],
+    "NZDUSD": ["AUDUSD"],
+    "XAUUSD": ["XAGUSD"],
+    "XAGUSD": ["XAUUSD"],
+    "US500": ["US100", "US30"],
+    "US100": ["US500", "US30"],
+    "US30": ["US500", "US100"],
+    "BTCUSDT": ["ETHUSDT"],
+    "ETHUSDT": ["BTCUSDT"],
+}
+NOW_TFS = ("15m", "1h", "4h")
+
+
+def now_scan(db: Session, symbol: str) -> dict[str, Any]:
+    """Is an SMT divergence forming now between `symbol` and any correlated market (15m, 1h, 4h; both sides)?"""
+    sym = symbol.upper()
+    peers = PEER_GROUPS.get(sym) or ([PEERS[sym]] if sym in PEERS else [])
+    if not peers:
+        return {"symbol": sym, "peers": [], "found": [], "checked": [], "text": f"za {sym} nema SMT para"}
+    now = pd.Timestamp.now(tz="UTC")
+    found, checked = [], []
+    for tf in NOW_TFS:
+        a, src = _bars(db, sym, tf)
+        for peer in peers:
+            b, _ = _bars(db, peer, tf)
+            if a is None or b is None:
+                checked.append({"peer": peer, "tf": tf, "status": "nema podataka"})
+                continue
+            st = "nije"
+            for side in ("long", "short"):
+                d = divergence(a, b, now, side)
+                if d["status"] == "potvrđen":
+                    st = "potvrđen"
+                    x, y = (sym, peer) if d["swept"] == "a" else (peer, sym)
+                    text = (
+                        f"{'bikovski' if side == 'long' else 'medvjeđi'} SMT: {x} je probio "
+                        f"{'dno' if side == 'long' else 'vrh'} zadnjih {LOOKBACK} svijeća, a {y} nije"
+                    )
+                    found.append({"peer": peer, "tf": tf, "side": side, "text": text, "source": src})
+                elif d["status"] == "nema podataka" and st != "potvrđen":
+                    st = "nema podataka"
+            checked.append({"peer": peer, "tf": tf, "status": st})
+    return {
+        "symbol": sym,
+        "peers": peers,
+        "found": found,
+        "checked": checked,
+        "text": "SMT se formira" if found else "trenutno nema SMT divergencije",
+        "note": f"Zadnjih {RECENT} svijeća protiv {LOOKBACK} prije. Stvarne svijeće; DEMO = nema podataka. "
+        "SMT je dodatna provjera, kao filtar nije zasebno testiran.",
+    }

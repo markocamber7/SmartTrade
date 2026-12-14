@@ -14,7 +14,7 @@ export interface Assess {
   reasons: { tone: string; text: string; source: string; url: string | null; time: string | null }[]; risks: string[];
   n_news: number; n_scored: number; macro_status: string;
   allocation: { max_fraction: number; max_amount: number; etf_core_min: number; rule: string };
-  news?: { time: string; title: string; source: string; url: string | null; sentiment: number }[];
+  news?: { time: string; title: string; source: string; url: string | null; sentiment: number; impact?: string; kind?: string; meaning?: string | null }[];
 }
 interface Stats {
   n_recs: number; news_archive_from: string | null; verdict: string; edge: boolean | null; historical_backtest: string;
@@ -162,6 +162,25 @@ export function PulsSection({ symbol, children }: { symbol: string; children?: R
       </div>
       <Panel title="Puls tržišta · 8 modula → jedna preporuka" sub={d ? d.symbol : ""} right={<span style={{ color: "var(--green)" }}>● {d ? d.modules.filter((m) => m.state !== "nema").length : 0}/8 RADI</span>} bodyClass="">
         <div style={{ padding: "4px 12px 8px" }}>{d ? <Hub d={d} /> : <div className="nodata" style={{ height: 262 }}>{isLoading ? "Učitavanje…" : "nema podataka"}</div>}</div>
+      </Panel>
+      <Panel title={`Vijesti za ${symbol} · što znače`} sub="za svaku vijest: kamo obično gura ovaj element i zašto" style={{ marginTop: 16 }}>
+        <div data-testid="element-news">
+          {(d?.selected.news ?? []).map((n, i) => (
+            <div key={i} style={{ padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+              <div className="row between" style={{ gap: 8, alignItems: "flex-start" }}>
+                <span style={{ fontWeight: 600 }}>
+                  <span style={{ color: n.sentiment > 0 ? "var(--green)" : n.sentiment < 0 ? "var(--red)" : "var(--blue)" }}>●</span>{" "}
+                  {n.url ? <a href={n.url} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text)" }}>{n.title}</a> : n.title}
+                </span>
+                <span className="dim small mono" style={{ whiteSpace: "nowrap" }}>{new Date(n.time).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+              <div className="dim small">{n.source}{n.impact === "high" ? " · visok utjecaj" : ""}{n.kind === "CALENDAR" ? " · najava objave" : ""}</div>
+              <Meaning text={n.meaning} />
+            </div>
+          ))}
+          {d && !(d.selected.news ?? []).length ? <div className="nodata">nema podataka — nema povezanih vijesti za {symbol} u zadnjih 7 dana</div> : null}
+          {!d ? <div className="nodata">{isLoading ? "Učitavanje…" : "nema podataka"}</div> : null}
+        </div>
       </Panel>
       {children}
       <div className="grid g3" style={{ marginTop: 16 }}>

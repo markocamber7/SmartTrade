@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHead, Panel, StatusBadge } from "../components/Shell";
 import { SymbolSearch } from "../components/SymbolSearch";
+import { ElementNow } from "../components/SignalParts";
 import { api } from "../lib/api";
 
 interface Arg { name: string; w: number; text: string; horizon: string }
@@ -140,6 +141,7 @@ export function AgentsScreen() {
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
         <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); setSp(n); }} />
       </section>
+      <ElementNow key={`now-${symbol}`} symbol={symbol} />
       <DebateView key={symbol} symbol={symbol} />
       <Tracking />
     </div>

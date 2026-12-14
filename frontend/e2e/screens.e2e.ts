@@ -1,5 +1,5 @@
 import { expect, test, type Route } from "@playwright/test";
-import { CHALLENGE, mockApi } from "./mock";
+import { AGENT_ANALYSIS, CHALLENGE, mockApi } from "./mock";
 
 test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
   await mockApi(page);
@@ -194,6 +194,10 @@ test("Fundamentalna analiza: prvo vijesti i fundamenti, BUY/SELL i tjedni presje
   await page.goto("/fundamentalna?s=US500");
   await expect(page.getByTestId("direction-banner")).toContainText("SELL · prodaj");
   await expect(page.getByTestId("direction-banner")).toContainText("Prodaju tražiti");
+  const news = page.getByTestId("element-news");
+  await expect(news).toContainText("Fed hawkish");
+  await expect(news).toContainText("skuplji novac → US500 češće ide DOLJE");
+  await expect(news).toContainText("najava objave");
   const brief = page.getByTestId("weekly-brief");
   await expect(brief).toContainText("PROŠLI TJEDAN");
   await expect(page.getByTestId("brief-focus").first()).toContainText("BUY · kupi");
@@ -227,8 +231,14 @@ test("Vijeće 7 agenata: odluka, veto Sentinela, mjerenje", async ({ page }) => 
 });
 
 test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", async ({ page }) => {
-  await mockApi(page);
+  await mockApi(page, { "/api/desk/analysis/EURUSD": AGENT_ANALYSIS });
   await page.goto("/agenti?s=EURUSD");
+  const now = page.getByTestId("element-now");
+  await expect(now).toContainText("▼ PRODAJA");
+  await expect(now).toContainText("3/4 TF dolje");
+  await expect(now).toContainText("cijena je u H4 medvjeđi FVG");
+  await expect(now).toContainText("Čekaj ulaz na M15 u smjeru biasa (prodaja)");
+  await expect(page.getByTestId("smt-now")).toContainText("EURUSD ↔ GBPUSD · 1h");
   await expect(page.getByTestId("agents-verdict")).toContainText("KUPI");
   await expect(page.getByTestId("agents-verdict")).toContainText("Live test");
   await expect(page.getByTestId("agent-bull")).toContainText("Order flow (5D profil)");

@@ -193,3 +193,34 @@ def test_lab_stats_fill_missing_numbers():
     if L.for_key("rsi2"):  # lab file present
         assert bt["win_pct"] == 67.9 and bt["rr"] == 0.87 and bt["expectancy"] == 0.43
     assert L.fill(None, "nepostojeci") is None
+
+
+def test_smt_now_scan_lists_forming_divergence(client, monkeypatch):
+    from app.services import smt
+
+    idx = pd.date_range(end=pd.Timestamp.now(tz="UTC").floor("15min"), periods=30, freq="15min")
+    flat = pd.DataFrame({"open": 1.0, "high": 1.01, "low": 0.99, "close": 1.0}, index=idx)
+    swept = flat.copy()
+    swept.iloc[-2, swept.columns.get_loc("high")] = 1.03  # new high in the last 5 bars, the peers did not follow
+    monkeypatch.setattr(smt, "_bars", lambda db, s, tf: (swept if s == "EURUSD" else flat, "test"))
+    r = smt.now_scan(None, "EURUSD")
+    assert r["peers"] == ["GBPUSD", "AUDUSD"] and r["text"] == "SMT se formira"
+    assert {(f["peer"], f["side"]) for f in r["found"]} == {("GBPUSD", "short"), ("AUDUSD", "short")}
+    assert len(r["checked"]) == 6
+    assert smt.now_scan(None, "JP225")["found"] == []
+    d = client.get("/api/signals/now/EURUSD").json()
+    assert [x["tf"] for x in d["rows"]] == ["W", "D", "H4", "H1"] and d["smt"]["peers"] == ["GBPUSD", "AUDUSD"]
+    assert d["overall"] in (-1, 0, 1)
+    assert client.get("/api/signals/now/NEPOSTOJI").status_code == 404
+
+
+def test_smt_now_text_names_both_markets(monkeypatch):
+    from app.services import smt
+
+    idx = pd.date_range(end=pd.Timestamp.now(tz="UTC").floor("1h"), periods=30, freq="1h")
+    flat = pd.DataFrame({"open": 1.0, "high": 1.01, "low": 0.99, "close": 1.0}, index=idx)
+    swept = flat.copy()
+    swept.iloc[-1, swept.columns.get_loc("low")] = 0.95
+    monkeypatch.setattr(smt, "_bars", lambda db, s, tf: (swept if s == "GBPUSD" else flat, "test"))
+    f = smt.now_scan(None, "EURUSD")["found"]
+    assert f and f[0]["text"] == "bikovski SMT: GBPUSD je probio dno zadnjih 20 svijeća, a EURUSD nije"

@@ -79,3 +79,30 @@ def test_investment_allocation_rules():
     assert a["max_amount"] == 1000.0
     assert S.investment_allocation(10_000, "crypto")["max_fraction"] == 0.05
     assert S.investment_allocation(10_000, "etf")["etf_core_min"] == 0.5
+
+
+@pytest.mark.parametrize(
+    "title,summary,cls,sym,sign,words",
+    [
+        ("US CPI rises more than expected", "", "fx", "EURUSD", -1, "Inflacija za USD viša"),
+        ("UK unemployment rises to 5%", "", "fx", "GBPAUD", -1, "slabija funta"),
+        ("Australian retail sales fall unexpectedly", "", "fx", "AUDNZD", -1, "maloprodaja"),
+        ("Japan warns of intervention as yen slides", "", "fx", "USDJPY", -1, "intervencija"),
+        ("Missile attack in Red Sea raises tensions", "", "fx", "AUDJPY", -1, "sigurno"),
+        ("Missile attack in Red Sea raises tensions", "", "metal", "XAUUSD", 1, "zlato češće ide GORE"),
+        ("Brent crude jumps 4% on OPEC cuts", "", "fx", "USDCAD", -1, "Nafta raste"),
+        ("Gold hits record as dollar weakens", "", "metal", "XAUUSD", 1, "dolar slabi"),
+        ("Fed hawkish: higher for longer", "", "index", "US500", -1, "skuplji novac"),
+        ("USD: CPI m/m", "forecast: 0.3%, previous: 0.2%", "fx", "EURUSD", 0, "prognoza 0.3%"),
+        ("GBP: Official Bank Rate", "", "fx", "EURUSD", 0, "nije valuta iz EURUSD"),
+        ("Tesla CEO tweets", "", "fx", "EURUSD", 0, "vjerojatno mali"),
+        ("Toil and warnings in the oil-free warehouse", "", "fx", "AUDJPY", 0, "vjerojatno mali"),
+    ],
+)
+def test_news_meaning_for_the_pair(title, summary, cls, sym, sign, words):
+    score, text = N.read_news(title, summary, cls, sym)
+    assert (score > 0) - (score < 0) == sign
+    assert words in text
+    if sign == 0:  # a calendar preview or unrelated news never claims a direction
+        assert "GORE" not in text and "DOLJE" not in text
+    assert N.sentiment(title, summary, cls, sym) == score and N.explain(title, summary, cls, sym) == text

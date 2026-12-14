@@ -299,6 +299,25 @@ const ROUTES: Record<string, unknown> = {
     { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
     { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "live test", enabled: false },
   ] },
+  "/api/signals/now/EURUSD": { symbol: "EURUSD", overall: -1, up: 1, down: 3, known: 4, headline: "cijena je u H4 medvjeđi FVG 1.0928–1.094", is_demo: false, note: "Opis stanja sada (zatvorene svijeće). Kao filtar nije zasebno testirano.",
+    rows: [
+      { tf: "W", dir: -1, target: 1.07, notes: [{ dir: -1, kind: "pd", text: "W premium (80 % raspona zadnjih 20 svijeća)", with: null }] },
+      { tf: "D", dir: -1, target: 1.08, notes: [] },
+      { tf: "H4", dir: -1, target: 1.085, notes: [{ dir: -1, kind: "fvg", text: "cijena je u H4 medvjeđi FVG 1.0928–1.094", with: null }] },
+      { tf: "H1", dir: 1, target: 1.095, notes: [] },
+    ],
+    smt: { peers: ["GBPUSD", "AUDUSD"], found: [{ peer: "GBPUSD", tf: "1h", side: "short", text: "medvjeđi SMT: EURUSD je probio vrh zadnjih 20 svijeća, a GBPUSD nije" }], checked: [], text: "SMT se formira", note: "SMT je dodatna provjera." } },
+  "/api/news-desk": { symbol: "US500", label: {}, cards: [], radar: [], note: "Vijesti su javne i cijena ih često već sadrži.",
+    modules: [{ key: "macro", label: "MAKRO", value: "-0,9 · ok", state: "ok" }],
+    log: [], stats: { n_recs: 0, news_archive_from: null, verdict: "čeka podatke", edge: null, historical_backtest: "", horizons: {} },
+    selected: { symbol: "US500", name: "S&P 500", asset_class: "index", price: 7066.17, change_1d: -0.004, is_demo: false,
+      components: { macro: -0.9, micro: null, news: -0.5, cot: null }, weights: { macro: 0.25, micro: 0.3, news: 0.25, cot: 0.2 },
+      total: -0.9, rec: "PRODAJ", confidence: "srednja", reasons: [], risks: [], n_news: 2, n_scored: 1, macro_status: "ok",
+      allocation: { max_fraction: 0.1, max_amount: 1000, etf_core_min: 0.6, rule: "" },
+      news: [
+        { time: "2026-12-14T07:00:00Z", title: "Fed hawkish: higher for longer", source: "Reuters", url: null, sentiment: -0.5, impact: "high", kind: "NEWS", meaning: "Vijest zvuči strože (više kamate) za Fed → skuplji novac → US500 češće ide DOLJE." },
+        { time: "2026-12-16T13:30:00Z", title: "USD: CPI m/m", source: "Forex Factory", url: null, sentiment: 0, impact: "high", kind: "CALENDAR", meaning: "Najava: CPI m/m za SAD (prognoza 0.3%). Jači podaci ili viša inflacija znače dulje visoke kamate → US500 češće dolje." },
+      ] } },
   "/api/news-desk/brief": { generated_at: "2026-12-14T08:00:00Z", week: { from: "2026-12-14", to: "2026-12-18" }, horizon: "swing", horizon_hr: "Swing (dani do 2 tjedna)", horizons: { intraday: "Intraday (isti dan)", swing: "Swing (dani do 2 tjedna)", invest: "Ulaganje (mjeseci+)" },
     selected: { symbol: "US500", name: "S&P 500", asset_class: "index", bias: "SELL", bias_hr: "SELL · prodaj", rec: "PRODAJ", score: -0.9, confidence: "srednja", components: "makro -0,9", headline: "Fundamenti i vijesti idu u korist pada US500.", why: ["prinosi rastu"], price: 7066.17, as_of: "2026-12-11", week_chg: -0.004, levels: { support: 6900, resistance: 7100, week_lo: 7000, week_hi: 7090 }, plan: "Prodaju tražiti na korekciji prema otporu.", risk: [], events: [], price_source: "FRED SP500" }, focus: [{ symbol: "GBPAUD", name: "Funta / Australski dolar", asset_class: "fx", bias: "BUY", bias_hr: "BUY · kupi", rec: "KUPI", score: 1.2, confidence: "srednja", components: "makro +0,8 · vijesti +1,1", headline: "Fundamenti i vijesti idu u korist rasta GBPAUD.", why: ["BoE jastrebovski, RBA golubinji"], price: 1.9797, as_of: "2026-12-11", week_chg: 0.012, levels: { support: 1.978, resistance: 1.993, week_lo: 1.95, week_hi: 1.98 }, plan: "Kupnju tražiti na povlačenju prema podršci (tjedni min 1.95, mjesečni min 1.978).", risk: ["Ovaj tjedan odluka središnje banke za BoE: manji lot, obavezan SL."], events: [], price_source: "twelvedata", rank_score: 1.5, rank_why: "trend 20 dana +1,20 % (slaže se sa smjerom)" }],
     last_week: ["Najjači: GBPAUD +1,20 %", "Najslabiji: AUDJPY -1,20 %"], calendar: [{ time: "2026-12-17T12:00:00Z", day: "Čet", date: "2026-12-17", hhmm: "13:00", ccy: "GBP", title: "Official Bank Rate", central_bank: true, is_demo: false }],
@@ -306,6 +325,10 @@ const ROUTES: Record<string, unknown> = {
   "/api/admin/users": { users: [{ id: 1, name: "Marko", is_admin: true, active: true, created_at: "2026-10-01T00:00:00Z", strategies: 1, trades: 0 }] },
   "/api/admin/audit": { items: [{ id: 1, at: "2026-12-02T09:00:00Z", user: null, action: "prijava_blokirana", detail: { neuspjeha: 20 }, ip: "203.0.113.9" }, { id: 2, at: "2026-12-02T08:00:00Z", user: "Marko", action: "korisnik_dodan", detail: { ime: "Ana" }, ip: "10.0.0.2" }] },
 };
+
+/** Partial analysis for the agent desk test only (the Chart screen needs the full shape). */
+export const AGENT_ANALYSIS = { symbol: "EURUSD", narrative_tf: "H4", entry_tf: "M15", is_demo: false, summary: { tone: "bad", text: "Trend (W/D): DOLJE." }, fvg_h4: { dir: -1, bottom: 1.0928, top: 1.094, time: 0 },
+    bias: { D: { dir: -1, target: 1.08 } }, reasons: [{ tone: "info", text: "H1 trenutačno ide suprotno." }], risk: { setup: null } };
 
 export async function mockApi(page: Page, extra: Record<string, Handler | unknown> = {}): Promise<string[]> {
   const posts: string[] = [];

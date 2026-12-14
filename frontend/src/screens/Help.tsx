@@ -59,6 +59,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
         <li><b>Vijesti i fundamenti</b> (prva kartica): puls tržišta za element i <b>tjedni presjek</b>: prošli tjedan, najbolji elementi za intraday, swing ili ulaganje (gumbi gore desno), kalendar važnih objava i upozorenje za tjedan središnjih banaka. Razine su mjesečni i tjedni max/min stvarnih dnevnih svijeća. Izbor najboljih elemenata je opisni filtar, nije backtestiran.</li>
         <li><b>Dubinska analiza</b>: Makro (zašto se kreće), Opcije (gdje je cijena privučena) i Order flow (kada ući); na dnu kratkoročni i dugoročni smjer i razine.</li>
         <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od −2 (jako loše za cijenu) do +2 (jako dobro). Prosjek +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
+        <li><b>Vijesti za element · što znače</b>: ispod svake vijesti piše kamo obično gura baš taj element i zašto (kamate središnje banke, inflacija i drugi podaci, intervencija, geopolitika, nafta). Za najave iz kalendara piše što znači objava jača ili slabija od prognoze. To su fiksna pravila po ključnim riječima, ne jamstvo; cijena vijest često već sadrži.</li>
         <li>Ispod svake ocjene piše iz kojih podataka dolazi. Gdje nema podataka, piše „nema podataka“.</li>
       </ul>
     ),

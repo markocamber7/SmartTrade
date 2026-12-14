@@ -98,6 +98,37 @@ def signal_bias(
     return out
 
 
+@router.get("/signals/now/{symbol}")
+def element_now(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Current W/D/H4/H1 bias of one element and whether an SMT is forming with any correlated market."""
+    from app.models import Instrument
+    from app.services.bias_context import context
+    from app.services.providers.registry import choose_provider
+    from app.services.smt import now_scan
+
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat instrument")
+    ctx = context(db, inst.symbol, "long", None)
+    dirs = [r["dir"] for r in ctx["rows"] if not r.get("missing") and r["dir"]]
+    up, down = sum(d > 0 for d in dirs), sum(d < 0 for d in dirs)
+    overall = 1 if up > down else -1 if down > up else 0
+    notes = [x for r in ctx["rows"] for x in r["notes"] if x["kind"] in ("fvg", "sweep") and x["dir"] == overall]
+    prov = choose_provider(inst.symbol, inst.asset_class).provider
+    return {
+        "symbol": inst.symbol,
+        "rows": ctx["rows"],
+        "overall": overall,
+        "up": up,
+        "down": down,
+        "known": len(dirs),
+        "headline": notes[0]["text"] if notes else None,
+        "smt": now_scan(db, inst.symbol),
+        "is_demo": bool(prov is None or prov.is_demo),
+        "note": "Opis stanja sada (zatvorene svijeće). Kao filtar nije zasebno testirano.",
+    }
+
+
 class TakeIn(BaseModel):
     item_id: str = Field(max_length=200)
     taken: bool
