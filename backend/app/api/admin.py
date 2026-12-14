@@ -33,6 +33,8 @@ def _row(db: Session, u: User) -> dict:
     return {
         "id": u.id,
         "name": u.name,
+        "email": u.email,
+        "plan": u.plan,
         "is_admin": u.is_admin,
         "active": u.active,
         "created_at": u.created_at.isoformat() if u.created_at else None,

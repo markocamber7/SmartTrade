@@ -1,10 +1,63 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Card, Disclaimer, TopBar } from "../components/ui";
-import { api, del, getToken, post, setToken } from "../lib/api";
+import { api, del, getToken, logout, post, setToken } from "../lib/api";
 import type { Overview } from "../lib/desk";
 import { PushSettings } from "../components/PushSettings";
 import { InstallCard } from "../components/InstallCard";
+
+const PLAN_HR: Record<string, string> = { free: "Besplatni", basic: "Osnovni", advanced: "Napredni", pro: "Pro" };
+
+interface Me { id: number; name: string; email: string | null; plan?: string; is_admin: boolean }
+
+/** Tko je prijavljen, odjava i (za vlasnika) e-mail + lozinka za prijavu bez tokena. */
+function ProfileCard() {
+  const qc = useQueryClient();
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/api/me") });
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [cur, setCur] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => post<{ ok: boolean }>("/api/auth/credentials", {
+      email: email || me.data?.email || "", password: pw, current_password: cur || null,
+    }),
+    onSuccess: () => { setMsg("Spremljeno. Sad se možeš prijaviti e-mailom i lozinkom."); setPw(""); setCur("");
+      qc.invalidateQueries({ queryKey: ["me"] }); },
+    onError: (e) => setMsg(e instanceof Error ? e.message : "Greška"),
+  });
+  const u = me.data;
+  return (
+    <Card>
+      <div data-testid="profile">
+        <h3>Moj račun</h3>
+        {u ? (
+          <div className="kv">
+            <span className="k">Ime</span><span>{u.name}{u.is_admin ? " · admin" : ""}</span>
+            <span className="k">E-mail</span><span>{u.email ?? "nije postavljen"}</span>
+            <span className="k">Paket</span><span>{PLAN_HR[u.plan ?? "free"] ?? u.plan}</span>
+          </div>
+        ) : <p className="muted">nema podataka</p>}
+        <form className="row wrap" style={{ gap: 8, marginTop: 12 }}
+          onSubmit={(e) => { e.preventDefault(); setMsg(null); save.mutate(); }}>
+          <input type="email" aria-label="E-mail za prijavu" placeholder={u?.email ?? "e-mail za prijavu"} value={email}
+            onChange={(e) => setEmail(e.target.value)} style={{ flex: "1 1 200px" }} />
+          {u?.email ? (
+            <input type="password" aria-label="Trenutna lozinka" placeholder="trenutna lozinka" value={cur}
+              autoComplete="current-password" onChange={(e) => setCur(e.target.value)} style={{ flex: "1 1 160px" }} />
+          ) : null}
+          <input type="password" aria-label="Nova lozinka" placeholder="nova lozinka (min. 8)" value={pw} minLength={8} required
+            autoComplete="new-password" onChange={(e) => setPw(e.target.value)} style={{ flex: "1 1 160px" }} />
+          <button className="btn" type="submit" disabled={save.isPending}>{u?.email ? "Promijeni lozinku" : "Postavi e-mail i lozinku"}</button>
+        </form>
+        {msg ? <p className="muted small" role="status">{msg}</p> : null}
+        <div style={{ marginTop: 12 }}>
+          <button className="btn" type="button" onClick={() => void logout()}>Odjava</button>
+        </div>
+      </div>
+    </Card>
+  );
+}
 
 function AccountCard() {
   const qc = useQueryClient();
@@ -60,7 +113,7 @@ function SourcesCard() {
   );
 }
 
-interface AdminUser { id: number; name: string; is_admin: boolean; active: boolean; created_at: string | null; strategies: number; trades: number }
+interface AdminUser { id: number; name: string; email?: string | null; plan?: string; is_admin: boolean; active: boolean; created_at: string | null; strategies: number; trades: number }
 
 /** Admin only: add a few people by hand (no public registration). The token is shown once. */
 const ACTION: Record<string, string> = {
@@ -136,7 +189,7 @@ function UsersCard() {
           <tbody>
             {(users.data?.users ?? []).map((u) => (
               <tr key={u.id}>
-                <td>{u.name}{u.id === me.data?.id ? " (ti)" : ""}</td>
+                <td>{u.name}{u.id === me.data?.id ? " (ti)" : ""}{u.email ? <div className="muted small">{u.email}</div> : null}</td>
                 <td>{u.is_admin ? "admin" : "korisnik"}</td>
                 <td><span className={`tag ${u.active ? "green" : "red"}`}>{u.active ? "aktivan" : "isključen"}</span></td>
                 <td className="num">{u.strategies}</td>
@@ -146,7 +199,7 @@ function UsersCard() {
                     <>
                       <button className="btn" onClick={() => toggle.mutate(u)}>{u.active ? "Isključi" : "Uključi"}</button>{" "}
                       <button className="btn" onClick={() => rotate.mutate(u.id)}>Novi token</button>{" "}
-                      <button className="btn" onClick={() => { if (confirm(`Obrisati ${u.name} i sve njegove podatke?`)) remove.mutate(u.id); }}>Obriši</button>
+                      <button className="btn" onClick={() => { if (confirm(`Obrisati ${u.name} i sve podatke tog računa?`)) remove.mutate(u.id); }}>Obriši</button>
                     </>
                   ) : null}
                 </td>
@@ -168,6 +221,7 @@ export default function Settings() {
   return (
     <>
       <TopBar title="Postavke" />
+      <ProfileCard />
       <AccountCard />
       <UsersCard />
       <AuditCard />

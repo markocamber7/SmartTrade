@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { hhmm, pct, useStatus, useTicker } from "../lib/desk";
+import { LogoMark } from "./LogoMark";
 
 const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions" }[] }[] = [
   { grp: "PREGLED", items: [{ to: "/", label: "Pregled" }] },
@@ -65,7 +66,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <span className="logo">
-        <span className="mark" aria-hidden="true">S</span>
+        <LogoMark />
         <span>
           <span className="brand">Smart<b>Trade</b></span>
           <span className="tagline">{sec}</span>

@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     # Single-user v1: bearer token. The schema supports many users.
     api_token: str = "change-me-local-token"
     user_display_name: str = "Marko"
+    # Anyone who opens the page can create an account (email + password). False = only the admin adds users.
+    allow_signup: bool = True
 
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
     rate_limit_per_minute: int = 120

@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api import (
     admin,
     agents,
+    auth,
     backtest,
     bots,
     council,
@@ -29,6 +30,7 @@ from app.api import (
 router = APIRouter()
 router.include_router(health.router)
 router.include_router(me.router)
+router.include_router(auth.router)
 router.include_router(admin.router)
 router.include_router(agents.router)
 router.include_router(hunt.router)

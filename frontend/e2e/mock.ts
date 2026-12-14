@@ -334,7 +334,7 @@ export const AGENT_ANALYSIS = { symbol: "EURUSD", narrative_tf: "H4", entry_tf: 
 
 export async function mockApi(page: Page, extra: Record<string, Handler | unknown> = {}): Promise<string[]> {
   const posts: string[] = [];
-  await page.addInitScript(() => localStorage.setItem("smarttrade_token", "e2e-token"));
+  await page.addInitScript(() => { if (!localStorage.getItem("smarttrade_token")) localStorage.setItem("smarttrade_token", "e2e-token"); });
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const method = route.request().method();

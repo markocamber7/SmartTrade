@@ -250,11 +250,10 @@ body {
 .shell { grid-template-rows: var(--topbar-h) 1fr; grid-template-columns: var(--nav-w) 1fr; gap: 0; }
 .topbar { grid-column: 1 / -1; border-bottom: none; padding: 0 20px; gap: 10px; background: transparent; }
 .logo { display: inline-flex; align-items: center; gap: 10px; }
-.logo .mark { width: 30px; height: 30px; border-radius: 10px; display: inline-grid; place-items: center;
-  background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.03)); border: 1px solid var(--border-2);
-  font-family: var(--font); font-size: 13px; color: var(--white); letter-spacing: 0; }
-.logo .brand { font-size: 15px; }
-.logo .brand b { color: var(--white); font-weight: 700; }
+.logo svg { flex: none; display: block; filter: drop-shadow(0 2px 8px rgba(240,180,90,.18)); }
+.logo .brand { font-size: 15px; letter-spacing: -.01em; }
+.logo .brand b { font-weight: 700; background: linear-gradient(100deg, #F0B45A, #FFE0A3); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
 .logo .tagline { display: block; font-size: 9px; letter-spacing: .22em; color: var(--dim); font-weight: 500; }
 .chip { border-radius: 999px; border-color: var(--border); background: var(--panel); padding: 5px 11px; backdrop-filter: blur(10px); }
 .topbar .right { gap: 14px; }
@@ -407,3 +406,25 @@ table.t tr.sel td { background: var(--panel-2); }
 @media (max-width: 767px) { .gloss-row { grid-template-columns: 1fr; gap: 4px; } }
 
 .auth-banner { padding: 14px 16px; margin-bottom: 16px; border-color: rgba(233,169,74,.45); }
+
+/* ---------- prijava / novi račun ---------- */
+.login-page { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
+  background: radial-gradient(900px 500px at 75% 10%, rgba(240,180,90,.10), transparent 60%), var(--bg, #090b0e); }
+.login-card { width: 100%; max-width: 400px; padding: 28px 24px; background: var(--panel-solid, #10141b); }
+.login-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.login-brand .brand { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.login-brand .brand b { font-weight: 700; background: linear-gradient(100deg, #F0B45A, #FFE0A3); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.login-brand svg { filter: drop-shadow(0 4px 18px rgba(240,180,90,.25)); }
+.login-tabs { display: flex; width: 100%; margin-bottom: 16px; }
+.login-tabs button { flex: 1; }
+.login-form { display: grid; gap: 12px; }
+.login-form label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.login-form input:not([type=checkbox]) { width: 100%; min-height: 40px; padding: 0 12px; }
+.login-form .login-agree { grid-template-columns: auto 1fr; align-items: start; gap: 10px; font-size: 12px; }
+.login-form .login-agree input { margin-top: 2px; }
+.login-form .btn { min-height: 42px; width: 100%; justify-content: center; }
+.login-err { color: var(--red, #ff6b6b); font-size: 13px; }
+.login-foot { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+.login-foot .linkish { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 12px; }
+.login-foot p { margin: 12px 0 0; }

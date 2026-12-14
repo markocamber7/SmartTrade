@@ -1,10 +1,19 @@
 export const DISCLAIMER = "Informativno, nije financijski savjet.";
 
 const TOKEN_KEY = "smarttrade_token";
+const OUT_KEY = "smarttrade_logged_out"; // after "Odjava" the built-in token must not log the browser back in
+
+function loggedOut(): boolean {
+  try {
+    return localStorage.getItem(OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function getToken(): string {
   try {
-    return localStorage.getItem(TOKEN_KEY) ?? import.meta.env.VITE_API_TOKEN ?? "";
+    return localStorage.getItem(TOKEN_KEY) || (loggedOut() ? "" : (import.meta.env.VITE_API_TOKEN ?? ""));
   } catch {
     return import.meta.env.VITE_API_TOKEN ?? "";
   }
@@ -13,9 +22,26 @@ export function getToken(): string {
 export function setToken(t: string): void {
   try {
     localStorage.setItem(TOKEN_KEY, t);
+    localStorage.removeItem(OUT_KEY);
   } catch {
     /* storage unavailable */
   }
+}
+
+/** End this browser's login (the server forgets the session) and go to the login page. */
+export async function logout(): Promise<void> {
+  try {
+    await fetch(`${BASE}/api/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } });
+  } catch {
+    /* offline: still forget it locally */
+  }
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.setItem(OUT_KEY, "1");
+  } catch {
+    /* storage unavailable */
+  }
+  window.location.assign("/prijava");
 }
 
 export class ApiError extends Error {
@@ -47,7 +73,7 @@ export async function api<T>(path: string, init: RequestInit = {}, retried = fal
     }
     // a stale token saved in this browser: fall back to the one this local install was built with, once
     // (many requests start at once with the stale token, so compare with the token this request sent)
-    if (res.status === 401 && !retried && PREFILL && sent !== PREFILL) {
+    if (res.status === 401 && !retried && PREFILL && sent !== PREFILL && !loggedOut()) {
       if (getToken() === sent) setToken(PREFILL);
       return api<T>(path, init, true);
     }

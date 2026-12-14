@@ -1,12 +1,14 @@
-"""Token authentication (single user in v1, multi-user schema)."""
+"""Authentication: the API_TOKEN / admin-issued tokens, and email + password accounts with login sessions."""
 
 from __future__ import annotations
 
 import hashlib
 import hmac
 import ipaddress
+import secrets
 import threading
 import time
+from datetime import UTC, datetime, timedelta
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
@@ -14,11 +16,45 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.models import User
+from app.models import AuthSession, User
 
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+# ------------------------------------------------------------------ passwords (stdlib scrypt, per-user salt)
+_N, _R, _P = 2**14, 8, 1
+SESSION_IDLE_DAYS = 30  # a login session unused this long expires
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    dk = hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P, dklen=32)
+    return f"scrypt${_N}${_R}${_P}${salt.hex()}${dk.hex()}"
+
+
+def verify_password(password: str, stored: str | None) -> bool:
+    if not stored:
+        return False
+    try:
+        algo, n, r, p, salt, dk = stored.split("$")
+        if algo != "scrypt":
+            return False
+        got = hashlib.scrypt(
+            password.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=len(dk) // 2
+        )
+    except (ValueError, TypeError):
+        return False
+    return hmac.compare_digest(got.hex(), dk)
+
+
+def new_session(db: Session, user: User) -> str:
+    """Start a login session and return its token (shown once; only the hash is stored)."""
+    token = "ss_" + secrets.token_urlsafe(32)
+    db.add(AuthSession(user_id=user.id, token_hash=hash_token(token)))
+    db.commit()
+    return token
 
 
 def ensure_default_user(db: Session) -> User:
@@ -111,6 +147,34 @@ def audit(db: Session, user: User | None, action: str, detail: dict | None = Non
         db.rollback()
 
 
+def _session_user(db: Session, th: str) -> User | None:
+    sess = db.scalar(select(AuthSession).where(AuthSession.token_hash == th))
+    if sess is None:
+        return None
+    now = datetime.now(UTC)
+    last = sess.last_used if sess.last_used.tzinfo else sess.last_used.replace(tzinfo=UTC)
+    if now - last > timedelta(days=SESSION_IDLE_DAYS):
+        db.delete(sess)
+        db.commit()
+        return None
+    if now - last > timedelta(minutes=5):  # don't write on every request
+        sess.last_used = now
+        db.commit()
+    return db.get(User, sess.user_id)
+
+
+def login_guard(request: Request) -> tuple[str, float]:
+    """Same per-IP block as wrong tokens: raise 429 while blocked."""
+    ip, now = client_ip(request), time.time()
+    if _is_blocked(ip, now):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Previše pogrešnih pokušaja. Pokušaj ponovno za 15 min.")
+    return ip, now
+
+
+def login_failed(db: Session, ip: str, now: float, attempt: str) -> None:
+    _fail(ip, hash_token(attempt), now, db)
+
+
 def current_user(
     request: Request, authorization: str | None = Header(default=None), db: Session = Depends(get_db)
 ) -> User:
@@ -124,8 +188,12 @@ def current_user(
     th = hash_token(token)
     user = db.scalar(select(User).where(User.token_hash == th))
     if user is None:
+        user = _session_user(db, th)
+    if user is None:
         _fail(ip, th, now, db)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Neispravan token. Upiši ispravan token u Postavkama.")
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "Prijava je istekla ili token ne vrijedi. Prijavi se ponovno."
+        )
     if not user.active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Račun je deaktiviran")
     return user

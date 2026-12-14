@@ -457,3 +457,53 @@ test("Krivi token: stari token u pregledniku se sam zamijeni, a traka se pokaže
   await page.reload();
   await expect(page.getByTestId("auth-banner")).toContainText("API_TOKEN");
 });
+
+test("Računi: bez prijave ide na /prijava, novi račun traži potvrdu, prijava vodi na Pregled, odjava briše sesiju", async ({ page }) => {
+  const posts: string[] = [];
+  await mockApi(page, { "/api/me": { id: 2, name: "Ana", email: "ana@example.com", plan: "free", is_admin: false } });
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("st_first")) return; // only the first load starts logged out
+    sessionStorage.setItem("st_first", "1");
+    localStorage.removeItem("smarttrade_token");
+    localStorage.setItem("smarttrade_logged_out", "1");
+  });
+  await page.route("**/api/**", async (r) => {
+    const u = new URL(r.request().url());
+    if (r.request().method() !== "GET") posts.push(`${r.request().method()} ${u.pathname} ${r.request().postData() ?? ""}`);
+    if (u.pathname === "/api/auth/config") return r.fulfill({ json: { signup: true, min_password: 8 } });
+    if (u.pathname === "/api/auth/register") return r.fulfill({ json: { token: "ss_novi", user: { id: 2, name: "Ana", email: "ana@example.com", plan: "free", is_admin: false } } });
+    if (u.pathname === "/api/auth/login") return r.fulfill({ status: 401, json: { detail: "Pogrešan e-mail ili lozinka." } });
+    return r.fallback();
+  });
+  await page.goto("/signali");
+  await expect(page).toHaveURL(/\/prijava$/);
+  const box = page.getByTestId("login");
+  await expect(box).toContainText("SmartTrade");
+  await expect(box.getByTestId("logo-mark")).toBeVisible();
+
+  // wrong password: the server's message is shown
+  await box.getByLabel("E-mail").fill("ana@example.com");
+  await box.getByLabel("Lozinka").fill("kriva-lozinka");
+  await box.getByRole("button", { name: "Prijavi se" }).click();
+  await expect(box.getByRole("alert")).toHaveText("Pogrešan e-mail ili lozinka.");
+
+  await box.getByRole("tab", { name: "Novi račun" }).click();
+  await box.getByLabel("Ime").fill("Ana");
+  await box.getByLabel("Lozinka").fill("tajna-lozinka-1");
+  await box.getByRole("button", { name: "Otvori besplatan račun" }).click();
+  await expect(box.getByRole("alert")).toContainText("informativan");
+  await box.getByRole("checkbox").check();
+  await box.getByRole("button", { name: "Otvori besplatan račun" }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:4173\/$/);
+  expect(await page.evaluate(() => localStorage.getItem("smarttrade_token"))).toBe("ss_novi");
+  expect(posts.some((p) => p.startsWith("POST /api/auth/register") && p.includes("ana@example.com"))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+
+  await page.goto("/postavke");
+  const prof = page.getByTestId("profile");
+  await expect(prof).toContainText("ana@example.com");
+  await expect(prof).toContainText("Besplatni");
+  await prof.getByRole("button", { name: "Odjava" }).click();
+  await expect(page).toHaveURL(/\/prijava$/);
+  expect(posts.some((p) => p.startsWith("POST /api/auth/logout"))).toBe(true);
+});
