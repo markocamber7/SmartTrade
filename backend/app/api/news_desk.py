@@ -118,6 +118,16 @@ def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session
     }
 
 
+@router.get("/brief")
+def weekly(
+    horizon: str = "swing", symbol: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """Tjedni presjek: last week, elements in focus (BUY / SELL) for intraday, swing or investing, calendar."""
+    from app.services import weekly_brief as W
+
+    return W.brief(db, user, horizon, symbol)
+
+
 @router.get("/{symbol}")
 def detail(symbol: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     inst = db.get(Instrument, symbol.upper())

@@ -145,7 +145,7 @@ export function RecPanel({ a, history }: { a: Assess; history?: { time: string; 
 }
 
 /** Puls tržišta for one element (news, macro, micro, COT → KUPI / DRŽI / PRODAJ); lives inside the Signali screen. */
-export function PulsSection({ symbol }: { symbol: string }) {
+export function PulsSection({ symbol, children }: { symbol: string; children?: React.ReactNode }) {
   const qc = useQueryClient();
   const { data: d, isLoading, error } = useQuery({ queryKey: ["news-desk", symbol], queryFn: () => api<Desk>(`/api/news-desk?symbol=${symbol}`), refetchInterval: 120_000 });
   const [w, setW] = useState<Record<string, number> | null>(null);
@@ -163,6 +163,7 @@ export function PulsSection({ symbol }: { symbol: string }) {
       <Panel title="Puls tržišta · 8 modula → jedna preporuka" sub={d ? d.symbol : ""} right={<span style={{ color: "var(--green)" }}>● {d ? d.modules.filter((m) => m.state !== "nema").length : 0}/8 RADI</span>} bodyClass="">
         <div style={{ padding: "4px 12px 8px" }}>{d ? <Hub d={d} /> : <div className="nodata" style={{ height: 262 }}>{isLoading ? "Učitavanje…" : "nema podataka"}</div>}</div>
       </Panel>
+      {children}
       <div className="grid g3" style={{ marginTop: 16 }}>
         <Panel title="Ocjene · komponente" right={d?.symbol}>
           {d ? <Bars3 a={d.selected} /> : null}

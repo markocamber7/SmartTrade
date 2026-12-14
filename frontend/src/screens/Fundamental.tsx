@@ -8,6 +8,8 @@ import { PageHead, Panel } from "../components/Shell";
 import { api, ApiError, DISCLAIMER, post, upload } from "../lib/api";
 import { Meaning } from "../components/Meaning";
 import { DeepAnalysis } from "../components/DeepAnalysis";
+import { DirectionBanner, WeeklyBrief } from "../components/WeeklyBrief";
+import { PulsSection } from "./NewsDesk";
 
 interface Ev {
   t0: string; kind: string; all: string[]; car: Record<string, number | null>; rv_pre: number | null; rv_post: number | null; vr: number | null;
@@ -325,21 +327,26 @@ export function FundamentalScreen() {
   const [sp, setSp] = useSearchParams();
   const symbol = (sp.get("s") ?? "US500").toUpperCase();
   const v = sp.get("v");
-  const view = v === "objave" || v === "element" ? v : "dubinska";
+  const view = v === "objave" || v === "element" || v === "dubinska" ? v : "puls";
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
+  const pick = (s: string) => { const n = new URLSearchParams(sp); n.set("s", s); if (view === "objave") n.set("v", "puls"); setSp(n); };
   return (
     <div className="qf-scroll">
       <PageHead eyebrow="ANALIZA · FUNDAMENTI · VIJESTI · MAKRO" title="Fundamentalna analiza"
         lead="Upiši bilo koje tržište (npr. EURUSD, zlato, US100, bitcoin) i vidi zašto bi se cijena mogla kretati." />
       <section className="panel" style={{ padding: 12, marginBottom: 12 }}>
-        <SymbolSearch value={symbol} onPick={(s) => { const n = new URLSearchParams(sp); n.set("s", s); if (view === "objave") n.set("v", "dubinska"); setSp(n); }} />
-        <div className="seg" style={{ marginTop: 10 }}>
-          <button className={view === "dubinska" ? "on" : ""} onClick={() => set("v", "dubinska")}>{symbol}: dubinska analiza</button>
-          <button className={view === "element" ? "on" : ""} onClick={() => set("v", "element")}>{symbol}: fundamenti i vijesti</button>
+        <SymbolSearch value={symbol} onPick={pick} />
+        <div className="seg" style={{ marginTop: 10, flexWrap: "wrap", borderRadius: 18 }}>
+          <button className={view === "puls" ? "on" : ""} onClick={() => set("v", "puls")}>{symbol}: vijesti i fundamenti</button>
+          <button className={view === "dubinska" ? "on" : ""} onClick={() => set("v", "dubinska")}>Dubinska analiza</button>
+          <button className={view === "element" ? "on" : ""} onClick={() => set("v", "element")}>Detalji: makro, mikro, COT, vijesti</button>
           <button className={view === "objave" ? "on" : ""} onClick={() => set("v", "objave")}>Reakcija na makro objave (zlato, BTC)</button>
         </div>
       </section>
-      {view === "dubinska" ? <DeepAnalysis key={symbol} symbol={symbol} /> : view === "element" ? <SymbolFA key={symbol} symbol={symbol} /> : <MacroEvents />}
+      {view !== "objave" ? <DirectionBanner symbol={symbol} /> : null}
+      {view === "puls" ? (
+        <PulsSection key={symbol} symbol={symbol}><WeeklyBrief onPick={(s) => { pick(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></PulsSection>
+      ) : view === "dubinska" ? <DeepAnalysis key={symbol} symbol={symbol} /> : view === "element" ? <SymbolFA key={symbol} symbol={symbol} /> : <MacroEvents />}
     </div>
   );
 }

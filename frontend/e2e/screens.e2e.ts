@@ -88,7 +88,9 @@ test("Signali: tražilica elemenata (SP500 → US500)", async ({ page }) => {
 test("Stari URL-ovi vode na nove ekrane", async ({ page }) => {
   await mockApi(page);
   await page.goto("/puls");
-  await expect(page).toHaveURL(/\/signali\?v=puls/);
+  await expect(page).toHaveURL(/\/fundamentalna/);
+  await page.goto("/signali?v=puls&s=EURUSD");
+  await expect(page).toHaveURL(/\/fundamentalna\?s=EURUSD/);
   await page.goto("/krivulje");
   await expect(page).toHaveURL(/\/laboratorij/);
   await page.goto("/makro");
@@ -161,7 +163,8 @@ test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", as
 
 test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnostima", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/fundamentalna?s=US500");
+  await page.goto("/fundamentalna?s=US500&v=dubinska");
+  await expect(page.getByTestId("direction-banner")).toContainText("SELL");
   await expect(page.getByTestId("deep-agree")).toContainText("Usklađenost 2/3");
   await expect(page.getByTestId("deep-macro")).toContainText("Non-Farm Payrolls");
   await expect(page.getByTestId("deep-options")).toContainText("nisu javno dostupni");
@@ -184,6 +187,23 @@ test("Fundamentalna analiza: dubinska analiza s 3 stupa, sintezom i vjerojatnost
   // and opaque, so the tabs underneath don't show through the text
   const bg = await page.getByRole("listbox").evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toMatch(/^rgb\(/);
+});
+
+test("Fundamentalna analiza: prvo vijesti i fundamenti, BUY/SELL i tjedni presjek s izborom horizonta", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/fundamentalna?s=US500");
+  await expect(page.getByTestId("direction-banner")).toContainText("SELL · prodaj");
+  await expect(page.getByTestId("direction-banner")).toContainText("Prodaju tražiti");
+  const brief = page.getByTestId("weekly-brief");
+  await expect(brief).toContainText("PROŠLI TJEDAN");
+  await expect(page.getByTestId("brief-focus").first()).toContainText("BUY · kupi");
+  await expect(brief).toContainText("13:00 GBP Official Bank Rate");
+  await expect(brief).toContainText("Tjedan središnjih banaka");
+  await page.getByRole("tab", { name: "Ulaganje" }).click();
+  await expect(page.getByRole("tab", { name: "Ulaganje" })).toHaveAttribute("aria-selected", "true");
+  await page.getByTestId("brief-focus").first().getByRole("button", { name: "GBPAUD" }).click();
+  await expect(page).toHaveURL(/s=GBPAUD/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
 test("Quarterly Theory bot: ciklusi, očekivanje, signal", async ({ page }) => {

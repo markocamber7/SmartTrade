@@ -55,6 +55,8 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     body: (
       <ul>
         <li>Fundamentalna analiza gleda <b>zašto</b> bi se cijena kretala (ekonomija, kamate, inflacija, vijesti, poslovanje); graf gleda <b>kada</b>.</li>
+        <li><b>Smjer za element</b> na vrhu: <b>BUY · kupi</b> (ocjena +0,75 ili više), <b>SELL · prodaj</b> (−0,75 ili manje) ili <b>NEUTRALNO · ne ulazi</b>. Smjer dolazi iz fundamenata i vijesti, ne iz tehnike.</li>
+        <li><b>Vijesti i fundamenti</b> (prva kartica): puls tržišta za element i <b>tjedni presjek</b>: prošli tjedan, najbolji elementi za intraday, swing ili ulaganje (gumbi gore desno), kalendar važnih objava i upozorenje za tjedan središnjih banaka. Razine su mjesečni i tjedni max/min stvarnih dnevnih svijeća. Izbor najboljih elemenata je opisni filtar, nije backtestiran.</li>
         <li><b>Dubinska analiza</b>: Makro (zašto se kreće), Opcije (gdje je cijena privučena) i Order flow (kada ući); na dnu kratkoročni i dugoročni smjer i razine.</li>
         <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od −2 (jako loše za cijenu) do +2 (jako dobro). Prosjek +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
         <li>Ispod svake ocjene piše iz kojih podataka dolazi. Gdje nema podataka, piše „nema podataka“.</li>

@@ -24,10 +24,10 @@ import JournalScreen from "./screens/Journal";
 import Settings from "./screens/Settings";
 import HelpScreen from "./screens/Help";
 
-/** Puls tržišta now lives inside Signali (keeps the chosen element). */
+/** Puls tržišta (vijesti i fundamenti) now lives in Fundamentalna analiza (keeps the chosen element). */
 function PulsRedirect() {
   const s = new URLSearchParams(useLocation().search).get("s");
-  return <Navigate to={`/signali?v=puls${s ? `&s=${s}` : ""}`} replace />;
+  return <Navigate to={`/fundamentalna${s ? `?s=${s}` : ""}`} replace />;
 }
 
 function OldInstrument() {
