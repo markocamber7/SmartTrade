@@ -24,7 +24,7 @@ import JournalScreen from "./screens/Journal";
 import Settings from "./screens/Settings";
 import HelpScreen from "./screens/Help";
 import Login from "./screens/Login";
-import { getToken } from "./lib/api";
+import { DemoBanner } from "./components/DemoBanner";
 
 /** Puls tržišta (vijesti i fundamenti) now lives in Fundamentalna analiza (keeps the chosen element). */
 function PulsRedirect() {
@@ -42,12 +42,12 @@ const Legacy = ({ children }: { children: React.ReactNode }) => <div className="
 export default function App() {
   const loc = useLocation();
   if (loc.pathname === "/prijava") return <Login />;
-  if (!getToken()) return <Navigate to="/prijava" replace />;
   return (
     <div className="shell">
       <TopBar />
       <SideNav />
       <main className="main">
+        <DemoBanner />
         <AuthBanner />
         <ErrorBoundary key={loc.pathname} name={loc.pathname}>
         <Routes>

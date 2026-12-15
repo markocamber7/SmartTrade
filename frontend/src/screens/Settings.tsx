@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Card, Disclaimer, TopBar } from "../components/ui";
-import { api, del, getToken, logout, post, setToken } from "../lib/api";
+import { Link } from "react-router-dom";
+import { api, del, getToken, isGuest, logout, post, setToken } from "../lib/api";
 import type { Overview } from "../lib/desk";
 import { PushSettings } from "../components/PushSettings";
 import { InstallCard } from "../components/InstallCard";
@@ -27,6 +28,20 @@ function ProfileCard() {
     onError: (e) => setMsg(e instanceof Error ? e.message : "Greška"),
   });
   const u = me.data;
+  if (isGuest()) {
+    return (
+      <Card>
+        <div data-testid="profile">
+          <h3>Moj račun</h3>
+          <p className="muted">Nisi prijavljen; aplikacija prikazuje DEMO podatke.</p>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <Link className="btn primary" to="/prijava">Prijava</Link>
+            <Link className="btn" to="/prijava?novi=1">Besplatan račun</Link>
+          </div>
+        </div>
+      </Card>
+    );
+  }
   return (
     <Card>
       <div data-testid="profile">

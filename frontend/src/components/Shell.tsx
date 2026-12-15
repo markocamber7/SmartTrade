@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { hhmm, pct, useStatus, useTicker } from "../lib/desk";
+import { isGuest } from "../lib/api";
 import { LogoMark } from "./LogoMark";
 
 const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions" }[] }[] = [
@@ -73,7 +74,7 @@ export function TopBar() {
         </span>
       </span>
       <div className="live-pill" aria-label="Zadnji događaji">
-        <span className="lv"><span className="blink">●</span>LIVE</span>
+        {isGuest() ? <span className="lv demo">DEMO</span> : <span className="lv"><span className="blink">●</span>LIVE</span>}
         <Ticker bare />
       </div>
       <span className="chip" title="Izvori podataka koji trenutačno rade">

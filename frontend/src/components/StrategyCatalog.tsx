@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Panel, StatusBadge } from "./Shell";
 import { TradeChart } from "./TradeChart";
-import { api, getToken } from "../lib/api";
+import { api, getToken, isGuest } from "../lib/api";
+import { GUEST_MSG } from "../lib/demo";
 import { fmtPrice } from "../lib/format";
 import { metrics, num, unitFmt, useHub, useHubSet, type FeedItem, type HubItem } from "../lib/hub";
 
@@ -80,6 +81,7 @@ function Changes({ x }: { x: HubItem }) {
   const { data } = useQuery({ queryKey: ["hub-changes", x.key], queryFn: () => api<{ items: Change[] }>(`/api/strategy-hub/${encodeURIComponent(x.key)}/changes`) });
   const send = useMutation({
     mutationFn: async () => {
+      if (isGuest()) throw new Error(GUEST_MSG);
       const fd = new FormData();
       fd.append("text", text);
       files.forEach((f) => fd.append("files", f));

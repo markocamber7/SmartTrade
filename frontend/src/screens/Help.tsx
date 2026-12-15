@@ -10,6 +10,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     id: "racun", title: "Račun i prijava", to: "/postavke",
     body: (
       <ul>
+        <li><b>Bez prijave</b> aplikacija prikazuje <b>DEMO</b> podatke (sintetičke cijene, ne stvarne) da vidiš kako radi. Za live podatke, signale i obavijesti se prijavi.</li>
         <li><b>Novi račun</b>: na stranici Prijava upišeš ime, e-mail i lozinku (barem 8 znakova). Račun je besplatan; paketi i plaćanje još nisu uključeni.</li>
         <li><b>Prijava</b> vrijedi na tom uređaju dok se ne odjaviš ili 30 dana ne otvoriš aplikaciju. Nakon 20 pogrešnih pokušaja s iste adrese prijava je blokirana 15 minuta.</li>
         <li><b>Vlasnik</b> (API_TOKEN iz .env) u Postavkama → Moj račun može postaviti e-mail i lozinku pa se prijaviti i s mobitela bez tokena.</li>

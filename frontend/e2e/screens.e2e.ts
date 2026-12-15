@@ -458,8 +458,9 @@ test("Krivi token: stari token u pregledniku se sam zamijeni, a traka se pokaže
   await expect(page.getByTestId("auth-banner")).toContainText("API_TOKEN");
 });
 
-test("Računi: bez prijave ide na /prijava, novi račun traži potvrdu, prijava vodi na Pregled, odjava briše sesiju", async ({ page }) => {
+test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, prijava vodi na Pregled, odjava vraća u DEMO", async ({ page }) => {
   const posts: string[] = [];
+  const gets: string[] = [];
   await mockApi(page, { "/api/me": { id: 2, name: "Ana", email: "ana@example.com", plan: "free", is_admin: false } });
   await page.addInitScript(() => {
     if (sessionStorage.getItem("st_first")) return; // only the first load starts logged out
@@ -473,9 +474,22 @@ test("Računi: bez prijave ide na /prijava, novi račun traži potvrdu, prijava 
     if (u.pathname === "/api/auth/config") return r.fulfill({ json: { signup: true, min_password: 8 } });
     if (u.pathname === "/api/auth/register") return r.fulfill({ json: { token: "ss_novi", user: { id: 2, name: "Ana", email: "ana@example.com", plan: "free", is_admin: false } } });
     if (u.pathname === "/api/auth/login") return r.fulfill({ status: 401, json: { detail: "Pogrešan e-mail ili lozinka." } });
+    if (r.request().method() === "GET" && !u.pathname.startsWith("/api/auth/")) gets.push(u.pathname);
     return r.fallback();
   });
+  await page.route("**/demo/snapshot.json", (r) => r.fulfill({ json: {
+    "/api/me": { id: 0, name: "Gost", email: null, plan: "free", is_admin: false },
+    "/api/signals/feed": { disclaimer: "Informativno, nije financijski savjet.", enabled: {}, items: [] },
+  } }));
   await page.goto("/signali");
+  await expect(page).toHaveURL(/\/signali$/);
+  const demo = page.getByTestId("demo-banner");
+  await expect(demo).toContainText("demo podatke");
+  await expect(page.locator(".live-pill")).toContainText("DEMO");
+  await page.goto("/postavke");
+  await expect(page.getByTestId("profile")).toContainText("Nisi prijavljen");
+  expect(gets).toEqual([]); // the guest never reaches the API
+  await page.getByTestId("demo-banner").getByRole("link", { name: "Prijava" }).click();
   await expect(page).toHaveURL(/\/prijava$/);
   const box = page.getByTestId("login");
   await expect(box).toContainText("SmartTrade");
@@ -504,6 +518,6 @@ test("Računi: bez prijave ide na /prijava, novi račun traži potvrdu, prijava 
   await expect(prof).toContainText("ana@example.com");
   await expect(prof).toContainText("Besplatni");
   await prof.getByRole("button", { name: "Odjava" }).click();
-  await expect(page).toHaveURL(/\/prijava$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:4173\/$/);
   expect(posts.some((p) => p.startsWith("POST /api/auth/logout"))).toBe(true);
 });

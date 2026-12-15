@@ -1,3 +1,5 @@
+import { DEMO_MISS, GUEST_MSG, demoGet } from "./demo";
+
 export const DISCLAIMER = "Informativno, nije financijski savjet.";
 
 const TOKEN_KEY = "smarttrade_token";
@@ -17,6 +19,11 @@ export function getToken(): string {
   } catch {
     return import.meta.env.VITE_API_TOKEN ?? "";
   }
+}
+
+/** No login on this browser: the app shows the DEMO snapshot. */
+export function isGuest(): boolean {
+  return !getToken();
 }
 
 export function setToken(t: string): void {
@@ -41,7 +48,7 @@ export async function logout(): Promise<void> {
   } catch {
     /* storage unavailable */
   }
-  window.location.assign("/prijava");
+  window.location.assign("/");
 }
 
 export class ApiError extends Error {
@@ -54,7 +61,15 @@ const BASE = import.meta.env.VITE_API_BASE ?? "";
 
 const PREFILL: string = import.meta.env.VITE_API_TOKEN ?? "";
 
+async function demoApi<T>(path: string, init: RequestInit): Promise<T> {
+  if ((init.method ?? "GET").toUpperCase() !== "GET") throw new ApiError(401, GUEST_MSG);
+  const body = await demoGet(path);
+  if (body === undefined) throw new ApiError(404, DEMO_MISS);
+  return body as T;
+}
+
 export async function api<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+  if (isGuest()) return demoApi<T>(path, init);
   const sent = getToken();
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -92,6 +107,7 @@ export const del = <T>(path: string) => api<T>(path, { method: "DELETE" });
 
 /** multipart upload (the browser sets the boundary, so no JSON content type) */
 export async function upload<T>(path: string, form: FormData): Promise<T> {
+  if (isGuest()) throw new ApiError(401, GUEST_MSG);
   const res = await fetch(`${BASE}${path}`, { method: "POST", body: form, headers: { Authorization: `Bearer ${getToken()}` } });
   if (!res.ok) {
     let msg = res.statusText;
