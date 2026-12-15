@@ -19,7 +19,8 @@ from app.workers.worker import JOBS  # noqa: E402
 
 import app.models  # noqa: E402,F401
 
-SKIP = {"backup", "kb_nightly", "kb_queue", "kb_report", "congress", "refresh_news", "dca_reminders", "weekly_report"}
+# jobs that need the network, write into the repository (fa_*) or only send push messages
+SKIP = {"fa_live", "fa_weekly", "backup", "kb_nightly", "kb_queue", "kb_report", "congress", "refresh_news", "dca_reminders", "weekly_report"}
 
 Base.metadata.create_all(get_engine())
 with session_factory()() as db:
@@ -53,10 +54,3 @@ for rnd in range(2):  # twice: later jobs read what earlier ones wrote
         finally:
             signal.alarm(0)
 
-if __name__ == "__main__" and os.environ.get("DEMO_SERVE_PORT"):
-    import uvicorn
-
-    from app.main import create_app
-
-    # same process: jobs that keep their output in memory (no redis here) are still visible to the API
-    uvicorn.run(create_app(), host="127.0.0.1", port=int(os.environ["DEMO_SERVE_PORT"]), log_level="warning")

@@ -30,6 +30,12 @@ Backtest laboratorij: `cd backend && .venv/bin/python -m lab.run --help` (vidi `
 - `docs/ARCHITECTURE.md` · `docs/DECISIONS.md` · `docs/PROGRESS.md` · `docs/BLOCKERS.md`
 - `docs/EXPERIMENTS.md` (predregistracija) · `docs/STRATEGY_REPORT.md` (rezultat traženja strategije)
 
+## Računi i DEMO za posjetitelje
+- Bez prijave stranica prikazuje **DEMO** snimku (`frontend/public/demo/snapshot.json`): sintetičke cijene iz DEMO
+  načina, bez live izvora, admin podataka i baze znanja. Gost ništa ne šalje serveru.
+- Snimku ponovno izradi s `bash scripts/demo_snapshot/make_snapshot.sh` (backend u DEMO načinu, bez mreže, privremena baza).
+- Prijava e-mailom i lozinkom (`/prijava`); `ALLOW_SIGNUP=false` u `.env` gasi otvaranje računa.
+
 ## MT5 most (demo, samo čitanje)
 - `scripts/mt5_bridge.py` na Windows računalu čita M1 svijeće i spread s MT5 **demo** računa i šalje ih serveru
   (`POST /api/mt5/ingest`, token `MT5_INGEST_TOKEN`). Bez naloga; most staje ako račun nije demo. Ekran Zdravlje
