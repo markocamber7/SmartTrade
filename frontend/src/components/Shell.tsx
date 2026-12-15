@@ -148,7 +148,7 @@ export function SideNav() {
         {st?.any_demo ? (
           <span className="demo-tag">
             DEMO PODACI
-            <small>Dio cijena je demo. Spoji izvore u Postavkama.</small>
+            <small>{isGuest() ? "Prijavi se za live podatke." : "Dio cijena je demo. Spoji izvore u Postavkama."}</small>
           </span>
         ) : null}
         <div className="dim small" style={{ marginTop: 10, padding: "0 4px" }}>

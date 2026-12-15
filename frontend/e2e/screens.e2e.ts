@@ -486,7 +486,8 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   const demo = page.getByTestId("demo-banner");
   await expect(demo).toContainText("demo podatke");
   await expect(page.locator(".live-pill")).toContainText("DEMO");
-  await page.goto("/postavke");
+  // in-app navigation (a reload would let the e2e token from mockApi back in)
+  await page.evaluate(() => { history.pushState({}, "", "/postavke"); dispatchEvent(new PopStateEvent("popstate")); });
   await expect(page.getByTestId("profile")).toContainText("Nisi prijavljen");
   expect(gets).toEqual([]); // the guest never reaches the API
   await page.getByTestId("demo-banner").getByRole("link", { name: "Prijava" }).click();
