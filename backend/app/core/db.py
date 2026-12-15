@@ -25,9 +25,14 @@ def get_engine() -> Engine:
         url = get_settings().database_url
         kwargs: dict = {"pool_pre_ping": True}
         if url.startswith("sqlite"):
-            from sqlalchemy.pool import StaticPool
+            kwargs = {"connect_args": {"check_same_thread": False}}
+            if url in ("sqlite://", "sqlite:///:memory:"):
+                from sqlalchemy.pool import StaticPool
 
-            kwargs = {"connect_args": {"check_same_thread": False}, "poolclass": StaticPool}
+                # in-memory (tests): one shared connection, or every session would see an empty database.
+                # A file database gets a connection per thread instead: one connection used by several request
+                # threads at once crashes the process.
+                kwargs["poolclass"] = StaticPool
         _engine = create_engine(url, **kwargs)
         _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
