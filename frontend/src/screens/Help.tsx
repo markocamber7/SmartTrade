@@ -19,6 +19,18 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     ),
   },
   {
+    id: "obavijesti", title: "Obavijesti (mobitel, računalo, e-mail)", to: "/obavijesti",
+    body: (
+      <ul>
+        <li><b>Kamo stižu obavijesti</b> (Vijesti i makro, i Postavke): za Signale, Ulaganja, Važne vijesti i Sustav biraš <b>mobitel i računalo</b> (push) i/ili <b>e-mail</b>.</li>
+        <li><b>Push</b> uključiš na svakom uređaju posebno: Postavke → Push obavijesti → Uključi. Na mobitelu aplikaciju prvo dodaj na početni zaslon.</li>
+        <li><b>E-mail</b> stiže na e-mail tvog računa kad su na serveru upisane SMTP postavke (.env).</li>
+        <li><b>Elementi koje pratiš</b> (npr. NVDA) i dionice iz portfelja: za njih stižu važne vijesti s objašnjenjem što znače i ocjenom KUPI / DRŽI / PRODAJ, te obavijest kad se ocjena promijeni. Ocjena nije dokazana strategija; odluku donosiš ti.</li>
+        <li>Obavijesti stižu i kad je laptop ugašen samo ako aplikacija radi na serveru (docs/SERVER_24_7.md). Tihi sati zaustavljaju push, e-mail stiže.</li>
+      </ul>
+    ),
+  },
+  {
     id: "pregled", title: "Pregled", to: "/",
     body: (
       <ul>

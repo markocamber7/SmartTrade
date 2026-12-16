@@ -13,12 +13,27 @@ i otvara aplikaciju preko interneta (HTTPS), a sve ostalo radi server, i kad je 
 | cjenovni alarmi | svakih 5 min | tvoji alarmi |
 | prilike za ulaganje | 00:37 i 14:37 | dionice, ETF, indeksi, zlato, kripto (i one koje ne pratiš) → push (max 3/dan) |
 | signali (engine) | svakih 5 min | zajednička strategija za signale (nikad nalozi) |
+| **ocjene praćenih dionica** | sa skenerom (00:37 i 14:37) | dionice iz favorita i portfelja (npr. NVDA): kad se ocjena promijeni u KUPI / DRŽI / PRODAJ → obavijest |
 | **Moje strategije** | svakih 5 min (:02 :07 …) | uključene strategije svakog korisnika → signal (push) samo vlasniku, forward test; nikad nalozi |
 | kongres, trend, kripto trend, forward test | dnevno | |
 | **Nadzor poslova** | svakih 15 min (:04 :19 :34 :49) | posao koji kasni ili 3× zaredom padne → push adminu (SUSTAV, najviše 1× u 6 h po poslu); ekran *Zdravlje sustava* |
 | **Backup baze** | dnevno 02:19 | sve tablice osim tržišnih podataka → `lab/output/backups/*.json.gz` (Docker volumen `backups`), čuva se 30 zadnjih |
 | **Fundamentalna analiza** | svakih 15 min (:08 :23 :38 :53), nedjelja 21:47 | reakcija zlata i BTC-a na svaku novu makro objavu; tjedno FRED kalendar + lab |
 | **Baza znanja (lab)** | 22:13 noćni krug, svaki sat red čekanja, **06:05 jutarnji izvještaj** (07:05 po Zagrebu) | novi videi (YouTube API), backtest svih strategija na čekanju, izvještaj na mobitel |
+
+## Obavijesti: mobitel, računalo, e-mail
+Za svaku vrstu obavijesti (Signali, Ulaganja, Važne vijesti, Sustav i izvještaji) u aplikaciji biraš kanal:
+**Obavijesti → Kamo stižu obavijesti** (isto i u Postavkama).
+
+- **Mobitel i računalo (push):** ključeve (VAPID) server napravi sam pri prvom pokretanju i čuva ih u Docker
+  volumenu `cache`. Na svakom uređaju otvori aplikaciju (na mobitelu je prvo dodaj na početni zaslon) →
+  Postavke → Push obavijesti → Uključi. Na mobitelu push radi samo preko HTTPS-a, dakle sa servera (opcija A ili B).
+- **E-mail:** u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (vidi `.env.example`; za Gmail
+  `smtp.gmail.com`, port 587 i *zaporka aplikacije*, ne prava lozinka). Obavijesti stižu na e-mail tvog računa.
+  Poveznica u e-mailu na serveru se sama složi iz `DOMAIN`.
+- **Važne vijesti** stižu za elemente koje pratiš (favoriti i portfelj): naslov, što vijest znači i trenutna ocjena
+  (npr. „NVDA · VAŽNA VIJEST … Ocjena ulaganja: KUPI“). Ocjena skenera nije dokazana strategija; odluku donosiš ti.
+- Tihi sati zaustavljaju push, e-mail stiže i tada. Ograničenje broja push obavijesti po satu ostaje.
 
 ## Opcija A — besplatan server u oblaku (preporučeno): Oracle Cloud „Always Free“
 Besplatno zauvijek: ARM server, do 4 jezgre i 24 GB RAM-a, što je dovoljno za cijeli SmartTrade. Oracle pri registraciji

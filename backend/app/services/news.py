@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.models import Instrument, NewsItem, User
+from app.models import Instrument, NewsItem, Position, ScanResult, User
 from app.services.notifier import notify
 from app.services.providers.base import NewsDTO, NewsProvider, ProviderUnavailable
 from app.services.providers.news_sources import (
@@ -169,11 +169,50 @@ def is_push_relevant(item: NewsItem, favorites: set[str]) -> tuple[bool, str]:
 KIND_LABEL = {"BIG_NEWS": "VELIKA VIJEST", "CALENDAR": "KALENDAR", "NEWS": "VIJEST", "MARKET": "TRŽIŠTE"}
 
 
+VERDICT_HR = {"BUY": "KUPI", "HOLD": "DRŽI", "SELL": "PRODAJ"}
+
+
+def held_symbols(db: Session, user_id: int) -> set[str]:
+    return set(db.scalars(select(Position.symbol).where(Position.user_id == user_id, Position.quantity > 0)))
+
+
+def invest_view(db: Session, symbol: str) -> str | None:
+    """Latest scanner verdict for a stock/ETF in plain words, or None when it was never scanned."""
+    r = db.scalar(select(ScanResult).where(ScanResult.symbol == symbol).order_by(ScanResult.created_at.desc()).limit(1))
+    if r is None:
+        return None
+    tech = f"tehnika {r.technical_score:.0f}/100" if r.technical_score is not None else "tehnika —"
+    fund = f"fundamenti {r.fundamental_score:.0f}/100" if r.fundamental_score is not None else "fundamenti —"
+    demo = " [DEMO cijene]" if r.is_demo else ""
+    return f"Ocjena ulaganja: {VERDICT_HR.get(r.verdict, r.verdict)} ({tech}, {fund}){demo}"
+
+
+def stock_news_text(db: Session, it: NewsItem, symbol: str, held: bool) -> tuple[str, str]:
+    """(title, body) for news about one followed element: what happened, what it usually means, the current view."""
+    from app.services.news_desk import read_news
+
+    inst = db.get(Instrument, symbol)
+    big = it.kind == "BIG_NEWS" or it.impact == "high"
+    prefix = "[DEMO] " if it.is_demo else ""
+    title = f"{prefix}{symbol} · {'VAŽNA VIJEST' if big else 'vijest'}: {it.title}"[:300]
+    _, meaning = read_news(it.title, it.summary or "", inst.asset_class if inst else "stock", symbol)
+    lines = [meaning] if meaning else []
+    view = invest_view(db, symbol)
+    if view:
+        lines.append(view + (" · imaš u portfelju" if held else ""))
+    elif held:
+        lines.append("Imaš u portfelju.")
+    lines.append(f"Izvor: {it.source}")
+    return title, "\n".join(lines)
+
+
 def push_news(db: Session, user: User, items: list[NewsItem], favorites: set[str]) -> int:
     sent = 0
     now = datetime.now(UTC)
+    held = held_symbols(db, user.id)
+    followed = set(favorites) | held
     for it in items:
-        ok, why = is_push_relevant(it, favorites)
+        ok, why = is_push_relevant(it, followed)
         if not ok:
             continue
         if it.kind == "CALENDAR":
@@ -181,14 +220,20 @@ def push_news(db: Session, user: User, items: list[NewsItem], favorites: set[str
             continue
         if now - _aware(it.published_at) > timedelta(hours=6):
             continue  # stale news is shown in the list but not pushed
-        prefix = "[DEMO] " if it.is_demo else ""
+        mine = [s for s in it.symbols if s in followed]
+        if mine:
+            sym = next((s for s in mine if s in held), mine[0])
+            title, body = stock_news_text(db, it, sym, sym in held)
+        else:
+            prefix = "[DEMO] " if it.is_demo else ""
+            title, body = f"{prefix}{KIND_LABEL[it.kind]}: {it.title}"[:300], f"{it.source} · {why}"
         res = notify(
             db,
             user,
             category=it.kind,
-            title=f"{prefix}{KIND_LABEL[it.kind]}: {it.title}"[:300],
-            body=f"{it.source} · {why}",
-            url="/obavijesti",
+            title=title,
+            body=body,
+            url=f"/fundamentalna?s={mine[0]}" if mine else "/obavijesti",
             dedup_key=f"news:{it.dedup_key}",
         )
         sent += res == "sent"
@@ -236,7 +281,7 @@ def refresh_news_and_notify(db: Session) -> dict:
 
     s = get_settings()
     users = list(db.scalars(select(User)))
-    all_favs = sorted({f for u in users for f in favorites_for(db, u.id)})
+    all_favs = sorted({f for u in users for f in favorites_for(db, u.id) | held_symbols(db, u.id)})
     status: dict[str, str] = {}
     fetched: list[NewsDTO] = []
     for p in providers_for(s, all_favs):

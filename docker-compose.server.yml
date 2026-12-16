@@ -9,8 +9,12 @@ services:
     restart: unless-stopped
   api:
     restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:-}}  # poveznica u e-mail obavijestima
   worker:
     restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:-}}
   web:
     restart: unless-stopped
     build:

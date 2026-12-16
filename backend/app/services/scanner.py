@@ -165,9 +165,25 @@ def scan_symbol(db: Session, inst: Instrument, fp: FundamentalsProvider | None) 
     }
 
 
+EXTRA_FOLLOWED = 15  # stocks/ETFs users follow or hold, on top of SCANNER_SYMBOLS (data sources have rate limits)
+
+
+def followed_stocks(db: Session) -> list[str]:
+    """Stocks and ETFs any user follows or holds, so their kupi/prodaj view exists for notifications."""
+    from app.models import Favorite, Position
+
+    syms = set(db.scalars(select(Favorite.symbol))) | set(db.scalars(select(Position.symbol)))
+    if not syms:
+        return []
+    q = select(Instrument).where(Instrument.symbol.in_(syms), Instrument.asset_class.in_(("stock", "etf")))
+    rows = db.scalars(q)
+    return sorted(i.symbol for i in rows)
+
+
 def run_scanner(db: Session) -> list[dict]:
     s = get_settings()
     symbols = [x.strip() for x in s.scanner_symbols.split(",") if x.strip()]
+    symbols += [x for x in followed_stocks(db) if x not in symbols][:EXTRA_FOLLOWED]
     fp = fundamentals_provider()
     out = []
     for sym in symbols:
@@ -232,4 +248,39 @@ def run_scanner_and_notify(db: Session) -> dict:
                     dedup_key=f"invest:{r['symbol']}:{datetime.now(UTC).date()}",
                 )
                 pushed += res == "sent"
+    pushed += push_view_changes(db, users, results, prev)
     return {"scanned": len(results), "pushed": pushed}
+
+
+def push_view_changes(db: Session, users: list[User], results: list[dict], prev: dict[str, str]) -> int:
+    """Kupi / prodaj for what each user follows or holds: a push when the scanner's verdict changes."""
+    from app.services.market import favorites_for
+    from app.services.news import VERDICT_HR, held_symbols
+
+    changed = {r["symbol"]: r for r in results if prev.get(r["symbol"]) and prev[r["symbol"]] != r["verdict"]}
+    if not changed:
+        return 0
+    pushed = 0
+    today = datetime.now(UTC).date()
+    for u in users:
+        held = held_symbols(db, u.id)
+        for sym in sorted((favorites_for(db, u.id) | held) & changed.keys()):
+            r = changed[sym]
+            new, old = VERDICT_HR.get(r["verdict"], r["verdict"]), VERDICT_HR.get(prev[sym], prev[sym])
+            pre = "[DEMO] " if r["is_demo"] else ""
+            hint = " · imaš u portfelju" if sym in held else ""
+            body = (
+                f"Ocjena: {old} → {new}{hint}. Tehnika {r['technical']['score'] or '—'}/100, fundamenti "
+                f"{r['fundamental']['score'] or '—'}/100. Ocjena skenera nije dokazana strategija; odluku donosiš ti."
+            )
+            res = notify(
+                db,
+                u,
+                "INVEST_VIEW",
+                f"{pre}{sym}: {new}"[:300],
+                body,
+                url=f"/fundamentalna?s={sym}",
+                dedup_key=f"view:{sym}:{r['verdict']}:{today}",
+            )
+            pushed += res == "sent"
+    return pushed

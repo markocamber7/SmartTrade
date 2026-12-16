@@ -46,6 +46,8 @@ class User(Base):
     email: Mapped[str | None] = mapped_column(String(254), unique=True, nullable=True, index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     plan: Mapped[str] = mapped_column(String(16), default="free", server_default="free")
+    # which notification groups go to which channel (push = mobile/computer, email); see notifier.GROUPS
+    notify_prefs: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

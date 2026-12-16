@@ -1,4 +1,5 @@
-"""Single entry point for every push notification: dedup, quiet hours, hourly cap, Web Push (VAPID)."""
+"""Single entry point for every notification: dedup, the user's channel choice per group, quiet hours, hourly cap,
+Web Push (VAPID; mobile and computer) and e-mail (SMTP)."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models import NotificationLog, PushSubscription, User
+from app.services import vapid
 
 Sender = Callable[[PushSubscription, dict], None]
 
@@ -164,6 +166,44 @@ SIGNAL_SOURCES: dict[str, dict[str, str]] = {
 }
 
 
+# ------------------------------------------------------------------ groups and channels (Obavijesti → Postavke)
+GROUPS: dict[str, dict[str, str]] = {
+    "signals": {"name": "Signali", "desc": "Signali strategija i tvojih strategija, cjenovni alarmi."},
+    "invest": {"name": "Ulaganja", "desc": "Kupi / drži / prodaj za dionice koje pratiš ili imaš, nove prilike, DCA."},
+    "news": {"name": "Važne vijesti", "desc": "Vijesti za elemente koje pratiš ili imaš, velike makro objave."},
+    "system": {"name": "Sustav i izvještaji", "desc": "Tjedni izvještaj, jutarnji izvještaj laba, kvarovi sustava."},
+}
+CHANNELS = ("push", "email")
+INVEST_CATS = {"TREND", "INVEST", "OPPORTUNITY", "DCA", "INVEST_VIEW", "news_desk", "portfolio"}
+NEWS_CATS = {"NEWS", "BIG_NEWS", "CALENDAR", "MARKET", "CONGRESS", "FILING", "NEWS_STOCK"}
+SYSTEM_CATS = {"SUSTAV", "LAB", "TJEDNI", "TEST"}
+
+
+def group_of(category: str) -> str:
+    if category in INVEST_CATS:
+        return "invest"
+    if category in NEWS_CATS:
+        return "news"
+    if category in SYSTEM_CATS:
+        return "system"
+    return "signals"
+
+
+def prefs_of(user: User) -> dict[str, dict[str, bool]]:
+    """Channel switches per group; by default everything goes to push and nothing to e-mail."""
+    raw = user.notify_prefs or {}
+    out = {}
+    for g in GROUPS:
+        cur = raw.get(g) if isinstance(raw.get(g), dict) else {}
+        out[g] = {"push": bool(cur.get("push", True)), "email": bool(cur.get("email", False))}
+    return out
+
+
+def email_ready() -> bool:
+    s = get_settings()
+    return bool(s.smtp_host and (s.smtp_from or s.smtp_user))
+
+
 def source_enabled(user: User, category: str) -> bool:
     if category not in SIGNAL_SOURCES:
         return True
@@ -183,7 +223,7 @@ def webpush_sender(sub: PushSubscription, payload: dict) -> None:
         webpush(
             subscription_info={"endpoint": sub.endpoint, "keys": {"p256dh": sub.p256dh, "auth": sub.auth}},
             data=json.dumps(payload),
-            vapid_private_key=s.vapid_private_key,
+            vapid_private_key=vapid.keys()[1],
             vapid_claims={"sub": s.vapid_subject},
             ttl=3600,
         )
@@ -224,6 +264,78 @@ def sent_last_hour(db: Session, user: User, now: datetime) -> int:
     )
 
 
+Mailer = Callable[[str, str, str], None]
+
+
+def smtp_mailer(to: str, subject: str, text: str) -> None:
+    import smtplib
+    from email.message import EmailMessage
+
+    s = get_settings()
+    msg = EmailMessage()
+    msg["From"] = s.smtp_from or s.smtp_user
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg.set_content(text)
+    with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=20) as smtp:
+        if s.smtp_starttls:
+            smtp.starttls()
+        if s.smtp_user:
+            smtp.login(s.smtp_user, s.smtp_password)
+        smtp.send_message(msg)
+
+
+_mailer: Mailer = smtp_mailer
+
+
+def set_mailer(mailer: Mailer) -> None:
+    """Tests swap the e-mail transport."""
+    global _mailer
+    _mailer = mailer
+
+
+def _email_text(title: str, body: str, url: str) -> str:
+    base = get_settings().public_url.rstrip("/")
+    link = f"\n\nOtvori: {base}{url}" if base else ""
+    return (
+        f"{title}\n\n{body}{link}\n\nInformativno, nije financijski savjet. Aplikacija ne izvršava naloge.\n"
+        "Koje obavijesti stižu e-mailom biraš u SmartTrade → Obavijesti → Kamo stižu obavijesti."
+    )
+
+
+def _send_push(db: Session, user: User, title: str, body: str, url: str, tag: str) -> tuple[bool, str | None, bool]:
+    """→ (delivered, reason when not, hard failure)."""
+    if not vapid.ready():
+        return False, "nema VAPID ključeva (vidi BLOCKERS.md)", False
+    subs = list(db.scalars(select(PushSubscription).where(PushSubscription.user_id == user.id)))
+    if not subs:
+        return False, "nema pretplaćenog uređaja", False
+    payload = {"title": title, "body": f"{body}\nInformativno, nije financijski savjet.", "url": url, "tag": tag}
+    delivered = 0
+    for sub in subs:
+        try:
+            _sender(sub, payload)
+            delivered += 1
+        except SubscriptionGone:
+            db.delete(sub)
+        except Exception as exc:  # network error etc.
+            print(f"[push] failed: {exc!r}")
+    return (True, None, False) if delivered else (False, "slanje nije uspjelo", True)
+
+
+def _send_email(user: User, title: str, body: str, url: str) -> tuple[bool, str | None, bool]:
+    if not email_ready():
+        return False, "e-mail nije postavljen na serveru (SMTP u .env)", False
+    if not user.email:
+        return False, "račun nema e-mail adresu", False
+    try:
+        _mailer(user.email, f"SmartTrade: {title}"[:200], _email_text(title, body, url))
+    except Exception as exc:  # noqa: BLE001 - a mail server problem must not break the job
+        print(f"[email] failed: {exc!r}")
+        return False, "slanje e-maila nije uspjelo", True
+    return True, None, False
+
+
 def notify(
     db: Session,
     user: User,
@@ -260,31 +372,31 @@ def notify(
 
     if not source_enabled(user, category):
         return log("suppressed", "strategija isključena u Signali → Tehnika")
-    if in_quiet_hours(user, now):
-        return log("suppressed", "tihi sati")
+    prefs = prefs_of(user)
+    if category == "TEST":  # the test goes to every channel the user uses anywhere
+        want = {c: any(p[c] for p in prefs.values()) for c in CHANNELS}
+    else:
+        want = prefs[group_of(category)]
+    if not any(want.values()):
+        return log("suppressed", f"{GROUPS[group_of(category)]['name']}: isključeno u postavkama obavijesti")
     if sent_last_hour(db, user, now) >= user.push_max_per_hour:
         return log("suppressed", f"limit {user.push_max_per_hour}/h")
-    s = get_settings()
-    if not (s.vapid_public_key and s.vapid_private_key):
-        return log("suppressed", "nema VAPID ključeva (vidi BLOCKERS.md)")
-    subs = list(db.scalars(select(PushSubscription).where(PushSubscription.user_id == user.id)))
-    if not subs:
-        return log("suppressed", "nema pretplaćenog uređaja")
-    payload = {
-        "title": title,
-        "body": f"{body}\nInformativno, nije financijski savjet.",
-        "url": url,
-        "tag": dedup_key[:64],
-    }
-    delivered = 0
-    for sub in subs:
-        try:
-            _sender(sub, payload)
-            delivered += 1
-        except SubscriptionGone:
-            db.delete(sub)
-        except Exception as exc:  # network error etc.
-            print(f"[push] failed: {exc!r}")
-    if delivered:
-        return log("sent")
-    return log("failed", "slanje nije uspjelo")
+    got: list[str] = []
+    reasons: list[str] = []
+    hard = False
+    if want["push"]:
+        if in_quiet_hours(user, now):
+            reasons.append("tihi sati")
+        else:
+            ok, why, bad = _send_push(db, user, title, body, url, dedup_key[:64])
+            got += ["push"] if ok else []
+            reasons += [why] if why else []
+            hard |= bad
+    if want["email"]:
+        ok, why, bad = _send_email(user, title, body, url)
+        got += ["e-mail"] if ok else []
+        reasons += [why] if why else []
+        hard |= bad
+    if got:
+        return log("sent", ", ".join(got) + (f" (nije: {'; '.join(reasons)})" if reasons else ""))
+    return log("failed" if hard else "suppressed", "; ".join(reasons))

@@ -5,10 +5,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.security import current_user
 from app.models import NewsItem, NotificationLog, PushSubscription, User
+from app.services import vapid
 from app.services.notifier import notify
 
 router = APIRouter(prefix="/api")
@@ -79,7 +79,7 @@ class SubIn(BaseModel):
 
 @router.get("/push/vapid-public-key")
 def vapid_key() -> dict:
-    return {"key": get_settings().vapid_public_key or None}
+    return {"key": vapid.keys()[0] or None}
 
 
 @router.post("/push/subscribe")
@@ -144,3 +144,50 @@ def update_settings(body: NotifSettings, user: User = Depends(current_user), db:
     db.merge(user)
     db.commit()
     return body.model_dump()
+
+
+class PrefsIn(BaseModel):
+    prefs: dict[str, dict[str, bool]]
+
+
+def _prefs_out(db: Session, user: User) -> dict:
+    from app.services.notifier import GROUPS, email_ready, prefs_of
+
+    devices = len(list(db.scalars(select(PushSubscription.id).where(PushSubscription.user_id == user.id))))
+    return {
+        "groups": [{"key": k, **v} for k, v in GROUPS.items()],
+        "prefs": prefs_of(user),
+        "channels": {
+            "push": {
+                "ready": vapid.ready(),
+                "devices": devices,
+                "note": "Mobitel i računalo: uključi push na svakom uređaju (gumb ispod).",
+            },
+            "email": {
+                "ready": email_ready(),
+                "address": user.email,
+                "note": None
+                if email_ready() and user.email
+                else (
+                    "Server još nema postavljen e-mail (SMTP u .env)."
+                    if not email_ready()
+                    else "Postavi e-mail u Postavke → Moj račun."
+                ),
+            },
+        },
+    }
+
+
+@router.get("/settings/notify-prefs")
+def get_prefs(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    return _prefs_out(db, user)
+
+
+@router.put("/settings/notify-prefs")
+def put_prefs(body: PrefsIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    from app.services.notifier import CHANNELS, GROUPS
+
+    clean = {g: {c: bool((body.prefs.get(g) or {}).get(c, c == "push")) for c in CHANNELS} for g in GROUPS}
+    user.notify_prefs = clean
+    db.commit()
+    return _prefs_out(db, user)

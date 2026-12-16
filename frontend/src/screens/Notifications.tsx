@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MacroScreen } from "./Data";
+import { NotifyChannels } from "../components/NotifyChannels";
 import { PageHead } from "../components/Shell";
 import { Card, DemoBadge, Disclaimer, Loading, NoData } from "../components/ui";
 import { api } from "../lib/api";
@@ -36,7 +37,7 @@ export default function Notifications() {
   return (
     <>
       <NewsMacroTabs makro={false} onPick={(m) => setSp(m ? { tab: "makro" } : {})} />
-      <div className="legacy"><NewsList /></div>
+      <div className="legacy"><NotifyChannels /><NewsList /></div>
     </>
   );
 }

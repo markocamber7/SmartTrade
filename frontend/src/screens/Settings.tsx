@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { api, del, getToken, isGuest, logout, post, setToken } from "../lib/api";
 import type { Overview } from "../lib/desk";
 import { PushSettings } from "../components/PushSettings";
+import { NotifyChannels } from "../components/NotifyChannels";
 import { InstallCard } from "../components/InstallCard";
 
 const PLAN_HR: Record<string, string> = { free: "Besplatni", basic: "Osnovni", advanced: "Napredni", pro: "Pro" };
@@ -259,6 +260,7 @@ export default function Settings() {
       </Card>
       <InstallCard />
       <PushSettings />
+      <NotifyChannels />
       <Card>
         <h3>Izvori podataka</h3>
         {src.data ? (

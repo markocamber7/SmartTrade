@@ -522,3 +522,40 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   await expect(page).toHaveURL(/127\.0\.0\.1:4173\/$/);
   expect(posts.some((p) => p.startsWith("POST /api/auth/logout"))).toBe(true);
 });
+
+test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NVDA)", async ({ page }) => {
+  const groups = [
+    { key: "signals", name: "Signali", desc: "ulazi strategija" },
+    { key: "invest", name: "Ulaganja", desc: "kupi / drži / prodaj" },
+    { key: "news", name: "Važne vijesti", desc: "vijesti za tvoje elemente" },
+    { key: "system", name: "Sustav i izvještaji", desc: "tjedni izvještaj" },
+  ];
+  let prefs: Record<string, { push: boolean; email: boolean }> = Object.fromEntries(groups.map((g) => [g.key, { push: true, email: false }]));
+  let favs = ["AAPL"];
+  const out = () => ({ groups, prefs, channels: { push: { ready: true, devices: 1, note: "" }, email: { ready: true, address: "ana@example.com", note: null } } });
+  const posts = await mockApi(page, {
+    "/api/settings/notify-prefs": (route: Route) => {
+      if (route.request().method() === "PUT") prefs = JSON.parse(route.request().postData() ?? "{}").prefs;
+      return out();
+    },
+    "/api/favorites": () => ({ symbols: favs }),
+    "/api/favorites/AAPL": () => { favs = favs.filter((s) => s !== "AAPL"); return { ok: true }; },
+    "/api/push/test": { status: "sent" },
+  });
+  await page.goto("/obavijesti");
+  const box = page.locator(".notify-channels");
+  await expect(box.getByTestId("notify-channels")).toHaveText("Kamo stižu obavijesti");
+  await expect(box).toContainText("stiže na ana@example.com");
+  const mail = box.getByRole("checkbox", { name: "Ulaganja: E-mail" });
+  await expect(mail).not.toBeChecked();
+  await mail.click();
+  await expect(mail).toBeChecked();
+  expect(prefs.invest.email).toBe(true);
+  expect(posts.some((p) => p.startsWith("PUT /api/settings/notify-prefs"))).toBe(true);
+
+  await box.getByRole("button", { name: "Makni AAPL" }).click();
+  await expect(box.getByTestId("followed")).toContainText("dodaj npr. NVDA");
+  await box.getByRole("button", { name: "Pošalji probnu obavijest" }).click();
+  await expect(box.getByRole("status")).toHaveText("Probna obavijest je poslana.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});

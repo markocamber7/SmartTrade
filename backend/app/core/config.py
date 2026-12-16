@@ -55,6 +55,15 @@ class Settings(BaseSettings):
     vapid_public_key: str = ""
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:admin@localhost"
+    # e-mail notifications (any SMTP server, e.g. Gmail with an app password). Empty host = e-mail off.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_starttls: bool = True
+    # public address of the app, used for links in e-mails (e.g. https://markotrade.duckdns.org)
+    public_url: str = ""
 
     push_max_per_hour: int = 4
     quiet_hours_start: int = 22  # Europe/Zagreb local hour

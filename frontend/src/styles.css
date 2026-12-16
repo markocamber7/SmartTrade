@@ -438,3 +438,22 @@ table.t tr.sel td { background: var(--panel-2); }
 .demo-text b { color: var(--text); }
 .demo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .live-pill .lv.demo { color: #F0B45A; font-weight: 700; }
+
+/* Kanali obavijesti (push / e-mail po vrsti) */
+.nc-grid { display: grid; gap: 2px; margin: 10px 0; }
+.nc-row { display: grid; grid-template-columns: 1fr 120px 90px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.nc-row > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.nc-head { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.nc-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.nc-check input { width: 18px; height: 18px; accent-color: var(--accent, #d4af37); }
+.nc-mobile-label { display: none; font-size: 12px; }
+.nc-status { padding-left: 18px; margin: 8px 0 12px; line-height: 1.6; }
+.nc-followed { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.nc-followed h4 { margin: 0 0 4px; }
+.nc-followed .chip button { margin-left: 6px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; }
+@media (max-width: 560px) {
+  .nc-head { display: none; }
+  .nc-row { grid-template-columns: 1fr 1fr; }
+  .nc-row > span:first-child { grid-column: 1 / -1; }
+  .nc-mobile-label { display: inline; }
+}

@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.security import current_user
 from app.models import Favorite, Instrument, User
+from app.services import vapid
 from app.services.market import benchmark_closes, favorites_for, get_series, instrument_view
 from app.services.providers.registry import live_providers
 
@@ -96,7 +97,7 @@ def sources(_: User = Depends(current_user)) -> dict:
             "fred": bool(s.fred_api_key),
             "newsapi": bool(s.newsapi_api_key),
             "anthropic": bool(s.anthropic_api_key),
-            "vapid": bool(s.vapid_public_key and s.vapid_private_key),
+            "vapid": vapid.ready(),
             "sec_user_agent": bool(s.sec_user_agent),
         },
     }
