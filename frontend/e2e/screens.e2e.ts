@@ -530,12 +530,17 @@ test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NV
     { key: "news", name: "Važne vijesti", desc: "vijesti za tvoje elemente" },
     { key: "system", name: "Sustav i izvještaji", desc: "tjedni izvještaj" },
   ];
-  let prefs: Record<string, { push: boolean; email: boolean }> = Object.fromEntries(groups.map((g) => [g.key, { push: true, email: false }]));
+  let prefs: Record<string, { push: boolean; email: boolean }> = Object.fromEntries(groups.map((g) => [g.key, { push: true, email: g.key !== "invest" }]));
   let favs = ["AAPL"];
-  const out = () => ({ groups, prefs, channels: { push: { ready: true, devices: 1, note: "" }, email: { ready: true, address: "ana@example.com", note: null } } });
+  let emailOn = true;
+  const out = () => ({ groups, prefs, email_on: emailOn, channels: { push: { ready: true, devices: 1, note: "" }, email: { ready: true, address: "ana@example.com", note: null } } });
   const posts = await mockApi(page, {
     "/api/settings/notify-prefs": (route: Route) => {
-      if (route.request().method() === "PUT") prefs = JSON.parse(route.request().postData() ?? "{}").prefs;
+      if (route.request().method() === "PUT") {
+        const b = JSON.parse(route.request().postData() ?? "{}");
+        prefs = b.prefs ?? prefs;
+        emailOn = b.email_on ?? emailOn;
+      }
       return out();
     },
     "/api/favorites": () => ({ symbols: favs }),
@@ -552,6 +557,19 @@ test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NV
   await expect(mail).toBeChecked();
   expect(prefs.invest.email).toBe(true);
   expect(posts.some((p) => p.startsWith("PUT /api/settings/notify-prefs"))).toBe(true);
+
+  // main e-mail switch (registration address): off greys out every e-mail box, on brings them back
+  const sw = box.getByRole("switch", { name: "Obavijesti na e-mail" });
+  await expect(box.getByTestId("email-switch")).toContainText("ana@example.com");
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await sw.click();
+  await expect(sw).toHaveText("Isključeno");
+  expect(emailOn).toBe(false);
+  await expect(box.getByRole("checkbox", { name: "Signali: E-mail" })).toBeDisabled();
+  await expect(box.getByRole("checkbox", { name: "Signali: E-mail" })).not.toBeChecked();
+  await sw.click();
+  await expect(sw).toHaveText("Uključeno");
+  await expect(box.getByRole("checkbox", { name: "Signali: E-mail" })).toBeChecked();
 
   await box.getByRole("button", { name: "Makni AAPL" }).click();
   await expect(box.getByTestId("followed")).toContainText("dodaj npr. NVDA");

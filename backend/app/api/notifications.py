@@ -147,16 +147,18 @@ def update_settings(body: NotifSettings, user: User = Depends(current_user), db:
 
 
 class PrefsIn(BaseModel):
-    prefs: dict[str, dict[str, bool]]
+    prefs: dict[str, dict[str, bool]] | None = None
+    email_on: bool | None = None
 
 
 def _prefs_out(db: Session, user: User) -> dict:
-    from app.services.notifier import GROUPS, email_ready, prefs_of
+    from app.services.notifier import GROUPS, email_on, email_ready, prefs_of
 
     devices = len(list(db.scalars(select(PushSubscription.id).where(PushSubscription.user_id == user.id))))
     return {
         "groups": [{"key": k, **v} for k, v in GROUPS.items()],
         "prefs": prefs_of(user),
+        "email_on": email_on(user),
         "channels": {
             "push": {
                 "ready": vapid.ready(),
@@ -185,9 +187,12 @@ def get_prefs(user: User = Depends(current_user), db: Session = Depends(get_db))
 
 @router.put("/settings/notify-prefs")
 def put_prefs(body: PrefsIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    from app.services.notifier import CHANNELS, GROUPS
+    from app.services.notifier import CHANNELS, GROUPS, email_on, prefs_of
 
-    clean = {g: {c: bool((body.prefs.get(g) or {}).get(c, c == "push")) for c in CHANNELS} for g in GROUPS}
-    user.notify_prefs = clean
+    cur = prefs_of(user)
+    given = body.prefs or {}
+    new: dict = {g: {c: bool((given.get(g) or {}).get(c, cur[g][c])) for c in CHANNELS} for g in GROUPS}
+    new["email_on"] = email_on(user) if body.email_on is None else body.email_on
+    user.notify_prefs = new
     db.commit()
     return _prefs_out(db, user)

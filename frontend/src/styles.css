@@ -457,3 +457,9 @@ table.t tr.sel td { background: var(--panel-2); }
   .nc-row > span:first-child { grid-column: 1 / -1; }
   .nc-mobile-label { display: inline; }
 }
+.nc-master { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; margin: 8px 0 4px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+.nc-master > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.nc-switch { flex: none; min-width: 108px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border-2);
+  background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+.nc-switch.on { background: var(--accent, #d4af37); border-color: transparent; color: #111; }

@@ -29,7 +29,8 @@ Za svaku vrstu obavijesti (Signali, Ulaganja, Važne vijesti, Sustav i izvješta
   volumenu `cache`. Na svakom uređaju otvori aplikaciju (na mobitelu je prvo dodaj na početni zaslon) →
   Postavke → Push obavijesti → Uključi. Na mobitelu push radi samo preko HTTPS-a, dakle sa servera (opcija A ili B).
 - **E-mail:** u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (vidi `.env.example`; za Gmail
-  `smtp.gmail.com`, port 587 i *zaporka aplikacije*, ne prava lozinka). Obavijesti stižu na e-mail tvog računa.
+  `smtp.gmail.com`, port 587 i *zaporka aplikacije*, ne prava lozinka). Obavijesti stižu na e-mail s kojim se
+  korisnik registrirao (signali, ulaganja i važne vijesti odmah uključeni); prekidač *Obavijesti na e-mail* ih gasi.
   Poveznica u e-mailu na serveru se sama složi iz `DOMAIN`.
 - **Važne vijesti** stižu za elemente koje pratiš (favoriti i portfelj): naslov, što vijest znači i trenutna ocjena
   (npr. „NVDA · VAŽNA VIJEST … Ocjena ulaganja: KUPI“). Ocjena skenera nije dokazana strategija; odluku donosiš ti.

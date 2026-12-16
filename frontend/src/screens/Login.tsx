@@ -109,6 +109,7 @@ export default function Login() {
           <label>
             <span>E-mail</span>
             <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            {mode === "register" ? <small className="muted">Na ovaj e-mail stižu signali i obavijesti. Isključiš ih u Postavkama.</small> : null}
           </label>
           <label>
             <span>Lozinka</span>

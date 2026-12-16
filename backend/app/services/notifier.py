@@ -189,14 +189,23 @@ def group_of(category: str) -> str:
     return "signals"
 
 
+EMAIL_DEFAULT = {"signals": True, "invest": True, "news": True, "system": False}
+
+
 def prefs_of(user: User) -> dict[str, dict[str, bool]]:
-    """Channel switches per group; by default everything goes to push and nothing to e-mail."""
+    """Channel switches per group. Default: push for everything; e-mail (to the address the account was registered
+    with) for signals, investments and important news."""
     raw = user.notify_prefs or {}
     out = {}
     for g in GROUPS:
         cur = raw.get(g) if isinstance(raw.get(g), dict) else {}
-        out[g] = {"push": bool(cur.get("push", True)), "email": bool(cur.get("email", False))}
+        out[g] = {"push": bool(cur.get("push", True)), "email": bool(cur.get("email", EMAIL_DEFAULT[g]))}
     return out
+
+
+def email_on(user: User) -> bool:
+    """Main e-mail switch in Settings (on by default): off means no e-mail at all, whatever the groups say."""
+    return bool((user.notify_prefs or {}).get("email_on", True))
 
 
 def email_ready() -> bool:
@@ -376,7 +385,11 @@ def notify(
     if category == "TEST":  # the test goes to every channel the user uses anywhere
         want = {c: any(p[c] for p in prefs.values()) for c in CHANNELS}
     else:
-        want = prefs[group_of(category)]
+        want = dict(prefs[group_of(category)])
+    if not email_on(user):
+        want["email"] = False
+    elif want["email"] and want["push"] and not (email_ready() and user.email):
+        want["email"] = False  # e-mail not set up yet: push alone, without a note in every log line
     if not any(want.values()):
         return log("suppressed", f"{GROUPS[group_of(category)]['name']}: isključeno u postavkama obavijesti")
     if sent_last_hour(db, user, now) >= user.push_max_per_hour:

@@ -38,12 +38,32 @@ def test_groups():
     assert group_of("SUSTAV") == "system"
 
 
-def test_default_is_push_only(db, user, sent, mails):  # noqa: F811
-    assert prefs_of(user)["news"] == {"push": True, "email": False}
-    user.email = "ana@example.com"
+def test_default_push_and_registration_email(db, user, sent, mails):  # noqa: F811
+    assert prefs_of(user)["news"] == {"push": True, "email": True}
+    assert prefs_of(user)["system"] == {"push": True, "email": False}
+    user.email = "ana@example.com"  # the address the account was registered with
     db.commit()
     assert notify(db, user, "BIG_NEWS", "Velika vijest", "tekst", dedup_key="a") == "sent"
+    assert len(sent) == 1 and [m[0] for m in mails] == ["ana@example.com"]
+    assert db.query(NotificationLog).filter_by(dedup_key="a").one().reason == "push, e-mail"
+
+
+def test_email_main_switch_off(db, user, sent, mails):  # noqa: F811
+    user.email = "ana@example.com"
+    user.notify_prefs = {"email_on": False}
+    db.commit()
+    assert notify(db, user, "MY_STRATEGY", "Signal", "x", dedup_key="m1") == "sent"
     assert len(sent) == 1 and mails == []
+    _set(db, user, email_on=False, news={"push": False, "email": True})
+    assert notify(db, user, "NEWS", "Vijest", "x", dedup_key="m2") == "suppressed"
+    assert mails == []
+
+
+def test_no_smtp_yet_push_alone_without_note(db, user, sent):  # noqa: F811
+    user.email = "ana@example.com"
+    db.commit()
+    assert notify(db, user, "BIG_NEWS", "Velika vijest", "tekst", dedup_key="n1") == "sent"
+    assert db.query(NotificationLog).filter_by(dedup_key="n1").one().reason == "push"
 
 
 def test_email_channel(db, user, sent, mails):  # noqa: F811
@@ -142,6 +162,12 @@ def test_view_change_push_for_followed(db, user, sent):  # noqa: F811
 def test_prefs_api(client):
     r = client.get("/api/settings/notify-prefs").json()
     assert [g["key"] for g in r["groups"]] == ["signals", "invest", "news", "system"]
-    assert r["prefs"]["invest"] == {"push": True, "email": False} and r["channels"]["email"]["ready"] is False
-    r = client.put("/api/settings/notify-prefs", json={"prefs": {"invest": {"push": False, "email": True}}}).json()
-    assert r["prefs"]["invest"] == {"push": False, "email": True} and r["prefs"]["news"]["push"] is True
+    assert r["prefs"]["invest"] == {"push": True, "email": True} and r["channels"]["email"]["ready"] is False
+    assert r["email_on"] is True
+    r = client.put("/api/settings/notify-prefs", json={"prefs": {"invest": {"push": False, "email": False}}}).json()
+    assert r["prefs"]["invest"] == {"push": False, "email": False}
+    assert r["prefs"]["news"] == {"push": True, "email": True}
+    r = client.put("/api/settings/notify-prefs", json={"email_on": False}).json()
+    assert r["email_on"] is False and r["prefs"]["invest"] == {"push": False, "email": False}  # groups kept
+    r = client.put("/api/settings/notify-prefs", json={"email_on": True}).json()
+    assert r["email_on"] is True
