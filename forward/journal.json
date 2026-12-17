@@ -1,0 +1,160 @@
+{
+ "meta": {
+  "forward_start": "2026-12-01T00:00:00+00:00",
+  "updated_at": "2026-12-02T08:14:04.984205+00:00",
+  "data": {
+   "crypto": "ok",
+   "crypto_d": "ok",
+   "fx": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "last_bar": {
+   "BTCUSDT": "2026-12-01 00:00:00+00:00",
+   "ETHUSDT": "2026-12-01 00:00:00+00:00",
+   "BNBUSDT": "2026-12-01 00:00:00+00:00",
+   "SOLUSDT": "2026-12-01 00:00:00+00:00",
+   "XRPUSDT": "2026-12-01 00:00:00+00:00",
+   "ADAUSDT": "2026-12-01 00:00:00+00:00",
+   "DOGEUSDT": "2026-12-01 00:00:00+00:00",
+   "TRXUSDT": "2026-12-01 00:00:00+00:00",
+   "LINKUSDT": "2026-12-01 00:00:00+00:00",
+   "AVAXUSDT": "2026-12-01 00:00:00+00:00",
+   "DOTUSDT": "2026-12-01 00:00:00+00:00",
+   "LTCUSDT": "2026-12-01 00:00:00+00:00",
+   "BCHUSDT": "2026-12-01 00:00:00+00:00",
+   "XLMUSDT": "2026-12-01 00:00:00+00:00",
+   "ATOMUSDT": "2026-12-01 00:00:00+00:00",
+   "ETCUSDT": "2026-12-01 00:00:00+00:00",
+   "FILUSDT": "2026-12-01 00:00:00+00:00",
+   "NEARUSDT": "2026-12-01 00:00:00+00:00",
+   "UNIUSDT": "2026-12-01 00:00:00+00:00",
+   "AAVEUSDT": "2026-12-01 00:00:00+00:00",
+   "ICPUSDT": "2026-12-01 00:00:00+00:00",
+   "HBARUSDT": "2026-12-01 00:00:00+00:00",
+   "ALGOUSDT": "2026-12-01 00:00:00+00:00",
+   "VETUSDT": "2026-12-01 00:00:00+00:00",
+   "EGLDUSDT": "2026-12-01 00:00:00+00:00",
+   "THETAUSDT": "2026-12-01 00:00:00+00:00",
+   "XTZUSDT": "2026-12-01 00:00:00+00:00",
+   "NEOUSDT": "2026-12-01 00:00:00+00:00",
+   "IOTAUSDT": "2026-12-01 00:00:00+00:00",
+   "ZECUSDT": "2026-12-01 00:00:00+00:00",
+   "DASHUSDT": "2026-12-01 00:00:00+00:00",
+   "KAVAUSDT": "2026-12-01 00:00:00+00:00",
+   "RUNEUSDT": "2026-12-01 00:00:00+00:00",
+   "LDOUSDT": "2026-12-01 00:00:00+00:00",
+   "IMXUSDT": "2026-12-01 00:00:00+00:00",
+   "GRTUSDT": "2026-12-01 00:00:00+00:00",
+   "SANDUSDT": "2026-12-01 00:00:00+00:00",
+   "MANAUSDT": "2026-12-01 00:00:00+00:00",
+   "AXSUSDT": "2026-12-01 00:00:00+00:00",
+   "CRVUSDT": "2026-12-01 00:00:00+00:00",
+   "COMPUSDT": "2026-12-01 00:00:00+00:00",
+   "SNXUSDT": "2026-12-01 00:00:00+00:00"
+  }
+ },
+ "summary": {
+  "fx_m5_rr2": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:2 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_rr2_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_rr3": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_rr3_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_liq": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m5_liq_cb": {
+   "name": "Markova v2 \u00b7 M5 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr2": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:2 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr2_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr3": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_rr3_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_liq": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_m15_liq_cb": {
+   "name": "Markova v2 \u00b7 M15 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr2": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:2 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr2_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:2 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr3": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:3 \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_rr3_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP 1:3 \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_liq": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP HTF likvidnost \u00b7 sweep wick",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "fx_h1_liq_cb": {
+   "name": "Markova v2 \u00b7 H1 \u00b7 TP HTF likvidnost \u00b7 sweep zatvori natrag",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "v32_m15_rr2_w6_nosmt": {
+   "name": "Markova v3.2 \u010disti \u00b7 M15 \u00b7 TP 1:2 \u00b7 bez SMT",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "v32_m15_first_w6_smt": {
+   "name": "Markova v3.2 \u010disti \u00b7 M15 \u00b7 TP prvi liquidity \u00b7 SMT",
+   "status": "\u010deka OANDA_API_KEY (besplatni practice ra\u010dun) \u2014 FX strategije se ne prate"
+  },
+  "crypto_trend_22": {
+   "name": "Kripto dnevni trend (22 coina)",
+   "status": "ok",
+   "closed": {
+    "n": 0
+   },
+   "open": 0,
+   "pending": 0,
+   "sum_r": 0.0,
+   "backtest_mean_r": 0.122
+  },
+  "crypto_trend_d": {
+   "name": "Kripto dnevni trend (BTC, ETH)",
+   "status": "ok",
+   "closed": {
+    "n": 0
+   },
+   "open": 0,
+   "pending": 0,
+   "sum_r": 0.0,
+   "backtest_mean_r": 0.703
+  }
+ },
+ "trades": []
+}

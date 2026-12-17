@@ -1,0 +1,108 @@
+# Round 35 — five strategies from the user's precise specification (docs/EXPERIMENTS.md, "Krug 35").
+# Every parameter lives here; the code has no hidden constants. Changing a strategy RULE needs an entry in
+# docs/EXPERIMENTS.md (a new round), changing a value here for a test is a "variant" and is reported as such.
+
+[common]
+risk_pct = 1.0                  # % of equity per trade (equity curve, position size)
+start_equity = 10000.0
+cost_multiplier = 1.0           # 2.0 = the "doubled costs" test
+oos_share = 0.30                # last 30 % of each market's time span = out-of-sample
+min_n = 30
+alpha = 0.05
+primary_tests = 6               # Bonferroni: p < alpha / primary_tests
+same_bar_rule = "sl_first"      # SL and TP touched in the same bar -> SL (conservative)
+
+[regime]
+adx_period = 14
+trending = 25.0                 # ADX >= 25
+ranging = 20.0                  # ADX < 20 ; 20 <= ADX < 25 = transition
+# with regime_filter = true a strategy only takes signals in these regimes
+allowed = { donchian = ["trending", "transition"], orb = ["trending", "transition"], momentum = ["trending", "transition"], meanrev = ["ranging", "transition"] }
+
+[donchian]                      # A — trend following, Donchian breakout
+timeframes = ["H1", "H4", "D"]
+ema_fast = 50
+ema_slow = 200
+atr_period = 14
+donchian = 20
+atr_mult = 2.0                  # initial SL and trailing distance
+regime_filter = false
+
+[orb]                           # B — opening range breakout, M5
+timeframe = "M5"
+or_minutes = 30                 # 15 is tested as a separate configuration
+atr_period = 14
+vol_sma = 20
+volume_filter = "auto"          # "auto" = only where real volume exists, "on", "off"
+rr = 2.0
+max_sl_atr = 2.0                # skip if |entry - SL| > 2 x ATR(14)
+max_trades_per_day = 1
+regime_filter = false
+
+[momentum]                      # C — intraday momentum, M15
+timeframe = "M15"
+threshold = 0.002               # session return 0.2 %
+lookback = 4                    # highest high / lowest low of the previous 4 bars
+atr_period = 14
+vol_sma = 20
+volume_filter = "auto"
+sl_atr = 1.5
+rr = 2.0
+no_entry_last_min = 30
+max_trades_per_day = 1
+regime_filter = false
+
+[meanrev]                       # D — Bollinger + RSI + ADX, M15
+timeframe = "M15"
+bb_period = 20
+bb_k = 2.0
+rsi_period = 14
+rsi_low = 30.0
+rsi_high = 70.0
+adx_period = 14
+adx_max = 20.0
+atr_period = 14
+sl_atr = 1.5
+max_bars = 32
+regime_filter = false
+
+[xsec]                          # E — cross-sectional momentum, D1 (code only: no point-in-time universe)
+min_universe = 30
+lookbacks = [63, 126, 252]
+weights = [0.33, 0.33, 0.34]
+skip_days = 21
+quantile = 0.20
+rebalance_weekday = 4           # Friday close -> next open
+allow_short = false
+
+[walk_forward]
+train_months = 12
+test_months = 3
+min_n = 10
+
+# Trading sessions in the exchange's own time zone (DST handled by zoneinfo). FX/gold/crypto have no official
+# session: these are documented ASSUMPTIONS (EXPERIMENTS.md round 35, point 6).
+[sessions]
+US500 = { tz = "America/New_York", start = "09:30", end = "16:00" }
+US100 = { tz = "America/New_York", start = "09:30", end = "16:00" }
+XAUUSD = { tz = "America/New_York", start = "08:20", end = "13:30" }
+EURUSD = { tz = "Europe/London", start = "08:00", end = "17:00" }
+GBPUSD = { tz = "Europe/London", start = "08:00", end = "17:00" }
+BTCUSDT = { tz = "UTC", start = "00:00", end = "24:00" }
+ETHUSDT = { tz = "UTC", start = "00:00", end = "24:00" }
+
+# Contract specs for calculate_position_size (typical retail CFD/futures values, ASSUMED — check your broker).
+# tick_value is in the quote currency per 1 lot per tick; quote_to_account converts it to the account currency.
+[contracts]
+EURUSD = { contract_size = 100000, tick_size = 0.00001, tick_value = 1.0, min_lot = 0.01, lot_step = 0.01, quote_to_account = 1.0 }
+GBPUSD = { contract_size = 100000, tick_size = 0.00001, tick_value = 1.0, min_lot = 0.01, lot_step = 0.01, quote_to_account = 1.0 }
+XAUUSD = { contract_size = 100, tick_size = 0.01, tick_value = 1.0, min_lot = 0.01, lot_step = 0.01, quote_to_account = 1.0 }
+US500 = { contract_size = 1, tick_size = 0.01, tick_value = 0.01, min_lot = 0.1, lot_step = 0.1, quote_to_account = 1.0 }
+US100 = { contract_size = 1, tick_size = 0.01, tick_value = 0.01, min_lot = 0.1, lot_step = 0.1, quote_to_account = 1.0 }
+BTCUSDT = { contract_size = 1, tick_size = 0.1, tick_value = 0.1, min_lot = 0.001, lot_step = 0.001, quote_to_account = 1.0 }
+ETHUSDT = { contract_size = 1, tick_size = 0.01, tick_value = 0.01, min_lot = 0.001, lot_step = 0.001, quote_to_account = 1.0 }
+
+[portfolio]                     # execution priority checks (not used to combine results in round 35)
+max_total_risk_pct = 5.0
+max_corr = 0.80                 # |correlation| above this with an open same-direction position -> reject
+corr_window_days = 60

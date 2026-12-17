@@ -1,0 +1,54 @@
+{
+ "V": {
+  "months": 609,
+  "first": "1976-03-31",
+  "mean_month_pct": 0.1884,
+  "p": 0.0135,
+  "half1_pct": 0.1883,
+  "half2_pct": 0.1885,
+  "post_pub_pct": 0.0125,
+  "ann_pct": 2.02,
+  "sharpe": 0.31,
+  "max_dd_pct": -37.1,
+  "prolaz": false
+ },
+ "VM": {
+  "months": 609,
+  "first": "1976-03-31",
+  "mean_month_pct": 0.1511,
+  "p": 0.02447,
+  "half1_pct": 0.1798,
+  "half2_pct": 0.1225,
+  "post_pub_pct": 0.0941,
+  "ann_pct": 1.61,
+  "sharpe": 0.28,
+  "max_dd_pct": -23.7,
+  "prolaz": false
+ },
+ "HF": {
+  "months": 657,
+  "first": "1972-03-31",
+  "mean_month_pct": 0.0898,
+  "p": 0.15814,
+  "half1_pct": 0.2645,
+  "half2_pct": -0.0843,
+  "post_pub_pct": -0.0778,
+  "ann_pct": 0.76,
+  "sharpe": 0.14,
+  "max_dd_pct": -39.5,
+  "prolaz": false
+ },
+ "HI": {
+  "months": 296,
+  "first": "2002-04-30",
+  "mean_month_pct": -0.2423,
+  "p": 0.87918,
+  "half1_pct": -0.3578,
+  "half2_pct": -0.1268,
+  "post_pub_pct": -0.1907,
+  "ann_pct": -3.61,
+  "sharpe": -0.24,
+  "max_dd_pct": -73.4,
+  "prolaz": false
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "F1": {
+  "months": 668,
+  "first": "1971-04-30",
+  "mean_month_pct": 0.0744,
+  "p": 0.18996,
+  "half1_pct": 0.3115,
+  "half2_pct": -0.1626,
+  "post2012_pct": -0.2179,
+  "ann_pct": 0.61,
+  "sharpe": 0.12,
+  "max_dd_pct": -51.3,
+  "prolaz": false
+ },
+ "F3": {
+  "months": 666,
+  "first": "1971-06-30",
+  "mean_month_pct": 0.0696,
+  "p": 0.21261,
+  "half1_pct": 0.3544,
+  "half2_pct": -0.2152,
+  "post2012_pct": -0.3053,
+  "ann_pct": 0.53,
+  "sharpe": 0.11,
+  "max_dd_pct": -66.0,
+  "prolaz": false
+ },
+ "F12": {
+  "months": 657,
+  "first": "1972-03-31",
+  "mean_month_pct": 0.0492,
+  "p": 0.29321,
+  "half1_pct": 0.2283,
+  "half2_pct": -0.1294,
+  "post2012_pct": -0.108,
+  "ann_pct": 0.27,
+  "sharpe": 0.07,
+  "max_dd_pct": -52.5,
+  "prolaz": false
+ }
+}

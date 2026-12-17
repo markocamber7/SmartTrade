@@ -1,0 +1,311 @@
+{
+ "block": "C",
+ "configs": 2661,
+ "n_trades": 427210,
+ "passed": [],
+ "n_mean_pos_n50": 122,
+ "n_n50": 1711,
+ "top10": [
+  {
+   "n": 62,
+   "mean_r": 0.4474721703710076,
+   "p": 0.0057548965264699594,
+   "win": 0.6129032258064516,
+   "pf": 2.058726574293979,
+   "total_r": 27.743274563002473,
+   "without_top5": 0.2096947288849732,
+   "cfg": "h4|fvg_last|any|m15|breaker|kz|liq",
+   "years": {
+    "2021": 0.43598559652036045,
+    "2026": 0.4614201529039364
+   },
+   "markets": {
+    "EURUSD": 0.47588969806363285,
+    "GBPUSD": 0.05595706918507787,
+    "XAUUSD": 0.6183812123940632
+   },
+   "ctrl": -0.14417765923475875,
+   "checks": {
+    "n>=50": true,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": true
+  },
+  {
+   "n": 5,
+   "mean_r": 1.2526167914787005,
+   "p": 0.008288658805902903,
+   "win": 0.8,
+   "pf": 8.535834658264651,
+   "total_r": 6.263083957393502,
+   "without_top5": null,
+   "cfg": "d|fvg_last|zone|m5|unicorn|ny_am|2r",
+   "years": {
+    "2021": 1.130056703634097,
+    "2026": 1.7428571428571145
+   },
+   "markets": {
+    "EURUSD": 1.6914285714285375,
+    "GBPUSD": 1.9142857142857117,
+    "XAUUSD": 0.4829705501253576
+   },
+   "ctrl": 0.6526167914787004,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": false,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 17,
+   "mean_r": 0.7002337158024182,
+   "p": 0.0093365299809278,
+   "win": 0.5882352941176471,
+   "pf": 3.7858050585341836,
+   "total_r": 11.90397316864111,
+   "without_top5": 0.18451881614260177,
+   "cfg": "d|ifvg|any|m15|unicorn|ny_am|2r",
+   "years": {
+    "2021": 0.48153799019608357,
+    "2026": 0.8946299163413823
+   },
+   "markets": {
+    "EURUSD": 0.6212049531351084,
+    "GBPUSD": -0.3350980392156811,
+    "XAUUSD": 1.0863613745702294
+   },
+   "ctrl": 0.02656424801530341,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 26,
+   "mean_r": 0.5361045851674194,
+   "p": 0.010921700337212632,
+   "win": 0.6923076923076923,
+   "pf": 2.764013174369925,
+   "total_r": 13.938719214352904,
+   "without_top5": 0.18582637594219703,
+   "cfg": "h4|fvg_last|any|m15|breaker|ny_am|liq",
+   "years": {
+    "2021": 0.8030477624412742,
+    "2026": 0.22467087834792218
+   },
+   "markets": {
+    "EURUSD": 0.5275372198923485,
+    "GBPUSD": 0.2787878787878712,
+    "XAUUSD": 0.5967514713541542
+   },
+   "ctrl": -0.2139716931845141,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 22,
+   "mean_r": 0.6764707145750208,
+   "p": 0.01331145644526707,
+   "win": 0.6363636363636364,
+   "pf": 2.6519069529570665,
+   "total_r": 14.882355720650459,
+   "without_top5": 0.3052547367396392,
+   "cfg": "h4|fvg_last|any|m15|unicorn|kz|2r",
+   "years": {
+    "2021": 0.45473930975265703,
+    "2026": 0.9425484003618576
+   },
+   "markets": {
+    "EURUSD": 0.810209605628153,
+    "GBPUSD": -1.0950310559006233,
+    "XAUUSD": 0.9342418513265313
+   },
+   "ctrl": -0.4461844080801027,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 150,
+   "mean_r": 0.22515879116135618,
+   "p": 0.01551879424035876,
+   "win": 0.48,
+   "pf": 1.4849479742778116,
+   "total_r": 33.773818674203426,
+   "without_top5": 0.16471532136510342,
+   "cfg": "d|fvg_last|any|m15|breaker|all|2r",
+   "years": {
+    "2021": 0.22289405675191215,
+    "2026": 0.22774705905786363
+   },
+   "markets": {
+    "EURUSD": 0.052494358649324155,
+    "GBPUSD": 0.7128268006253085,
+    "XAUUSD": 0.2033678616261856
+   },
+   "ctrl": -0.10437898602521528,
+   "checks": {
+    "n>=50": true,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 33,
+   "mean_r": 0.49586905734181685,
+   "p": 0.017252892667784497,
+   "win": 0.5454545454545454,
+   "pf": 2.248162880147698,
+   "total_r": 16.363678892279957,
+   "without_top5": 0.2376344089329703,
+   "cfg": "d|ifvg|any|m15|unicorn|kz|2r",
+   "years": {
+    "2021": 0.36196234045108966,
+    "2026": 0.7018793910198587
+   },
+   "markets": {
+    "EURUSD": 0.656689650219087,
+    "GBPUSD": -0.2567529884153924,
+    "XAUUSD": 0.6711543391238339
+   },
+   "ctrl": -0.1396943691307012,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 27,
+   "mean_r": 0.6395313122788587,
+   "p": 0.017269684431505814,
+   "win": 0.6666666666666666,
+   "pf": 2.6937636701006333,
+   "total_r": 17.267345431529186,
+   "without_top5": 0.10122734502921814,
+   "cfg": "d|fvg_last|any|m15|breaker|london|liq",
+   "years": {
+    "2021": 0.4653291527600786,
+    "2026": 0.8572840116773343
+   },
+   "markets": {
+    "EURUSD": 0.516194489271474,
+    "GBPUSD": 1.9422697368421225,
+    "XAUUSD": 0.5560231331096486
+   },
+   "ctrl": 0.01157144484010602,
+   "checks": {
+    "n>=50": false,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 271,
+   "mean_r": 0.14026106669944066,
+   "p": 0.018391491551100224,
+   "win": 0.5055350553505535,
+   "pf": 1.352890851275415,
+   "total_r": 38.01074907554842,
+   "without_top5": 0.10587122440909792,
+   "cfg": "h4|ifvg|any|m15|sb|sb|2r",
+   "years": {
+    "2021": 0.040309787539573004,
+    "2026": 0.2605276465015578
+   },
+   "markets": {
+    "EURUSD": 0.1990200084829735,
+    "GBPUSD": 0.20886901226826374,
+    "XAUUSD": 0.0632681703310131
+   },
+   "ctrl": -0.03153467048690522,
+   "checks": {
+    "n>=50": true,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  },
+  {
+   "n": 296,
+   "mean_r": 0.1360282335123931,
+   "p": 0.01840900886200105,
+   "win": 0.49324324324324326,
+   "pf": 1.3347571104697273,
+   "total_r": 40.264357119668354,
+   "without_top5": 0.1038739657948748,
+   "cfg": "h4|marko|any|m15|sb|sb|2r",
+   "years": {
+    "2021": 0.017362671298216274,
+    "2026": 0.27563477729377756
+   },
+   "markets": {
+    "EURUSD": 0.06877921895915011,
+    "GBPUSD": 0.28115936831125965,
+    "XAUUSD": 0.13747643245876426
+   },
+   "ctrl": -0.04616889616404209,
+   "checks": {
+    "n>=50": true,
+    "mean>0": true,
+    "bh_fdr": false,
+    "both_years>0": true,
+    "no_top5>0": true,
+    "above_ctrl": true
+   },
+   "pass": false,
+   "suspicious": false
+  }
+ ],
+ "overall_mean_r": -0.3435400111004331
+}

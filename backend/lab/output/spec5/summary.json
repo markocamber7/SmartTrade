@@ -1,0 +1,273 @@
+{
+ "dataset": "real",
+ "generated": "2026-12-05T11:05:46.591906+00:00",
+ "bonferroni_alpha": 0.008333333333333333,
+ "spans": {
+  "EURUSD": [
+   "2022-01-02T22:00:00+00:00",
+   "2025-12-31T21:00:00+00:00"
+  ],
+  "GBPUSD": [
+   "2022-01-02T22:00:00+00:00",
+   "2025-12-31T21:00:00+00:00"
+  ],
+  "XAUUSD": [
+   "2022-01-02T23:00:00+00:00",
+   "2025-12-31T21:00:00+00:00"
+  ],
+  "US500": [
+   "2022-01-02T23:00:00+00:00",
+   "2025-12-31T21:00:00+00:00"
+  ],
+  "US100": [
+   "2022-01-02T23:00:00+00:00",
+   "2025-12-31T21:00:00+00:00"
+  ],
+  "BTCUSDT": [
+   "2019-09-01T00:00:00+00:00",
+   "2026-11-30T23:00:00+00:00"
+  ],
+  "ETHUSDT": [
+   "2019-09-01T00:00:00+00:00",
+   "2026-11-30T23:00:00+00:00"
+  ]
+ },
+ "comparison": [
+  {
+   "strategija": "A Trend Following (Donchian)",
+   "tf": "D",
+   "n": 212,
+   "trejdovi_mj": 2.4379599547,
+   "win": 0.4528301887,
+   "profit_factor": 1.9816267512,
+   "mean_net_r": 0.3078726307,
+   "sharpe": 1.1517822069,
+   "max_dd_pct": 7.1307857807,
+   "ukupno_pct_uz_1pct_rizika": 88.2776912709,
+   "is_n": 139,
+   "is_mean_r": 0.3366849563,
+   "oos_n": 73,
+   "oos_mean_r": 0.2530108051,
+   "oos_p": 0.0612162514,
+   "oos_pf": 1.7275391009,
+   "oos_troskovi2x_mean_r": 0.2382200648,
+   "wf_n": 204,
+   "wf_mean_r": 0.1214413393,
+   "pm20_pozitivnih": "10/10",
+   "rezimski_filtar_n": 170,
+   "rezimski_filtar_mean_r": 0.256712541,
+   "prolaz": false
+  },
+  {
+   "strategija": "A Trend Following (Donchian)",
+   "tf": "H1",
+   "n": 5807,
+   "trejdovi_mj": 66.7794030978,
+   "win": 0.3476838299,
+   "profit_factor": 0.8985167921,
+   "mean_net_r": -0.0423509322,
+   "sharpe": -1.069547536,
+   "max_dd_pct": 94.9599855038,
+   "ukupno_pct_uz_1pct_rizika": -93.934911314,
+   "is_n": 4022,
+   "is_mean_r": -0.0367764993,
+   "oos_n": 1785,
+   "oos_mean_r": -0.0549113632,
+   "oos_p": 0.9834514981,
+   "oos_pf": 0.8700658337,
+   "oos_troskovi2x_mean_r": -0.1491730018,
+   "wf_n": 4113,
+   "wf_mean_r": -0.0107244399,
+   "pm20_pozitivnih": "0/10",
+   "rezimski_filtar_n": 4460,
+   "rezimski_filtar_mean_r": -0.0423888537,
+   "prolaz": false
+  },
+  {
+   "strategija": "A Trend Following (Donchian)",
+   "tf": "H4",
+   "n": 1504,
+   "trejdovi_mj": 17.2957159048,
+   "win": 0.3863031915,
+   "profit_factor": 1.2924342419,
+   "mean_net_r": 0.1035788629,
+   "sharpe": 1.0466254979,
+   "max_dd_pct": 28.9213705313,
+   "ukupno_pct_uz_1pct_rizika": 328.3185428107,
+   "is_n": 1038,
+   "is_mean_r": 0.090688497,
+   "oos_n": 466,
+   "oos_mean_r": 0.1322917381,
+   "oos_p": 0.0096697414,
+   "oos_pf": 1.3843411856,
+   "oos_troskovi2x_mean_r": 0.0908561712,
+   "wf_n": 1156,
+   "wf_mean_r": 0.1159846703,
+   "pm20_pozitivnih": "10/10",
+   "rezimski_filtar_n": 1176,
+   "rezimski_filtar_mean_r": 0.0942108969,
+   "prolaz": false
+  },
+  {
+   "strategija": "D Mean Reversion",
+   "tf": "M15",
+   "n": 3328,
+   "trejdovi_mj": 38.2713713638,
+   "win": 0.3302283654,
+   "profit_factor": 0.6659505933,
+   "mean_net_r": -0.2795214023,
+   "sharpe": -3.7854395399,
+   "max_dd_pct": 99.9937530469,
+   "ukupno_pct_uz_1pct_rizika": -99.993648326,
+   "is_n": 2349,
+   "is_mean_r": -0.2387746296,
+   "oos_n": 979,
+   "oos_mean_r": -0.3772886845,
+   "oos_p": 1.0,
+   "oos_pf": 0.5760498947,
+   "oos_troskovi2x_mean_r": -0.6028013952,
+   "wf_n": 1565,
+   "wf_mean_r": -0.2518780032,
+   "pm20_pozitivnih": "0/20",
+   "rezimski_filtar_n": 3328,
+   "rezimski_filtar_mean_r": -0.2795214023,
+   "prolaz": false
+  },
+  {
+   "strategija": "C Intraday Momentum",
+   "tf": "M15",
+   "n": 8803,
+   "trejdovi_mj": 101.2328371742,
+   "win": 0.3356810178,
+   "profit_factor": 0.6607604471,
+   "mean_net_r": -0.2866182123,
+   "sharpe": -6.202046813,
+   "max_dd_pct": 99.9999999996,
+   "ukupno_pct_uz_1pct_rizika": -99.9999999996,
+   "is_n": 6151,
+   "is_mean_r": -0.2676446888,
+   "oos_n": 2652,
+   "oos_mean_r": -0.3306250538,
+   "oos_p": 1.0,
+   "oos_pf": 0.6184707007,
+   "oos_troskovi2x_mean_r": -0.6429092366,
+   "wf_n": 8071,
+   "wf_mean_r": -0.2438720203,
+   "pm20_pozitivnih": "0/14",
+   "rezimski_filtar_n": 8307,
+   "rezimski_filtar_mean_r": -0.2718064998,
+   "prolaz": false
+  },
+  {
+   "strategija": "B ORB",
+   "tf": "M5",
+   "n": 2338,
+   "trejdovi_mj": 26.886558368,
+   "win": 0.3532934132,
+   "profit_factor": 0.6330321717,
+   "mean_net_r": -0.3043010641,
+   "sharpe": -3.8463935028,
+   "max_dd_pct": 99.9409173375,
+   "ukupno_pct_uz_1pct_rizika": -99.9365389028,
+   "is_n": 1549,
+   "is_mean_r": -0.3033798183,
+   "oos_n": 789,
+   "oos_mean_r": -0.3061096948,
+   "oos_p": 0.999999999,
+   "oos_pf": 0.6369297288,
+   "oos_troskovi2x_mean_r": -0.6672944943,
+   "wf_n": 2465,
+   "wf_mean_r": -0.3000675661,
+   "pm20_pozitivnih": "0/10",
+   "rezimski_filtar_n": 1827,
+   "rezimski_filtar_mean_r": -0.319621981,
+   "prolaz": false
+  }
+ ],
+ "verdicts": {
+  "donchian|D": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": true,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": true,
+    "walk_forward_mean>0": true,
+    "±20%_≥2/3_pozitivno": true,
+    "nije_sumnjivo": true
+   }
+  },
+  "donchian|H1": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": false,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": false,
+    "walk_forward_mean>0": false,
+    "±20%_≥2/3_pozitivno": false,
+    "nije_sumnjivo": true
+   }
+  },
+  "donchian|H4": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": true,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": true,
+    "walk_forward_mean>0": true,
+    "±20%_≥2/3_pozitivno": true,
+    "nije_sumnjivo": true
+   }
+  },
+  "meanrev|M15": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": false,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": false,
+    "walk_forward_mean>0": false,
+    "±20%_≥2/3_pozitivno": false,
+    "nije_sumnjivo": true
+   }
+  },
+  "momentum|M15": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": false,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": false,
+    "walk_forward_mean>0": false,
+    "±20%_≥2/3_pozitivno": false,
+    "nije_sumnjivo": true
+   }
+  },
+  "orb|M5": {
+   "primary": true,
+   "passed": false,
+   "criteria": {
+    "oos_n>=30": true,
+    "oos_mean>0": false,
+    "oos_p<0.0083": false,
+    "oos_troškovi×2_mean>0": false,
+    "walk_forward_mean>0": false,
+    "±20%_≥2/3_pozitivno": false,
+    "nije_sumnjivo": true
+   }
+  }
+ },
+ "not_tested": [
+  "E Cross-Sectional Momentum: nema point-in-time univerzuma od ≥ 30 instrumenata s delistanim instrumentima",
+  "Volumenski filtar (B, C) na EURUSD, GBPUSD, XAUUSD, US500, US100: HistData nema volumen ni tick-volumen",
+  "FX/zlato/indeksi prije 2022. i poslije 2025.; dionice; nafta",
+  "Sesije FX-a, zlata i kripta su pretpostavke (nema službene sesije) — vidi EXPERIMENTS.md krug 35"
+ ]
+}
