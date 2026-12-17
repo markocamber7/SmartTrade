@@ -112,7 +112,7 @@ export function TakeBox({ x }: { x: FeedItem }) {
     }),
     onSuccess: () => { setForm(null); qc.invalidateQueries({ queryKey: ["signal-feed"] }); qc.invalidateQueries({ queryKey: ["desk", "trades"] }); },
   });
-  if (x.taken === true) return <div className="take done" data-testid="take-box">✓ Uzeo si ovaj trejd · zapisan je u <Link to="/portfelj">Portfelj i dnevnik</Link></div>;
+  if (x.taken === true) return <div className="take done" data-testid="take-box">✓ Uzeo si ovaj trejd · zapisan je u <Link to="/racun?t=portfelj">Račun → Portfelj i dnevnik</Link></div>;
   if (x.taken === false) return <div className="take" data-testid="take-box">Označio si da ovaj trejd nisi uzeo.</div>;
   return (
     <div className="take" data-testid="take-box">

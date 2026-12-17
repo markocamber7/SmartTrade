@@ -80,7 +80,7 @@ export function OpportunityDetail({ o, onClose }: { o: Opp; onClose: () => void 
 
         <Panel title="Koliko uložiti" style={{ marginTop: 12 }}>
           <div className="reason info">Najviše {(o.allocation.max_fraction * 100).toFixed(0)} % računa u ovu poziciju ({o.allocation.max_amount.toLocaleString("hr-HR")}). {o.allocation.rule}</div>
-          <div className="reason info">Postupno ulaganje (npr. mjesečni DCA) smanjuje rizik krivog trenutka. Podsjetnik možeš postaviti u Portfelju.</div>
+          <div className="reason info">Postupno ulaganje (npr. mjesečni DCA) smanjuje rizik krivog trenutka. Podsjetnik možeš postaviti u Račun → Portfelj i dnevnik.</div>
         </Panel>
 
         <div className="row wrap" style={{ gap: 8, marginTop: 14 }}>

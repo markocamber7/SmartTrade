@@ -52,7 +52,7 @@ function TradeForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-export default function JournalScreen() {
+export default function JournalScreen({ embedded = false }: { embedded?: boolean }) {
   const qc = useQueryClient();
   const { data: t } = useQuery({ queryKey: ["desk", "trades"], queryFn: () => api<TakenResp>("/api/desk/trades"), refetchInterval: 60_000 });
   const { data: j } = useQuery({ queryKey: ["desk", "journal"], queryFn: () => api<Journal>("/api/desk/journal") });
@@ -66,7 +66,7 @@ export default function JournalScreen() {
   const paper = Object.entries(j?.paper?.summary ?? {});
   return (
     <>
-      <PageHead eyebrow="NOVAC · TRADEOVI · ULAGANJA · RIZIK" title="Portfelj i dnevnik" lead="Tvoji tradeovi i tvoja ulaganja na jednom mjestu. Limiti rizika računaju se iz tradeova koje ovdje upišeš." />
+      {embedded ? null : <PageHead eyebrow="RAČUN · TRADEOVI · ULAGANJA · RIZIK" title="Portfelj i dnevnik" lead="Tvoji tradeovi i tvoja ulaganja na jednom mjestu. Limiti rizika računaju se iz tradeova koje ovdje upišeš." />}
       <section className="panel">
         <div className="kpis">
           <div className="kpi"><div className="l">Tradeova</div><div className="v">{s?.n ?? 0}</div><div className="s">{s?.open ?? 0} otvoreno · {s?.closed ?? 0} zatvoreno</div></div>

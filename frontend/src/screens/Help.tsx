@@ -13,7 +13,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
         <li><b>Bez prijave</b> aplikacija prikazuje <b>DEMO</b> podatke (sintetičke cijene, ne stvarne) da vidiš kako radi. Za live podatke, signale i obavijesti se prijavi.</li>
         <li><b>Novi račun</b>: na stranici Prijava upišeš ime, e-mail i lozinku (barem 8 znakova). Račun je besplatan; paketi i plaćanje još nisu uključeni.</li>
         <li><b>Prijava</b> vrijedi na tom uređaju dok se ne odjaviš ili 30 dana ne otvoriš aplikaciju. Nakon 20 pogrešnih pokušaja s iste adrese prijava je blokirana 15 minuta.</li>
-        <li><b>Račun → Moj račun</b> ima sve tvoje na jednom mjestu: <b>Profil</b> (e-mail, lozinka, odjava), <b>Obavijesti</b>, <b>Elementi koje pratiš</b> i <b>Moji trejdovi</b>.</li>
+        <li><b>Račun → Moj račun</b> ima sve tvoje na jednom mjestu: <b>Profil</b> (e-mail, lozinka, odjava), <b>Obavijesti</b>, <b>Elementi koje pratiš</b> i <b>Portfelj i dnevnik</b> (trejdovi, ulaganja, dnevnik).</li>
         <li><b>Vlasnik</b> (API_TOKEN iz .env) u Moj račun → Profil može postaviti e-mail i lozinku pa se prijaviti i s mobitela bez tokena.</li>
         <li>Lozinke se spremaju samo kao sažetak (scrypt), nikad u čitljivom obliku.</li>
       </ul>
@@ -47,7 +47,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     body: (
       <ul>
         <li>Svaki signal je prilika koju je javila neka strategija. Klikom vidiš bias (smjer na većem timeframeu), narativ (zašto) i entry (ulaz, stop loss i cilj).</li>
-        <li>Ispod signala označiš jesi li uzeo trejd; ako jesi, zapisuje se u Portfelj i dnevnik.</li>
+        <li>Ispod signala označiš jesi li uzeo trejd; ako jesi, zapisuje se u Račun → Portfelj i dnevnik.</li>
         <li><b>Izvješće</b> pokazuje dnevni, tjedni, mjesečni i godišnji winrate, R:R i rezultat u R.</li>
         <li><b>Odaberi strategije</b>: biraš od kojih strategija dobivaš obavijesti. <b>Prop pravila</b> te čuvaju ako trguješ na funded računu.</li>
       </ul>

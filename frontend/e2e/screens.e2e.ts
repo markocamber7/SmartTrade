@@ -523,7 +523,7 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   expect(posts.some((p) => p.startsWith("POST /api/auth/logout"))).toBe(true);
 });
 
-test("Račun: profil, obavijesti push / e-mail po vrsti, elementi koje pratiš (npr. NVDA) i moji trejdovi", async ({ page }) => {
+test("Račun: profil, obavijesti push / e-mail po vrsti, elementi koje pratiš (npr. NVDA), portfelj i dnevnik", async ({ page }) => {
   const groups = [
     { key: "signals", name: "Signali", desc: "ulazi strategija" },
     { key: "invest", name: "Ulaganja", desc: "kupi / drži / prodaj" },
@@ -587,10 +587,13 @@ test("Račun: profil, obavijesti push / e-mail po vrsti, elementi koje pratiš (
   await fol.getByRole("button", { name: "Makni AAPL" }).click();
   await expect(fol).toContainText("dodaj npr. NVDA");
 
-  await page.getByRole("tab", { name: "Moji trejdovi" }).click();
-  const tr = page.getByTestId("my-trades");
-  await expect(tr).toContainText("XAUUSD");
-  await expect(tr).toContainText("+1.95 R");
-  await expect(tr.getByRole("link", { name: /Svi trejdovi/ })).toHaveAttribute("href", "/portfelj");
+  await page.getByRole("tab", { name: "Portfelj i dnevnik" }).click();
+  await expect(page).toHaveURL(/\/racun\?t=portfelj$/);
+  await expect(page.locator("body")).toContainText("XAUUSD");
+  await expect(page.locator("body")).toContainText("Tradeova");
+
+  await page.goto("/portfelj"); // the old address leads into Račun
+  await expect(page).toHaveURL(/\/racun\?t=portfelj$/);
+  await expect(page.getByRole("tab", { name: "Portfelj i dnevnik" })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

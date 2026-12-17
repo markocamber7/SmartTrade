@@ -6,7 +6,7 @@ import { Card, Disclaimer } from "../components/ui";
 import { FollowedCard, NotifyChannels } from "../components/NotifyChannels";
 import { PushSettings } from "../components/PushSettings";
 import { api, isGuest, logout, post } from "../lib/api";
-import { fmtPrice } from "../lib/format";
+import JournalScreen from "./Journal";
 
 const PLAN_HR: Record<string, string> = { free: "Besplatni", basic: "Osnovni", advanced: "Napredni", pro: "Pro" };
 
@@ -109,73 +109,34 @@ function RiskAccountCard() {
   );
 }
 
-interface Trade { id: number; symbol: string; direction: string; opened_at: string; entry: number; exit_price: number | null; r: number | null; status: string }
-interface Trades { items: Trade[]; stats: { n: number; closed: number; open: number; win: number | null; sum_r: number; avg_r: number | null } }
-
-/** Kratki pregled tvojih trejdova; sve ostalo (upis, zatvaranje, dnevnik) je u Portfelj i dnevnik. */
-function TradesCard() {
-  const { data, isError } = useQuery({ queryKey: ["desk", "trades"], queryFn: () => api<Trades>("/api/desk/trades") });
-  const st = data?.stats;
-  return (
-    <Card>
-      <div data-testid="my-trades">
-        <h3>Moji trejdovi</h3>
-        {isError ? <p className="small muted">nema podataka</p> : null}
-        {st ? (
-          <div className="kv">
-            <span className="k">Ukupno</span><span>{st.n} (otvoreno {st.open}, zatvoreno {st.closed})</span>
-            <span className="k">Uspješnost</span><span>{st.win == null ? "—" : `${Math.round(st.win * 100)} %`}</span>
-            <span className="k">Rezultat</span><span className={st.sum_r > 0 ? "up" : st.sum_r < 0 ? "down" : ""}>{st.sum_r > 0 ? "+" : ""}{st.sum_r} R{st.avg_r == null ? "" : ` · Ø ${st.avg_r} R`}</span>
-          </div>
-        ) : null}
-        {data?.items.length ? (
-          <table className="t" style={{ marginTop: 10 }}>
-            <thead><tr><th>Datum</th><th>Element</th><th>Smjer</th><th className="n">Ulaz</th><th className="n">Rezultat</th></tr></thead>
-            <tbody>
-              {data.items.slice(0, 5).map((t) => (
-                <tr key={t.id}>
-                  <td className="small mono">{new Date(t.opened_at).toLocaleDateString("hr-HR")}</td>
-                  <td>{t.symbol}</td>
-                  <td>{t.direction === "long" ? "kupnja" : "prodaja"}</td>
-                  <td className="n">{fmtPrice(t.entry)}</td>
-                  <td className={`n ${(t.r ?? 0) > 0 ? "up" : (t.r ?? 0) < 0 ? "down" : ""}`}>{t.r == null ? "otvoren" : `${t.r > 0 ? "+" : ""}${t.r} R`}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : data ? <p className="small muted">Još nema upisanih trejdova.</p> : null}
-        <Link className="btn" to="/portfelj" style={{ marginTop: 10 }}>Svi trejdovi, portfelj i dnevnik →</Link>
-      </div>
-    </Card>
-  );
-}
-
 const TABS = [
   { key: "profil", label: "Profil" },
   { key: "obavijesti", label: "Obavijesti" },
   { key: "elementi", label: "Elementi koje pratiš" },
-  { key: "trejdovi", label: "Moji trejdovi" },
+  { key: "portfelj", label: "Portfelj i dnevnik" },
 ] as const;
 
 /** RAČUN: tvoj profil i e-mail, kamo stižu obavijesti, elementi koje pratiš i tvoji trejdovi na jednom mjestu. */
 export default function AccountScreen() {
   const [sp, setSp] = useSearchParams();
-  const t = TABS.find((x) => x.key === sp.get("t"))?.key ?? "profil";
+  const want = sp.get("t") === "trejdovi" ? "portfelj" : sp.get("t");
+  const t = TABS.find((x) => x.key === want)?.key ?? "profil";
   return (
     <>
       <PageHead eyebrow="RAČUN" title="Moj račun"
-        lead="Tvoj e-mail i lozinka, kamo stižu obavijesti, elementi koje pratiš i tvoji trejdovi." />
+        lead="Tvoj e-mail i lozinka, kamo stižu obavijesti, elementi koje pratiš, tvoji trejdovi, ulaganja i dnevnik." />
       <div className="seg" role="tablist" style={{ marginBottom: 12, flexWrap: "wrap", borderRadius: 18 }}>
         {TABS.map((x) => (
           <button key={x.key} role="tab" aria-selected={t === x.key} className={t === x.key ? "on" : ""}
             onClick={() => setSp(x.key === "profil" ? {} : { t: x.key })}>{x.label}</button>
         ))}
       </div>
+      {t === "portfelj" && !isGuest() ? <JournalScreen embedded /> : null}
       <div className="legacy">
         {t === "profil" ? <><ProfileCard />{isGuest() ? null : <RiskAccountCard />}</> : null}
         {t === "obavijesti" ? <><NotifyChannels />{isGuest() ? null : <PushSettings />}</> : null}
         {t === "elementi" ? (isGuest() ? <NotifyChannels /> : <FollowedCard />) : null}
-        {t === "trejdovi" ? (isGuest() ? <ProfileCard /> : <TradesCard />) : null}
+        {t === "portfelj" && isGuest() ? <ProfileCard /> : null}
         <Disclaimer />
       </div>
     </>
