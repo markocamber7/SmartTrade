@@ -73,8 +73,12 @@ def process_warm_queue(db: Session, max_items: int = 12) -> dict:
     todo, rest = q[:max_items], q[max_items:]
     state.put(WARM_KEY, rest)
     done = {}
+    now = datetime.now(UTC)
     for sym, tf in todo:
-        _last_attempt.pop((sym, tf), None)
+        failed_at = _last_attempt.get((sym, tf)) if (sym, tf) in _last_error else None
+        if failed_at and now - failed_at < _ATTEMPT_COOLDOWN * 6:
+            done[f"{sym}/{tf}"] = "čeka (izvor je nedavno odbio)"  # every page view re-queues it; do not spend calls
+            continue
         res = get_series(db, sym, tf, 500 if tf != "1d" else 400, force=True)
         done[f"{sym}/{tf}"] = res.status
     return {"fetched": len(todo), "left": len(rest), "status": done}
@@ -195,15 +199,17 @@ def get_series(
         if not old and max_age_s is None:
             stale = False
         else:  # ask the source again only if nobody fetched this series recently (shared by API and worker)
-            limit_s = (1800 if max_age_s is not None else 600) if old else max_age_s
+            if old:  # no new candle: market closed (night, weekend, holiday) or the source lags
+                limit_s = 1800 if max_age_s is not None else (6 * 3600 if timeframe == "1d" else 3600)
+            else:
+                limit_s = max(max_age_s, 300) if is_slow(prov) else max_age_s  # an open chart on a rationed source
             got = _fetched_at(symbol, timeframe)
             stale = got is None or now - got > timedelta(seconds=limit_s)
     key = (symbol, timeframe)
     # after a failure wait before trying again; after a success the freshness rules above decide
+    cooldown = _ATTEMPT_COOLDOWN * (6 if is_slow(prov) else 1)  # a rationed source: 1 h after a failure
     recently_tried = (
-        not force
-        and key in _last_error
-        and now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < _ATTEMPT_COOLDOWN
+        not force and key in _last_error and now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < cooldown
     )
     if stale and not recently_tried and is_slow(prov) and (not fetch_if_stale or DEFER_SLOW_FETCH):
         queue_warm(symbol, timeframe)  # the worker fetches it within a minute or two (job "warm_queue")
@@ -233,11 +239,18 @@ def get_series(
 
 def refresh_watchlist_candles(db: Session) -> dict:
     """Worker job: refresh daily candles of all instruments from live sources."""
+    from app.services.providers.base import BULK
+
     out = {}
-    for inst in db.scalars(select(Instrument)):
-        _last_attempt.pop((inst.symbol, "1d"), None)
-        res = get_series(db, inst.symbol, "1d", 400)
-        out[inst.symbol] = res.status if not res.is_demo else "demo"
+    token = BULK.set(True)  # a source with a small daily allowance keeps part of it for signals and charts
+    try:
+        for inst in db.scalars(select(Instrument)):
+            # a series that just failed waits out its cooldown (earlier it was retried every 5 minutes, which used up
+            # the Twelve Data free tier of 800 calls a day within hours)
+            res = get_series(db, inst.symbol, "1d", 400)
+            out[inst.symbol] = res.status if not res.is_demo else "demo"
+    finally:
+        BULK.reset(token)
     return out
 
 

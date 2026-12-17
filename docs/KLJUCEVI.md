@@ -37,6 +37,12 @@ Provjera: u aplikaciji **Postavke → Izvori podataka · status** (radi / grešk
 
 `FMP_API_KEY` i `NEWSAPI_API_KEY` trenutačno se **ne koriste**.
 
+**Twelve Data „nestaje“ preko dana?** Besplatni paket ima 800 poziva na dan (dan po UTC-u, novi kreće u 01:00 zimi / 02:00 ljeti).
+Aplikacija broji pozive: pozadinsko osvježavanje svih dionica smije potrošiti najviše 60 %, ostatak se čuva za signale i
+otvorene chartove, a kod 780 poziva staje sama. Koliko je potrošeno danas vidiš u **Sustav → Pouzdanost podataka →
+Izvori → CIJENE** („Twelve Data danas 312/800 poziva“). Ključ ostaje u `.env`; nakon izmjene `.env` pokreni
+`docker compose up -d` (samo `restart` ne čita `.env` ponovno).
+
 ## Pokrivenost po vrsti imovine (kad su upisani OANDA, Twelve Data, Finnhub i SEC)
 
 | Imovina | Cijene | Fundamenti | Makro | COT | Vijesti |

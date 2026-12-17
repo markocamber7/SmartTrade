@@ -77,6 +77,17 @@ def sources(db: Session) -> list[dict]:
     cal_t = recent(lambda r: r.kind == "CALENDAR")
     providers = live_providers(get_settings())
     market_ok = bool(providers)
+    market_detail = ", ".join(p.name for p in providers) if providers else "samo DEMO podaci"
+    if s.twelvedata_api_key:
+        from app.services.providers import twelvedata as TD
+
+        u = TD.usage()
+        market_detail += f" · Twelve Data danas {u['used']}/{u['limit']} poziva"
+        if u["exhausted"]:
+            market_ok = False
+            market_detail += f" · dnevni limit potrošen, {TD.RESET_TEXT}"
+        elif u["last_error"]:
+            market_detail += f" · zadnja greška: {u['last_error']}"
     out = [
         {
             "key": "news",
@@ -100,10 +111,10 @@ def sources(db: Session) -> list[dict]:
         {
             "key": "market",
             "label": "CIJENE",
-            "status": "radi" if market_ok else "demo",
+            "status": "radi" if market_ok else ("greška" if providers else "demo"),
             "today": None,
             "spark": [],
-            "detail": ", ".join(p.name for p in providers) if providers else "samo DEMO podaci",
+            "detail": market_detail,
         },
     ]
     return out

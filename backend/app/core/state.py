@@ -70,3 +70,19 @@ def get(key: str, default: Any = None) -> Any:
             raw = None
     raw = raw or _MEM.get(key)
     return json.loads(raw) if raw else default
+
+
+def incr(key: str, by: int = 1, ttl_s: int = 2 * 86400) -> int:
+    """Counter shared by the API and the worker (Redis INCR; process memory without Redis)."""
+    r = _client()
+    if r is not None:
+        try:
+            n = int(r.incrby(f"smarttrade:{key}", by))
+            if n == by:
+                r.expire(f"smarttrade:{key}", ttl_s)
+            return n
+        except Exception:
+            _lost()
+    n = int(json.loads(_MEM.get(key, "0"))) + by
+    _MEM[key] = json.dumps(n)
+    return n

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     data_mode: Literal["auto", "demo", "live"] = "auto"
 
     twelvedata_api_key: str = ""
+    twelvedata_daily_limit: int = 800  # free tier; the app stops a little earlier and shares it between jobs
     oanda_api_key: str = ""
     oanda_account_env: Literal["practice", "live"] = "practice"
     finnhub_api_key: str = ""

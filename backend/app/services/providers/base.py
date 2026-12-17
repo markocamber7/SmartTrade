@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from abc import ABC, abstractmethod
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -37,6 +38,11 @@ class NewsDTO:
 
 
 TIMEFRAME_SECONDS = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400}
+
+
+# Set by bulk background jobs (refresh of every daily series): a source with a small daily allowance gives them only
+# part of it, so the series people look at (signals, open charts) still get fresh candles late in the day.
+BULK: ContextVar[bool] = ContextVar("bulk_fetch", default=False)
 
 
 class Throttle:
