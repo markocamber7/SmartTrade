@@ -76,8 +76,16 @@ traži karticu **samo za provjeru identiteta**. Always Free resursi se ne napla�
    ```
    bash scripts/server_setup.sh      # prvi put instalira Docker; odjavi se/prijavi i pokreni opet
    ```
-10. Na mobitelu otvori `https://markotrade.duckdns.org` → upiši token → *Dodaj na početni zaslon* → Postavke →
-    **Uključi obavijesti**. VAPID ključevi moraju biti u `.env` (`docker compose exec api python -m app.gen_vapid`).
+10. Prvi ulaz (vlasnik): otvori `https://markotrade.duckdns.org` → Postavke → *Pristupni token* → upiši `API_TOKEN`
+    → Spremi → *Moj račun* → postavi svoj e-mail i lozinku. Od tada se na svakom uređaju prijavljuješ e-mailom i
+    lozinkom (Prijava). Ostali si sami otvore račun na stranici Prijava.
+11. Mobitel: otvori adresu → *Dodaj na početni zaslon* → otvori aplikaciju s ikone → Prijava → Postavke →
+    **Push obavijesti → Uključi**. Isto na računalu (Chrome/Edge). Push ključeve (VAPID) server napravi sam.
+12. E-mail obavijesti (neobavezno): u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
+    (vidi `.env.example`), pa ponovno pokreni naredbu iz koraka 9 ili onu iz „Ažuriranje kasnije“.
+
+Ako Oracle pri izradi servera javi *Out of capacity*: probaj drugu *Availability domain* ili manje (2 OCPU / 12 GB),
+ili pokušaj kasnije; Always Free ARM je često popunjen.
 
 Ažuriranje kasnije (na serveru):
 ```
