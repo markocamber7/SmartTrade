@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
     from app.services import market
 
     market.DEFER_SLOW_FETCH = True  # web requests never wait on rate-limited sources (see market.py)
+    market.BACKGROUND_REFRESH = True  # stored candles are served at once and refreshed in the background
     s = get_settings()
     prod = s.app_env == "prod"
     app = FastAPI(

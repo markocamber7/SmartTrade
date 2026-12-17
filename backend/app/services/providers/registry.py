@@ -19,7 +19,30 @@ class ProviderChoice:
     reason: str
 
 
+_BUILT: dict[tuple, list[MarketDataProvider]] = {}
+
+
 def live_providers(s: Settings) -> list[MarketDataProvider]:
+    """Configured live sources, built once per configuration: each provider holds an HTTP client, and building one
+    loads the TLS certificate store (~15 ms). A list of 120 elements used to build 240 of them per request."""
+    key = (
+        bool(s.mt5_ingest_token),
+        s.oanda_api_key,
+        s.oanda_account_env,
+        s.twelvedata_api_key,
+        s.enable_openbb,
+        s.openbb_provider,
+        s.enable_binance,
+    )
+    hit = _BUILT.get(key)
+    if hit is None:
+        if len(_BUILT) > 8:
+            _BUILT.clear()
+        hit = _BUILT[key] = _build(s)
+    return list(hit)
+
+
+def _build(s: Settings) -> list[MarketDataProvider]:
     # the user's own broker feed (MT5 demo bridge) wins while it is running
     out: list[MarketDataProvider] = [MT5Provider()] if s.mt5_ingest_token else []
     if s.oanda_api_key:

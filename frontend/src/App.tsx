@@ -1,30 +1,34 @@
-import { FundamentalScreen } from "./screens/Fundamental";
-import { AgentsScreen } from "./screens/Agents";
-import { CouncilScreen } from "./screens/Council";
-import { QuarterlyTheoryScreen } from "./screens/QuarterlyTheory";
-import { CarryScreen } from "./screens/Carry";
-import { KnowledgeScreen } from "./screens/Knowledge";
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNav, SideNav, TopBar } from "./components/Shell";
 import { AuthBanner } from "./components/AuthBanner";
 import Overview from "./screens/Overview";
-import Markets from "./screens/Markets";
-import ChartScreen from "./screens/ChartScreen";
-import Signals from "./screens/Signals";
-import Investments from "./screens/Investments";
-import MyLab from "./screens/MyLab";
-import Backtest from "./screens/Backtest";
-import TradingBot from "./screens/TradingBot";
-import MyStrategies from "./screens/MyStrategies";
-import { SystemScreen } from "./screens/System";
-import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
-import Notifications from "./screens/Notifications";
-import AccountScreen from "./screens/Account";
-import Settings from "./screens/Settings";
-import HelpScreen from "./screens/Help";
 import Login from "./screens/Login";
 import { DemoBanner } from "./components/DemoBanner";
+
+// screens load on demand: the first page does not download the whole app
+const FundamentalScreen = lazy(() => import("./screens/Fundamental").then((m) => ({ default: m.FundamentalScreen })));
+const AgentsScreen = lazy(() => import("./screens/Agents").then((m) => ({ default: m.AgentsScreen })));
+const CouncilScreen = lazy(() => import("./screens/Council").then((m) => ({ default: m.CouncilScreen })));
+const QuarterlyTheoryScreen = lazy(() => import("./screens/QuarterlyTheory").then((m) => ({ default: m.QuarterlyTheoryScreen })));
+const CarryScreen = lazy(() => import("./screens/Carry").then((m) => ({ default: m.CarryScreen })));
+const KnowledgeScreen = lazy(() => import("./screens/Knowledge").then((m) => ({ default: m.KnowledgeScreen })));
+const Markets = lazy(() => import("./screens/Markets"));
+const ChartScreen = lazy(() => import("./screens/ChartScreen"));
+const Signals = lazy(() => import("./screens/Signals"));
+const Investments = lazy(() => import("./screens/Investments"));
+const MyLab = lazy(() => import("./screens/MyLab"));
+const Backtest = lazy(() => import("./screens/Backtest"));
+const TradingBot = lazy(() => import("./screens/TradingBot"));
+const MyStrategies = lazy(() => import("./screens/MyStrategies"));
+const SystemScreen = lazy(() => import("./screens/System").then((m) => ({ default: m.SystemScreen })));
+const AccuracyScreen = lazy(() => import("./screens/Data").then((m) => ({ default: m.AccuracyScreen })));
+const DataQualityScreen = lazy(() => import("./screens/Data").then((m) => ({ default: m.DataQualityScreen })));
+const Notifications = lazy(() => import("./screens/Notifications"));
+const AccountScreen = lazy(() => import("./screens/Account"));
+const Settings = lazy(() => import("./screens/Settings"));
+const HelpScreen = lazy(() => import("./screens/Help"));
 
 /** Puls tržišta (vijesti i fundamenti) now lives in Fundamentalna analiza (keeps the chosen element). */
 function PulsRedirect() {
@@ -50,6 +54,7 @@ export default function App() {
         <DemoBanner />
         <AuthBanner />
         <ErrorBoundary key={loc.pathname} name={loc.pathname}>
+        <Suspense fallback={<div className="nodata" aria-busy="true">Učitavam…</div>}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/trzista" element={<Markets />} />
@@ -88,6 +93,7 @@ export default function App() {
           <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
         </ErrorBoundary>
       </main>
       <MobileNav />

@@ -111,3 +111,108 @@ def test_fred_never_blocks_list_pages(monkeypatch, tmp_path):
     with pytest.raises(QS.NotReady):  # failed a moment ago: the next request does not wait again
         QS._fred("NASDAQ100")
     assert calls.count("NASDAQ100") == 1
+
+
+def test_fx_daily_prices_say_no_data_while_fred_is_down(db, monkeypatch):
+    """A recent FRED failure gives "izvor nedostupan" (no data), never a server error (Dubinska analiza, EURUSD)."""
+    from app.services import quant as QS
+
+    def down(sid, **_):
+        raise QS.NotReady(f"FRED {sid}: izvor nedavno nije odgovorio")
+
+    monkeypatch.setattr(QS, "_fred", down)
+    out = QS.daily_log_prices(db, "EURUSD")
+    assert "error" in out and "nedostupan" in out["error"]
+
+
+def test_stale_series_is_served_at_once_and_refreshed_in_background(db, monkeypatch):
+    """API process: a stored but stale series from a fast source is returned without waiting on the network;
+    a background refresh fetches the new candles (the next request sees them)."""
+    from datetime import timedelta
+
+    from app.models import Instrument
+    from app.services import market
+    from app.services.providers.base import CandleDTO
+
+    calls: list[str] = []
+    _slow_provider(monkeypatch, calls)
+    monkeypatch.setattr(
+        "app.services.providers.registry.live_providers",
+        lambda _s: [
+            type(
+                "Fast",
+                (),
+                {
+                    "name": "fast",
+                    "is_demo": False,
+                    "throttle": None,
+                    "supports": lambda self, s, a: True,
+                    "get_candles": lambda self, *a, **k: calls.append("fetch") or [],
+                },
+            )()
+        ],
+    )
+    db.add(Instrument(symbol="NVDA", name="NVIDIA", asset_class="stock", currency="USD"))
+    db.commit()
+    old = datetime.now(UTC) - timedelta(days=10)
+    market.upsert_candles(db, "NVDA", "1d", [CandleDTO(old, 1, 2, 0.5, 1.5, 10)], "fast")
+    db.commit()
+    from app.core import state
+
+    state.put(market._fetched_key("NVDA", "1d"), None)  # nobody fetched it recently (state is shared between tests)
+    monkeypatch.setattr(market, "BACKGROUND_REFRESH", True)
+    market._last_attempt.clear()
+    market._last_error.clear()
+    bg: list[tuple] = []
+    monkeypatch.setattr(market, "_refresh_in_background", lambda *a: bg.append(a))
+    res = market.get_series(db, "NVDA", "1d", 50)
+    assert res.status == "ok" and len(res.candles) == 1  # what was stored, at once
+    assert calls == [] and bg and bg[0][:2] == ("NVDA", "1d")  # no fetch inside the request; refresh queued
+    market._last_attempt.clear()
+    monkeypatch.setattr(market, "BACKGROUND_REFRESH", False)
+    market.get_series(db, "NVDA", "1d", 50)  # worker: fetched inline
+    assert calls == ["fetch"]
+
+
+def test_live_providers_are_built_once_per_configuration(monkeypatch):
+    """Each provider holds an HTTP client (loading the TLS store costs ~15 ms): a list page asks 120 times."""
+    from app.services.providers import registry
+
+    s = get_settings()
+    monkeypatch.setattr(s, "twelvedata_api_key", "k1")
+    a, b = registry.live_providers(s), registry.live_providers(s)
+    assert [id(p) for p in a] == [id(p) for p in b]
+    monkeypatch.setattr(s, "twelvedata_api_key", "k2")  # a new key builds new clients
+    assert {id(p) for p in registry.live_providers(s)} != {id(p) for p in a}
+
+
+def test_api_never_waits_on_fred_or_a_failed_source(monkeypatch, tmp_path):
+    """Web process: FRED with nothing cached starts a background download; a source that just failed is not asked
+    again by the next request."""
+    import httpx
+    import pytest
+
+    from app.services import market
+    from app.services import quant as QS
+
+    monkeypatch.setenv("SMARTTRADE_CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(market, "BACKGROUND_REFRESH", True)
+    started: list[str] = []
+    monkeypatch.setattr(QS, "_fred_background", lambda sid: started.append(sid))
+    QS._cache.pop("fred:ZZTEST", None)
+    with pytest.raises(QS.NotReady):
+        QS._fred("ZZTEST")  # wait=True is ignored inside the API process
+    assert started == ["ZZTEST"]
+
+    calls = {"n": 0}
+
+    def down():
+        calls["n"] += 1
+        raise httpx.ConnectError("down")
+
+    QS._FAILED.pop("zz:down", None)
+    with pytest.raises(httpx.HTTPError):
+        QS._cached("zz:down", down)
+    with pytest.raises(QS.NotReady):
+        QS._cached("zz:down", down)
+    assert calls["n"] == 1

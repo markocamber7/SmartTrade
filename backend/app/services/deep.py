@@ -42,6 +42,23 @@ HORIZONS = (("1 dan", 1), ("1 tjedan", 5), ("1 mjesec", 21), ("3 mjeseca", 63))
 OPT_TTL = 1800
 _opt_cache: dict[str, tuple[float, dict]] = {}
 _opt_lock = threading.Lock()
+_opt_bg: set[str] = set()
+_opt_fail: dict[str, float] = {}
+OPT_RETRY_S = 300  # after a failure a web request does not wait on Deribit again for 5 minutes
+
+
+def _refresh_options(currency: str) -> None:
+    with _opt_lock:
+        old = _opt_cache.pop(currency, None)
+    try:
+        if not deribit_options(currency, None).get("ok") and old is not None:
+            with _opt_lock:  # the source failed: keep answering with the last book
+                _opt_cache.setdefault(currency, old)
+    finally:
+        with _opt_lock:
+            _opt_bg.discard(currency)
+
+
 DISCLAIMER = "Informativno, nije financijski savjet. Pravila su opisna i nisu zasebno backtestirana."
 DIR_WORD = {1: "GORE", -1: "DOLJE", 0: "NEUTRALNO"}
 
@@ -292,17 +309,32 @@ def options_summary(rows: list[dict], price: float | None, now: datetime | None 
 
 
 def deribit_options(currency: str, price: float | None, client: httpx.Client | None = None) -> dict:
+    from app.services.quant import _api_process
+
     with _opt_lock:
         hit = _opt_cache.get(currency)
-        if hit and time.time() - hit[0] < OPT_TTL and client is None:
+        fresh = hit and time.time() - hit[0] < OPT_TTL
+        if hit and client is None and (fresh or _api_process()):
+            if not fresh and currency not in _opt_bg:  # web request: the stale book now, a new one in the background
+                _opt_bg.add(currency)
+                threading.Thread(target=_refresh_options, args=(currency,), daemon=True).start()
             rows = hit[1]["rows"]
             return {**options_summary(rows, price), "source": "Deribit (javni API)", "at": hit[1]["at"]}
+        failed = _opt_fail.get(currency)
+        if client is None and failed and time.time() - failed < OPT_RETRY_S:
+            return {
+                "ok": False,
+                "why": "Izvor opcija (Deribit) trenutno nije dostupan (ponovni pokušaj za par minuta).",
+                "source": "Deribit (javni API)",
+            }
     try:
         c = client or httpx.Client(timeout=httpx.Timeout(15, connect=8), headers={"User-Agent": "SmartTrade/1.0"})
         r = c.get(DERIBIT, params={"currency": currency, "kind": "option"})
         r.raise_for_status()
         rows = r.json().get("result") or []
     except (httpx.HTTPError, ValueError) as exc:
+        if client is None:
+            _opt_fail[currency] = time.time()
         return {
             "ok": False,
             "why": "Izvor opcija (Deribit) trenutno nije dostupan.",
@@ -312,6 +344,7 @@ def deribit_options(currency: str, price: float | None, client: httpx.Client | N
     at = datetime.now(UTC).isoformat()
     with _opt_lock:
         _opt_cache[currency] = (time.time(), {"rows": rows, "at": at})
+        _opt_fail.pop(currency, None)
     return {**options_summary(rows, price), "source": "Deribit (javni API)", "at": at}
 
 

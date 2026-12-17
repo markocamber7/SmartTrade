@@ -20,6 +20,15 @@ get_settings.cache_clear()
 from app.core.db import Base, get_engine  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _inline_refresh(monkeypatch):
+    """Tests check what a fetch stores, so a stale series is refreshed inside the call (as in the worker), not on a
+    background thread as in the API process."""
+    from app.services import market
+
+    monkeypatch.setattr(market, "BACKGROUND_REFRESH", False)
+
+
 @pytest.fixture()
 def db_engine():
     import app.models  # noqa: F401  (register every table before create_all, whatever the test imports)

@@ -18,7 +18,37 @@ _ATTEMPT_COOLDOWN = timedelta(minutes=10)
 # (a list of 70 instruments would take ~10 minutes). The request uses stored candles and queues the symbol; the worker
 # fetches it within a few minutes (job "warm_queue").
 DEFER_SLOW_FETCH = False
+# The API process also sets this: a series that already has stored candles is returned at once and refreshed in a
+# background thread (the next request sees the new candles). Only a series with nothing stored is fetched inline.
+BACKGROUND_REFRESH = False
 WARM_KEY = "warm_queue"
+_BG_KEYS: set[tuple[str, str]] = set()
+_BG_LOCK = __import__("threading").Lock()
+
+
+def _refresh_in_background(symbol: str, timeframe: str, limit: int, max_age_s: int | None) -> None:
+    """Fetch one stale series on its own thread and session (at most one refresh per series at a time)."""
+    import threading
+
+    key = (symbol, timeframe)
+    with _BG_LOCK:
+        if key in _BG_KEYS:
+            return
+        _BG_KEYS.add(key)
+
+    def run() -> None:
+        from app.core.db import session_factory
+
+        try:
+            with session_factory()() as db:
+                get_series(db, symbol, timeframe, limit, max_age_s=max_age_s, _inline=True)
+        except Exception as exc:  # noqa: BLE001  (a background refresh must never crash the process)
+            _last_error[key] = str(exc)[:200]
+        finally:
+            with _BG_LOCK:
+                _BG_KEYS.discard(key)
+
+    threading.Thread(target=run, name=f"refresh-{symbol}-{timeframe}", daemon=True).start()
 
 
 def is_slow(prov) -> bool:
@@ -134,6 +164,7 @@ def get_series(
     fetch_if_stale: bool = True,
     max_age_s: int | None = None,
     force: bool = False,
+    _inline: bool = False,
 ) -> SeriesResult:
     """Stored candles, refreshed from the live source when stale. max_age_s (an open chart): also refresh when the
     last fetch is older than that, so the forming candle follows the market. force: fetch now (worker queue)."""
@@ -176,6 +207,9 @@ def get_series(
     )
     if stale and not recently_tried and is_slow(prov) and (not fetch_if_stale or DEFER_SLOW_FETCH):
         queue_warm(symbol, timeframe)  # the worker fetches it within a minute or two (job "warm_queue")
+    elif stale and fetch_if_stale and not recently_tried and rows and BACKGROUND_REFRESH and not (force or _inline):
+        _last_attempt[key] = now  # serve what is stored now; the request never waits on the network
+        _refresh_in_background(symbol, timeframe, limit, max_age_s)
     elif stale and fetch_if_stale and not recently_tried:
         _last_attempt[key] = now
         try:

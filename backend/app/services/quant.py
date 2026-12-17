@@ -59,15 +59,52 @@ _lock = threading.Lock()
 TTL = 6 * 3600
 
 
+_BG: set[str] = set()
+_FAILED: dict[str, float] = {}
+FAIL_RETRY_S = 300
+
+
+def _api_process() -> bool:
+    """True in the web API (it never waits on a slow download that a cached copy can stand in for)."""
+    from app.services import market
+
+    return market.BACKGROUND_REFRESH
+
+
 def _cached(key: str, fn, ttl: int = TTL):  # noqa: ANN001, ANN202
     with _lock:
         hit = _cache.get(key)
         if hit and time.time() - hit[0] < ttl:
             return hit[1]
-    val = fn()
+        if hit and _api_process():  # stale: answer with it now, refresh on a background thread
+            if key not in _BG:
+                _BG.add(key)
+                threading.Thread(target=_refresh_cached, args=(key, fn), daemon=True).start()
+            return hit[1]
+    failed = _FAILED.get(key)
+    if failed and time.time() - failed < FAIL_RETRY_S and _api_process():
+        raise NotReady(f"{key}: izvor nedavno nije odgovorio")
+    try:
+        val = fn()
+    except (httpx.HTTPError, ValueError):
+        _FAILED[key] = time.time()  # a source that is down is not asked again by every request
+        raise
+    _FAILED.pop(key, None)
     with _lock:
         _cache[key] = (time.time(), val)
     return val
+
+
+def _refresh_cached(key: str, fn) -> None:  # noqa: ANN001
+    try:
+        val = fn()
+        with _lock:
+            _cache[key] = (time.time(), val)
+    except Exception:  # noqa: BLE001, S110  (the stale copy stays; the next request tries again)
+        pass
+    finally:
+        with _lock:
+            _BG.discard(key)
 
 
 def _client() -> httpx.Client:
@@ -156,7 +193,7 @@ def _fred(sid: str, wait: bool = True) -> pd.Series:
         if time.time() - hit[0] > TTL:
             _fred_background(sid)
         return hit[1]
-    if not wait:
+    if not wait or _api_process():
         _fred_background(sid)
         raise NotReady(f"FRED {sid}: dohvaća se")
     failed = _FRED_FAIL.get(sid)
@@ -250,7 +287,7 @@ def daily_log_prices(db: Session, symbol: str) -> dict:
         fx = fx_series(sym)
         if fx is not None and len(fx):
             return {"series": fx, "source": "FRED H.10 dnevni tečajevi", "asset_class": "fx", "demo": False}
-    except httpx.HTTPError as exc:
+    except (httpx.HTTPError, NotReady) as exc:
         return {"error": f"izvor podataka nedostupan: {str(exc)[:120]}"}
     inst = db.get(Instrument, sym)
     if inst is None:

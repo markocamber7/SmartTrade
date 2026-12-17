@@ -19,10 +19,20 @@ def frame(db: Session, symbol: str, tf: str, count: int) -> tuple[pd.DataFrame |
     prov = choose_provider(symbol, inst.asset_class, asset_classes=asset_class_map(db)).provider
     if prov is None or prov.is_demo:
         return None, "nema podataka (nema live izvora; DEMO se ne broji)"
-    try:
-        rows = prov.get_candles(symbol, tf, count, inst.provider_symbol)
-    except ProviderUnavailable as exc:
-        return None, f"izvor nedostupan: {exc}"[:120]
+    from app.services import market
+
+    if market.BACKGROUND_REFRESH or (market.DEFER_SLOW_FETCH and market.is_slow(prov)):
+        # API process: never wait on the network (Twelve Data allows 8 calls a minute); stored candles now,
+        # refreshed in the background or by the worker queue
+        res = market.get_series(db, symbol, tf, count)
+        if res.status != "ok":
+            return None, (res.message or "nema podataka")[:120]
+        rows = res.candles
+    else:
+        try:
+            rows = prov.get_candles(symbol, tf, count, inst.provider_symbol)
+        except ProviderUnavailable as exc:
+            return None, f"izvor nedostupan: {exc}"[:120]
     if not rows:
         return None, "nema podataka"
     df = pd.DataFrame(
