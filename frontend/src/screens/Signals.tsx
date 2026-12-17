@@ -214,7 +214,7 @@ export default function Signals() {
           <div className="eyebrow">STRATEGIJE · SIGNALI</div>
           <h1>Signali</h1>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div className="lead">
           <div className="eyebrow">PAPIRNATI RAČUN</div>
           <div className="mono" style={{ fontSize: 20 }}>{st ? st.account.toLocaleString("hr-HR", { minimumFractionDigits: 2 }) : "—"} <span className="dim" style={{ fontSize: 12 }}>{ccy}</span></div>
           <div className="dim small mono">samo za izračun rizika · bez izvršavanja</div>

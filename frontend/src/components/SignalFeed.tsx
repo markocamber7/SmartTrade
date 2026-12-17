@@ -21,7 +21,8 @@ const res = (x: FeedItem) => (x.result == null ? null : `${x.result > 0 ? "+" : 
 export function SignalFeed() {
   const [days, setDays] = useState(7);
   const { data, isLoading, error } = useQuery({ queryKey: ["signal-feed", days], queryFn: () => api<FeedRes>(`/api/signals/feed?days=${days}`), refetchInterval: 60_000 });
-  const [only, setOnly] = useState(true);
+  // "only enabled strategies" unless none of them fired: a new user would otherwise see an empty list
+  const [onlyPick, setOnly] = useState<boolean | null>(null);
   const [src, setSrc] = useState("sve");
   const [state, setState] = useState("sve");
   const [pick, setPick] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function SignalFeed() {
     for (const x of all) if (!m.has(x.source)) m.set(x.source, x.source_name);
     return [...m.entries()];
   }, [all]);
+  const only = onlyPick ?? all.some((x) => x.enabled);
   const rows = all.filter((x) => (!only || x.enabled) && (src === "sve" || x.source === src) && (state === "sve" || x.state === state));
   const sel = rows.find((x) => x.id === pick) ?? rows[0];
   const hidden = all.filter((x) => !x.enabled).length;
