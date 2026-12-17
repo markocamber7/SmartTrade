@@ -487,7 +487,7 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   await expect(demo).toContainText("demo podatke");
   await expect(page.locator(".live-pill")).toContainText("DEMO");
   // in-app navigation (a reload would let the e2e token from mockApi back in)
-  await page.evaluate(() => { history.pushState({}, "", "/postavke"); dispatchEvent(new PopStateEvent("popstate")); });
+  await page.evaluate(() => { history.pushState({}, "", "/racun"); dispatchEvent(new PopStateEvent("popstate")); });
   await expect(page.getByTestId("profile")).toContainText("Nisi prijavljen");
   expect(gets).toEqual([]); // the guest never reaches the API
   await page.getByTestId("demo-banner").getByRole("link", { name: "Prijava" }).click();
@@ -514,7 +514,7 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   expect(posts.some((p) => p.startsWith("POST /api/auth/register") && p.includes("ana@example.com"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
-  await page.goto("/postavke");
+  await page.goto("/racun");
   const prof = page.getByTestId("profile");
   await expect(prof).toContainText("ana@example.com");
   await expect(prof).toContainText("Besplatni");
@@ -523,7 +523,7 @@ test("Računi: gost vidi DEMO bez poziva serveru, novi račun traži potvrdu, pr
   expect(posts.some((p) => p.startsWith("POST /api/auth/logout"))).toBe(true);
 });
 
-test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NVDA)", async ({ page }) => {
+test("Račun: profil, obavijesti push / e-mail po vrsti, elementi koje pratiš (npr. NVDA) i moji trejdovi", async ({ page }) => {
   const groups = [
     { key: "signals", name: "Signali", desc: "ulazi strategija" },
     { key: "invest", name: "Ulaganja", desc: "kupi / drži / prodaj" },
@@ -546,8 +546,15 @@ test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NV
     "/api/favorites": () => ({ symbols: favs }),
     "/api/favorites/AAPL": () => { favs = favs.filter((s) => s !== "AAPL"); return { ok: true }; },
     "/api/push/test": { status: "sent" },
+    "/api/me": { id: 2, name: "Ana", email: "ana@example.com", plan: "free", is_admin: false, account_size: 1000, account_currency: "EUR" },
+    "/api/desk/trades": { items: [{ id: 1, symbol: "XAUUSD", direction: "long", opened_at: "2026-12-15T09:00:00Z", entry: 2650.5, stop: 2640, target: 2670, size: null, risk_pct: 1,
+      closed_at: "2026-12-15T12:00:00Z", exit_price: 2671, r: 1.95, pnl_pct: 1.95, note: null, status: "zatvoren" }],
+      stats: { n: 1, closed: 1, open: 0, win: 1, sum_r: 1.95, avg_r: 1.95, pnl_pct: 1.95 }, guard: {} },
   });
-  await page.goto("/obavijesti");
+  await page.goto("/racun");
+  await expect(page.getByTestId("profile")).toContainText("ana@example.com");
+  await page.getByRole("tab", { name: "Obavijesti" }).click();
+  await expect(page).toHaveURL(/\/racun\?t=obavijesti$/);
   const box = page.locator(".notify-channels");
   await expect(box.getByTestId("notify-channels")).toHaveText("Kamo stižu obavijesti");
   await expect(box).toContainText("stiže na ana@example.com");
@@ -571,9 +578,19 @@ test("Obavijesti: odabir push / e-mail po vrsti i elementi koje pratiš (npr. NV
   await expect(sw).toHaveText("Uključeno");
   await expect(box.getByRole("checkbox", { name: "Signali: E-mail" })).toBeChecked();
 
-  await box.getByRole("button", { name: "Makni AAPL" }).click();
-  await expect(box.getByTestId("followed")).toContainText("dodaj npr. NVDA");
   await box.getByRole("button", { name: "Pošalji probnu obavijest" }).click();
   await expect(box.getByRole("status")).toHaveText("Probna obavijest je poslana.");
+
+  await page.getByRole("tab", { name: "Elementi koje pratiš" }).click();
+  const fol = page.getByTestId("followed");
+  await expect(fol).toContainText("AAPL");
+  await fol.getByRole("button", { name: "Makni AAPL" }).click();
+  await expect(fol).toContainText("dodaj npr. NVDA");
+
+  await page.getByRole("tab", { name: "Moji trejdovi" }).click();
+  const tr = page.getByTestId("my-trades");
+  await expect(tr).toContainText("XAUUSD");
+  await expect(tr).toContainText("+1.95 R");
+  await expect(tr.getByRole("link", { name: /Svi trejdovi/ })).toHaveAttribute("href", "/portfelj");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

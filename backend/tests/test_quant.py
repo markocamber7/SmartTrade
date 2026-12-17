@@ -221,7 +221,7 @@ def test_fx_cross_from_usd_legs(monkeypatch):
 
     idx = pd.date_range("2024-01-01", periods=3)
     legs = {"DEXUSEU": [1.10, 1.12, 1.08], "DEXSZUS": [0.90, 0.88, 0.92]}  # USD per EUR, CHF per USD
-    monkeypatch.setattr(QS, "_fred", lambda sid: pd.Series(legs[sid], index=idx))
+    monkeypatch.setattr(QS, "_fred", lambda sid, **_: pd.Series(legs[sid], index=idx))
     eurchf = np.exp(QS.fx_series("EURCHF"))
     assert eurchf.iloc[0] == pytest.approx(1.10 * 0.90)
     usdchf = np.exp(QS.fx_series("USDCHF"))
@@ -236,7 +236,7 @@ def test_index_close_uses_fred_daily_close(monkeypatch):
     from app.services import quant as QS
 
     s = pd.Series([5000.0, 5050.0], index=pd.to_datetime(["2026-12-10", "2026-12-11"]))
-    monkeypatch.setattr(QS, "_fred", lambda sid: s if sid == "SP500" else pd.Series(dtype=float))
+    monkeypatch.setattr(QS, "_fred", lambda sid, **_: s if sid == "SP500" else pd.Series(dtype=float))
     got = QS.index_close("us500")
     assert got == {"price": 5050.0, "prev": 5000.0, "date": "2026-12-11", "source": "FRED SP500 (dnevno zatvaranje)"}
     assert QS.index_close("US100") is None  # FRED gave too little data -> no invented price

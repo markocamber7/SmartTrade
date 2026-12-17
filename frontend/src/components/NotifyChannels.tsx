@@ -71,7 +71,7 @@ function ChannelsCard() {
         <div>
           <b>Obavijesti na e-mail</b>
           <small className="muted">
-            {email.address ? <>Šalju se na <b>{email.address}</b> (e-mail s kojim si se registrirao).</> : "Račun još nema e-mail: postavi ga u Moj račun."}
+            {email.address ? <>Šalju se na <b>{email.address}</b> (e-mail s kojim si se registrirao).</> : "Račun još nema e-mail: postavi ga u Profil."}
           </small>
         </div>
         <button type="button" role="switch" aria-checked={data.email_on} aria-label="Obavijesti na e-mail"
@@ -104,7 +104,7 @@ function ChannelsCard() {
       <ul className="nc-status small">
         <li>
           <b>Mobitel i računalo:</b>{" "}
-          {!push.ready ? "server još nema push ključeve (VAPID)." : push.devices ? `uključeno na ${push.devices} ${push.devices === 1 ? "uređaju" : "uređaja"}.` : "još ni na jednom uređaju: uključi push na svakom uređaju (Postavke → Push obavijesti)."}
+          {!push.ready ? "server još nema push ključeve (VAPID)." : push.devices ? `uključeno na ${push.devices} ${push.devices === 1 ? "uređaju" : "uređaja"}.` : "još ni na jednom uređaju: uključi push na svakom uređaju (Push obavijesti ispod)."}
         </li>
         <li>
           <b>E-mail:</b>{" "}
@@ -113,12 +113,16 @@ function ChannelsCard() {
       </ul>
       <button className="btn" type="button" onClick={test}>Pošalji probnu obavijest</button>
       {msg ? <p className="muted small" role="status">{msg}</p> : null}
-      <Followed />
     </Card>
   );
 }
 
 /** Elementi za vijesti i kupi / prodaj obavijesti: favoriti + (automatski) dionice iz portfelja. */
+export function FollowedCard() {
+  if (isGuest()) return null;
+  return <Card><Followed /></Card>;
+}
+
 function Followed() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["favorites"], queryFn: () => api<{ symbols: string[] }>("/api/favorites") });
@@ -134,7 +138,7 @@ function Followed() {
   });
   return (
     <div className="nc-followed" data-testid="followed">
-      <h4>Elementi koje pratiš</h4>
+      <h3>Elementi koje pratiš</h3>
       <p className="muted small" style={{ marginTop: 0 }}>
         Za njih stižu važne vijesti (što vijest znači i trenutna ocjena kupi / drži / prodaj) i obavijest kad se ocjena
         promijeni. Dionice iz portfelja prate se same.

@@ -74,16 +74,99 @@ def _client() -> httpx.Client:
     return httpx.Client(timeout=30, follow_redirects=True)
 
 
-def _fred(sid: str) -> pd.Series:
-    def load() -> pd.Series:
-        with _client() as c:
-            r = c.get(FRED_CSV, params={"id": sid})
-            r.raise_for_status()
-        rows = [ln.split(",") for ln in r.text.splitlines()[1:]]
-        s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in (".", "")}).sort_index()
-        return s[s > 0]
+class NotReady(ValueError):
+    """The series is being fetched in the background; the request does not wait for it."""
 
-    return _cached(f"fred:{sid}", load)
+
+_FRED_FAIL: dict[str, float] = {}
+_FRED_BG: set[str] = set()
+FRED_RETRY_S = 600  # after a failed FRED download, do not make the next request wait again for 10 minutes
+
+
+def _fred_disk(sid: str) -> Path | None:
+    import os
+
+    d = os.environ.get("SMARTTRADE_CACHE_DIR")
+    return Path(d) / "fred" / f"{sid}.json" if d else None
+
+
+def _fred_load(sid: str) -> pd.Series:
+    with _client() as c:
+        r = c.get(FRED_CSV, params={"id": sid})
+        r.raise_for_status()
+    rows = [ln.split(",") for ln in r.text.splitlines()[1:]]
+    s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows if v not in (".", "")}).sort_index()
+    s = s[s > 0]
+    with _lock:
+        _cache[f"fred:{sid}"] = (time.time(), s)
+    path = _fred_disk(sid)
+    if path is not None:  # shared by the API and the worker (Docker volume "cache"), survives restarts
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"at": time.time(), "d": [x.date().isoformat() for x in s.index], "v": list(s)}))
+            tmp.replace(path)
+        except OSError:
+            pass
+    return s
+
+
+def _fred_peek(sid: str) -> tuple[float, pd.Series] | None:
+    """Cached series of any age: process memory first, then the shared disk cache."""
+    with _lock:
+        hit = _cache.get(f"fred:{sid}")
+    if hit:
+        return hit[0], hit[1]  # type: ignore[return-value]
+    path = _fred_disk(sid)
+    if path is None or not path.exists():
+        return None
+    try:
+        raw = json.loads(path.read_text())
+        s = pd.Series(raw["v"], index=pd.to_datetime(raw["d"]), dtype=float)
+    except (OSError, ValueError, KeyError):
+        return None
+    with _lock:
+        _cache[f"fred:{sid}"] = (float(raw["at"]), s)
+    return float(raw["at"]), s
+
+
+def _fred_background(sid: str) -> None:
+    with _lock:
+        if sid in _FRED_BG:
+            return
+        _FRED_BG.add(sid)
+
+    def run() -> None:
+        try:
+            _fred_load(sid)
+        except (httpx.HTTPError, ValueError):
+            _FRED_FAIL[sid] = time.time()
+        finally:
+            _FRED_BG.discard(sid)
+
+    threading.Thread(target=run, name=f"fred-{sid}", daemon=True).start()
+
+
+def _fred(sid: str, wait: bool = True) -> pd.Series:
+    """FRED daily series. A fresh cached copy is returned at once; a stale one is returned at once and refreshed in
+    the background. With nothing cached: wait=True downloads now (worker, single-element pages), wait=False starts the
+    download in the background and raises NotReady (pages that list many elements never wait on FRED)."""
+    hit = _fred_peek(sid)
+    if hit is not None:
+        if time.time() - hit[0] > TTL:
+            _fred_background(sid)
+        return hit[1]
+    if not wait:
+        _fred_background(sid)
+        raise NotReady(f"FRED {sid}: dohvaća se")
+    failed = _FRED_FAIL.get(sid)
+    if failed and time.time() - failed < FRED_RETRY_S:
+        raise NotReady(f"FRED {sid}: izvor nedavno nije odgovorio")
+    try:
+        return _fred_load(sid)
+    except (httpx.HTTPError, ValueError):
+        _FRED_FAIL[sid] = time.time()
+        raise
 
 
 # Index CFDs have no free intraday source here (only the MT5 bridge). FRED publishes the official daily close of the
@@ -91,13 +174,14 @@ def _fred(sid: str) -> pd.Series:
 INDEX_FRED: dict[str, str] = {"US500": "SP500", "US100": "NASDAQ100", "US30": "DJIA"}
 
 
-def index_close(symbol: str) -> dict | None:
-    """{"price", "prev", "date", "source"} from FRED for a US index CFD, or None (other symbol / FRED unreachable)."""
+def index_close(symbol: str, wait: bool = True) -> dict | None:
+    """{"price", "prev", "date", "source"} from FRED for a US index CFD, or None (other symbol / FRED unreachable /
+    still downloading when wait=False)."""
     sid = INDEX_FRED.get(symbol.upper())
     if sid is None:
         return None
     try:
-        s = _fred(sid)
+        s = _fred(sid, wait=wait)
     except (httpx.HTTPError, ValueError):
         return None
     if len(s) < 2:

@@ -23,7 +23,9 @@ from app.core.db import Base, get_engine  # noqa: E402
 @pytest.fixture()
 def db_engine():
     import app.models  # noqa: F401  (register every table before create_all, whatever the test imports)
+    from app.api.news_desk import forget_cards
 
+    forget_cards()  # per-process cache of the news desk assessment must not leak between tests
     engine = get_engine()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)

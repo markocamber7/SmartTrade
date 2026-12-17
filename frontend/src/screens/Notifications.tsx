@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { MacroScreen } from "./Data";
-import { NotifyChannels } from "../components/NotifyChannels";
 import { PageHead } from "../components/Shell";
 import { Card, DemoBadge, Disclaimer, Loading, NoData } from "../components/ui";
 import { api } from "../lib/api";
@@ -37,7 +36,7 @@ export default function Notifications() {
   return (
     <>
       <NewsMacroTabs makro={false} onPick={(m) => setSp(m ? { tab: "makro" } : {})} />
-      <div className="legacy"><NotifyChannels /><NewsList /></div>
+      <div className="legacy"><NewsList /></div>
     </>
   );
 }
@@ -71,7 +70,7 @@ function NewsList() {
   });
   return (
     <>
-      <div className="row between"><span /><Link className="iconbtn" to="/postavke" aria-label="Postavke obavijesti">⚙︎</Link></div>
+      <div className="row between"><span /><Link className="btn ghost small" to="/racun?t=obavijesti">Kamo stižu obavijesti →</Link></div>
       <div className="tabs">
         <button className={`tab ${kind === "" ? "active" : ""}`} onClick={() => setKind("")}>Sve</button>
         {Object.entries(KINDS).map(([k, v]) => (

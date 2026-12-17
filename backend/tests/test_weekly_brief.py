@@ -115,7 +115,7 @@ def test_calendar_week_flags_central_banks(db):
 def test_brief_endpoint_without_real_prices(client, monkeypatch):
     from app.services import quant as QS
 
-    def no_fred(sid):
+    def no_fred(sid, **_):
         raise ValueError("offline")
 
     monkeypatch.setattr(QS, "_fred", no_fred)

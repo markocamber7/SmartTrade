@@ -21,6 +21,7 @@ import { SystemScreen } from "./screens/System";
 import { AccuracyScreen, DataQualityScreen } from "./screens/Data";
 import Notifications from "./screens/Notifications";
 import JournalScreen from "./screens/Journal";
+import AccountScreen from "./screens/Account";
 import Settings from "./screens/Settings";
 import HelpScreen from "./screens/Help";
 import Login from "./screens/Login";
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="/strategije" element={<Navigate to="/moje-strategije" replace />} />
           <Route path="/trading" element={<Navigate to="/moje-strategije" replace />} />
           <Route path="/portfelj" element={<JournalScreen />} />
+          <Route path="/racun" element={<AccountScreen />} />
           <Route path="/pomoc" element={<HelpScreen />} />
           <Route path="/rjecnik" element={<Navigate to="/pomoc" replace />} />
           <Route path="/postavke" element={<Legacy><Settings /></Legacy>} />

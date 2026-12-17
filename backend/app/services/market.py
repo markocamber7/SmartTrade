@@ -174,8 +174,8 @@ def get_series(
         and key in _last_error
         and now - _last_attempt.get(key, datetime.min.replace(tzinfo=UTC)) < _ATTEMPT_COOLDOWN
     )
-    if stale and fetch_if_stale and not recently_tried and DEFER_SLOW_FETCH and is_slow(prov):
-        queue_warm(symbol, timeframe)
+    if stale and not recently_tried and is_slow(prov) and (not fetch_if_stale or DEFER_SLOW_FETCH):
+        queue_warm(symbol, timeframe)  # the worker fetches it within a minute or two (job "warm_queue")
     elif stale and fetch_if_stale and not recently_tried:
         _last_attempt[key] = now
         try:
@@ -213,8 +213,10 @@ def instrument_view(
     favorites: set[str],
     benchmark: list[float] | None,
     with_candles: bool = False,
+    fetch: bool = True,
 ) -> dict:
-    res = get_series(db, inst.symbol, "1d", 400)
+    """fetch=False: stored candles only (lists of many instruments must not wait on a rate-limited source)."""
+    res = get_series(db, inst.symbol, "1d", 400, fetch_if_stale=fetch)
     closes = [c.close for c in res.candles]
     view: dict = {
         "symbol": inst.symbol,

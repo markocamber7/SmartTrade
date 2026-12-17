@@ -7,13 +7,14 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 
 const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
   {
-    id: "racun", title: "Račun i prijava", to: "/postavke",
+    id: "racun", title: "Račun i prijava", to: "/racun",
     body: (
       <ul>
         <li><b>Bez prijave</b> aplikacija prikazuje <b>DEMO</b> podatke (sintetičke cijene, ne stvarne) da vidiš kako radi. Za live podatke, signale i obavijesti se prijavi.</li>
         <li><b>Novi račun</b>: na stranici Prijava upišeš ime, e-mail i lozinku (barem 8 znakova). Račun je besplatan; paketi i plaćanje još nisu uključeni.</li>
         <li><b>Prijava</b> vrijedi na tom uređaju dok se ne odjaviš ili 30 dana ne otvoriš aplikaciju. Nakon 20 pogrešnih pokušaja s iste adrese prijava je blokirana 15 minuta.</li>
-        <li><b>Vlasnik</b> (API_TOKEN iz .env) u Postavkama → Moj račun može postaviti e-mail i lozinku pa se prijaviti i s mobitela bez tokena.</li>
+        <li><b>Račun → Moj račun</b> ima sve tvoje na jednom mjestu: <b>Profil</b> (e-mail, lozinka, odjava), <b>Obavijesti</b>, <b>Elementi koje pratiš</b> i <b>Moji trejdovi</b>.</li>
+        <li><b>Vlasnik</b> (API_TOKEN iz .env) u Moj račun → Profil može postaviti e-mail i lozinku pa se prijaviti i s mobitela bez tokena.</li>
         <li>Lozinke se spremaju samo kao sažetak (scrypt), nikad u čitljivom obliku.</li>
       </ul>
     ),
@@ -22,9 +23,9 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     id: "obavijesti", title: "Obavijesti (mobitel, računalo, e-mail)", to: "/obavijesti",
     body: (
       <ul>
-        <li><b>Kamo stižu obavijesti</b> (Vijesti i makro, i Postavke): za Signale, Ulaganja, Važne vijesti i Sustav biraš <b>mobitel i računalo</b> (push) i/ili <b>e-mail</b>.</li>
-        <li><b>Push</b> uključiš na svakom uređaju posebno: Postavke → Push obavijesti → Uključi. Na mobitelu aplikaciju prvo dodaj na početni zaslon.</li>
-        <li><b>E-mail</b> stiže na e-mail s kojim si se registrirao (signali, ulaganja i važne vijesti su uključeni odmah). Glavni prekidač <b>Obavijesti na e-mail</b> u Postavkama ih sve gasi ili pali; na serveru moraju biti upisane SMTP postavke (.env).</li>
+        <li><b>Kamo stižu obavijesti</b> (Račun → Moj račun → Obavijesti): za Signale, Ulaganja, Važne vijesti i Sustav biraš <b>mobitel i računalo</b> (push) i/ili <b>e-mail</b>.</li>
+        <li><b>Push</b> uključiš na svakom uređaju posebno: Moj račun → Obavijesti → Push obavijesti → Uključi. Na mobitelu aplikaciju prvo dodaj na početni zaslon.</li>
+        <li><b>E-mail</b> stiže na e-mail s kojim si se registrirao (signali, ulaganja i važne vijesti su uključeni odmah). Glavni prekidač <b>Obavijesti na e-mail</b> (Moj račun → Obavijesti) ih sve gasi ili pali; na serveru moraju biti upisane SMTP postavke (.env).</li>
         <li><b>Elementi koje pratiš</b> (npr. NVDA) i dionice iz portfelja: za njih stižu važne vijesti s objašnjenjem što znače i ocjenom KUPI / DRŽI / PRODAJ, te obavijest kad se ocjena promijeni. Ocjena nije dokazana strategija; odluku donosiš ti.</li>
         <li>Obavijesti stižu i kad je laptop ugašen samo ako aplikacija radi na serveru (docs/SERVER_24_7.md). Tihi sati zaustavljaju push, e-mail stiže.</li>
       </ul>

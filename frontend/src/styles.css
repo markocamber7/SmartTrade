@@ -448,8 +448,8 @@ table.t tr.sel td { background: var(--panel-2); }
 .nc-check input { width: 18px; height: 18px; accent-color: var(--accent, #d4af37); }
 .nc-mobile-label { display: none; font-size: 12px; }
 .nc-status { padding-left: 18px; margin: 8px 0 12px; line-height: 1.6; }
-.nc-followed { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
-.nc-followed h4 { margin: 0 0 4px; }
+.nc-followed { margin: 0; }
+.nc-followed h3 { margin: 0 0 4px; }
 .nc-followed .chip button { margin-left: 6px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; }
 @media (max-width: 560px) {
   .nc-head { display: none; }

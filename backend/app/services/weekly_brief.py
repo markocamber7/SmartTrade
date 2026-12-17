@@ -7,6 +7,7 @@ The ranking for intraday / swing / investing is a descriptive filter, not a back
 
 from __future__ import annotations
 
+import threading
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -67,9 +68,9 @@ def currencies(inst: Instrument) -> list[str]:
     return [inst.currency or "USD"]
 
 
-def _daily(db: Session, inst: Instrument) -> dict | None:
+def _daily(db: Session, inst: Instrument, fetch: bool = True) -> dict | None:
     """Real daily closes/highs/lows, or None (never DEMO prices)."""
-    res = M.get_series(db, inst.symbol, "1d", 200)
+    res = M.get_series(db, inst.symbol, "1d", 200, fetch_if_stale=fetch)
     if res.status == "ok" and not res.is_demo and len(res.candles) >= 25:
         cs = res.candles
         return {
@@ -86,7 +87,7 @@ def _daily(db: Session, inst: Instrument) -> dict | None:
     if sid is None:
         return None
     try:
-        s = QS._fred(sid).iloc[-200:]
+        s = QS._fred(sid, wait=fetch).iloc[-200:]
     except Exception:  # FRED unreachable -> no data, not invented data
         return None
     if len(s) < 25:
@@ -322,6 +323,13 @@ def last_week(ms: dict[str, dict], macro: dict) -> list[str]:
     return lines
 
 
+_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _lock(key: str) -> threading.Lock:
+    return _LOCKS.setdefault(key, threading.Lock())
+
+
 def brief(db: Session, user: User, horizon: str = "swing", symbol: str | None = None) -> dict:
     horizon = horizon if horizon in HORIZONS else "swing"
     key = f"weekly_brief:{user.id}"
@@ -331,32 +339,37 @@ def brief(db: Session, user: User, horizon: str = "swing", symbol: str | None = 
     if cached and cached.get("at") and datetime.fromisoformat(cached["at"]) > now - timedelta(seconds=CACHE_S):
         base = cached
     if base is None:
-        macro = N.macro_inputs(fetch=False)
-        insts = list(db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True))))
-        events = calendar_week(db, now)
-        cards: list[dict] = []
-        ms: dict[str, dict] = {}
-        for inst in insts:
-            d = _daily(db, inst)
-            m = metrics(d) if d else None
-            if m:
-                ms[inst.symbol] = m
-            cards.append(element_card(inst, N.assess(db, user, inst, macro), m, events))
-        cbs = sorted({CB_NAME.get(e["ccy"], e["ccy"]) for e in events if e["central_bank"]})
-        base = {
-            "at": now.isoformat(),
-            "cards": cards,
-            "metrics": ms,
-            "events": events,
-            "last_week": last_week(ms, macro),
-            "warning": (
-                f"Tjedan središnjih banaka ({', '.join(cbs)}): bez ulaza ±15 min oko objava, ulaz tek nakon "
-                "potvrde strukture."
-                if cbs
-                else ("Važne objave ovaj tjedan: bez ulaza ±15 min oko njih." if events else None)
-            ),
-        }
-        state.put(key, base)
+        with _lock(key):  # the screen asks for the brief twice at once: compute it once, the other request waits
+            cached = state.get(key)
+            if cached and cached.get("at") and datetime.fromisoformat(cached["at"]) > now - timedelta(seconds=CACHE_S):
+                base = cached
+            else:
+                macro = N.macro_inputs(fetch=False)
+                insts = list(db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True))))
+                events = calendar_week(db, now)
+                cards: list[dict] = []
+                ms: dict[str, dict] = {}
+                for inst in insts:
+                    d = _daily(db, inst, fetch=False)
+                    m = metrics(d) if d else None
+                    if m:
+                        ms[inst.symbol] = m
+                    cards.append(element_card(inst, N.assess(db, user, inst, macro, fetch=False), m, events))
+                cbs = sorted({CB_NAME.get(e["ccy"], e["ccy"]) for e in events if e["central_bank"]})
+                base = {
+                    "at": now.isoformat(),
+                    "cards": cards,
+                    "metrics": ms,
+                    "events": events,
+                    "last_week": last_week(ms, macro),
+                    "warning": (
+                        f"Tjedan središnjih banaka ({', '.join(cbs)}): bez ulaza ±15 min oko objava, ulaz tek nakon "
+                        "potvrde strukture."
+                        if cbs
+                        else ("Važne objave ovaj tjedan: bez ulaza ±15 min oko njih." if events else None)
+                    ),
+                }
+                state.put(key, base)
     week_start = now.astimezone(CET).date() - timedelta(days=now.astimezone(CET).weekday())
     sel = None
     if symbol:

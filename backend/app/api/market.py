@@ -20,7 +20,9 @@ def watchlist(all: bool = False, user: User = Depends(current_user), db: Session
     favs = favorites_for(db, user.id)
     bench = benchmark_closes(db)
     insts = db.scalars(select(Instrument).order_by(Instrument.asset_class, Instrument.symbol)).all()
-    items = [instrument_view(db, i, favs, bench) for i in insts if all or i.in_watchlist or i.symbol in favs]
+    items = [
+        instrument_view(db, i, favs, bench, fetch=False) for i in insts if all or i.in_watchlist or i.symbol in favs
+    ]
     items.sort(key=lambda x: (not x["is_favorite"], x["asset_class"], x["symbol"]))
     return {"items": items, "any_demo": any(i["is_demo"] for i in items)}
 

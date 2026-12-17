@@ -308,7 +308,7 @@ def _email_text(title: str, body: str, url: str) -> str:
     link = f"\n\nOtvori: {base}{url}" if base else ""
     return (
         f"{title}\n\n{body}{link}\n\nInformativno, nije financijski savjet. Aplikacija ne izvršava naloge.\n"
-        "Koje obavijesti stižu e-mailom biraš u SmartTrade → Obavijesti → Kamo stižu obavijesti."
+        "Koje obavijesti stižu e-mailom biraš u SmartTrade → Račun → Moj račun → Obavijesti."
     )
 
 

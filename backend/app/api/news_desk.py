@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import threading
+import time
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -23,13 +26,41 @@ def _fmt(v: float | None) -> str:
     return "nema podataka" if v is None else f"{v:+.1f}".replace(".", ",")
 
 
+CARDS_S = 120  # the assessment of every element changes only with new news / prices (worker: every 5-10 min)
+_CARDS: dict[int, tuple[float, list[dict], dict]] = {}
+_LOCKS: dict[int, threading.Lock] = {}
+
+
+def _cards(db: Session, user: User, macro: dict) -> tuple[list[dict], dict]:
+    """Assessment of all watchlist elements (stored prices only), kept for CARDS_S per user; concurrent requests of
+    the same user wait for one computation instead of repeating it."""
+    hit = _CARDS.get(user.id)
+    if hit and time.monotonic() - hit[0] < CARDS_S:
+        return hit[1], hit[2]
+    with _LOCKS.setdefault(user.id, threading.Lock()):
+        hit = _CARDS.get(user.id)
+        if hit and time.monotonic() - hit[0] < CARDS_S:
+            return hit[1], hit[2]
+        insts = list(
+            db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True)).order_by(Instrument.asset_class))
+        )
+        cards = [N.assess(db, user, i, macro, fetch=False) for i in insts]
+        stats = N.evaluate(db)
+        _CARDS[user.id] = (time.monotonic(), cards, stats)
+        return cards, stats
+
+
+def forget_cards(user_id: int | None = None) -> None:
+    if user_id is None:
+        _CARDS.clear()
+    else:
+        _CARDS.pop(user_id, None)
+
+
 @router.get("")
 def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     macro = N.macro_inputs(fetch=False)
-    insts = list(
-        db.scalars(select(Instrument).where(Instrument.in_watchlist.is_(True)).order_by(Instrument.asset_class))
-    )
-    cards = [N.assess(db, user, i, macro) for i in insts]
+    cards, stats = _cards(db, user, macro)
     sel = next((c for c in cards if c["symbol"] == symbol.upper()), None)
     if sel is None:
         inst = db.get(Instrument, symbol.upper())
@@ -113,7 +144,7 @@ def desk(symbol: str = "EURUSD", user: User = Depends(current_user), db: Session
         "modules": modules,
         "radar": [{"axis": k.upper(), "v": c.get(k)} for k in ("macro", "micro", "news", "cot")],
         "log": log[:40],
-        "stats": N.evaluate(db),
+        "stats": stats,
         "note": NOTE,
     }
 
@@ -150,9 +181,12 @@ def weights(body: WeightsIn, user: User = Depends(current_user), db: Session = D
         raise HTTPException(400, "Barem jedna težina mora biti > 0")
     user.news_weights = body.model_dump()
     db.commit()
+    forget_cards(user.id)
     return N.weights_for(user)
 
 
 @router.post("/run")
 def run_now(_: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    return N.run(db)
+    out = N.run(db)
+    forget_cards()
+    return out

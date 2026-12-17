@@ -173,7 +173,7 @@ def _prefs_out(db: Session, user: User) -> dict:
                 else (
                     "Server još nema postavljen e-mail (SMTP u .env)."
                     if not email_ready()
-                    else "Postavi e-mail u Postavke → Moj račun."
+                    else "Postavi e-mail u Račun → Moj račun → Profil."
                 ),
             },
         },

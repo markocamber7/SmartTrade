@@ -23,11 +23,11 @@ i otvara aplikaciju preko interneta (HTTPS), a sve ostalo radi server, i kad je 
 
 ## Obavijesti: mobitel, računalo, e-mail
 Za svaku vrstu obavijesti (Signali, Ulaganja, Važne vijesti, Sustav i izvještaji) u aplikaciji biraš kanal:
-**Obavijesti → Kamo stižu obavijesti** (isto i u Postavkama).
+**Račun → Moj račun → Obavijesti**.
 
 - **Mobitel i računalo (push):** ključeve (VAPID) server napravi sam pri prvom pokretanju i čuva ih u Docker
   volumenu `cache`. Na svakom uređaju otvori aplikaciju (na mobitelu je prvo dodaj na početni zaslon) →
-  Postavke → Push obavijesti → Uključi. Na mobitelu push radi samo preko HTTPS-a, dakle sa servera (opcija A ili B).
+  Račun → Moj račun → Obavijesti → Push obavijesti → Uključi. Na mobitelu push radi samo preko HTTPS-a, dakle sa servera (opcija A ili B).
 - **E-mail:** u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (vidi `.env.example`; za Gmail
   `smtp.gmail.com`, port 587 i *zaporka aplikacije*, ne prava lozinka). Obavijesti stižu na e-mail s kojim se
   korisnik registrirao (signali, ulaganja i važne vijesti odmah uključeni); prekidač *Obavijesti na e-mail* ih gasi.
@@ -77,10 +77,10 @@ traži karticu **samo za provjeru identiteta**. Always Free resursi se ne napla�
    bash scripts/server_setup.sh      # prvi put instalira Docker; odjavi se/prijavi i pokreni opet
    ```
 10. Prvi ulaz (vlasnik): otvori `https://markotrade.duckdns.org` → Postavke → *Pristupni token* → upiši `API_TOKEN`
-    → Spremi → *Moj račun* → postavi svoj e-mail i lozinku. Od tada se na svakom uređaju prijavljuješ e-mailom i
+    → Spremi → *Račun → Moj račun → Profil* → postavi svoj e-mail i lozinku. Od tada se na svakom uređaju prijavljuješ e-mailom i
     lozinkom (Prijava). Ostali si sami otvore račun na stranici Prijava.
-11. Mobitel: otvori adresu → *Dodaj na početni zaslon* → otvori aplikaciju s ikone → Prijava → Postavke →
-    **Push obavijesti → Uključi**. Isto na računalu (Chrome/Edge). Push ključeve (VAPID) server napravi sam.
+11. Mobitel: otvori adresu → *Dodaj na početni zaslon* → otvori aplikaciju s ikone → Prijava → Račun → Moj račun →
+    Obavijesti → **Push obavijesti → Uključi**. Isto na računalu (Chrome/Edge). Push ključeve (VAPID) server napravi sam.
 12. E-mail obavijesti (neobavezno): u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
     (vidi `.env.example`), pa ponovno pokreni naredbu iz koraka 9 ili onu iz „Ažuriranje kasnije“.
 

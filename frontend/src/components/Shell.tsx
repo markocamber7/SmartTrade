@@ -33,7 +33,7 @@ const NAV: { grp: string; items: { to: string; label: string; badge?: "decisions
       { to: "/signali", label: "Signali", badge: "decisions" },
     ],
   },
-  { grp: "NOVAC", items: [{ to: "/portfelj", label: "Portfelj i dnevnik" }] },
+  { grp: "RAČUN", items: [{ to: "/racun", label: "Moj račun" }, { to: "/portfelj", label: "Portfelj i dnevnik" }] },
   { grp: "SUSTAV", items: [{ to: "/sustav", label: "Zdravlje sustava" }, { to: "/pouzdanost", label: "Pouzdanost podataka" }, { to: "/postavke", label: "Postavke" }, { to: "/pomoc", label: "Pomoć" }] },
 ];
 
@@ -41,7 +41,7 @@ const SECTION: Record<string, string> = {
   "": "PREGLED", trzista: "TRŽIŠTE", chart: "CHART", signali: "STRATEGIJE", bot: "STRATEGIJE", ulaganja: "ULAGANJA", obavijesti: "VIJESTI I MAKRO",
   fundamentalna: "ANALIZA", agenti: "ANALIZA", znanje: "ANALIZA",
   laboratorij: "STRATEGIJE", backtesting: "STRATEGIJE", "moje-strategije": "STRATEGIJE", tocnost: "STRATEGIJE", carry: "STRATEGIJE",
-  portfelj: "NOVAC", pomoc: "POMOĆ", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
+  portfelj: "RAČUN", racun: "RAČUN", pomoc: "POMOĆ", pouzdanost: "SUSTAV", sustav: "SUSTAV", postavke: "SUSTAV",
 };
 
 function Clock() {
@@ -164,7 +164,7 @@ const MOBILE = [
   { to: "/signali", label: "Signali" },
   { to: "/trzista", label: "Tržišta" },
   { to: "/obavijesti", label: "Vijesti" },
-  { to: "/portfelj", label: "Portfelj" },
+  { to: "/racun", label: "Račun" },
 ];
 
 export function MobileNav() {

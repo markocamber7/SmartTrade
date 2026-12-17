@@ -716,7 +716,8 @@ def weights_for(user: User) -> dict[str, float]:
     return {k: float(max(0.0, min(1.0, w[k]))) for k in DEFAULT_WEIGHTS}
 
 
-def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None) -> dict:
+def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None, fetch: bool = True) -> dict:
+    """fetch=False: stored prices only (used when many instruments are assessed in one web request)."""
     macro = macro if macro is not None else macro_inputs(fetch=False)
     now = datetime.now(UTC)
     news = linked_news(db, inst)
@@ -784,11 +785,11 @@ def assess(db: Session, user: User, inst: Instrument, macro: dict | None = None)
         risks.append("Mikro fundamenti su DEMO podaci.")
     if inst.asset_class == "crypto":
         risks.append("Kripto: visoka volatilnost, nema klasičnih fundamenata.")
-    v = instrument_view(db, inst, set(), None)
+    v = instrument_view(db, inst, set(), None, fetch=fetch)
     if v["is_demo"]:  # US index CFD without the MT5 bridge: the official daily close from FRED, not DEMO prices
         from app.services.quant import index_close
 
-        ic = index_close(inst.symbol)
+        ic = index_close(inst.symbol, wait=fetch)
         if ic:
             v = {**v, "price": ic["price"], "change_1d": ic["price"] / ic["prev"] - 1, "is_demo": False}
     alloc = SZ.investment_allocation(user.account_size, inst.asset_class)
