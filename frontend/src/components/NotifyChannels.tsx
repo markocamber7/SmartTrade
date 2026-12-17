@@ -71,7 +71,7 @@ function ChannelsCard() {
         <div>
           <b>Obavijesti na e-mail</b>
           <small className="muted">
-            {email.address ? <>Šalju se na <b>{email.address}</b> (e-mail s kojim si se registrirao).</> : "Račun još nema e-mail: postavi ga u Profil."}
+            {email.address ? <>Šalju se na <b>{email.address}</b> (e-mail tvog računa).</> : "Račun još nema e-mail: postavi ga u Profil."}
           </small>
         </div>
         <button type="button" role="switch" aria-checked={data.email_on} aria-label="Obavijesti na e-mail"

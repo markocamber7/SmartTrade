@@ -46,7 +46,7 @@ export function TopBar({ title, sub, right }: { title: string; sub?: ReactNode; 
 }
 
 export function Sparkline({ values, width = 80, height = 28 }: { values: number[]; width?: number; height?: number }) {
-  if (!values || values.length < 2) return <svg width={width} height={height} aria-label="nema podataka" />;
+  if (!values || values.length < 2) return <svg width={width} height={height} style={{ maxWidth: "100%" }} aria-label="nema podataka" />;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
@@ -55,7 +55,7 @@ export function Sparkline({ values, width = 80, height = 28 }: { values: number[
     .join(" ");
   const color = values[values.length - 1] >= values[0] ? "var(--up)" : "var(--down)";
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ maxWidth: "100%", height: "auto" }} aria-hidden="true">
       <polyline fill="none" stroke={color} strokeWidth="1.6" points={pts} strokeLinejoin="round" />
     </svg>
   );

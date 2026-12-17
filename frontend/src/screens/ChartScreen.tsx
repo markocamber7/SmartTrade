@@ -544,9 +544,9 @@ function ChartScreen() {
             <div style={{ position: "relative", flex: 1, minHeight: 0, cursor: tool === "pointer" ? "default" : tool === "erase" ? "not-allowed" : "crosshair" }}>
               <div ref={box} style={{ position: "absolute", inset: 0 }} />
               <canvas ref={overlay} onClick={onClick} onMouseMove={onMove} onMouseLeave={() => { hoverRef.current = null; }} data-testid="chart-overlay" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: tool === "pointer" ? "none" : "auto" }} />
-              {isLoading ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>Učitavanje…</div> : null}
-              {data && data.status !== "ok" ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka{data.message ? ` — ${data.message}` : ""}</div> : null}
-              {data && data.status === "ok" && !all.length ? <div className="nodata" style={{ position: "absolute", inset: 0 }}>nema podataka za {symbol} {tf}</div> : null}
+              {isLoading ? <div className="nodata" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 16 }}>Učitavanje…</div> : null}
+              {data && data.status !== "ok" ? <div className="nodata" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 16 }}>nema podataka{data.message ? ` — ${data.message}` : ""}</div> : null}
+              {data && data.status === "ok" && !all.length ? <div className="nodata" style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 16 }}>nema podataka za {symbol} {tf}</div> : null}
               {(!isLoading && error) || paintErr ? (
                 <div className="nodata" data-testid="chart-error" style={{ position: "absolute", inset: 0, zIndex: 6, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(13,16,20,.85)" }}>
                   <div>{paintErr ? "Chart se nije mogao nacrtati." : `Podaci nisu stigli: ${(error as Error).message}`}</div>

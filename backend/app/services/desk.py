@@ -773,7 +773,7 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
         raise KeyError(symbol)
     if tf not in TF_MAP:
         raise ValueError(tf)
-    is_demo, src = False, source
+    is_demo, src, why = False, source, ""
     if source == "histdata":
         try:
             candles = _histdata(symbol, tf, around)
@@ -784,12 +784,14 @@ def chart(db: Session, symbol: str, tf: str, source: str = "live", around: int |
         base = TF_MAP[tf]
         res = get_series(db, symbol, base, 1000 if tf in ("M30", "H2", "MN") else 500, max_age_s=LIVE_MAX_AGE.get(base))
         candles, is_demo, src = res.candles, res.is_demo, res.source
+        why = res.message
     candles = aggregate(candles, tf)
     if not candles:
         return {
             "symbol": symbol,
             "tf": tf,
             "status": "no_data",
+            "message": why or "izvor još nije vratio svijeće (pokušaj drugi timeframe ili za par minuta)",
             "candles": [],
             "is_demo": is_demo,
             "source": src,

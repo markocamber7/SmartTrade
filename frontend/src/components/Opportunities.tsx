@@ -122,7 +122,7 @@ export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
               <div className="dim small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{o.name} · {CLS[o.asset_class] ?? o.asset_class}</div>
               <div className="mono" style={{ fontSize: 16, marginTop: 6 }}>{fmtPrice(o.price)}</div>
               {o.why.slice(0, 2).map((w, k) => <div key={k} className="reason good small">{w}</div>)}
-              <div className="row between" style={{ marginTop: 8 }}>
+              <div className="row between" style={{ marginTop: 8, flexWrap: "wrap", gap: 6 }}>
                 <span className="row" style={{ gap: 4 }}>{o.followed ? <span className="tag amber">pratiš</span> : <span className="tag">ne pratiš</span>}<DemoTag show={o.is_demo} /></span>
                 {!o.followed ? <button className="btn go" onClick={(e) => { e.stopPropagation(); follow.mutate(o.symbol); }}>Prati</button> : <span className="dim small">max {(o.allocation.max_fraction * 100).toFixed(0)} % računa</span>}
               </div>
@@ -131,7 +131,7 @@ export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
         </div>
       ) : <div className="panel nodata">{data?.at ? (cls === "sve" ? "trenutačno nema prilika po pravilima" : `trenutačno nema prilika po pravilima u skupini „${CLS[cls] ?? cls}“`) : "prilike se računaju dvaput dnevno; klikni „Traži sada“ ispod"}</div>}
       {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
-      {best.some((o) => o.is_demo) ? <div className="dim small" style={{ marginTop: 6 }}>Oznaka DEMO: cijene nisu stvarne (dodaj TWELVEDATA_API_KEY / OANDA_API_KEY). DEMO prilike se nikad ne šalju kao push.</div> : null}
+      {best.some((o) => o.is_demo) ? <div className="dim small" style={{ marginTop: 6 }}>Oznaka DEMO: za ove elemente server još nema izvor stvarnih cijena, pa su cijene i ocjene sintetičke (samo za probu). DEMO prilike se nikad ne šalju kao obavijest. Vlasnik servera: dionice i ETF-ovi dobivaju stvarne cijene s besplatnim TWELVEDATA_API_KEY u .env (upute: docs/KLJUCEVI.md).</div> : null}
     </section>
   );
 }

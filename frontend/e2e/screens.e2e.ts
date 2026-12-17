@@ -256,6 +256,18 @@ test("Agentski stol: bik, medvjed, risk manager, sudac i papirnato mjerenje", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+test("Chart: bez svijeća piše zašto (poruka je iznad grafa, ne ispod)", async ({ page }) => {
+  await mockApi(page, {
+    "/api/desk/chart/EURUSD": { symbol: "EURUSD", tf: "M15", status: "no_data", message: "dohvaća se (pričekaj par minuta)", is_demo: false,
+      source: "twelvedata", candles: [], levels: {}, fvgs: [], sessions: [], marks: [], lines: [], histdata_available: false },
+  });
+  await page.goto("/chart?s=EURUSD&tf=M15");
+  const msg = page.getByText("nema podataka — dohvaća se (pričekaj par minuta)");
+  await expect(msg).toBeVisible();
+  // the chart's canvases come later in the page: without a z-index they painted over this message
+  expect(await msg.evaluate((el) => Number(getComputedStyle(el).zIndex))).toBeGreaterThanOrEqual(5);
+});
+
 test("Chart: greška servera i loše svijeće ne ostavljaju crni ekran", async ({ page }) => {
   let fail = true;
   const base = Array.from({ length: 200 }, (_, i) => ({ time: 1736146800 + i * 900, open: 1.03, high: 1.031, low: 1.029, close: 1.0305 }));

@@ -128,6 +128,7 @@ table.t tr.click:hover td { background: var(--hover); }
 .btn { min-height: 32px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--panel-2);
   cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; }
 .btn:hover { border-color: #33404d; background: var(--hover); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }  /* links styled as buttons */
 .btn.on, .btn.primary { border-color: rgba(233,169,74,.6); color: var(--amber); background: var(--amber-soft); }
 .btn.go { border-color: rgba(110,231,160,.5); color: var(--green); background: var(--green-soft); }
 .btn.ghost { background: transparent; }
@@ -234,6 +235,8 @@ label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px;
 
 /* lab screens with wide tables: panels scroll sideways on phones instead of the page */
 .qf-scroll .pb { overflow-x: auto; }
+/* a wide table scrolls inside its card instead of spilling over the next card */
+.pb:has(table.t) { overflow-x: auto; }
 .qf-scroll .panel { min-width: 0; }
 
 /* ================= v2 — modern glass layer (overrides the control-room base above) ================= */
@@ -360,6 +363,8 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible {
   .logo .tagline { display: none; }
   .main { padding: 8px 16px 84px; }
   .page-head h1 { font-size: 26px; }
+  .page-head { align-items: flex-start; }  /* the desktop rule above would push the title to the right edge */
+  .seg { flex-wrap: wrap; max-width: 100%; border-radius: 18px; }  /* tab rows wrap instead of leaving the card */
   .stats5 { grid-template-columns: 1fr 1fr; }
   .stats5 > div { border-bottom: 1px solid var(--border); }
   .mnav { background: rgba(8,10,15,.92); backdrop-filter: blur(16px); }

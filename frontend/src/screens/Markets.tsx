@@ -77,10 +77,10 @@ function Detail({ symbol }: { symbol: string }) {
           {r.short_term ? (
             <>
               <div className="eyebrow">Kratkoročno · trading (sati – dani)</div>
-              <div className="grid g2" style={{ marginTop: 6, gap: 10 }}>
+              <div className="grid" style={{ marginTop: 6, gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
                 {([["KUPNJA (long)", r.short_term.long], ["PRODAJA (short)", r.short_term.short]] as const).map(([name, sr]) => (
-                  <div key={name} style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 10 }}>
-                    <div className="row between"><b className="small">{name}</b><span className={`tag ${sr.level === "Nizak" ? "green" : sr.level === "Srednji" ? "amber" : "red"}`}>{sr.level} rizik</span></div>
+                  <div key={name} style={{ border: "1px solid var(--border)", borderRadius: 4, padding: 10, minWidth: 0 }}>
+                    <div className="row between" style={{ flexWrap: "wrap", gap: 6 }}><b className="small">{name}</b><span className={`tag ${sr.level === "Nizak" ? "green" : sr.level === "Srednji" ? "amber" : "red"}`}>{sr.level} rizik</span></div>
                     <div className="scale" style={{ margin: "8px 0 8px" }}><i style={{ left: `${LEVEL_POS[sr.level] ?? 50}%` }} /></div>
                     {sr.reasons.map((x, i) => <div key={i} className={`reason ${x.tone} small`}>{x.text}</div>)}
                   </div>
