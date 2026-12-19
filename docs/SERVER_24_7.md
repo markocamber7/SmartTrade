@@ -84,13 +84,28 @@ traži karticu **samo za provjeru identiteta**. Always Free resursi se ne napla�
 12. E-mail obavijesti (neobavezno): u `.env` upiši `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
     (vidi `.env.example`), pa ponovno pokreni naredbu iz koraka 9 ili onu iz „Ažuriranje kasnije“.
 
-Ako Oracle pri izradi servera javi *Out of capacity*: probaj drugu *Availability domain* ili manje (2 OCPU / 12 GB),
-ili pokušaj kasnije; Always Free ARM je često popunjen.
+Ako Oracle pri izradi servera javi *Out of capacity* (Always Free ARM u Frankfurtu je često popunjen):
+- probaj redom *AD-1*, *AD-2*, *AD-3* i manji oblik (**1 OCPU / 6 GB** je dovoljan za SmartTrade);
+- pokušaj u drugo doba dana (rano ujutro, kasno navečer) — mjesta se oslobađaju kad drugi obrišu servere;
+- ili nadogradi račun na *Pay As You Go*: Always Free oblici ostaju besplatni, a takvi računi obično lakše dobiju
+  mjesto. Plaćaš samo ako sam napraviš nešto što nije „Always Free“, zato odmah postavi
+  *Billing → Budgets* s upozorenjem na 1 €. Ako ne želiš rizik troška, uzmi opciju C ili B.
 
 Ažuriranje kasnije (na serveru):
 ```
 cd ~/SmartTrade && git pull && docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
 ```
+
+## Opcija C — jeftin server u EU (Hetzner, Njemačka/Finska), oko 5–7 € mjesečno
+Kad Oracle nema mjesta. Hetzner Cloud: **CX23** (x86) ili **CAX11** (ARM), 2 vCPU, 4 GB RAM, 40 GB disk;
+nakon poskupljenja u lipnju 2026. oko 5,5–6,5 € mjesečno s IPv4 (točnu cijenu i dostupnost vidi na hetzner.com, jeftini
+oblici su ponekad rasprodani — tada uzmi sljedeći veći). Naplata po satu, server se može obrisati bilo kad.
+1. hetzner.com/cloud → registracija (traže osobne podatke i karticu ili PayPal) → *Add server*: lokacija
+   Falkenstein ili Nürnberg, image **Ubuntu 24.04**, tip CX23/CAX11, dodaj svoj SSH ključ
+   (u PowerShellu `ssh-keygen`, pa sadržaj `~\.ssh\id_ed25519.pub`), *Public IPv4* uključen.
+2. Domena kao u koraku 4 gore (duckdns → javna IP servera).
+3. `ssh root@JAVNA_IP`, pa koraci 6–12 gore **bez prva dva retka s iptables** (Hetzner ih ne treba).
+   `server_setup.sh` sam doda 4 GB swapa na serveru s malo RAM-a.
 
 ## Opcija B — stari PC ili laptop kod kuće, stalno upaljen
 Isti koraci od 5. nadalje (Ubuntu ili Windows s Docker Desktopom). Za HTTPS bez domene i bez otvaranja portova na
