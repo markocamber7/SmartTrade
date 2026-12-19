@@ -299,6 +299,19 @@ const ROUTES: Record<string, unknown> = {
     { key: "CRYPTO_TREND", name: "Kripto dnevni trend", desc: "dnevni trend", status: "prošao backtest · papirnato u tijeku", enabled: true },
     { key: "TREND", name: "Trend 12 mjeseci (ulaganja)", desc: "mjesečni trend", status: "live test", enabled: false },
   ] },
+  "/api/signals/entry/EURUSD": { symbol: "EURUSD", bias: -1, is_demo: false,
+    rows: [
+      { tf: "H1", missing: false, items: [{ kind: "BOS", dir: -1, time: BOT_T, ago: 6, price: 1.09, text: "H1 medvjeđi BOS prije 6 svijeća" }] },
+      { tf: "M30", missing: false, items: [] },
+      { tf: "M15", missing: false, items: [
+        { kind: "CISD", dir: -1, time: BOT_T, ago: 2, price: 1.091, text: "M15 medvjeđi CISD prije 2 svijeće" },
+        { kind: "iFVG", dir: 1, time: BOT_T, ago: 9, price: 1.089, text: "M15 bikovski iFVG prije 9 svijeća" },
+      ] },
+      { tf: "M5", missing: false, items: [{ kind: "CHoCH", dir: -1, time: BOT_T, ago: 4, price: 1.0905, text: "M5 medvjeđi CHoCH prije 4 svijeće" }] },
+      { tf: "M1", missing: true, items: [] },
+    ],
+    pick: { kind: "BOS", dir: -1, time: BOT_T, ago: 6, price: 1.09, text: "H1 medvjeđi BOS prije 6 svijeća", tf: "H1" },
+    verdict: "Entry formiran u smjeru biasa: H1 medvjeđi BOS prije 6 svijeća." },
   "/api/signals/now/EURUSD": { symbol: "EURUSD", overall: -1, up: 1, down: 3, known: 4, headline: "cijena je u H4 medvjeđi FVG 1.0928–1.094", is_demo: false, note: "Opis stanja sada (zatvorene svijeće). Kao filtar nije zasebno testirano.",
     rows: [
       { tf: "W", dir: -1, target: 1.07, notes: [{ dir: -1, kind: "pd", text: "W premium (80 % raspona zadnjih 20 svijeća)", with: null }] },

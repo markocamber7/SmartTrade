@@ -175,12 +175,16 @@ export function TakeBox({ x }: { x: FeedItem }) {
 interface SmtNow { peers: string[]; found: { peer: string; tf: string; side: string; text: string }[]; checked: { peer: string; tf: string; status: string }[]; text: string; note?: string }
 interface ElementNowRes { symbol: string; rows: BiasRow[]; overall: number; up: number; down: number; known: number; headline: string | null; smt: SmtNow; is_demo: boolean; note: string }
 
+interface EntryItem { kind: string; dir: number; time: number; ago: number; price: number; text: string }
+interface EntryRes { bias: number; rows: { tf: string; missing: boolean; items: EntryItem[] }[]; pick: (EntryItem & { tf: string }) | null; verdict: string; is_demo: boolean }
+const ENTRY_TERM: Record<string, string> = { CISD: "cisd", iFVG: "ifvg", CHoCH: "choch", BOS: "bos" };
+
 /** Agentski stol: the same BIAS → NARATIV → ENTRY view for any element right now, plus SMT with correlated markets. */
 export function ElementNow({ symbol }: { symbol: string }) {
   const { data: an } = useQuery({ queryKey: ["desk", "analysis", symbol], queryFn: () => api<Analysis>(`/api/desk/analysis/${symbol}`), staleTime: 60_000, refetchInterval: 120_000 });
   const { data: d, error } = useQuery({ queryKey: ["element-now", symbol], queryFn: () => api<ElementNowRes>(`/api/signals/now/${symbol}`), refetchInterval: 120_000 });
   const dir = d?.overall ?? 0;
-  const setup = an?.risk.setup;
+  const { data: en, error: enErr } = useQuery({ queryKey: ["element-entry", symbol], queryFn: () => api<EntryRes>(`/api/signals/entry/${symbol}`), refetchInterval: 60_000 });
   const dirWord = dir > 0 ? "▲ KUPNJA" : dir < 0 ? "▼ PRODAJA" : "NEUTRALNO";
   return (
     <section className="panel" style={{ padding: 12, marginBottom: 12 }} data-testid="element-now">
@@ -190,8 +194,8 @@ export function ElementNow({ symbol }: { symbol: string }) {
           <div style={{ fontSize: 22, fontWeight: 700 }}>{symbol} <span className={dir > 0 ? "up" : dir < 0 ? "down" : "dim"}>{d ? dirWord : ""}</span></div>
         </div>
         <div className="row wrap" style={{ gap: 6 }}>
-          {d ? <span className="tag">{d.known ? `${Math.max(d.up, d.down)}/${d.known} TF ${d.up >= d.down ? "gore" : "dolje"}` : "nema podataka"}</span> : null}
-          {d?.is_demo || an?.is_demo ? <span className="tag demo">DEMO</span> : null}
+          {d ? <span className="tag">{d.known ? `${Math.max(d.up, d.down)}/${d.known} TF ${d.up >= d.down ? "bullish" : "bearish"}` : "nema podataka"}</span> : null}
+          {d?.is_demo || an?.is_demo || en?.is_demo ? <span className="tag demo">DEMO</span> : null}
         </div>
       </div>
       <div className="bne">
@@ -202,12 +206,13 @@ export function ElementNow({ symbol }: { symbol: string }) {
               {d.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }}>{d.headline}</div> : null}
               {d.rows.map((r) => (
                 <div key={r.tf} style={{ marginBottom: 4 }}>
-                  <div className="row between small"><span className="mono dim">{r.tf}</span><span>{r.missing ? <span className="dim">nema podataka</span> : ARROW(r.dir || null)}</span></div>
+                  <div className="row between small"><span className="mono dim">{r.tf}</span><span>{r.missing ? <span className="dim">nema podataka</span> : (
+                    <span className={`tag ${tfScore(r) > 0 ? "green" : tfScore(r) < 0 ? "red" : ""}`} data-testid={`now-verdict-${r.tf}`}>{tfScore(r) > 0 ? "BULLISH ▲ gore" : tfScore(r) < 0 ? "BEARISH ▼ dolje" : "neutralno"}</span>
+                  )}</span></div>
                   {r.notes.map((n, i) => <div key={i} className={`small ${n.dir > 0 ? "up" : n.dir < 0 ? "down" : "dim"}`}>· {n.text}</div>)}
                 </div>
               ))}
-              <div className="small" style={{ marginTop: 6 }}>{d.known ? `${d.up} gore · ${d.down} dolje od ${d.known} viših timeframeova` : "nema podataka"}</div>
-              <div className="dim small" style={{ marginTop: 4 }}>{d.note}</div>
+              <div className="small" style={{ marginTop: 6 }}>{d.known ? `${d.up} bullish · ${d.down} bearish od ${d.known} timeframea` : "nema podataka"}</div>
             </>
           )}
         </div>
@@ -222,16 +227,25 @@ export function ElementNow({ symbol }: { symbol: string }) {
             </>
           )}
         </div>
-        <div className="bne-col">
-          <div className="eyebrow">3 · <Term k="entry">Entry</Term>{an ? ` (${an.entry_tf})` : ""}</div>
-          {setup ? (
+        <div className="bne-col" data-testid="entry-ltf">
+          <div className="eyebrow">3 · <Term k="entry">Entry</Term> (H1 → M1)</div>
+          {!en ? <div className="dim small">{enErr ? "nema podataka" : "Učitavanje…"}</div> : (
             <>
-              <div className={setup.dir > 0 ? "up" : "down"} style={{ fontWeight: 600 }}>{setup.dir > 0 ? "▲ KUPNJA" : "▼ PRODAJA"} {symbol}</div>
-              <div className="mono small">ulaz {fmtPrice(setup.entry)} · SL {fmtPrice(setup.stop)}{setup.target != null ? ` · TP ${fmtPrice(setup.target)}` : ""}</div>
-              <div className="small dim" style={{ marginTop: 4 }}>izvor: {setup.source}{dir && setup.dir !== dir ? <span className="warn"> · setup ide protiv biasa</span> : null}</div>
+              <div className={`small ${en.pick ? (en.pick.dir > 0 ? "up" : "down") : "dim"}`} style={{ fontWeight: 600, marginBottom: 6 }} data-testid="entry-verdict">{en.verdict}</div>
+              {en.rows.map((r) => (
+                <div key={r.tf} style={{ marginBottom: 4 }} data-testid={`entry-row-${r.tf}`}>
+                  <div className="row between small" style={{ gap: 6 }}>
+                    <span className="mono dim">{r.tf}</span>
+                    <span>{r.missing ? <span className="dim">nema podataka</span> : !r.items.length ? <span className="dim">ništa formirano</span> : (
+                      <span className="row wrap" style={{ gap: 4, justifyContent: "flex-end" }}>
+                        {r.items.map((x) => <span key={x.kind} className={`tag ${x.dir === en.bias && en.bias ? (x.dir > 0 ? "green" : "red") : ""}`}>{x.dir > 0 ? "▲" : "▼"} <Term k={ENTRY_TERM[x.kind] ?? "entry"}>{x.kind}</Term></span>)}
+                      </span>
+                    )}</span>
+                  </div>
+                  {r.items.map((x) => <div key={x.kind} className={`small ${x.dir > 0 ? "up" : "down"}`}>· {x.text}</div>)}
+                </div>
+              ))}
             </>
-          ) : (
-            <div className="small">Nema aktivnog setupa. {dir ? <>Čekaj ulaz na {an?.entry_tf ?? "nižem TF"} u smjeru biasa ({dir > 0 ? "kupnja" : "prodaja"}){an?.fvg_h4 && an.fvg_h4.dir === dir ? `, npr. reakcija u H4 FVG ${fmtPrice(an.fvg_h4.bottom)} – ${fmtPrice(an.fvg_h4.top)}` : ""}.</> : "Bias nije jasan: bolje čekati."}</div>
           )}
         </div>
       </div>

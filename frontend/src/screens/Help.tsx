@@ -58,6 +58,20 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     ),
   },
   {
+    id: "agenti", title: "Agentski stol", to: "/agenti",
+    body: (
+      <ul>
+        <li><b>Bias</b>: za W, D, H4 i H1 piše BULLISH ▲ ili BEARISH ▼ (računa se isto kao kod Signala), a gore ukupno, npr. „3/4 TF bearish”.</li>
+        <li><b>Entry (H1 → M1)</b>: za H1, M30, M15, M5 i M1 piše je li se u zadnjih 20 zatvorenih svijeća tog timeframea formirao
+          <b> CISD</b>, <b>iFVG</b>, <b>CHoCH</b> ili <b>BOS</b> i u kojem smjeru (▲/▼). Zeleno/crveno označen je onaj u smjeru biasa.
+          Gore piše prvi timeframe (od H1 prema M1) na kojem je entry formiran u smjeru biasa; ako ga nema, „čekaj CISD, iFVG ili CHoCH”.</li>
+        <li>CISD: svijeća uzme low (high) zadnjih 10 svijeća, tijelo ostane u prethodnoj svijeći, pa u idućih 20 svijeća zatvaranje iznad (ispod) prethodne svijeće.
+          iFVG: cijena zatvori kroz FVG pa on mijenja stranu. CHoCH: zatvaranje iza zadnjeg swinga suprotno dosadašnjem smjeru; BOS: u istom smjeru (nastavak).</li>
+        <li>Gledaju se samo zatvorene svijeće. Za timeframe bez stvarnih svijeća piše „nema podataka”. To je opis grafa, ne testirano pravilo i ne nalog.</li>
+      </ul>
+    ),
+  },
+  {
     id: "bot", title: "Trading Bot", to: "/bot",
     body: (
       <ul>

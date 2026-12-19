@@ -119,7 +119,8 @@ def signal_bias(
 def element_now(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     """Current W/D/H4/H1 bias of one element and whether an SMT is forming with any correlated market."""
     from app.models import Instrument
-    from app.services.bias_context import context
+    from app.services.bias_context import context, tf_score
+    from app.services.bias_context import overall as bias_overall
     from app.services.providers.registry import choose_provider
     from app.services.smt import now_scan
 
@@ -127,9 +128,9 @@ def element_now(symbol: str, _: User = Depends(current_user), db: Session = Depe
     if inst is None:
         raise HTTPException(404, "Nepoznat instrument")
     ctx = context(db, inst.symbol, "long", None)
-    dirs = [r["dir"] for r in ctx["rows"] if not r.get("missing") and r["dir"]]
-    up, down = sum(d > 0 for d in dirs), sum(d < 0 for d in dirs)
-    overall = 1 if up > down else -1 if down > up else 0
+    overall, up, down, known = bias_overall(ctx["rows"])
+    for r in ctx["rows"]:
+        r["score"] = tf_score(r)
     notes = [x for r in ctx["rows"] for x in r["notes"] if x["kind"] in ("fvg", "sweep") and x["dir"] == overall]
     prov = choose_provider(inst.symbol, inst.asset_class).provider
     return {
@@ -138,12 +139,31 @@ def element_now(symbol: str, _: User = Depends(current_user), db: Session = Depe
         "overall": overall,
         "up": up,
         "down": down,
-        "known": len(dirs),
+        "known": known,
         "headline": notes[0]["text"] if notes else None,
         "smt": now_scan(db, inst.symbol),
         "is_demo": bool(prov is None or prov.is_demo),
         "note": "Opis stanja sada (zatvorene svijeće). Kao filtar nije zasebno testirano.",
     }
+
+
+@router.get("/signals/entry/{symbol}")
+def element_entry(symbol: str, _: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Entry on H1 → M30 → M15 → M5 → M1: which of CISD, iFVG, CHoCH, BOS formed, and the first one with the bias."""
+    from app.models import Instrument
+    from app.services.bias_context import context
+    from app.services.bias_context import overall as bias_overall
+    from app.services.entry_scan import scan
+    from app.services.providers.registry import choose_provider
+
+    inst = db.get(Instrument, symbol.upper())
+    if inst is None:
+        raise HTTPException(404, "Nepoznat instrument")
+    bias = bias_overall(context(db, inst.symbol, "long", None)["rows"])[0]
+    out = scan(db, inst.symbol, bias)
+    prov = choose_provider(inst.symbol, inst.asset_class).provider
+    out["is_demo"] = bool(prov is None or prov.is_demo)
+    return out
 
 
 class TakeIn(BaseModel):

@@ -98,6 +98,20 @@ def describe(candles: list[CandleDTO], tf: str) -> dict | None:
     return {"tf": tf, "dir": b["dir"] if b else 0, "target": b["target"] if b else None, "notes": notes}
 
 
+def tf_score(row: dict) -> int:
+    """One timeframe's bias: candle direction plus every zone/sweep note. >0 bullish, <0 bearish, 0 neutral."""
+    if row.get("missing"):
+        return 0
+    return int(row["dir"] or 0) + sum(int(n["dir"] or 0) for n in row["notes"])
+
+
+def overall(rows: list[dict]) -> tuple[int, int, int, int]:
+    """(direction, bullish TFs, bearish TFs, TFs with a clear bias)."""
+    signs = [(s > 0) - (s < 0) for r in rows if (s := tf_score(r))]
+    up, down = signs.count(1), signs.count(-1)
+    return (1 if up > down else -1 if down > up else 0), up, down, len(signs)
+
+
 def context(db: Session, symbol: str, side: str, ts: int | None) -> dict:
     ser = series_for(db, symbol.upper())
     at = ts or datetime.now(UTC).timestamp()
