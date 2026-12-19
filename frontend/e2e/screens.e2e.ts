@@ -458,6 +458,29 @@ test("Signali: stariji trejdovi jedne strategije (dugo razdoblje, sve strategije
   await expect.poll(() => asked.at(-1)).toContain("days=90");
 });
 
+test("Signali: bias redak s medvjeđim FVG-om a strelicom gore piše „miješano” i objašnjenje", async ({ page }) => {
+  await mockApi(page, {
+    "/api/signals/bias": { rows: [
+      { tf: "W", dir: 1, target: 1.29, notes: [] },
+      { tf: "D", dir: 1, target: 1.285, notes: [] },
+      { tf: "H4", dir: 1, target: 1.283, notes: [] },
+      { tf: "H1", dir: 1, target: 1.281, notes: [
+        { dir: -1, kind: "fvg", text: "cijena je u H1 medvjeđi FVG 1.2794–1.2802", with: false },
+        { dir: -1, kind: "pd", text: "H1 premium (78 % raspona zadnjih 20 svijeća)", with: false },
+      ] },
+    ], headline: null, note: "Opis stanja u trenutku signala.", is_demo: false },
+  });
+  await page.goto("/signali");
+  const h1 = page.getByTestId("bias-row-H1");
+  await expect(h1).toContainText("miješano");
+  await expect(h1).toContainText("likvidnost");
+  await expect(h1).toContainText("▼ cijena je u H1 medvjeđi FVG");
+  await expect(h1).toContainText("zona otpora");
+  await expect(page.getByTestId("bias-row-W")).not.toContainText("miješano");
+  await expect(page.getByTestId("bias-legend")).toContainText("medvjeđi FVG i");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
 test("Pomoć: upute za ekrane i rječnik su u Pomoći, ne na ekranima", async ({ page, isMobile }) => {
   await mockApi(page);
   await page.goto("/signali");

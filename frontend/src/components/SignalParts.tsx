@@ -9,6 +9,14 @@ import type { FeedItem } from "../lib/hub";
 
 const ARROW = (d: number | null | undefined) => (d == null ? <span className="dim">—</span> : d > 0 ? <span className="up">▲ gore</span> : <span className="down">▼ dolje</span>);
 
+/** What each kind of zone usually means (shown after the note). */
+const NOTE_HINT: Record<string, string> = {
+  "fvg:-1": "zona otpora, odatle cijena često padne",
+  "fvg:1": "zona podrške, odatle cijena često odskoči",
+  "pd:-1": "skupo, prodavači aktivniji",
+  "pd:1": "jeftino, kupci aktivniji",
+};
+
 interface BiasNote { dir: number; kind: string; text: string; with: boolean | null }
 interface BiasRow { tf: string; dir: number; target: number | null; notes: BiasNote[]; missing?: boolean }
 interface BiasCtx { rows: BiasRow[]; headline: string | null; note: string; is_demo: boolean }
@@ -36,20 +44,32 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
             {ctx?.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }} data-testid="bias-headline">{ctx.headline}</div> : null}
             {tfs.map((t) => {
               const r = ctx?.rows.find((z) => z.tf === t);
+              const mixed = !!r && !r.missing && !!r.dir && (r.notes ?? []).some((n) => n.dir && n.dir !== r.dir);
               return (
-                <div key={t} style={{ marginBottom: 4 }}>
-                  <div className="row between small">
-                    <span className="mono dim">{t}</span>
-                    <span>{r && !r.missing ? <>u signalu {ARROW(r.dir)}</> : null}{an ? <span className="dim"> · sada </span> : null}{an ? ARROW(an.bias?.[t]?.dir) : null}</span>
+                <div key={t} style={{ marginBottom: 6 }} data-testid={`bias-row-${t}`}>
+                  <div className="row between small wrap" style={{ gap: 4 }}>
+                    <span><span className="mono dim">{t}</span>{mixed ? <span className="tag amber" style={{ marginLeft: 6 }} title="Smjer svijeće i zone (FVG, premium/discount) ne pokazuju isto">miješano</span> : null}</span>
+                    <span>
+                      {r && !r.missing ? <><span className="dim">likvidnost </span>{ARROW(r.dir)}{r.target != null ? <span className="dim mono"> → {fmtPrice(r.target)}</span> : null}</> : null}
+                      {an ? <span className="dim"> · sada </span> : null}{an ? ARROW(an.bias?.[t]?.dir) : null}
+                    </span>
                   </div>
                   {r?.missing ? <div className="dim small">· u trenutku signala: nema podataka</div> : (r?.notes ?? []).map((n, i) => (
-                    <div key={i} className={`small ${n.with === true ? "up" : n.with === false ? "down" : "dim"}`}>· {n.text}</div>
+                    <div key={i} className={`small ${n.with === true ? "up" : n.with === false ? "down" : "dim"}`}>
+                      {n.dir > 0 ? "▲" : n.dir < 0 ? "▼" : "·"} {n.text}{NOTE_HINT[`${n.kind}:${n.dir}`] ? <span className="dim"> — {NOTE_HINT[`${n.kind}:${n.dir}`]}</span> : null}
+                    </div>
                   ))}
                 </div>
               );
             })}
             <div className="small" style={{ marginTop: 6 }}>
               {known ? <>{agree}/{known} viših timeframeova {long ? "gore" : "dolje"}, u smjeru signala{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
+            </div>
+            <div className="dim small" style={{ marginTop: 6 }} data-testid="bias-legend">
+              „Likvidnost ▲/▼” = zadnja zatvorena svijeća tog timeframea zatvorila je iznad/ispod sredine prethodne, pa je
+              sljedeća meta njezin high/low (broj iza strelice). ▲/▼ ispred stavke = kamo ta zona gura cijenu: medvjeđi FVG i
+              premium dolje, bikovski FVG i discount gore. Zelena stavka je u smjeru signala, crvena protiv. Kad se ne slažu,
+              redak je „miješano”: cijena ide prema gore, ali u zonu gdje prodavači često reagiraju.
             </div>
             {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
             {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}
