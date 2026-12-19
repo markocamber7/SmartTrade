@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import ExecutedTrade, SignalDecision, SignalTake, TradeSignal, User, UserStrategy
@@ -335,8 +335,40 @@ def _signal_row(s: TradeSignal, names: dict[str, str]) -> dict[str, Any]:
     }
 
 
-def collect(db: Session, user: User, since: datetime, cat: list[dict] | None = None) -> list[dict[str, Any]]:
-    """Every strategy's signals since `since`: stored TradeSignals (shared + own) and the paper bots' trades."""
+def _signal_filter(strategy: str | None) -> list:
+    """SQL conditions that keep only one strategy's TradeSignals (the same keys _signal_row gives)."""
+    if not strategy:
+        return []
+    if strategy.startswith("USER:"):
+        try:
+            return [TradeSignal.strategy_id == int(strategy[5:])]
+        except ValueError:
+            return [TradeSignal.id.is_(None)]
+    if strategy.startswith("ICT_"):
+        return [TradeSignal.strategy_id.is_(None), TradeSignal.strategy == strategy]
+    if strategy == "TRADING":
+        return [
+            TradeSignal.strategy_id.is_(None),
+            func.substr(TradeSignal.strategy, 1, 4) != "ICT_",
+        ]  # LIKE ignores case in SQLite
+    return [TradeSignal.id.is_(None)]  # a paper bot: its trades come from bots.overview()
+
+
+def first_signal(db: Session, user: User, strategy: str | None = None) -> datetime | None:
+    """When the worker stored the oldest signal (of one strategy): live history cannot go back further."""
+    return db.scalar(
+        select(func.min(TradeSignal.created_at))
+        .where(or_(TradeSignal.user_id.is_(None), TradeSignal.user_id == user.id))
+        .where(*_signal_filter(strategy))
+    )
+
+
+def collect(
+    db: Session, user: User, since: datetime, cat: list[dict] | None = None, strategy: str | None = None
+) -> list[dict[str, Any]]:
+    """Every strategy's signals since `since`: stored TradeSignals (shared + own) and the paper bots' trades.
+
+    `strategy` (a catalogue key) keeps only that strategy, filtered in SQL so a long period stays fast."""
     from app.services.bots import overview
     from app.services.notifier import SIGNAL_SOURCES, source_enabled
 
@@ -346,12 +378,15 @@ def collect(db: Session, user: User, since: datetime, cat: list[dict] | None = N
         select(TradeSignal)
         .where(TradeSignal.created_at >= since)
         .where(or_(TradeSignal.user_id.is_(None), TradeSignal.user_id == user.id))
+        .where(*_signal_filter(strategy))
         .order_by(TradeSignal.created_at.desc())
-        .limit(5000)
+        .limit(20000 if strategy else 5000)
     ).all()
     items = [_signal_row(s, names) for s in rows]
     cut = int(since.timestamp())
     for b in overview()["bots"]:
+        if strategy and b["key"] != strategy:
+            continue
         meta = SIGNAL_SOURCES.get(b["category"], {})
         for i, t in enumerate(b.get("trades", [])):
             last = t.get("exit_time") or t.get("time") or 0

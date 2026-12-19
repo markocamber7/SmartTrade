@@ -1,5 +1,5 @@
 import { expect, test, type Route } from "@playwright/test";
-import { AGENT_ANALYSIS, CHALLENGE, mockApi } from "./mock";
+import { AGENT_ANALYSIS, CHALLENGE, FEED, mockApi } from "./mock";
 
 test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
   await mockApi(page);
@@ -432,6 +432,30 @@ test("Signali: feed, bias/narativ/entry, SMT i jesam li uzeo trejd", async ({ pa
   await expect(feed).toContainText("push isključen");
   await page.getByRole("button", { name: "Ne, nisam" }).click();
   await expect.poll(() => posts.filter((p) => p.startsWith("POST /api/signals/take")).pop()).toContain('"taken":false');
+});
+
+test("Signali: stariji trejdovi jedne strategije (dugo razdoblje, sve strategije u izborniku)", async ({ page }) => {
+  const asked: string[] = [];
+  const old = { ...FEED.items[1], id: "sig:9", time: FEED.items[1].time - 40 * 86400, reason: "Trejd od prije 40 dana." };
+  await mockApi(page, {
+    "/api/signals/feed": (_r: unknown, url: URL) => {
+      asked.push(url.search);
+      const one = url.searchParams.get("strategy");
+      const items = one ? [...FEED.items.filter((x) => x.strategy === one), old] : FEED.items;
+      return { ...FEED, items, total: items.length, strategies: [{ key: "TRADING", name: "SimpleICT", group: "SimpleICT" }, { key: "ICT_FVG", name: "ICT FVG", group: "ICT" }, { key: "gap", name: "Gap bot", group: "Botovi" }], first_signal: "2026-01-05T08:00:00+00:00" };
+    },
+  });
+  await page.goto("/signali");
+  await expect(page.getByLabel("Strategija").locator("option", { hasText: "Gap bot" })).toHaveCount(1);
+  await page.getByLabel("Strategija").selectOption("TRADING");
+  await expect.poll(() => asked.at(-1)).toContain("strategy=TRADING");
+  expect(asked.at(-1)).toContain("days=0");
+  await expect(page.getByLabel("Razdoblje")).toHaveValue("0");
+  await expect(page.getByTestId("feed-history")).toContainText("bilježe se od");
+  await page.getByTestId("signal-feed").getByRole("option").nth(1).click();
+  await expect(page.getByTestId("signal-feed")).toContainText("Trejd od prije 40 dana.");
+  await page.getByLabel("Razdoblje").selectOption("90");
+  await expect.poll(() => asked.at(-1)).toContain("days=90");
 });
 
 test("Pomoć: upute za ekrane i rječnik su u Pomoći, ne na ekranima", async ({ page, isMobile }) => {

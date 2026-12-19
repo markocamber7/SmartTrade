@@ -41,16 +41,33 @@ def bot(key: str, _: User = Depends(current_user)) -> dict:
     raise HTTPException(404, "Nepoznat bot")
 
 
-@router.get("/signals/feed")
-def feed(days: int = 7, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    """Every strategy's recent signals in one list: SimpleICT, ICT models, own strategies and the paper bots."""
-    from app.services.notifier import SIGNAL_SOURCES, source_enabled
-    from app.services.strategy_hub import collect
+FEED_MAX_DAYS = 3650  # "sve": the whole stored history
+FEED_MAX_ITEMS = 3000
 
-    since = datetime.now(UTC) - timedelta(days=max(1, min(days, 60)))
-    items = collect(db, user, since)
+
+@router.get("/signals/feed")
+def feed(
+    days: int = 7, strategy: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """Every strategy's signals in one list: SimpleICT, ICT models, own strategies and the paper bots.
+
+    `days` 0 = everything stored; `strategy` (a catalogue key) loads that one strategy's whole period."""
+    from app.services.notifier import SIGNAL_SOURCES, source_enabled
+    from app.services.strategy_hub import catalogue, collect, first_signal
+
+    days = FEED_MAX_DAYS if days <= 0 else max(1, min(days, FEED_MAX_DAYS))
+    since = datetime.now(UTC) - timedelta(days=days)
+    cat = catalogue(db, user)
+    key = strategy if strategy and any(x["key"] == strategy for x in cat) else None
+    items = collect(db, user, since, cat, strategy=key)
+    first = first_signal(db, user, key)
     return {
-        "items": items[:800],
+        "items": items[:FEED_MAX_ITEMS],
+        "total": len(items),
+        "days": days,
+        "strategy": key,
+        "strategies": [{"key": x["key"], "name": x["name"], "group": x["group"]} for x in cat],
+        "first_signal": first.replace(tzinfo=first.tzinfo or UTC).isoformat() if first else None,
         "enabled": {k: source_enabled(user, k) for k in SIGNAL_SOURCES},
         "disclaimer": "Informativno, nije financijski savjet. Samo signali; aplikacija ne izvršava naloge.",
     }

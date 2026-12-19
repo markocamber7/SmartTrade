@@ -185,7 +185,10 @@ export function StrategyDetail({ x, compact = false }: { x: HubItem; compact?: b
       <div className="eyebrow" style={{ margin: "16px 0 6px" }}>Kako bot radi</div>
       <div className="why">{x.how}</div>
       {bt?.note ? <div className="dim small" style={{ marginTop: 8 }}>{bt.note}</div> : null}
-      <div className="eyebrow" style={{ margin: "16px 0 6px" }}>Zadnjih 10 trejdova</div>
+      <div className="row between wrap" style={{ gap: 8, margin: "16px 0 6px" }}>
+        <div className="eyebrow">Zadnjih 10 trejdova</div>
+        <Link className="btn sm" to={`/signali?strategija=${encodeURIComponent(x.key)}&dana=0`} data-testid="all-trades">Svi trejdovi ove strategije →</Link>
+      </div>
       <LastTrades rows={x.last} tf={x.tf} />
       <div className="eyebrow" style={{ margin: "18px 0 6px" }}>Izmijeni strategiju</div>
       <Changes x={x} />
