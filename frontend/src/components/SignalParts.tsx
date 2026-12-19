@@ -45,12 +45,24 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
             {tfs.map((t) => {
               const r = ctx?.rows.find((z) => z.tf === t);
               const mixed = !!r && !r.missing && !!r.dir && (r.notes ?? []).some((n) => n.dir && n.dir !== r.dir);
+              // verdict for THIS signal: every factor of the row (candle direction + zones) for or against it
+              const want = long ? 1 : -1;
+              const votes = r && !r.missing ? [r.dir, ...(r.notes ?? []).map((n) => n.dir)].filter((d) => d) : [];
+              const za = votes.filter((d) => d === want).length;
+              const verdict = !votes.length ? null : za === votes.length ? "za" : za === 0 ? "protiv" : "miješano";
+              const side = long ? "kupnju" : "prodaju";
               return (
                 <div key={t} style={{ marginBottom: 6 }} data-testid={`bias-row-${t}`}>
                   <div className="row between small wrap" style={{ gap: 4 }}>
-                    <span><span className="mono dim">{t}</span>{mixed ? <span className="tag amber" style={{ marginLeft: 6 }} title="Smjer svijeće i zone (FVG, premium/discount) ne pokazuju isto">miješano</span> : null}</span>
                     <span>
-                      {r && !r.missing ? <><span className="dim">likvidnost </span>{ARROW(r.dir)}{r.target != null ? <span className="dim mono"> → {fmtPrice(r.target)}</span> : null}</> : null}
+                      <span className="mono dim">{t}</span>
+                      {verdict ? <span className={`tag ${verdict === "za" ? "green" : verdict === "protiv" ? "red" : "amber"}`} style={{ marginLeft: 6 }} data-testid={`bias-verdict-${t}`}
+                        title={mixed ? "Cijena ide u jednom smjeru, a zona (FVG, premium/discount) gura u drugi" : undefined}>
+                        {verdict === "za" ? `za ${side}` : verdict === "protiv" ? `protiv: ne za ${side}` : `miješano (${za} za, ${votes.length - za} protiv)`}
+                      </span> : null}
+                    </span>
+                    <span>
+                      {r && !r.missing ? <><span className="dim">cijena ide </span>{ARROW(r.dir)}{r.target != null ? <span className="dim mono"> prema {fmtPrice(r.target)}</span> : null}</> : null}
                       {an ? <span className="dim"> · sada </span> : null}{an ? ARROW(an.bias?.[t]?.dir) : null}
                     </span>
                   </div>
@@ -66,10 +78,10 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
               {known ? <>{agree}/{known} viših timeframeova {long ? "gore" : "dolje"}, u smjeru signala{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
             </div>
             <div className="dim small" style={{ marginTop: 6 }} data-testid="bias-legend">
-              „Likvidnost ▲/▼” = zadnja zatvorena svijeća tog timeframea zatvorila je iznad/ispod sredine prethodne, pa je
-              sljedeća meta njezin high/low (broj iza strelice). ▲/▼ ispred stavke = kamo ta zona gura cijenu: medvjeđi FVG i
-              premium dolje, bikovski FVG i discount gore. Zelena stavka je u smjeru signala, crvena protiv. Kad se ne slažu,
-              redak je „miješano”: cijena ide prema gore, ali u zonu gdje prodavači često reagiraju.
+              Kako čitati: oznaka uz timeframe kaže je li taj timeframe <b>za</b> ovaj signal ili <b>protiv</b>. „Cijena ide ▲/▼” =
+              kamo se cijena kretala zadnjom svijećom (prema highu ili lowu prethodne svijeće) — to nije smjer signala.
+              ▲/▼ ispred stavke = kamo ta zona gura cijenu: medvjeđi FVG i premium dolje, bikovski FVG i discount gore.
+              „Miješano” npr. kod prodaje: cijena se penje (▲), ali ulazi u medvjeđi FVG (▼) gdje prodavači često okrenu cijenu dolje.
             </div>
             {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
             {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}
