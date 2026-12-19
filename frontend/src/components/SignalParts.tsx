@@ -9,6 +9,9 @@ import type { FeedItem } from "../lib/hub";
 
 const ARROW = (d: number | null | undefined) => (d == null ? <span className="dim">—</span> : d > 0 ? <span className="up">▲ gore</span> : <span className="down">▼ dolje</span>);
 
+/** One timeframe's bias: candle direction plus every zone/sweep note (+1 up, -1 down each). >0 bullish, <0 bearish. */
+const tfScore = (r: BiasRow) => r.dir + (r.notes ?? []).reduce((a, n) => a + (n.dir || 0), 0);
+
 /** What each kind of zone usually means (shown after the note). */
 const NOTE_HINT: Record<string, string> = {
   "fvg:-1": "zona otpora, odatle cijena često padne",
@@ -31,34 +34,41 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
   });
   const long = x.side === "long";
   const tfs = ["W", "D", "H4", "H1"];
-  // Agreement at the signal time when we have it, otherwise the current bias.
-  const dirs = ctx ? ctx.rows.filter((r) => !r.missing && r.dir).map((r) => r.dir) : tfs.map((t) => an?.bias?.[t]?.dir).filter((d): d is number => !!d);
+  // Each timeframe's bias at the signal time = sum of its factors (candle direction + FVG + sweep + premium/discount);
+  // without the signal-time context, the current candle direction.
+  const dirs = ctx
+    ? ctx.rows.filter((r) => !r.missing).map((r) => Math.sign(tfScore(r))).filter((d) => d)
+    : tfs.map((t) => an?.bias?.[t]?.dir).filter((d): d is number => !!d);
   const agree = dirs.filter((d) => (d > 0) === long).length;
   const known = dirs.length;
+  const bulls = dirs.filter((d) => d > 0).length;
+  const bears = known - bulls;
+  const overall = !known ? 0 : bulls > bears ? 1 : bears > bulls ? -1 : 0;
   return (
     <div className="bne" data-testid="bias-narrative-entry">
       <div className="bne-col">
         <div className="eyebrow">1 · <Term k="bias">Bias</Term></div>
         {!an && !ctx ? <div className="dim small">{error ? "nema podataka" : "Učitavanje…"}</div> : (
           <>
+            <div className="small" style={{ fontWeight: 700, marginBottom: 6 }} data-testid="bias-overall">
+              {!known ? "Očekivani smjer: nema podataka" : overall > 0
+                ? <span className="up">Očekuje se ▲ GORE · {bulls}/{known} timeframea bullish</span>
+                : overall < 0 ? <span className="down">Očekuje se ▼ DOLJE · {bears}/{known} timeframea bearish</span>
+                : <span className="dim">Nema jasnog smjera · {bulls} bullish, {bears} bearish</span>}
+            </div>
             {ctx?.headline ? <div className="small" style={{ fontWeight: 600, marginBottom: 6 }} data-testid="bias-headline">{ctx.headline}</div> : null}
             {tfs.map((t) => {
               const r = ctx?.rows.find((z) => z.tf === t);
               const mixed = !!r && !r.missing && !!r.dir && (r.notes ?? []).some((n) => n.dir && n.dir !== r.dir);
-              // verdict for THIS signal: every factor of the row (candle direction + zones) for or against it
-              const want = long ? 1 : -1;
-              const votes = r && !r.missing ? [r.dir, ...(r.notes ?? []).map((n) => n.dir)].filter((d) => d) : [];
-              const za = votes.filter((d) => d === want).length;
-              const verdict = !votes.length ? null : za === votes.length ? "za" : za === 0 ? "protiv" : "miješano";
-              const side = long ? "kupnju" : "prodaju";
+              const score = r && !r.missing ? tfScore(r) : null;
               return (
                 <div key={t} style={{ marginBottom: 6 }} data-testid={`bias-row-${t}`}>
                   <div className="row between small wrap" style={{ gap: 4 }}>
                     <span>
                       <span className="mono dim">{t}</span>
-                      {verdict ? <span className={`tag ${verdict === "za" ? "green" : verdict === "protiv" ? "red" : "amber"}`} style={{ marginLeft: 6 }} data-testid={`bias-verdict-${t}`}
-                        title={mixed ? "Cijena ide u jednom smjeru, a zona (FVG, premium/discount) gura u drugi" : undefined}>
-                        {verdict === "za" ? `za ${side}` : verdict === "protiv" ? `protiv: ne za ${side}` : `miješano (${za} za, ${votes.length - za} protiv)`}
+                      {score != null ? <span className={`tag ${score > 0 ? "green" : score < 0 ? "red" : ""}`} style={{ marginLeft: 6 }} data-testid={`bias-verdict-${t}`}
+                        title={mixed ? "Neke stavke pokazuju suprotno; prevladava ova strana" : undefined}>
+                        {score > 0 ? "BULLISH ▲ gore" : score < 0 ? "BEARISH ▼ dolje" : "neutralno"}{mixed ? " (miješano)" : ""}
                       </span> : null}
                     </span>
                     <span>
@@ -75,13 +85,13 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
               );
             })}
             <div className="small" style={{ marginTop: 6 }}>
-              {known ? <>{agree}/{known} viših timeframeova {long ? "gore" : "dolje"}, u smjeru signala{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
+              {known ? <>Signal je {long ? "kupnja (gore)" : "prodaja (dolje)"}: {agree}/{known} timeframea su na njegovoj strani{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
             </div>
             <div className="dim small" style={{ marginTop: 6 }} data-testid="bias-legend">
-              Kako čitati: oznaka uz timeframe kaže je li taj timeframe <b>za</b> ovaj signal ili <b>protiv</b>. „Cijena ide ▲/▼” =
-              kamo se cijena kretala zadnjom svijećom (prema highu ili lowu prethodne svijeće) — to nije smjer signala.
-              ▲/▼ ispred stavke = kamo ta zona gura cijenu: medvjeđi FVG i premium dolje, bikovski FVG i discount gore.
-              „Miješano” npr. kod prodaje: cijena se penje (▲), ali ulazi u medvjeđi FVG (▼) gdje prodavači često okrenu cijenu dolje.
+              Kako čitati: BULLISH = na tom timeframeu se očekuje gore, BEARISH = dolje. Računa se iz svih stavki retka:
+              kamo je išla zadnja svijeća („cijena ide ▲/▼ prema” high/low prethodne svijeće), FVG (medvjeđi ▼, bikovski ▲),
+              sweep i premium (▼) / discount (▲) — prevladava strana s više stavki, izjednačeno = neutralno. „Miješano” znači
+              da neka stavka pokazuje suprotno, npr. cijena se penje (▲) ali ulazi u medvjeđi FVG (▼). Opis, ne testirano pravilo.
             </div>
             {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
             {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}

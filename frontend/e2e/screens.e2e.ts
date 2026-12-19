@@ -472,12 +472,13 @@ test("Signali: bias redak s medvjeđim FVG-om a strelicom gore piše „miješan
   });
   await page.goto("/signali");
   const h1 = page.getByTestId("bias-row-H1");
-  await expect(page.getByTestId("bias-verdict-H1")).toContainText("miješano (1 za, 2 protiv)");
+  await expect(page.getByTestId("bias-verdict-H1")).toContainText("BEARISH ▼ dolje (miješano)");
   await expect(h1).toContainText("cijena ide");
   await expect(h1).toContainText("▼ cijena je u H1 medvjeđi FVG");
   await expect(h1).toContainText("zona otpora");
-  await expect(page.getByTestId("bias-verdict-W")).toContainText("za kupnju");
-  await expect(page.getByTestId("bias-legend")).toContainText("medvjeđi FVG i");
+  await expect(page.getByTestId("bias-verdict-W")).toContainText("BULLISH");
+  await expect(page.getByTestId("bias-overall")).toContainText("Očekuje se ▲ GORE · 3/4 timeframea bullish");
+  await expect(page.getByTestId("bias-legend")).toContainText("BEARISH = dolje");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
