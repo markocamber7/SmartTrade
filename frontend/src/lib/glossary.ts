@@ -41,7 +41,7 @@ export const GLOSSARY: Record<string, GTerm> = {
   prop: { term: "Prop firma (funded račun)", group: "Rizik i rezultati", short: "Tvrtka koja ti da svoj kapital ako poštuješ njihova pravila (npr. najviše 5 % gubitka u danu). Prop pravila u aplikaciji te upozore prije nego ih prekršiš." },
 
   // ---------- ICT
-  bias: { term: "Bias", group: "ICT / price action", short: "Smjer u koji očekuješ da će tržište ići na većem timeframeu (gore ili dolje). Trguješ u smjeru biasa.", long: "Ovdje: ako je zadnja svijeća zatvorila iznad sredine prethodne, bias je gore (prema njenom vrhu); ispod sredine, dolje." },
+  bias: { term: "Bias", group: "ICT / price action", short: "Smjer u koji očekuješ da će tržište ići na većem timeframeu (gore ili dolje). Trguješ u smjeru biasa.", long: "Ovdje: svaki timeframe je BULLISH (gore) ili BEARISH (dolje) prema većini stavki: smjer zadnje svijeće (iznad sredine prethodne = prema njenom vrhu), FVG, sweep i premium/discount. Detaljno u Pomoć → Signali." },
   narativ: { term: "Narativ", group: "ICT / price action", short: "Kratka priča zašto bi se cijena trebala pomaknuti: odakle dolazi, gdje je likvidnost i kamo je vjerojatno privučena." },
   entry: { term: "Entry model", group: "ICT / price action", short: "Točno pravilo kad i gdje ulaziš (npr. nakon uzimanja likvidnosti i povratka u FVG), sa stop lossom i ciljem." },
   fvg: { term: "FVG (fair value gap)", group: "ICT / price action", short: "„Rupa“ u cijeni: dio grafa gdje je cijena prebrzo prošla pa se fitilji 1. i 3. svijeće ne preklapaju. Cijena se često vrati u nju.", long: "Bikovski FVG (nastao pri rastu) često služi kao podrška, medvjeđi (pri padu) kao otpor." },

@@ -87,14 +87,7 @@ export function BiasNarrativeEntry({ x }: { x: FeedItem }) {
             <div className="small" style={{ marginTop: 6 }}>
               {known ? <>Signal je {long ? "kupnja (gore)" : "prodaja (dolje)"}: {agree}/{known} timeframea su na njegovoj strani{agree < known / 2 ? <span className="warn"> · signal ide protiv biasa</span> : null}</> : "nema podataka"}
             </div>
-            <div className="dim small" style={{ marginTop: 6 }} data-testid="bias-legend">
-              Kako čitati: BULLISH = na tom timeframeu se očekuje gore, BEARISH = dolje. Računa se iz svih stavki retka:
-              kamo je išla zadnja svijeća („cijena ide ▲/▼ prema” high/low prethodne svijeće), FVG (medvjeđi ▼, bikovski ▲),
-              sweep i premium (▼) / discount (▲) — prevladava strana s više stavki, izjednačeno = neutralno. „Miješano” znači
-              da neka stavka pokazuje suprotno, npr. cijena se penje (▲) ali ulazi u medvjeđi FVG (▼). Opis, ne testirano pravilo.
-            </div>
             {an?.is_demo || ctx?.is_demo ? <div className="warn small">DEMO podaci</div> : null}
-            {ctx ? <div className="dim small" style={{ marginTop: 4 }}>{ctx.note}</div> : null}
           </>
         )}
       </div>

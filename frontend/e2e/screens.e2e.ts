@@ -478,7 +478,7 @@ test("Signali: bias redak s medvjeđim FVG-om a strelicom gore piše „miješan
   await expect(h1).toContainText("zona otpora");
   await expect(page.getByTestId("bias-verdict-W")).toContainText("BULLISH");
   await expect(page.getByTestId("bias-overall")).toContainText("Očekuje se ▲ GORE · 3/4 timeframea bullish");
-  await expect(page.getByTestId("bias-legend")).toContainText("BEARISH = dolje");
+  await expect(page.getByTestId("bias-legend")).toHaveCount(0);  // explanation lives in Pomoć
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 

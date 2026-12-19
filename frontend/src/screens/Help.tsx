@@ -47,6 +47,10 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
     body: (
       <ul>
         <li>Svaki signal je prilika koju je javila neka strategija. Klikom vidiš bias (smjer na većem timeframeu), narativ (zašto) i entry (ulaz, stop loss i cilj).</li>
+        <li><b>Kako čitati bias:</b> uz svaki timeframe (W, D, H4, H1) piše <b>BULLISH ▲</b> (očekuje se gore) ili <b>BEARISH ▼</b> (očekuje se dolje), a na vrhu ukupni smjer, npr. „Očekuje se ▼ DOLJE · 3/4 timeframea bearish”.
+          Računa se iz svih stavki retka, svaka daje jedan glas: kamo je išla zadnja svijeća („cijena ide ▲/▼ prema” high/low prethodne svijeće), FVG (bikovski ▲, medvjeđi ▼), sweep (uzela low ▲, uzela high ▼) i zona (discount ▲, premium ▼).
+          Prevladava strana s više glasova; izjednačeno = neutralno. <b>(miješano)</b> znači da neka stavka pokazuje suprotno, npr. cijena se penje ▲ ali ulazi u medvjeđi FVG ▼ gdje prodavači često okrenu cijenu dolje.
+          Zelena stavka je u smjeru signala, crvena protiv. Gleda se stanje u trenutku signala (zatvorene svijeće). To je opis, ne testirano pravilo za ulaz.</li>
         <li>Ispod signala označiš jesi li uzeo trejd; ako jesi, zapisuje se u Račun → Portfelj i dnevnik.</li>
         <li><b>Izvješće</b> pokazuje dnevni, tjedni, mjesečni i godišnji winrate, R:R i rezultat u R.</li>
         <li><b>Odaberi strategije</b>: biraš od kojih strategija dobivaš obavijesti. <b>Prop pravila</b> te čuvaju ako trguješ na funded računu.</li>
