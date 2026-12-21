@@ -115,3 +115,28 @@ def test_fred_error_never_leaks_key(monkeypatch):
     monkeypatch.setattr(get_settings(), "fred_api_key", "SECRETKEY")
     out = N.macro_inputs(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(400, text="bad"))))
     assert out["error"] and "SECRETKEY" not in out["error"]
+
+
+def test_macro_uses_10y_when_fred_did_not_give_the_2y():
+    m = {"series": {"DGS10": {"last": 4.2, "chg20": 0.25}, "DFII10": {"last": 1.9, "chg20": 0.1}}}
+    sc, why = N.macro_score("index", "US500", m)
+    assert sc == pytest.approx(-0.5) and "DGS10" in why[0] and any("DGS2" in w for w in why)
+    sc, why = N.macro_score("crypto", "BTCUSDT", {"series": {"DFII10": {"last": 1.9, "chg20": -0.25}}})
+    assert sc == pytest.approx(0.5) and "DFII10" in why[0]
+    assert N.macro_score("metal", "XAUUSD", {"series": {"DFII10": {"last": 1.9, "chg20": 0.25}}})[0] == pytest.approx(
+        -1
+    )
+
+
+def test_crypto_fundamentals_keep_last_good_numbers_on_failure():
+    from app.core import state
+
+    state.put("crypto_fund", {"at": "2026-12-20T00:00:00+00:00", "coins": {"BTC": {"market_cap": 1}}, "error": None})
+
+    def boom(_req):
+        return httpx.Response(429)
+
+    out = CF.refresh(httpx.Client(transport=httpx.MockTransport(boom)))
+    assert out["coins"] == {"BTC": {"market_cap": 1}} and out["at"].startswith("2026-12-20")
+    assert out["error"] and out["failed_at"]
+    state.put("crypto_fund", None)

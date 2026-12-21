@@ -645,13 +645,18 @@ def macro_inputs(client: httpx.Client | None = None, fetch: bool = True) -> dict
 
 def macro_score(asset_class: str, symbol: str, m: dict) -> tuple[float | None, list[str]]:
     s = m.get("series", {})
-    if "DGS2" not in s:
+    # the 2-year yield drives the score; when FRED did not give it, the 10-year (nominal, then real) stands in
+    rate = next((sid for sid in ("DGS2", "DGS10", "DFII10") if sid in s), None)
+    if rate is None:
         return None, []
-    d2 = s["DGS2"]["chg20"]
+    d2 = s[rate]["chg20"]
     usd = float(np.clip(d2 / 0.25, -2, 2))  # +25 bp in a month ≈ +1 for USD
-    why = [f"FRED DGS2 (2-g. prinos SAD) {s['DGS2']['last']:.2f} %, promjena 20 dana {d2 * 100:+.0f} bp"]
+    name = {"DGS2": "2-g. prinos SAD", "DGS10": "10-g. prinos SAD", "DFII10": "realni prinos 10 g."}[rate]
+    why = [f"FRED {rate} ({name}) {s[rate]['last']:.2f} %, promjena 20 dana {d2 * 100:+.0f} bp"]
+    if rate != "DGS2":
+        why.append("2-g. prinos (DGS2) trenutno nije pročitan, pa se koristi " + rate)
     real = None
-    if "DFII10" in s:
+    if "DFII10" in s and rate != "DFII10":
         real = s["DFII10"]["chg20"]
         why.append(f"FRED DFII10 (realni prinos 10 g.) promjena 20 dana {real * 100:+.0f} bp")
     if asset_class == "fx" and len(symbol) == 6:
@@ -887,8 +892,11 @@ def run(db: Session) -> dict:
     from app.services import crypto_fund
 
     COT.latest(fetch_if_stale=True)
-    cf = state.get("crypto_fund")
-    if not cf or datetime.fromisoformat(cf["at"]) < datetime.now(UTC) - timedelta(hours=24):
+    cf = state.get("crypto_fund") or {}
+    now = datetime.now(UTC)
+    need = not cf.get("coins") or datetime.fromisoformat(cf["at"]) < now - timedelta(hours=24)
+    waited = not cf.get("failed_at") or datetime.fromisoformat(cf["failed_at"]) < now - timedelta(hours=1)
+    if need and waited:  # after a failure: again in an hour, not only the next day
         crypto_fund.refresh()
     bench_v = get_series(db, BENCH, "1d", 5)
     # never compare against a DEMO benchmark: without a real SPY price the excess return is not measured

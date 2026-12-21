@@ -107,6 +107,10 @@ def refresh(client: httpx.Client | None = None) -> dict:
                 }
     except (httpx.HTTPError, ValueError, KeyError) as exc:
         out["error"] = f"coingecko: {exc}"[:160]
+        old = state.get("crypto_fund") or {}
+        if old.get("coins"):  # keep the last good numbers (dated) instead of blanking crypto fundamentals for a day
+            out["coins"], out["at"] = old["coins"], old["at"]
+        out["failed_at"] = datetime.now(UTC).isoformat()
     state.put("crypto_fund", out)
     return out
 
