@@ -82,3 +82,16 @@ def test_entry_endpoint(client):
     d = client.get("/api/signals/entry/EURUSD").json()
     assert [r["tf"] for r in d["rows"]] == ["H1", "M30", "M15", "M5", "M1"] and "verdict" in d
     assert client.get("/api/signals/entry/NEPOSTOJI").status_code == 404
+
+
+def test_no_fundamentals_key_means_no_demo_fundamentals(monkeypatch):
+    """Real Twelve Data prices must not be tagged DEMO just because FINNHUB_API_KEY is missing."""
+    from app.core.config import get_settings
+    from app.services.scanner import fundamentals_provider
+
+    s = get_settings()
+    monkeypatch.setattr(s, "finnhub_api_key", "")
+    monkeypatch.setattr(s, "data_mode", "auto")
+    assert fundamentals_provider() is None
+    monkeypatch.setattr(s, "data_mode", "demo")
+    assert fundamentals_provider().is_demo

@@ -23,7 +23,8 @@ def fundamentals_provider() -> FundamentalsProvider | None:
         return DemoFundamentals()
     if s.finnhub_api_key:
         return FinnhubFundamentals(s.finnhub_api_key)
-    return DemoFundamentals() if s.data_mode == "auto" else None
+    # without a key there are no fundamentals: synthetic ones would mark every stock DEMO even with real prices
+    return None
 
 
 def _clip(x: float) -> float:
@@ -114,7 +115,7 @@ def scan_symbol(db: Session, inst: Instrument, fp: FundamentalsProvider | None) 
     fund_demo = False
     if inst.asset_class == "stock":
         if fp is None:
-            fund_why = ["nema izvora fundamentalnih podataka"]
+            fund_why = ["nema izvora fundamentalnih podataka (besplatni FINNHUB_API_KEY)"]
         else:
             try:
                 metrics = fp.metrics(inst.symbol)

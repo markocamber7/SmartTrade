@@ -41,8 +41,11 @@ export default function Investments() {
   const [sel, setSel] = useState<string | null>(null);
   const scan = useMutation({ mutationFn: () => post("/api/investments/scan"), onSuccess: () => qc.invalidateQueries({ queryKey: ["investments"] }) });
   const fav = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }) });
-  const rows = useMemo(() => [...(data?.items ?? [])].filter((i) => tab === "sve" || i.asset_class === tab)
-    .sort((a, b) => (score(b) ?? -1) - (score(a) ?? -1)), [data, tab]);
+  const [showDemo, setShowDemo] = useState(false);
+  const inTab = useMemo(() => (data?.items ?? []).filter((i) => tab === "sve" || i.asset_class === tab), [data, tab]);
+  const nDemo = inTab.filter((i) => i.is_demo).length;
+  const rows = useMemo(() => inTab.filter((i) => showDemo || !i.is_demo)
+    .sort((a, b) => (score(b) ?? -1) - (score(a) ?? -1)), [inTab, showDemo]);
   const cur = rows.find((r) => r.symbol === sel) ?? rows[0];
   const spark = wl?.items.find((w) => w.symbol === cur?.symbol)?.sparkline ?? [];
   const isFav = wl?.items.find((w) => w.symbol === cur?.symbol)?.is_favorite;
@@ -77,7 +80,8 @@ export default function Investments() {
       <OpportunitiesPanel cls={tab} />
       {data?.big_news ? <div className="summary warn" style={{ marginBottom: 16 }}>● Velika vijest: {data.big_news.title}</div> : null}
       <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", alignItems: "start" }}>
-        <Panel title="Kandidati" sub={`${rows.length} instrumenata`} right={<DemoTag show={!!data?.any_demo} />}>
+        <Panel title="Kandidati" sub={`${rows.length} instrumenata`}
+          right={nDemo ? <button className="btn sm" onClick={() => setShowDemo(!showDemo)} data-testid="toggle-demo">{showDemo ? "Sakrij DEMO" : `Prikaži DEMO (${nDemo})`}</button> : null}>
           <table className="t">
             <thead><tr><th>Instrument</th><th>Fundamenti</th><th>Trend</th><th>Poklapanje</th><th>Preporuka modela</th><th className="n">Ocjena</th></tr></thead>
             <tbody>
@@ -97,7 +101,7 @@ export default function Investments() {
               })}
             </tbody>
           </table>
-          {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">nema podataka — pokreni skener</div> : null}
+          {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">{nDemo ? "Kandidati imaju samo DEMO cijene (izvor nije spojen)." : "nema podataka — pokreni skener"}</div> : null}
         </Panel>
         {cur ? (
           <Panel title={cur.name} sub={`${cur.symbol} · ${cur.asset_class}`} right={<span className="mono up" style={{ fontSize: 22 }}>{score(cur)?.toLocaleString("hr-HR", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) ?? "—"}</span>}>

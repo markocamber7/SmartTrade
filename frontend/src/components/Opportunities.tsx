@@ -99,7 +99,9 @@ export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["opportunities"], queryFn: () => api<Resp>("/api/opportunities"), refetchInterval: 300_000 });
   const follow = useMutation({ mutationFn: (s: string) => post(`/api/favorites/${s}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["opportunities"] }) });
-  const best = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls).slice(0, 6);
+  const inCls = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls);
+  const best = inCls.filter((i) => !i.is_demo).slice(0, 6);  // DEMO (synthetic prices) never shown as an opportunity
+  const hiddenDemo = inCls.filter((i) => i.is_demo).length;
   const [sel, setSel] = useState<Opp | null>(null);
   return (
     <section style={{ marginBottom: 16 }}>
@@ -131,7 +133,7 @@ export function TopOpportunities({ cls = "sve" }: { cls?: string } = {}) {
         </div>
       ) : <div className="panel nodata">{data?.at ? (cls === "sve" ? "trenutačno nema prilika po pravilima" : `trenutačno nema prilika po pravilima u skupini „${CLS[cls] ?? cls}“`) : "prilike se računaju dvaput dnevno; klikni „Traži sada“ ispod"}</div>}
       {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
-      {best.some((o) => o.is_demo) ? <div className="dim small" style={{ marginTop: 6 }}>Oznaka DEMO: za ove elemente server još nema izvor stvarnih cijena, pa su cijene i ocjene sintetičke (samo za probu). DEMO prilike se nikad ne šalju kao obavijest. Vlasnik servera: dionice i ETF-ovi dobivaju stvarne cijene s besplatnim TWELVEDATA_API_KEY u .env (upute: docs/KLJUCEVI.md).</div> : null}
+      {hiddenDemo ? <div className="dim small" style={{ marginTop: 6 }} data-testid="demo-hidden">{hiddenDemo} bez stvarnih cijena (DEMO) nije prikazano.</div> : null}
     </section>
   );
 }
@@ -149,7 +151,10 @@ export function OpportunitiesPanel({ cls: outer }: { cls?: string } = {}) {
   const cls = outer ?? own;
   const [open, setOpen] = useState<string | null>(null);
   const [sel, setSel] = useState<Opp | null>(null);
-  const items = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls);
+  const [showDemo, setShowDemo] = useState(false);
+  const inCls = (data?.items ?? []).filter((i) => cls === "sve" || i.asset_class === cls);
+  const nDemo = inCls.filter((i) => i.is_demo).length;
+  const items = showDemo ? inCls : inCls.filter((i) => !i.is_demo);
   return (
     <Panel title="Sve prilike" sub="i za instrumente koje ne pratiš · dionice, ETF, indeksi, kripto" style={{ marginBottom: 16 }}
       right={
@@ -163,7 +168,7 @@ export function OpportunitiesPanel({ cls: outer }: { cls?: string } = {}) {
       }>
       <div className="row between wrap" style={{ marginBottom: 8, gap: 8 }}>
         {outer === undefined ? <div className="seg">{[["sve", "Sve"], ["stock", "Dionice"], ["etf", "ETF"], ["index", "Indeksi"], ["crypto", "Kripto"]].map(([k, l]) => <button key={k} className={cls === k ? "on" : ""} onClick={() => setCls(k)}>{l}</button>)}</div> : <span />}
-        <span className="dim small mono">{data?.at ? `zadnja provjera ${new Date(data.at).toLocaleString("hr-HR")}` : "još nije pokrenuto"} · stvarnih {data?.n_real ?? 0} · demo {data?.n_demo ?? 0}</span>
+        <span className="dim small mono">{data?.at ? `zadnja provjera ${new Date(data.at).toLocaleString("hr-HR")}` : "još nije pokrenuto"} · stvarnih {data?.n_real ?? 0}{nDemo ? <> · <button className="btn sm" onClick={() => setShowDemo(!showDemo)}>{showDemo ? "Sakrij DEMO" : `Prikaži DEMO (${nDemo})`}</button></> : null}</span>
       </div>
       {items.length ? (
         <table className="t">
@@ -204,7 +209,7 @@ export function OpportunitiesPanel({ cls: outer }: { cls?: string } = {}) {
       ) : <div className="nodata">{data?.at ? "trenutačno nema prilika po pravilima" : "klikni „Traži sada“ ili pričekaj noćnu provjeru"}</div>}
       {sel ? <OpportunityDetail o={sel} onClose={() => setSel(null)} /> : null}
       <div className="row" style={{ gap: 6, marginTop: 8 }}><span className="dim small">{data?.rules}</span></div>
-      {data && data.n_demo > 0 ? <div className="dim small" style={{ marginTop: 4 }}>DEMO redovi se ne šalju kao push. Za stvarne cijene dionica i ETF-ova dodaj u .env TWELVEDATA_API_KEY (besplatno na twelvedata.com).</div> : null}
+      {showDemo && nDemo ? <div className="dim small" style={{ marginTop: 4 }}>DEMO = sintetičke cijene (izvor za taj element nije spojen); nikad se ne šalju kao push.</div> : null}
     </Panel>
   );
 }

@@ -667,3 +667,22 @@ test("Račun: profil, obavijesti push / e-mail po vrsti, elementi koje pratiš (
   await expect(page.getByRole("tab", { name: "Portfelj i dnevnik" })).toHaveAttribute("aria-selected", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Ulaganja: DEMO redovi su skriveni, stvarne cijene ostaju; DEMO se može prikazati", async ({ page }) => {
+  const opp = (symbol: string, demo: boolean) => ({ symbol, name: symbol, asset_class: "stock", kind: "trend", price: 100, score: 80, tech: 80, fund: null,
+    news_total: 0, why: ["trend iznad SMA200"], risks: [], is_demo: demo, followed: false, allocation: { max_fraction: 0.1, max_amount: 1000, rule: "x" } });
+  const cand = (symbol: string, demo: boolean) => ({ symbol, name: symbol, asset_class: "stock", verdict: "HOLD", fundamental: { score: null, why: [] },
+    technical: { score: 70, why: [] }, agreement: "neutralno", summary: "", summary_source: "", sources: [], is_demo: demo, scanned_at: "2026-12-20T10:00:00Z" });
+  await mockApi(page, {
+    "/api/opportunities": { at: "2026-12-20T10:00:00Z", items: [opp("NVDA", false), opp("FAKE1", true)], n_real: 1, n_demo: 1, rules: "", notify: true, note: "" },
+    "/api/investments": { items: [cand("AAPL", false), cand("FAKE2", true)], any_demo: true, big_news: null },
+  });
+  await page.goto("/ulaganja");
+  await expect(page.getByText("NVDA").first()).toBeVisible();
+  await expect(page.getByText("FAKE1")).toHaveCount(0);
+  await expect(page.getByTestId("demo-hidden")).toContainText("1 bez stvarnih cijena");
+  await expect(page.getByText("AAPL").first()).toBeVisible();
+  await expect(page.getByText("FAKE2")).toHaveCount(0);
+  await page.getByTestId("toggle-demo").click();
+  await expect(page.getByText("FAKE2").first()).toBeVisible();
+});
