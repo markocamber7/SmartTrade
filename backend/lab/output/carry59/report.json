@@ -1,0 +1,150 @@
+{
+  "A/BTC-PERPETUAL": {
+    "months": 92,
+    "mean_month_pct": 0.58,
+    "annual_pct": 7.1,
+    "p": 0.0,
+    "h1_pct": 0.645,
+    "h2_pct": 0.514,
+    "worst_month_pct": -4.61,
+    "years_pct": {
+      "2019": 9.64,
+      "2020": 7.77,
+      "2021": 15.9,
+      "2022": -2.6,
+      "2023": 6.59,
+      "2024": 10.65,
+      "2025": 5.41,
+      "2026": 2.02
+    },
+    "pos_months_pct": 76.1,
+    "years_positive": "5/6",
+    "pass": true,
+    "time_in_market_pct": 100.0
+  },
+  "A/ETH-PERPETUAL": {
+    "months": 92,
+    "mean_month_pct": 0.415,
+    "annual_pct": 4.98,
+    "p": 0.00238,
+    "h1_pct": 0.454,
+    "h2_pct": 0.377,
+    "worst_month_pct": -5.36,
+    "years_pct": {
+      "2019": 6.14,
+      "2020": 4.35,
+      "2021": 17.31,
+      "2022": -6.38,
+      "2023": 7.91,
+      "2024": 8.52,
+      "2025": 0.83,
+      "2026": 1.04
+    },
+    "pos_months_pct": 67.4,
+    "years_positive": "5/6",
+    "pass": false,
+    "time_in_market_pct": 100.0
+  },
+  "A/pooled": {
+    "months": 92,
+    "mean_month_pct": 0.498,
+    "annual_pct": 6.04,
+    "p": 7e-05,
+    "h1_pct": 0.55,
+    "h2_pct": 0.446,
+    "worst_month_pct": -4.98,
+    "years_pct": {
+      "2019": 7.89,
+      "2020": 6.05,
+      "2021": 16.61,
+      "2022": -4.5,
+      "2023": 7.25,
+      "2024": 9.59,
+      "2025": 3.1,
+      "2026": 1.53
+    },
+    "pos_months_pct": 68.5,
+    "years_positive": "5/6",
+    "pass": true
+  },
+  "B/BTC-PERPETUAL": {
+    "months": 92,
+    "mean_month_pct": 0.503,
+    "annual_pct": 6.15,
+    "p": 0.0,
+    "h1_pct": 0.692,
+    "h2_pct": 0.313,
+    "worst_month_pct": -0.35,
+    "years_pct": {
+      "2019": 7.21,
+      "2020": 10.99,
+      "2021": 15.41,
+      "2022": 0.0,
+      "2023": 4.88,
+      "2024": 7.37,
+      "2025": 2.38,
+      "2026": -0.22
+    },
+    "pos_months_pct": 45.7,
+    "years_positive": "5/6",
+    "pass": true,
+    "time_in_market_pct": 37.8
+  },
+  "B/ETH-PERPETUAL": {
+    "months": 92,
+    "mean_month_pct": 0.495,
+    "annual_pct": 6.04,
+    "p": 0.0,
+    "h1_pct": 0.718,
+    "h2_pct": 0.273,
+    "worst_month_pct": -0.51,
+    "years_pct": {
+      "2019": 8.68,
+      "2020": 10.03,
+      "2021": 16.05,
+      "2022": -0.16,
+      "2023": 6.26,
+      "2024": 7.3,
+      "2025": -0.74,
+      "2026": 0.0
+    },
+    "pos_months_pct": 42.4,
+    "years_positive": "4/6",
+    "pass": false,
+    "time_in_market_pct": 34.1
+  },
+  "B/pooled": {
+    "months": 92,
+    "mean_month_pct": 0.499,
+    "annual_pct": 6.1,
+    "p": 0.0,
+    "h1_pct": 0.705,
+    "h2_pct": 0.293,
+    "worst_month_pct": -0.38,
+    "years_pct": {
+      "2019": 7.95,
+      "2020": 10.51,
+      "2021": 15.74,
+      "2022": -0.08,
+      "2023": 5.57,
+      "2024": 7.34,
+      "2025": 0.81,
+      "2026": -0.11
+    },
+    "pos_months_pct": 48.9,
+    "years_positive": "5/6",
+    "pass": true
+  },
+  "info/BTC-PERPETUAL": {
+    "first": "2019-04-30 11:00:00+00:00",
+    "last": "2026-11-30 23:00:00+00:00",
+    "hours": 66514,
+    "mean_funding_apy_pct": 7.63
+  },
+  "info/ETH-PERPETUAL": {
+    "first": "2019-04-30 11:00:00+00:00",
+    "last": "2026-11-30 23:00:00+00:00",
+    "hours": 66514,
+    "mean_funding_apy_pct": 5.63
+  }
+}

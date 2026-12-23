@@ -1,0 +1,48 @@
+{
+ "L1_ndx_audjpy": {
+  "months": 167,
+  "mean_pct": -0.7076,
+  "p": 0.9979,
+  "ann_pct": -8.49,
+  "sharpe": -0.77,
+  "halves": [
+   -0.3475,
+   -1.0634
+  ],
+  "years_pos": "3/14",
+  "ctrl_p95_pct": -0.1646,
+  "checks": {
+   "mean>0": false,
+   "p<alpha": false,
+   "halves>0": false,
+   "years60": false,
+   "above_ctrl": false,
+   "sharpe>0.3": false
+  },
+  "pass": false,
+  "days": 3459
+ },
+ "L2_wti_cad": {
+  "months": 167,
+  "mean_pct": -0.5415,
+  "p": 0.9999,
+  "ann_pct": -6.5,
+  "sharpe": -1.0,
+  "halves": [
+   -0.4396,
+   -0.6421
+  ],
+  "years_pos": "2/14",
+  "ctrl_p95_pct": -0.1534,
+  "checks": {
+   "mean>0": false,
+   "p<alpha": false,
+   "halves>0": false,
+   "years60": false,
+   "above_ctrl": false,
+   "sharpe>0.3": false
+  },
+  "pass": false,
+  "days": 3438
+ }
+}

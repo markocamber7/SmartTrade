@@ -1,0 +1,1082 @@
+[
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 27,
+  "pravilo": "LONG: RSI(13) iznad 70.22",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.7633704920708106,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 68,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 55 svije\u0107a",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9748205867316779,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 70,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 15 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8258474266740791,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 124,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(13) iznad 58.43",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0659038859457846,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 150,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 42 svije\u0107a i rast zadnjih 19 svije\u0107a ve\u0107i od 16.12 %",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9411938198179717,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 152,
+  "pravilo": "LONG: rast zadnjih 45 svije\u0107a ve\u0107i od 0.74 %",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0638720690520487,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 157,
+  "pravilo": "LONG: rast zadnjih 32 svije\u0107a ve\u0107i od 6.74 %",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9570852469459237,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 169,
+  "pravilo": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 16.61 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a i EMA7 iznad EMA29",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 178,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 26 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0039507393619413,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 187,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(12) iznad 68.87",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9208059127461891,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 215,
+  "pravilo": "LONG: RSI(11) iznad 62.31",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9746664468534801,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 223,
+  "pravilo": "LONG: rast zadnjih 30 svije\u0107a ve\u0107i od 4.04 % i RSI(3) iznad 89.18",
+  "susjeda": 13,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0280315891863923,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 241,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(8) iznad 73.83 i volatilnost (ATR %) ispod 14. percentila zadnjih 69 svije\u0107a",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9490593483833921,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 283,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(9) iznad 71.76",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8975906320858612,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 382,
+  "pravilo": "LONG: EMA9 iznad EMA63 i RSI(15) iznad 73.17",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9553211992549465,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 387,
+  "pravilo": "LONG: EMA17 iznad EMA33",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9265721360410629,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 417,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 35 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0911512500181415,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 456,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 16 svije\u0107a i rast zadnjih 23 svije\u0107a ve\u0107i od 7.22 %",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9475536015459245,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 506,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 79 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.992807010293005,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 526,
+  "pravilo": "LONG: volatilnost (ATR %) ispod 20. percentila zadnjih 146 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.4079189716223774,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 586,
+  "pravilo": "LONG: rast zadnjih 37 svije\u0107a ve\u0107i od 20.78 % i RSI(15) iznad 59.32",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9604263608159301,
+  "robusno": true
+ },
+ {
+  "krug": 138,
+  "klasa": "kripto",
+  "id": 587,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 74 svije\u0107a",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9673456797984548,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 7,
+  "pravilo": "LONG: RSI(8) iznad 66.71; stop 3.36 ATR, cilj 1.5 R, max 56 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0287412070326385,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 16,
+  "pravilo": "LONG: zatvaranje iznad SMA79 i RSI(3) iznad 73.41; stop 3.24 ATR, cilj 2.0 R, max 54 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0086667822027275,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 37,
+  "pravilo": "LONG: EMA45 iznad EMA47 i zatvaranje iznad SMA107 i dan petak; stop 3.79 ATR, cilj 3.0 R, max 14 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9845845606153936,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 50,
+  "pravilo": "LONG: EMA23 iznad EMA24; stop 2.9 ATR, cilj 1.5 R, max 53 dana",
+  "susjeda": 9,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9539556159904693,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 53,
+  "pravilo": "LONG: RSI(5) iznad 65.41 i zatvaranje iznad SMA100; stop 1.74 ATR, cilj 3.0 R, max 20 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9695986312167786,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 80,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(8) iznad 63.03; stop 3.97 ATR, cilj 3.0 R, max 9 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0231665159262529,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 81,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad SMA213 i RSI(18) iznad 58.93; stop 2.25 ATR, cilj 2.0 R, max 18 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9687891565553206,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 83,
+  "pravilo": "LONG: rast zadnjih 41 svije\u0107a ve\u0107i od 2.0 %; stop 1.84 ATR, cilj 3.0 R, max 22 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8846664626947771,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 118,
+  "pravilo": "LONG: dan srijeda i zatvaranje iznad SMA160; stop 3.5 ATR, bez cilja, max 45 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9972149398007245,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 234,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 20 svije\u0107a; stop 1.88 ATR, bez cilja, max 46 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.918224217804672,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 236,
+  "pravilo": "LONG: zatvaranje iznad SMA64; stop 3.3 ATR, bez cilja, max 44 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.1745312138364201,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 295,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 31 svije\u0107a; stop 2.23 ATR, cilj 2.0 R, max 27 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9731405496217345,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 322,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 77 svije\u0107a i RSI(9) iznad 77.33 i zatvaranje iznad SMA81; stop 3.72 ATR, cilj 2.0 R, max 53 dana",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 334,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(8) iznad 55.54; stop 3.11 ATR, bez cilja, max 38 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.889221321257915,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 466,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a; stop 3.49 ATR, bez cilja, max 31 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0921650829757596,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 473,
+  "pravilo": "LONG: EMA25 iznad EMA34; stop 3.33 ATR, bez cilja, max 22 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0031542948650216,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 479,
+  "pravilo": "LONG: zatvaranje iznad SMA216; stop 3.49 ATR, cilj 3.0 R, max 49 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.050063666660644,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 486,
+  "pravilo": "LONG: dan petak i volatilnost (ATR %) ispod 7. percentila zadnjih 100 svije\u0107a; stop 3.16 ATR, cilj 1.5 R, max 49 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.041560758590589,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 534,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad SMA190 i zatvaranje iznad najvi\u0161eg high-a zadnjih 24 svije\u0107a; stop 3.72 ATR, cilj 2.0 R, max 36 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0296072812136838,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 586,
+  "pravilo": "LONG: RSI(16) iznad 57.25; stop 3.8 ATR, cilj 1.5 R, max 60 dana",
+  "susjeda": 9,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0145861526696274,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 644,
+  "pravilo": "LONG i SHORT (zrcalno): EMA21 iznad EMA22; stop 3.29 ATR, cilj 3.0 R, max 30 dana",
+  "susjeda": 9,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9718614891884086,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 678,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a i zatvaranje iznad SMA54; stop 3.38 ATR, cilj 2.0 R, max 43 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9016178507416478,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 681,
+  "pravilo": "LONG: RSI(3) iznad 75.18 i zatvaranje iznad SMA64; stop 3.68 ATR, cilj 2.0 R, max 60 dana",
+  "susjeda": 11,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0454244157898334,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 684,
+  "pravilo": "LONG: rast zadnjih 57 svije\u0107a ve\u0107i od 20.52 %; stop 3.83 ATR, cilj 2.0 R, max 17 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8485299754699659,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 690,
+  "pravilo": "LONG: zatvaranje iznad SMA173; stop 3.19 ATR, bez cilja, max 40 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8570940651459408,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 691,
+  "pravilo": "LONG i SHORT (zrcalno): EMA22 iznad EMA23 i RSI(3) iznad 77.31; stop 2.64 ATR, cilj 2.0 R, max 45 dana",
+  "susjeda": 13,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.965448127495834,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 736,
+  "pravilo": "LONG: RSI(20) iznad 73.51; stop 3.24 ATR, cilj 3.0 R, max 22 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.896234268775829,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 763,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(8) iznad 59.65; stop 2.77 ATR, bez cilja, max 35 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.03109339996379,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 797,
+  "pravilo": "LONG: RSI(13) iznad 67.13; stop 2.05 ATR, cilj 3.0 R, max 60 dana",
+  "susjeda": 9,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0691574365869922,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 799,
+  "pravilo": "LONG: EMA37 iznad EMA86 i zatvaranje iznad SMA82 i RSI(20) iznad 56.89; stop 3.64 ATR, bez cilja, max 32 dana",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9937320277207433,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 814,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 70 svije\u0107a; stop 2.85 ATR, bez cilja, max 36 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0463521444472415,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 821,
+  "pravilo": "LONG: zatvaranje iznad SMA68; stop 3.08 ATR, bez cilja, max 29 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9638639375248992,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 822,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 29 svije\u0107a; stop 2.0 ATR, bez cilja, max 31 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0206749191565374,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 830,
+  "pravilo": "LONG i SHORT (zrcalno): volatilnost (ATR %) ispod 18. percentila zadnjih 145 svije\u0107a; stop 1.72 ATR, bez cilja, max 39 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0595892790953574,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 831,
+  "pravilo": "LONG: dan petak i RSI(18) iznad 58.14; stop 3.63 ATR, bez cilja, max 37 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0558543525815984,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 844,
+  "pravilo": "LONG: RSI(20) iznad 58.09 i rast zadnjih 43 svije\u0107a ve\u0107i od 5.62 %; stop 3.24 ATR, cilj 1.5 R, max 14 dana",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0535238280105046,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 849,
+  "pravilo": "LONG: RSI(4) iznad 85.72; stop 2.47 ATR, cilj 2.0 R, max 9 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9097060425910488,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 863,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad SMA237 i zatvaranje iznad najvi\u0161eg high-a zadnjih 80 svije\u0107a; stop 3.63 ATR, cilj 3.0 R, max 7 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9947836777878234,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 883,
+  "pravilo": "LONG: RSI(7) iznad 62.88 i zatvaranje ispod EMA67; stop 2.31 ATR, cilj 2.0 R, max 57 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9501786012751017,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 898,
+  "pravilo": "LONG: volatilnost (ATR %) ispod 27. percentila zadnjih 135 svije\u0107a i RSI(17) iznad 60.75; stop 3.99 ATR, cilj 1.5 R, max 15 dana",
+  "susjeda": 14,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.979314875156508,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 900,
+  "pravilo": "LONG: RSI(12) iznad 74.33 i rast zadnjih 10 svije\u0107a ve\u0107i od 2.18 %; stop 3.08 ATR, cilj 1.5 R, max 45 dana",
+  "susjeda": 14,
+  "udio_pozitivnih": 0.9285714285714286,
+  "omjer_medijan": 1.0,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 909,
+  "pravilo": "LONG: dan \u010detvrtak i rast zadnjih 22 svije\u0107a ve\u0107i od 4.85 %; stop 3.87 ATR, cilj 3.0 R, max 5 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0549023907676507,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 928,
+  "pravilo": "LONG: zatvaranje iznad SMA43; stop 3.81 ATR, cilj 2.0 R, max 24 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9934967714633651,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 935,
+  "pravilo": "LONG: zatvaranje iznad SMA72 i zatvaranje iznad najvi\u0161eg high-a zadnjih 43 svije\u0107a; stop 3.26 ATR, cilj 3.0 R, max 59 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.047072849328018,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 936,
+  "pravilo": "LONG: RSI(8) iznad 77.43; stop 3.58 ATR, cilj 1.5 R, max 38 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.922923018905926,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 996,
+  "pravilo": "LONG: RSI(6) iznad 82.38; stop 3.07 ATR, cilj 1.5 R, max 43 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8565465916915708,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1000,
+  "pravilo": "LONG: rast zadnjih 29 svije\u0107a ve\u0107i od 7.11 %; stop 3.79 ATR, cilj 2.0 R, max 10 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0254901132696257,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1008,
+  "pravilo": "LONG: rast zadnjih 53 svije\u0107a ve\u0107i od 11.54 % i zatvaranje iznad najvi\u0161eg high-a zadnjih 88 svije\u0107a; stop 3.19 ATR, cilj 3.0 R, max 46 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9655430156558937,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1013,
+  "pravilo": "LONG: RSI(8) iznad 71.65; stop 1.4 ATR, bez cilja, max 23 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9228989819357512,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1056,
+  "pravilo": "LONG: zatvaranje iznad SMA37; stop 2.26 ATR, cilj 3.0 R, max 36 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9383543759011906,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1057,
+  "pravilo": "LONG: EMA6 iznad EMA45; stop 2.55 ATR, cilj 3.0 R, max 10 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0747076927883839,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1101,
+  "pravilo": "LONG: zatvaranje iznad SMA44; stop 2.97 ATR, cilj 1.5 R, max 21 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9747022093006307,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1134,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 25 svije\u0107a; stop 2.24 ATR, bez cilja, max 33 dana",
+  "susjeda": 6,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.021487260792818,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1144,
+  "pravilo": "LONG: zatvaranje iznad SMA167; stop 3.72 ATR, cilj 2.0 R, max 32 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8195698460345666,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1163,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 29 svije\u0107a i zatvaranje iznad SMA141; stop 2.67 ATR, cilj 1.5 R, max 57 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9762395113321097,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1173,
+  "pravilo": "LONG: dan \u010detvrtak i EMA28 iznad EMA65; stop 3.03 ATR, cilj 3.0 R, max 4 dana",
+  "susjeda": 9,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0009656606002615,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1196,
+  "pravilo": "LONG: RSI(19) iznad 57.51; stop 3.87 ATR, cilj 3.0 R, max 33 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.011436830586506,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1240,
+  "pravilo": "LONG: zatvaranje iznad najvi\u0161eg high-a zadnjih 32 svije\u0107a; stop 2.95 ATR, cilj 2.0 R, max 37 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9675404349738673,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1278,
+  "pravilo": "LONG i SHORT (zrcalno): rast zadnjih 43 svije\u0107a ve\u0107i od 2.7 % i zatvaranje iznad SMA49 i RSI(6) iznad 69.27; stop 2.37 ATR, cilj 2.0 R, max 17 dana",
+  "susjeda": 16,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0047127921025003,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1286,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 54 svije\u0107a; stop 3.73 ATR, cilj 3.0 R, max 46 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.1962128151483302,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1290,
+  "pravilo": "LONG: RSI(14) iznad 64.68; stop 1.25 ATR, bez cilja, max 26 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9424177203328031,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1344,
+  "pravilo": "LONG: zatvaranje iznad SMA183; stop 3.93 ATR, cilj 2.0 R, max 21 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.92881028873567,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1353,
+  "pravilo": "LONG: zatvaranje iznad SMA86 i RSI(6) iznad 78.07; stop 1.12 ATR, bez cilja, max 37 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0060825128774487,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1368,
+  "pravilo": "LONG: RSI(10) iznad 59.09; stop 2.96 ATR, bez cilja, max 44 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.032670684032311,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1429,
+  "pravilo": "LONG: EMA21 iznad EMA88; stop 3.08 ATR, cilj 3.0 R, max 10 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8635299991643024,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1441,
+  "pravilo": "LONG: zatvaranje iznad SMA108 i EMA21 iznad EMA36 i rast zadnjih 16 svije\u0107a ve\u0107i od 8.51 %; stop 3.16 ATR, cilj 3.0 R, max 51 dana",
+  "susjeda": 16,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9961271169189939,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1481,
+  "pravilo": "LONG: zatvaranje iznad SMA150; stop 3.51 ATR, cilj 2.0 R, max 12 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9753086514750069,
+  "robusno": true
+ },
+ {
+  "krug": 139,
+  "klasa": "kripto",
+  "id": 1490,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(19) iznad 58.51 i zatvaranje iznad najvi\u0161eg high-a zadnjih 59 svije\u0107a; stop 3.8 ATR, cilj 2.0 R, max 53 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9958643959844551,
+  "robusno": true
+ },
+ {
+  "krug": 140,
+  "klasa": "zlato",
+  "id": 186,
+  "pravilo": "LONG: EMA10 iznad EMA95; stop 3.67 ATR, cilj 1.5 R, max 8 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9156310870784733,
+  "robusno": true
+ },
+ {
+  "krug": 140,
+  "klasa": "zlato",
+  "id": 993,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a; stop 3.96 ATR, cilj 1.5 R, max 8 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0240517070873563,
+  "robusno": true
+ },
+ {
+  "krug": 150,
+  "klasa": "zlato",
+  "id": 801,
+  "pravilo": "LONG: zatvaranje iznad SMA107 i RSI(11) iznad 57.89; stop 2.4 ATR, cilj 2.0 R, max 8 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0206214381691368,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 49,
+  "pravilo": "LONG: EMA38 iznad EMA88 i zatvaranje iznad SMA34 i RSI(21) iznad 70.52; stop 3.76 ATR, cilj 3.0 R, max 14 dana",
+  "susjeda": 16,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9995043246845869,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 57,
+  "pravilo": "LONG: zatvaranje iznad SMA198 i RSI(16) iznad 61.41 i zatvaranje iznad najvi\u0161eg high-a zadnjih 22 svije\u0107a; stop 2.55 ATR, bez cilja, max 56 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9640690688216617,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 59,
+  "pravilo": "SHORT (zrcalno od): zatvaranje iznad najvi\u0161eg high-a zadnjih 85 svije\u0107a; stop 2.29 ATR, cilj 2.0 R, max 52 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.7828342105057741,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 83,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(17) iznad 72.78; stop 2.09 ATR, cilj 3.0 R, max 31 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 0.9,
+  "omjer_medijan": 0.9013260108082786,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 84,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(17) iznad 60.26; stop 3.65 ATR, cilj 3.0 R, max 34 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9840108271274602,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 95,
+  "pravilo": "LONG i SHORT (zrcalno): RSI(18) iznad 73.05; stop 2.28 ATR, bez cilja, max 50 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.8641783626092224,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 98,
+  "pravilo": "LONG i SHORT (zrcalno): zatvaranje iznad SMA236; stop 3.15 ATR, cilj 3.0 R, max 40 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9521145849000756,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 143,
+  "pravilo": "LONG: dan petak i zatvaranje iznad SMA94 i zatvaranje iznad najvi\u0161eg high-a zadnjih 12 svije\u0107a; stop 3.11 ATR, cilj 3.0 R, max 4 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 1.0090904319692946,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 171,
+  "pravilo": "LONG: zatvaranje iznad SMA177; stop 2.75 ATR, cilj 3.0 R, max 44 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9082128516972039,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 387,
+  "pravilo": "LONG: RSI(20) iznad 73.99; stop 1.82 ATR, cilj 3.0 R, max 41 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 0.9,
+  "omjer_medijan": 0.9251540210699216,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 416,
+  "pravilo": "LONG: RSI(13) iznad 73.58; stop 2.91 ATR, cilj 2.0 R, max 39 dana",
+  "susjeda": 10,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.924750440421489,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 490,
+  "pravilo": "SHORT (zrcalno od): RSI(2) iznad 82.63 i zatvaranje iznad SMA221 i volatilnost (ATR %) ispod 30. percentila zadnjih 148 svije\u0107a; stop 2.59 ATR, bez cilja, max 57 dana",
+  "susjeda": 13,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.7686940136000372,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 515,
+  "pravilo": "LONG: RSI(10) iznad 87.74; stop 1.84 ATR, bez cilja, max 60 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9633572249046458,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 538,
+  "pravilo": "LONG: RSI(13) iznad 74.49; stop 2.04 ATR, bez cilja, max 20 dana",
+  "susjeda": 8,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9674576810141541,
+  "robusno": true
+ },
+ {
+  "krug": 147,
+  "klasa": "kripto_h4",
+  "id": 567,
+  "pravilo": "LONG: RSI(11) iznad 78.07 i EMA13 iznad EMA146; stop 3.98 ATR, bez cilja, max 40 dana",
+  "susjeda": 12,
+  "udio_pozitivnih": 1.0,
+  "omjer_medijan": 0.9916013899852519,
+  "robusno": true
+ }
+]

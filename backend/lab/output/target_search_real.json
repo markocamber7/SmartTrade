@@ -1,0 +1,17 @@
+{
+ "dataset": "real",
+ "n_configs": 600,
+ "stage1_hits_train": 0,
+ "stage2_hits_val": 0,
+ "max_per_week_train": 91.54807692307692,
+ "max_win_train_n100": {
+  "n": 214,
+  "per_week": 2.0576923076923075,
+  "win": 0.3925233644859813,
+  "mean_r": -0.044073281238885764
+ },
+ "best_win_label": "sweep_cisd(be=False, entry=market, exit=rr2, htf=H1, session=ny_am, tf=M15)",
+ "positive_train": 30,
+ "stage1": [],
+ "stage2": []
+}

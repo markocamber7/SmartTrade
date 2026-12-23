@@ -1,0 +1,485 @@
+{
+  "alpha": 0.0025,
+  "K": 20,
+  "skipped": {
+    "Low_BB": "izlaz `dataframe.loc[(), 'exit_long'] = 1` je nejasan (izlaz na svakoj svije\u0107i?)",
+    "Strategy003/004": "uvjeti ulaza OR/AND u izvoru bez jednozna\u010dnih zagrada nakon prijepisa \u2014 nije prepisano",
+    "Strategy005, Supertrend, MultiMa, SwingHighToSky, GodStra, Heracles, Diamond, PowerTower, Bandtastic, TrendRider, mabStra, EMASkipPump, MultiRSI, BinHV27, TDSequential, Reinforced*, CCIStrategy, CustomStoploss*, BreakEven, FixedRiskRewardLoss, HourBased, Informative/multi_tf, PatternRecognition, TWAP, AlmgrenChriss, futures/, lookahead_bias/": "hyperopt kategorije, informativni TF, custom_* funkcije ili demo primjeri \u2014 nije prepisano u ovom krugu"
+  },
+  "strategies": {
+    "ADXMomentum": {
+      "n": 1557,
+      "per_month": 33.9,
+      "mean_pct": 0.0484,
+      "win": 79.6,
+      "pf": 1.06,
+      "p": 0.1751,
+      "h1_pct": 0.1225,
+      "h2_pct": -0.0355,
+      "no_top5_pct": 0.0453,
+      "compound_pct": 52.0,
+      "exits": {
+        "roi": 1240,
+        "signal": 317
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "1h",
+      "by_pair": {
+        "BTCUSDT": 0.0286,
+        "ETHUSDT": 0.0649
+      }
+    },
+    "AdxSmas": {
+      "n": 881,
+      "per_month": 19.2,
+      "mean_pct": 0.0671,
+      "win": 50.1,
+      "pf": 1.06,
+      "p": 0.29073,
+      "h1_pct": 0.2986,
+      "h2_pct": -0.1546,
+      "no_top5_pct": 0.0104,
+      "compound_pct": 0.4,
+      "exits": {
+        "signal": 838,
+        "roi": 41,
+        "stop": 2
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "1h",
+      "by_pair": {
+        "BTCUSDT": -0.0193,
+        "ETHUSDT": 0.1511
+      }
+    },
+    "ASDTSRockwellTrading": {
+      "n": 25551,
+      "per_month": 555.9,
+      "mean_pct": 0.003,
+      "win": 33.7,
+      "pf": 1.02,
+      "p": 0.17735,
+      "h1_pct": 0.0083,
+      "h2_pct": -0.0024,
+      "no_top5_pct": 0.002,
+      "compound_pct": 53.0,
+      "exits": {
+        "signal": 23569,
+        "roi": 1982
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.0019,
+        "ETHUSDT": 0.004
+      }
+    },
+    "AverageStrategy": {
+      "n": 405,
+      "per_month": 8.8,
+      "mean_pct": 0.2815,
+      "win": 28.9,
+      "pf": 1.18,
+      "p": 0.18804,
+      "h1_pct": 1.0585,
+      "h2_pct": -0.3718,
+      "no_top5_pct": -0.1868,
+      "compound_pct": 53.1,
+      "exits": {
+        "signal": 403,
+        "roi": 2
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "4h",
+      "by_pair": {
+        "BTCUSDT": 0.5052,
+        "ETHUSDT": 0.0839
+      }
+    },
+    "AwesomeMacd": {
+      "n": 499,
+      "per_month": 10.9,
+      "mean_pct": 0.1347,
+      "win": 28.9,
+      "pf": 1.1,
+      "p": 0.23784,
+      "h1_pct": 0.483,
+      "h2_pct": -0.2322,
+      "no_top5_pct": 0.0349,
+      "compound_pct": 27.2,
+      "exits": {
+        "signal": 442,
+        "roi": 57
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "1h",
+      "by_pair": {
+        "BTCUSDT": 0.1766,
+        "ETHUSDT": 0.0957
+      }
+    },
+    "BbandRsi": {
+      "n": 271,
+      "per_month": 5.9,
+      "mean_pct": 0.2492,
+      "win": 66.8,
+      "pf": 1.12,
+      "p": 0.25881,
+      "h1_pct": 0.5634,
+      "h2_pct": -0.0581,
+      "no_top5_pct": 0.0659,
+      "compound_pct": 8.3,
+      "exits": {
+        "signal": 251,
+        "roi": 12,
+        "stop": 8
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "1h",
+      "by_pair": {
+        "BTCUSDT": 0.2087,
+        "ETHUSDT": 0.286
+      }
+    },
+    "BinHV45": {
+      "n": 19,
+      "per_month": 0.4,
+      "mean_pct": 0.9211,
+      "win": 94.7,
+      "pf": 4.5,
+      "p": 0.00256,
+      "h1_pct": 1.25,
+      "h2_pct": 0.6818,
+      "no_top5_pct": 0.8036,
+      "compound_pct": 18.8,
+      "exits": {
+        "roi": 18,
+        "stop": 1
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "1m",
+      "by_pair": {
+        "BTCUSDT": 1.25,
+        "ETHUSDT": 0.7692
+      }
+    },
+    "ClucMay72018": {
+      "n": 72,
+      "per_month": 1.6,
+      "mean_pct": -0.0099,
+      "win": 77.8,
+      "pf": 0.99,
+      "p": 0.51598,
+      "h1_pct": -0.1465,
+      "h2_pct": 0.1267,
+      "no_top5_pct": -0.0853,
+      "compound_pct": -2.3,
+      "exits": {
+        "roi": 54,
+        "stop": 10,
+        "signal": 8
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.45,
+        "ETHUSDT": -0.1521
+      }
+    },
+    "CMCWinner": {
+      "n": 926,
+      "per_month": 20.1,
+      "mean_pct": -0.0543,
+      "win": 57.8,
+      "pf": 0.84,
+      "p": 0.87404,
+      "h1_pct": -0.0084,
+      "h2_pct": -0.0896,
+      "no_top5_pct": -0.0782,
+      "compound_pct": -45.2,
+      "exits": {
+        "roi": 860,
+        "stop": 64,
+        "signal": 2
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "15m",
+      "by_pair": {
+        "BTCUSDT": -0.0899,
+        "ETHUSDT": -0.0248
+      }
+    },
+    "CofiBitStrategy": {
+      "n": 6710,
+      "per_month": 146.0,
+      "mean_pct": 0.0043,
+      "win": 67.6,
+      "pf": 1.03,
+      "p": 0.26221,
+      "h1_pct": 0.0066,
+      "h2_pct": 0.0023,
+      "no_top5_pct": 0.0024,
+      "compound_pct": 20.1,
+      "exits": {
+        "signal": 6710
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.0132,
+        "ETHUSDT": -0.0057
+      }
+    },
+    "CombinedBinHAndCluc": {
+      "n": 97,
+      "per_month": 2.1,
+      "mean_pct": 0.4789,
+      "win": 81.4,
+      "pf": 1.52,
+      "p": 0.05777,
+      "h1_pct": 0.5684,
+      "h2_pct": 0.4015,
+      "no_top5_pct": 0.2332,
+      "compound_pct": 52.2,
+      "exits": {
+        "signal": 69,
+        "stop": 18,
+        "roi": 10
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 1.249,
+        "ETHUSDT": 0.1665
+      }
+    },
+    "MACDStrategy_crossed": {
+      "n": 594,
+      "per_month": 12.9,
+      "mean_pct": 0.0842,
+      "win": 88.0,
+      "pf": 1.11,
+      "p": 0.27133,
+      "h1_pct": 0.1439,
+      "h2_pct": 0.0337,
+      "no_top5_pct": 0.068,
+      "compound_pct": 12.7,
+      "exits": {
+        "roi": 514,
+        "signal": 79,
+        "stop": 1
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.1485,
+        "ETHUSDT": 0.0224
+      }
+    },
+    "Quickie": {
+      "n": 668,
+      "per_month": 14.5,
+      "mean_pct": 0.073,
+      "win": 93.7,
+      "pf": 1.08,
+      "p": 0.34375,
+      "h1_pct": 0.4339,
+      "h2_pct": -0.3315,
+      "no_top5_pct": 0.0448,
+      "compound_pct": -31.8,
+      "exits": {
+        "roi": 626,
+        "signal": 21,
+        "stop": 21
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.2201,
+        "ETHUSDT": -0.0386
+      }
+    },
+    "Scalp": {
+      "n": 37609,
+      "per_month": 818.3,
+      "mean_pct": 0.0049,
+      "win": 66.4,
+      "pf": 1.1,
+      "p": 0.0,
+      "h1_pct": 0.0045,
+      "h2_pct": 0.0052,
+      "no_top5_pct": 0.0047,
+      "compound_pct": 473.3,
+      "exits": {
+        "signal": 37546,
+        "roi": 40,
+        "stop": 23
+      },
+      "pass": true,
+      "bug_check": false,
+      "tf": "1m",
+      "by_pair": {
+        "BTCUSDT": 0.0049,
+        "ETHUSDT": 0.0049
+      }
+    },
+    "Simple": {
+      "n": 14924,
+      "per_month": 324.7,
+      "mean_pct": 0.0097,
+      "win": 73.2,
+      "pf": 1.04,
+      "p": 0.12815,
+      "h1_pct": 0.025,
+      "h2_pct": -0.0056,
+      "no_top5_pct": 0.0094,
+      "compound_pct": 81.9,
+      "exits": {
+        "signal": 13477,
+        "roi": 1445,
+        "stop": 2
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.0148,
+        "ETHUSDT": 0.0048
+      }
+    },
+    "SmoothScalp": {
+      "n": 6918,
+      "per_month": 150.5,
+      "mean_pct": 0.0151,
+      "win": 66.5,
+      "pf": 1.11,
+      "p": 0.0128,
+      "h1_pct": 0.0155,
+      "h2_pct": 0.0147,
+      "no_top5_pct": 0.0144,
+      "compound_pct": 154.2,
+      "exits": {
+        "signal": 6787,
+        "roi": 131
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "1m",
+      "by_pair": {
+        "BTCUSDT": 0.0167,
+        "ETHUSDT": 0.0133
+      }
+    },
+    "Strategy001": {
+      "n": 1290,
+      "per_month": 28.1,
+      "mean_pct": -0.0329,
+      "win": 90.2,
+      "pf": 0.97,
+      "p": 0.64024,
+      "h1_pct": 0.2491,
+      "h2_pct": -0.3274,
+      "no_top5_pct": -0.0467,
+      "compound_pct": -68.9,
+      "exits": {
+        "roi": 1158,
+        "stop": 126,
+        "signal": 6
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 0.0556,
+        "ETHUSDT": -0.0978
+      }
+    },
+    "Strategy002": {
+      "n": 181,
+      "per_month": 3.9,
+      "mean_pct": -0.3106,
+      "win": 91.7,
+      "pf": 0.63,
+      "p": 0.92063,
+      "h1_pct": -0.0741,
+      "h2_pct": -0.4432,
+      "no_top5_pct": -0.3906,
+      "compound_pct": -47.7,
+      "exits": {
+        "signal": 106,
+        "roi": 60,
+        "stop": 15
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": -0.3082,
+        "ETHUSDT": -0.3139
+      }
+    },
+    "hlhb": {
+      "n": 102,
+      "per_month": 2.2,
+      "mean_pct": 0.0552,
+      "win": 58.8,
+      "pf": 1.05,
+      "p": 0.44399,
+      "h1_pct": -0.0149,
+      "h2_pct": 0.1151,
+      "no_top5_pct": -0.2506,
+      "compound_pct": -3.1,
+      "exits": {
+        "stop": 61,
+        "signal": 23,
+        "roi": 18
+      },
+      "pass": false,
+      "bug_check": false,
+      "tf": "4h",
+      "by_pair": {
+        "BTCUSDT": -0.6456,
+        "ETHUSDT": 0.7561
+      }
+    },
+    "UniversalMACD": {
+      "n": 76,
+      "per_month": 1.7,
+      "mean_pct": 0.9182,
+      "win": 64.5,
+      "pf": 3.19,
+      "p": 0.02703,
+      "h1_pct": 1.2829,
+      "h2_pct": 0.6229,
+      "no_top5_pct": 0.599,
+      "compound_pct": 85.2,
+      "exits": {
+        "roi": 75,
+        "stop": 1
+      },
+      "pass": false,
+      "bug_check": true,
+      "tf": "5m",
+      "by_pair": {
+        "BTCUSDT": 1.6998,
+        "ETHUSDT": 0.6756
+      }
+    }
+  },
+  "passed": [
+    "Scalp"
+  ]
+}

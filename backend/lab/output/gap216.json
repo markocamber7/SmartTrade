@@ -1,0 +1,58 @@
+{
+ "forex": {
+  "n": 661,
+  "mean_r": 0.1886,
+  "p": 0.0,
+  "win": 0.655,
+  "pf": 1.55,
+  "h1": 0.2876,
+  "h2": 0.1496,
+  "po_instrumentu": {
+   "AUDUSD": 0.3231,
+   "EURUSD": 0.1375,
+   "GBPUSD": 0.0558,
+   "NZDUSD": 0.2316,
+   "USDCAD": 0.0975,
+   "USDCHF": 0.249,
+   "USDJPY": 0.1745
+  },
+  "ctrl_p95": -0.0548,
+  "prolaz": true,
+  "sumnja": false
+ },
+ "zlato": {
+  "n": 74,
+  "mean_r": -0.1332,
+  "p": 0.895896,
+  "win": 0.473,
+  "pf": 0.73,
+  "h1": -0.2487,
+  "h2": -0.1086,
+  "po_instrumentu": {
+   "XAUUSD": -0.1332
+  },
+  "ctrl_p95": 0.0606,
+  "prolaz": false,
+  "sumnja": false
+ },
+ "indeksi": {
+  "n": 1381,
+  "mean_r": -0.0956,
+  "p": 0.999915,
+  "win": 0.505,
+  "pf": 0.81,
+  "h1": -0.1335,
+  "h2": -0.0528,
+  "po_instrumentu": {
+   "DE30EUR": -0.0939,
+   "JP225USD": -0.0595,
+   "NAS100USD": -0.0144,
+   "SPX500USD": -0.0933,
+   "UK100GBP": -0.144,
+   "US30USD": -0.125
+  },
+  "ctrl_p95": -0.0612,
+  "prolaz": false,
+  "sumnja": false
+ }
+}

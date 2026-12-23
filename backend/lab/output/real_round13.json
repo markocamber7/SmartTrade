@@ -1,0 +1,8834 @@
+{
+ "ict_marko_v31-fc15c168": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 48,
+    "win": 0.20833333333333334,
+    "mean_r": -0.11676187651250818,
+    "sum_r": -5.604570072600392,
+    "pf": 0.8683539592037484,
+    "max_dd_r": 28.97015491050022,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6199719393042498
+   },
+   "EURUSD/val": {
+    "n": 19,
+    "win": 0.10526315789473684,
+    "mean_r": -0.09391829497082495,
+    "sum_r": -1.784447604445674,
+    "pf": 0.9006887661475645,
+    "max_dd_r": 12.828400681418302,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5435165484613262
+   },
+   "GBPUSD/train": {
+    "n": 31,
+    "win": 0.3225806451612903,
+    "mean_r": 0.21222215673600325,
+    "sum_r": 6.578886858816101,
+    "pf": 1.2974241227288976,
+    "max_dd_r": 7.769413658238234,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.28168769528834914
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.0,
+    "mean_r": -1.0641865987111712,
+    "sum_r": -8.51349278968937,
+    "pf": 0.0,
+    "max_dd_r": 8.513492789689371,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-39f3b9f7": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 79,
+    "win": 0.16455696202531644,
+    "mean_r": -0.23472526457941406,
+    "sum_r": -18.54329590177371,
+    "pf": 0.7415429157776827,
+    "max_dd_r": 41.73749314483166,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8060745947891167
+   },
+   "EURUSD/val": {
+    "n": 24,
+    "win": 0.125,
+    "mean_r": -0.6204713542580986,
+    "sum_r": -14.891312502194367,
+    "pf": 0.32842456258339436,
+    "max_dd_r": 17.023376341188406,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9921934573069384
+   },
+   "GBPUSD/train": {
+    "n": 59,
+    "win": 0.22033898305084745,
+    "mean_r": -0.20488598327370275,
+    "sum_r": -12.088273013148463,
+    "pf": 0.7490807715834049,
+    "max_dd_r": 18.74337574991878,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8170802308349673
+   },
+   "GBPUSD/val": {
+    "n": 13,
+    "win": 0.07692307692307693,
+    "mean_r": -0.7883271497697262,
+    "sum_r": -10.24825294700644,
+    "pf": 0.19184755074443677,
+    "max_dd_r": 12.681088767901043,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9983389498984028
+   }
+  }
+ },
+ "ict_marko_v31-1b22dbba": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 37,
+    "win": 0.24324324324324326,
+    "mean_r": 0.08481017484571372,
+    "sum_r": 3.1379764692914076,
+    "pf": 1.0975215810760774,
+    "max_dd_r": 18.52504552854582,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.43094849396736595
+   },
+   "EURUSD/val": {
+    "n": 15,
+    "win": 0.13333333333333333,
+    "mean_r": -0.6903916750853709,
+    "sum_r": -10.355875126280564,
+    "pf": 0.24493367436308697,
+    "max_dd_r": 10.355875126280564,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9961366015703758
+   },
+   "GBPUSD/train": {
+    "n": 24,
+    "win": 0.25,
+    "mean_r": -0.15189110255732446,
+    "sum_r": -3.645386461375787,
+    "pf": 0.8073260644583717,
+    "max_dd_r": 9.998240571571873,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6653214789393791
+   },
+   "GBPUSD/val": {
+    "n": 6,
+    "win": 0.0,
+    "mean_r": -1.0672851576528786,
+    "sum_r": -6.403710945917271,
+    "pf": 0.0,
+    "max_dd_r": 6.403710945917271,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-47bbcda9": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 58,
+    "win": 0.20689655172413793,
+    "mean_r": -0.07954924222509892,
+    "sum_r": -4.613856049055737,
+    "pf": 0.9095316534618243,
+    "max_dd_r": 22.986728404502088,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5930705533001431
+   },
+   "EURUSD/val": {
+    "n": 20,
+    "win": 0.1,
+    "mean_r": -0.7840312688015281,
+    "sum_r": -15.68062537603056,
+    "pf": 0.17643498696705567,
+    "max_dd_r": 15.680625376030557,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999676974076136
+   },
+   "GBPUSD/train": {
+    "n": 51,
+    "win": 0.17647058823529413,
+    "mean_r": -0.4174713913136519,
+    "sum_r": -21.291040956996248,
+    "pf": 0.5156159700657086,
+    "max_dd_r": 21.29104095699624,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9769318430200908
+   },
+   "GBPUSD/val": {
+    "n": 9,
+    "win": 0.1111111111111111,
+    "mean_r": -0.6727037524043666,
+    "sum_r": -6.0543337716393,
+    "pf": 0.2866486635349845,
+    "max_dd_r": 8.487169592533903,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9584263997608888
+   }
+  }
+ },
+ "ict_marko_v31-3a212a01": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 96,
+    "win": 0.1875,
+    "mean_r": -0.17467385091672674,
+    "sum_r": -16.768689688005768,
+    "pf": 0.8065666597302273,
+    "max_dd_r": 40.13570106142174,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7528891140093911
+   },
+   "EURUSD/val": {
+    "n": 28,
+    "win": 0.10714285714285714,
+    "mean_r": -0.25448105820767514,
+    "sum_r": -7.125469629814903,
+    "pf": 0.730739454969735,
+    "max_dd_r": 19.20156966430698,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6649262118442739
+   },
+   "GBPUSD/train": {
+    "n": 77,
+    "win": 0.2727272727272727,
+    "mean_r": 0.038067926888152,
+    "sum_r": 2.931230370387704,
+    "pf": 1.0497397408093982,
+    "max_dd_r": 17.28207918898174,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.43659834231901223
+   },
+   "GBPUSD/val": {
+    "n": 18,
+    "win": 0.05555555555555555,
+    "mean_r": -0.938134310095141,
+    "sum_r": -16.88641758171254,
+    "pf": 0.06571758106854252,
+    "max_dd_r": 16.886417581712536,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999999999999679
+   }
+  }
+ },
+ "ict_marko_v31-a9878105": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 77,
+    "win": 0.22077922077922077,
+    "mean_r": 0.003836239333847349,
+    "sum_r": 0.2953904287062459,
+    "pf": 1.0043457373464346,
+    "max_dd_r": 30.029448360104485,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4951226453211395
+   },
+   "EURUSD/val": {
+    "n": 23,
+    "win": 0.13043478260869565,
+    "mean_r": -0.6356510467272524,
+    "sum_r": -14.619974074726803,
+    "pf": 0.3081965006293025,
+    "max_dd_r": 15.993975081032028,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9956104481130211
+   },
+   "GBPUSD/train": {
+    "n": 57,
+    "win": 0.2631578947368421,
+    "mean_r": -0.17449397851763052,
+    "sum_r": -9.946156775504939,
+    "pf": 0.7750951624995442,
+    "max_dd_r": 16.529469167374067,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7865220849056859
+   },
+   "GBPUSD/val": {
+    "n": 16,
+    "win": 0.0625,
+    "mean_r": -0.9235397336212774,
+    "sum_r": -14.776635737940438,
+    "pf": 0.07440249913987093,
+    "max_dd_r": 14.776635737940435,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999999999730049
+   }
+  }
+ },
+ "ict_marko_v31-6a9d0781": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 123,
+    "win": 0.2032520325203252,
+    "mean_r": -0.19554487372866763,
+    "sum_r": -24.05201946862612,
+    "pf": 0.7782149365340477,
+    "max_dd_r": 43.44197939873799,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8262808000180337
+   },
+   "EURUSD/val": {
+    "n": 33,
+    "win": 0.09090909090909091,
+    "mean_r": -0.777088586212613,
+    "sum_r": -25.64392334501623,
+    "pf": 0.18996456543038187,
+    "max_dd_r": 27.55291026093578,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999993219302199
+   },
+   "GBPUSD/train": {
+    "n": 108,
+    "win": 0.21296296296296297,
+    "mean_r": -0.29276891002455163,
+    "sum_r": -31.619042282651574,
+    "pf": 0.645495571737351,
+    "max_dd_r": 35.6450641843969,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9651896834804848
+   },
+   "GBPUSD/val": {
+    "n": 26,
+    "win": 0.15384615384615385,
+    "mean_r": -0.7076241169004919,
+    "sum_r": -18.398227039412788,
+    "pf": 0.21198891285561453,
+    "max_dd_r": 21.061832091076578,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999617884202007
+   }
+  }
+ },
+ "ict_marko_v31-2325ff3f": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 153,
+    "win": 0.1830065359477124,
+    "mean_r": -0.23238771595590027,
+    "sum_r": -35.55532054125274,
+    "pf": 0.7394623786196277,
+    "max_dd_r": 58.70247507786854,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8963499603440472
+   },
+   "EURUSD/val": {
+    "n": 41,
+    "win": 0.0975609756097561,
+    "mean_r": -0.709782584132067,
+    "sum_r": -29.101085949414745,
+    "pf": 0.2545450174538595,
+    "max_dd_r": 31.774746615228228,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999769573479956
+   },
+   "GBPUSD/train": {
+    "n": 133,
+    "win": 0.22556390977443608,
+    "mean_r": -0.12176002228759603,
+    "sum_r": -16.19408296425027,
+    "pf": 0.8500975825977266,
+    "max_dd_r": 28.87896710329367,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7600405233335206
+   },
+   "GBPUSD/val": {
+    "n": 30,
+    "win": 0.13333333333333333,
+    "mean_r": -0.7530715404926643,
+    "sum_r": -22.59214621477993,
+    "pf": 0.17970812513344708,
+    "max_dd_r": 25.255751266443717,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999992939786223
+   }
+  }
+ },
+ "ict_marko_v31-074156ac": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 114,
+    "win": 0.20175438596491227,
+    "mean_r": -0.2060071366799203,
+    "sum_r": -23.484813581510913,
+    "pf": 0.7617164146529134,
+    "max_dd_r": 46.22919970791339,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8299302259887527
+   },
+   "EURUSD/val": {
+    "n": 38,
+    "win": 0.21052631578947367,
+    "mean_r": -0.027038260862285522,
+    "sum_r": -1.0274539127668498,
+    "pf": 0.9675620848115483,
+    "max_dd_r": 18.708870415568327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5228490926753214
+   },
+   "GBPUSD/train": {
+    "n": 104,
+    "win": 0.23076923076923078,
+    "mean_r": -0.08537888902516935,
+    "sum_r": -8.879404458617612,
+    "pf": 0.8936712490047076,
+    "max_dd_r": 25.232067026281275,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6597701874573778
+   },
+   "GBPUSD/val": {
+    "n": 20,
+    "win": 0.05,
+    "mean_r": -0.9713775608690576,
+    "sum_r": -19.42755121738115,
+    "pf": 0.03521395993618012,
+    "max_dd_r": 20.13664212647193,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-5a8b64ec": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 91,
+    "win": 0.2087912087912088,
+    "mean_r": -0.280502897931414,
+    "sum_r": -25.52576371175867,
+    "pf": 0.6764874328090383,
+    "max_dd_r": 44.076727208691366,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8953652874673681
+   },
+   "EURUSD/val": {
+    "n": 28,
+    "win": 0.21428571428571427,
+    "mean_r": -0.48110936443373165,
+    "sum_r": -13.471062204144486,
+    "pf": 0.41970130147151197,
+    "max_dd_r": 14.12835611005066,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9840180868245968
+   },
+   "GBPUSD/train": {
+    "n": 87,
+    "win": 0.22988505747126436,
+    "mean_r": -0.20740804388834086,
+    "sum_r": -18.044499818285654,
+    "pf": 0.7416647490173593,
+    "max_dd_r": 24.576809620877714,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8597900379599093
+   },
+   "GBPUSD/val": {
+    "n": 15,
+    "win": 0.06666666666666667,
+    "mean_r": -0.9434286914109613,
+    "sum_r": -14.15143037116442,
+    "pf": 0.047716422305651596,
+    "max_dd_r": 14.860521280255199,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999999999999993
+   }
+  }
+ },
+ "ict_marko_v31-765c2ab1": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 126,
+    "win": 0.21428571428571427,
+    "mean_r": -0.2919097316461577,
+    "sum_r": -36.78062618741587,
+    "pf": 0.6562473329058824,
+    "max_dd_r": 45.434161840863545,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9518929508479979
+   },
+   "EURUSD/val": {
+    "n": 44,
+    "win": 0.1590909090909091,
+    "mean_r": -0.6516567726710487,
+    "sum_r": -28.672897997526142,
+    "pf": 0.26447231468276367,
+    "max_dd_r": 28.67289799752615,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999930900914846
+   },
+   "GBPUSD/train": {
+    "n": 135,
+    "win": 0.2222222222222222,
+    "mean_r": -0.2874509708849965,
+    "sum_r": -38.80588106947452,
+    "pf": 0.6449584236155709,
+    "max_dd_r": 48.31893885649071,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9791434420610554
+   },
+   "GBPUSD/val": {
+    "n": 26,
+    "win": 0.23076923076923078,
+    "mean_r": -0.26512067479843254,
+    "sum_r": -6.893137544759246,
+    "pf": 0.6739727825783258,
+    "max_dd_r": 8.62132786591755,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7787530543967804
+   }
+  }
+ },
+ "ict_marko_v31-8ed45848": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 166,
+    "win": 0.19879518072289157,
+    "mean_r": -0.23506068258451,
+    "sum_r": -39.02007330902866,
+    "pf": 0.725582493736924,
+    "max_dd_r": 52.17549540363725,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9235721043533357
+   },
+   "EURUSD/val": {
+    "n": 55,
+    "win": 0.16363636363636364,
+    "mean_r": -0.3137025886756496,
+    "sum_r": -17.253642377160727,
+    "pf": 0.6440167734195407,
+    "max_dd_r": 29.293016746218413,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8283835569065319
+   },
+   "GBPUSD/train": {
+    "n": 157,
+    "win": 0.21656050955414013,
+    "mean_r": -0.2259608672622198,
+    "sum_r": -35.47585616016851,
+    "pf": 0.7230958227982434,
+    "max_dd_r": 48.576148668191394,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9355512571345681
+   },
+   "GBPUSD/val": {
+    "n": 32,
+    "win": 0.1875,
+    "mean_r": -0.4122455394072656,
+    "sum_r": -13.1918572610325,
+    "pf": 0.5192743078358487,
+    "max_dd_r": 14.920047582190808,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9261162976313164
+   }
+  }
+ },
+ "ict_marko_v31-c3340e8f": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 173,
+    "win": 0.23121387283236994,
+    "mean_r": -0.1065258508686087,
+    "sum_r": -18.428972200269307,
+    "pf": 0.8729117433924577,
+    "max_dd_r": 37.57466147291897,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7431022353607477
+   },
+   "EURUSD/val": {
+    "n": 46,
+    "win": 0.21739130434782608,
+    "mean_r": -0.3203396232383501,
+    "sum_r": -14.735622668964103,
+    "pf": 0.6114870150839155,
+    "max_dd_r": 23.87012928753028,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9237631704855047
+   },
+   "GBPUSD/train": {
+    "n": 182,
+    "win": 0.21978021978021978,
+    "mean_r": -0.2787808294585036,
+    "sum_r": -50.73811096144765,
+    "pf": 0.6577203650850378,
+    "max_dd_r": 56.6753104706363,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9883842637784587
+   },
+   "GBPUSD/val": {
+    "n": 50,
+    "win": 0.2,
+    "mean_r": -0.3612865988592209,
+    "sum_r": -18.064329942961045,
+    "pf": 0.5720719373305864,
+    "max_dd_r": 18.06432994296104,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9397863094645841
+   }
+  }
+ },
+ "ict_marko_v31-96ec256e": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 210,
+    "win": 0.21428571428571427,
+    "mean_r": -0.14095658278090947,
+    "sum_r": -29.60088238399099,
+    "pf": 0.833872731094215,
+    "max_dd_r": 50.86080631476655,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8257799447812307
+   },
+   "EURUSD/val": {
+    "n": 58,
+    "win": 0.2413793103448276,
+    "mean_r": 0.15544204507067888,
+    "sum_r": 9.015638614099375,
+    "pf": 1.1942932752980677,
+    "max_dd_r": 18.096142271495207,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.33554115969507775
+   },
+   "GBPUSD/train": {
+    "n": 215,
+    "win": 0.2186046511627907,
+    "mean_r": -0.1734551386870156,
+    "sum_r": -37.29285481770835,
+    "pf": 0.7873132145383916,
+    "max_dd_r": 52.86666930337135,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8996657047486407
+   },
+   "GBPUSD/val": {
+    "n": 56,
+    "win": 0.17857142857142858,
+    "mean_r": -0.4358029806823231,
+    "sum_r": -24.404966918210093,
+    "pf": 0.4973655851563277,
+    "max_dd_r": 24.404966918210093,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9812438730970013
+   }
+  }
+ },
+ "ict_marko_v31-7e134352": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 257,
+    "win": 0.21011673151750973,
+    "mean_r": -0.22564624001737135,
+    "sum_r": -57.991083684464435,
+    "pf": 0.7386653064492611,
+    "max_dd_r": 76.4329533966197,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9643057297697436
+   },
+   "EURUSD/val": {
+    "n": 77,
+    "win": 0.2077922077922078,
+    "mean_r": -0.35038461867470533,
+    "sum_r": -26.97961563795231,
+    "pf": 0.579599298136355,
+    "max_dd_r": 33.179866008989144,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9797924654119128
+   },
+   "GBPUSD/train": {
+    "n": 290,
+    "win": 0.23103448275862068,
+    "mean_r": -0.27119560761549505,
+    "sum_r": -78.64672620849356,
+    "pf": 0.6617336018247548,
+    "max_dd_r": 85.54715461355414,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9977775305917154
+   },
+   "GBPUSD/val": {
+    "n": 70,
+    "win": 0.24285714285714285,
+    "mean_r": -0.2379886824096869,
+    "sum_r": -16.659207768678083,
+    "pf": 0.7033515772198156,
+    "max_dd_r": 16.659207768678087,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8730328898134494
+   }
+  }
+ },
+ "ict_marko_v31-5eac4a85": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 326,
+    "win": 0.19631901840490798,
+    "mean_r": -0.20647336276745848,
+    "sum_r": -67.31031626219146,
+    "pf": 0.7622875366571663,
+    "max_dd_r": 88.48318347632052,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9608618747419835
+   },
+   "EURUSD/val": {
+    "n": 95,
+    "win": 0.21052631578947367,
+    "mean_r": -0.10010864709261344,
+    "sum_r": -9.510321473798276,
+    "pf": 0.8795122799312677,
+    "max_dd_r": 29.288717977368776,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6605850560554891
+   },
+   "GBPUSD/train": {
+    "n": 338,
+    "win": 0.23372781065088757,
+    "mean_r": -0.1594774346632577,
+    "sum_r": -53.9033729161811,
+    "pf": 0.80033178996651,
+    "max_dd_r": 71.71629011012615,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9379890522751708
+   },
+   "GBPUSD/val": {
+    "n": 79,
+    "win": 0.21518987341772153,
+    "mean_r": -0.3299603911384786,
+    "sum_r": -26.066870899939808,
+    "pf": 0.6024315885881242,
+    "max_dd_r": 26.066870899939808,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9612070578645877
+   }
+  }
+ },
+ "ict_marko_v31-7c081056": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 39,
+    "win": 0.20512820512820512,
+    "mean_r": -0.49422820866735606,
+    "sum_r": -19.274900138026887,
+    "pf": 0.4535803060361256,
+    "max_dd_r": 24.02092977686881,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9898147015142658
+   },
+   "EURUSD/val": {
+    "n": 15,
+    "win": 0.2,
+    "mean_r": -0.44367906912417837,
+    "sum_r": -6.655186036862675,
+    "pf": 0.4741139310416213,
+    "max_dd_r": 6.655186036862675,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9128611140689364
+   },
+   "GBPUSD/train": {
+    "n": 27,
+    "win": 0.25925925925925924,
+    "mean_r": -0.2585678802228199,
+    "sum_r": -6.981332766016138,
+    "pf": 0.6672598045189991,
+    "max_dd_r": 10.90473425903781,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8380920760220141
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.0,
+    "mean_r": -1.064815849416761,
+    "sum_r": -7.453710945917327,
+    "pf": 0.0,
+    "max_dd_r": 7.453710945917327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-1fb12514": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 50,
+    "win": 0.24,
+    "mean_r": -0.3717568146235574,
+    "sum_r": -18.58784073117787,
+    "pf": 0.5635411325850571,
+    "max_dd_r": 26.291616848893067,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9714486705878018
+   },
+   "EURUSD/val": {
+    "n": 20,
+    "win": 0.2,
+    "mean_r": -0.44541175827960855,
+    "sum_r": -8.90823516559217,
+    "pf": 0.4731422245817704,
+    "max_dd_r": 8.90823516559217,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9438296496150891
+   },
+   "GBPUSD/train": {
+    "n": 37,
+    "win": 0.2972972972972973,
+    "mean_r": -0.1429436656869539,
+    "sum_r": -5.288915630417295,
+    "pf": 0.8061881350638183,
+    "max_dd_r": 14.13684542532567,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7308109927715603
+   },
+   "GBPUSD/val": {
+    "n": 9,
+    "win": 0.1111111111111111,
+    "mean_r": -0.7216141413831088,
+    "sum_r": -6.494527272447979,
+    "pf": 0.23544570943777005,
+    "max_dd_r": 6.49452727244798,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9830349253345096
+   }
+  }
+ },
+ "ict_marko_v31-49ca9b09": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 59,
+    "win": 0.1864406779661017,
+    "mean_r": -0.5257351444618167,
+    "sum_r": -31.018373523247185,
+    "pf": 0.4149504886330316,
+    "max_dd_r": 33.01837352324718,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9993665744080054
+   },
+   "EURUSD/val": {
+    "n": 21,
+    "win": 0.23809523809523808,
+    "mean_r": -0.3297139157461266,
+    "sum_r": -6.923992230668658,
+    "pf": 0.5908771325171487,
+    "max_dd_r": 9.668426308121836,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.871211015141485
+   },
+   "GBPUSD/train": {
+    "n": 53,
+    "win": 0.20754716981132076,
+    "mean_r": -0.41288810876919085,
+    "sum_r": -21.883069764767114,
+    "pf": 0.5013322932495343,
+    "max_dd_r": 22.739150497956143,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9920437715546442
+   },
+   "GBPUSD/val": {
+    "n": 10,
+    "win": 0.2,
+    "mean_r": -0.4510853803060247,
+    "sum_r": -4.510853803060247,
+    "pf": 0.4699880990273526,
+    "max_dd_r": 7.4668977591041585,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8652378006591286
+   }
+  }
+ },
+ "ict_marko_v31-f58b31d7": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 83,
+    "win": 0.25301204819277107,
+    "mean_r": -0.3105522338359224,
+    "sum_r": -25.77583540838156,
+    "pf": 0.6196898901640989,
+    "max_dd_r": 33.267596947998044,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9802152568802828
+   },
+   "EURUSD/val": {
+    "n": 26,
+    "win": 0.23076923076923078,
+    "mean_r": -0.35133382141656944,
+    "sum_r": -9.134679356830805,
+    "pf": 0.5677871803681545,
+    "max_dd_r": 12.833658888829483,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9137032000686447
+   },
+   "GBPUSD/train": {
+    "n": 65,
+    "win": 0.23076923076923078,
+    "mean_r": -0.34179118382998286,
+    "sum_r": -22.216426948948886,
+    "pf": 0.5745318428112764,
+    "max_dd_r": 27.8962478302151,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9834785863556609
+   },
+   "GBPUSD/val": {
+    "n": 14,
+    "win": 0.21428571428571427,
+    "mean_r": -0.4025576757989958,
+    "sum_r": -5.635807461185942,
+    "pf": 0.5156496461474165,
+    "max_dd_r": 8.591851417229853,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8763074968064621
+   }
+  }
+ },
+ "ict_marko_v31-7ca38b98": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 80,
+    "win": 0.225,
+    "mean_r": -0.42505181726775765,
+    "sum_r": -34.004145381420614,
+    "pf": 0.5142552602256972,
+    "max_dd_r": 36.373365199496334,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.997440002575411
+   },
+   "EURUSD/val": {
+    "n": 22,
+    "win": 0.22727272727272727,
+    "mean_r": -0.3603736486745154,
+    "sum_r": -7.928220270839338,
+    "pf": 0.5577798492505822,
+    "max_dd_r": 7.928220270839336,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.901477722709555
+   },
+   "GBPUSD/train": {
+    "n": 60,
+    "win": 0.26666666666666666,
+    "mean_r": -0.2612665914736308,
+    "sum_r": -15.675995488417847,
+    "pf": 0.6711973116067165,
+    "max_dd_r": 17.50247821393242,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.927679757049368
+   },
+   "GBPUSD/val": {
+    "n": 19,
+    "win": 0.05263157894736842,
+    "mean_r": -0.8978202253444906,
+    "sum_r": -17.058584281545322,
+    "pf": 0.10493958892511372,
+    "max_dd_r": 19.058584281545322,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999999876406617
+   }
+  }
+ },
+ "ict_marko_v31-1c47b2b5": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 101,
+    "win": 0.25742574257425743,
+    "mean_r": -0.31240268845619096,
+    "sum_r": -31.552671534075287,
+    "pf": 0.6223619071090126,
+    "max_dd_r": 39.65775697092059,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9874594484956254
+   },
+   "EURUSD/val": {
+    "n": 29,
+    "win": 0.2413793103448276,
+    "mean_r": -0.31924801643075407,
+    "sum_r": -9.258192476491867,
+    "pf": 0.6019384358500967,
+    "max_dd_r": 9.25819247649187,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.901684595892149
+   },
+   "GBPUSD/train": {
+    "n": 82,
+    "win": 0.2682926829268293,
+    "mean_r": -0.24905553057313584,
+    "sum_r": -20.42255350699714,
+    "pf": 0.6829906236985938,
+    "max_dd_r": 28.13686728669197,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.948983861271395
+   },
+   "GBPUSD/val": {
+    "n": 21,
+    "win": 0.09523809523809523,
+    "mean_r": -0.7666381241940938,
+    "sum_r": -16.09940060807597,
+    "pf": 0.19901090972796437,
+    "max_dd_r": 18.099400608075975,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999329908005384
+   }
+  }
+ },
+ "ict_marko_v31-e509b3ab": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 125,
+    "win": 0.224,
+    "mean_r": -0.40994541379416793,
+    "sum_r": -51.243176724270995,
+    "pf": 0.5221777432421604,
+    "max_dd_r": 53.243176724270974,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9997159327783445
+   },
+   "EURUSD/val": {
+    "n": 34,
+    "win": 0.23529411764705882,
+    "mean_r": -0.33552920706235534,
+    "sum_r": -11.40799304012008,
+    "pf": 0.5837713099452064,
+    "max_dd_r": 14.191369425265524,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9315827265007283
+   },
+   "GBPUSD/train": {
+    "n": 110,
+    "win": 0.23636363636363636,
+    "mean_r": -0.34060812804401536,
+    "sum_r": -37.46689408484169,
+    "pf": 0.5812205792087547,
+    "max_dd_r": 38.4224496403972,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9966960311664819
+   },
+   "GBPUSD/val": {
+    "n": 30,
+    "win": 0.16666666666666666,
+    "mean_r": -0.5481894121444583,
+    "sum_r": -16.44568236433375,
+    "pf": 0.3781335592794764,
+    "max_dd_r": 22.44568236433375,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9952047589770335
+   }
+  }
+ },
+ "ict_marko_v31-db06a782": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 166,
+    "win": 0.2710843373493976,
+    "mean_r": -0.2553106020076194,
+    "sum_r": -42.381559933264825,
+    "pf": 0.679852994974301,
+    "max_dd_r": 45.328988982536224,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9905587785557287
+   },
+   "EURUSD/val": {
+    "n": 44,
+    "win": 0.25,
+    "mean_r": -0.29121435242240884,
+    "sum_r": -12.813431506585989,
+    "pf": 0.6319400026922957,
+    "max_dd_r": 16.310737352462816,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9255584356342047
+   },
+   "GBPUSD/train": {
+    "n": 143,
+    "win": 0.25874125874125875,
+    "mean_r": -0.2586745435193336,
+    "sum_r": -36.990459723264706,
+    "pf": 0.6667239705512172,
+    "max_dd_r": 40.67414999083335,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9895481769350817
+   },
+   "GBPUSD/val": {
+    "n": 34,
+    "win": 0.17647058823529413,
+    "mean_r": -0.5167834124252778,
+    "sum_r": -17.570636022459446,
+    "pf": 0.4058079775790341,
+    "max_dd_r": 23.570636022459446,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9945812992616029
+   }
+  }
+ },
+ "ict_marko_v31-6f3b9aa3": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 95,
+    "win": 0.23157894736842105,
+    "mean_r": -0.3774157770340239,
+    "sum_r": -35.85449881823227,
+    "pf": 0.5510021432875611,
+    "max_dd_r": 36.89714063212785,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.997081853162389
+   },
+   "EURUSD/val": {
+    "n": 29,
+    "win": 0.27586206896551724,
+    "mean_r": -0.21184567753810787,
+    "sum_r": -6.143524648605128,
+    "pf": 0.7225588633202472,
+    "max_dd_r": 8.650070298696354,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7942009348412316
+   },
+   "GBPUSD/train": {
+    "n": 90,
+    "win": 0.2777777777777778,
+    "mean_r": -0.19703681637534365,
+    "sum_r": -17.733313473780928,
+    "pf": 0.7381891928165396,
+    "max_dd_r": 21.371206210830582,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9137420818019821
+   },
+   "GBPUSD/val": {
+    "n": 16,
+    "win": 0.125,
+    "mean_r": -0.6774432943016624,
+    "sum_r": -10.839092708826598,
+    "pf": 0.26955825928769334,
+    "max_dd_r": 14.839092708826598,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9952361632761729
+   }
+  }
+ },
+ "ict_marko_v31-1c0ce0e9": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 122,
+    "win": 0.2540983606557377,
+    "mean_r": -0.2988636285475911,
+    "sum_r": -36.46136268280611,
+    "pf": 0.6296886241533483,
+    "max_dd_r": 39.45625960593358,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9922285519733733
+   },
+   "EURUSD/val": {
+    "n": 42,
+    "win": 0.3333333333333333,
+    "mean_r": -0.037072102923547456,
+    "sum_r": -1.5570283227889932,
+    "pf": 0.9473212155909294,
+    "max_dd_r": 10.932664881971256,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5654452826999264
+   },
+   "GBPUSD/train": {
+    "n": 109,
+    "win": 0.29357798165137616,
+    "mean_r": -0.14933560757453818,
+    "sum_r": -16.27758122562466,
+    "pf": 0.7972337858576533,
+    "max_dd_r": 25.78872021327892,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8686421451566355
+   },
+   "GBPUSD/val": {
+    "n": 21,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6212499065619946,
+    "sum_r": -13.046248037801886,
+    "pf": 0.3150226747069318,
+    "max_dd_r": 17.046248037801885,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9952859735334886
+   }
+  }
+ },
+ "ict_marko_v31-b9c9be15": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 129,
+    "win": 0.2248062015503876,
+    "mean_r": -0.3868765687088351,
+    "sum_r": -49.907077363439726,
+    "pf": 0.5374994988016526,
+    "max_dd_r": 49.907077363439704,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9996121003032552
+   },
+   "EURUSD/val": {
+    "n": 44,
+    "win": 0.22727272727272727,
+    "mean_r": -0.35823440182053595,
+    "sum_r": -15.762313680103583,
+    "pf": 0.5592479328631088,
+    "max_dd_r": 15.762313680103583,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9668687203416156
+   },
+   "GBPUSD/train": {
+    "n": 138,
+    "win": 0.2753623188405797,
+    "mean_r": -0.2033624541004279,
+    "sum_r": -28.06401866585905,
+    "pf": 0.7303196722012987,
+    "max_dd_r": 36.44019635115901,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9601450710560963
+   },
+   "GBPUSD/val": {
+    "n": 26,
+    "win": 0.23076923076923078,
+    "mean_r": -0.35196392112195907,
+    "sum_r": -9.151061949170936,
+    "pf": 0.5673473998061062,
+    "max_dd_r": 11.865029914547637,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9140373283189724
+   }
+  }
+ },
+ "ict_marko_v31-93a5bee4": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 180,
+    "win": 0.2833333333333333,
+    "mean_r": -0.20058706361348722,
+    "sum_r": -36.1056714504277,
+    "pf": 0.7385648896874765,
+    "max_dd_r": 39.848275936919244,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9728025783210328
+   },
+   "EURUSD/val": {
+    "n": 60,
+    "win": 0.2833333333333333,
+    "mean_r": -0.18795155170371158,
+    "sum_r": -11.277093102222695,
+    "pf": 0.7509316007376566,
+    "max_dd_r": 18.99727183874353,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8529916123468639
+   },
+   "GBPUSD/train": {
+    "n": 165,
+    "win": 0.26666666666666666,
+    "mean_r": -0.22929544281833975,
+    "sum_r": -37.83374806502606,
+    "pf": 0.699335443417969,
+    "max_dd_r": 49.065855983614604,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9855251550424394
+   },
+   "GBPUSD/val": {
+    "n": 32,
+    "win": 0.21875,
+    "mean_r": -0.3869005046313358,
+    "sum_r": -12.380816148202745,
+    "pf": 0.5306886610842699,
+    "max_dd_r": 15.094784113579445,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9559487237938328
+   }
+  }
+ },
+ "ict_marko_v31-6cc150db": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 182,
+    "win": 0.27472527472527475,
+    "mean_r": -0.2402535344427223,
+    "sum_r": -43.726143268575456,
+    "pf": 0.6957676434212382,
+    "max_dd_r": 56.47949974710754,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9895794904079004
+   },
+   "EURUSD/val": {
+    "n": 48,
+    "win": 0.2708333333333333,
+    "mean_r": -0.22580666285255035,
+    "sum_r": -10.838719816922417,
+    "pf": 0.7057791402419068,
+    "max_dd_r": 18.073572227568754,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8730942492239863
+   },
+   "GBPUSD/train": {
+    "n": 193,
+    "win": 0.31088082901554404,
+    "mean_r": -0.10383929231822472,
+    "sum_r": -20.040983417417372,
+    "pf": 0.8568920116928798,
+    "max_dd_r": 25.745947621978594,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8450668750610697
+   },
+   "GBPUSD/val": {
+    "n": 54,
+    "win": 0.2037037037037037,
+    "mean_r": -0.43076631159272044,
+    "sum_r": -23.261380826006903,
+    "pf": 0.486065594962117,
+    "max_dd_r": 26.12958202779007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9946229552516456
+   }
+  }
+ },
+ "ict_marko_v31-c5cae54a": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 228,
+    "win": 0.2807017543859649,
+    "mean_r": -0.21422681135663116,
+    "sum_r": -48.8437129893119,
+    "pf": 0.7238029434935925,
+    "max_dd_r": 62.471784402687724,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9894639877908711
+   },
+   "EURUSD/val": {
+    "n": 68,
+    "win": 0.3235294117647059,
+    "mean_r": -0.06541593049580609,
+    "sum_r": -4.448283273714814,
+    "pf": 0.9081849144461185,
+    "max_dd_r": 15.37179181084364,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6461152518070672
+   },
+   "GBPUSD/train": {
+    "n": 237,
+    "win": 0.3037974683544304,
+    "mean_r": -0.1240220791896964,
+    "sum_r": -29.393232767958047,
+    "pf": 0.8304822379816098,
+    "max_dd_r": 38.78074542842349,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9122706486789369
+   },
+   "GBPUSD/val": {
+    "n": 60,
+    "win": 0.2,
+    "mean_r": -0.4422175380669085,
+    "sum_r": -26.53305228401451,
+    "pf": 0.4749366783765819,
+    "max_dd_r": 29.401253485797668,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9972944059223242
+   }
+  }
+ },
+ "ict_marko_v31-c8f9bee4": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 276,
+    "win": 0.2572463768115942,
+    "mean_r": -0.28355672130681236,
+    "sum_r": -78.26165508068021,
+    "pf": 0.6446877916539148,
+    "max_dd_r": 78.26165508068021,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.999731859961286
+   },
+   "EURUSD/val": {
+    "n": 86,
+    "win": 0.29069767441860467,
+    "mean_r": -0.16372737701435786,
+    "sum_r": -14.080554423234775,
+    "pf": 0.7802679057637906,
+    "max_dd_r": 27.87666844831673,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8620721001292
+   },
+   "GBPUSD/train": {
+    "n": 303,
+    "win": 0.29372937293729373,
+    "mean_r": -0.14790865382590987,
+    "sum_r": -44.81632210925069,
+    "pf": 0.7988642767055617,
+    "max_dd_r": 50.01746983222045,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9682388152757939
+   },
+   "GBPUSD/val": {
+    "n": 76,
+    "win": 0.21052631578947367,
+    "mean_r": -0.4244248000092168,
+    "sum_r": -32.25628480070048,
+    "pf": 0.4912493088000777,
+    "max_dd_r": 32.256284800700485,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9986126142271968
+   }
+  }
+ },
+ "ict_marko_v31-2531a6b4": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.18181818181818182,
+    "mean_r": -0.42505431541480637,
+    "sum_r": -4.67559746956287,
+    "pf": 0.503750381623272,
+    "max_dd_r": 5.255828715796181,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8410224142907101
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0583176100628464,
+    "sum_r": -4.233270440251386,
+    "pf": 0.0,
+    "max_dd_r": 4.233270440251386,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 8,
+    "win": 0.25,
+    "mean_r": -0.12823383066141136,
+    "sum_r": -1.025870645291291,
+    "pf": 0.8369521332670491,
+    "max_dd_r": 4.166347077521107,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5734114168622446
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.0,
+    "mean_r": -1.0550931911226655,
+    "sum_r": -3.1652795733679966,
+    "pf": 0.0,
+    "max_dd_r": 3.1652795733679966,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-1a5b018b": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 12,
+    "win": 0.16666666666666666,
+    "mean_r": -0.47617158400203125,
+    "sum_r": -5.714059008024375,
+    "pf": 0.4537399600506872,
+    "max_dd_r": 6.294290254257687,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8878321217552796
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0583176100628464,
+    "sum_r": -4.233270440251386,
+    "pf": 0.0,
+    "max_dd_r": 4.233270440251386,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 9,
+    "win": 0.2222222222222222,
+    "mean_r": -0.2334824826005095,
+    "sum_r": -2.1013423434045855,
+    "pf": 0.7147747771305962,
+    "max_dd_r": 4.419033965507981,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6467396913960459
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.0,
+    "mean_r": -1.0550931911226655,
+    "sum_r": -3.1652795733679966,
+    "pf": 0.0,
+    "max_dd_r": 3.1652795733679966,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-42fa1919": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 365,
+    "win": 0.27123287671232876,
+    "mean_r": -0.2345734128945091,
+    "sum_r": -85.61929570649582,
+    "pf": 0.6981189326585905,
+    "max_dd_r": 86.61866075707077,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9994368064089754
+   },
+   "EURUSD/val": {
+    "n": 115,
+    "win": 0.3130434782608696,
+    "mean_r": -0.0959174416394934,
+    "sum_r": -11.03050578854174,
+    "pf": 0.8671511671067771,
+    "max_dd_r": 30.397204205483572,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.765403725467771
+   },
+   "GBPUSD/train": {
+    "n": 368,
+    "win": 0.2907608695652174,
+    "mean_r": -0.15645212747321113,
+    "sum_r": -57.57438291014169,
+    "pf": 0.7879977400917381,
+    "max_dd_r": 69.12595986052466,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9850181066076859
+   },
+   "GBPUSD/val": {
+    "n": 85,
+    "win": 0.21176470588235294,
+    "mean_r": -0.4185534728822329,
+    "sum_r": -35.57704519498979,
+    "pf": 0.49695717713046805,
+    "max_dd_r": 35.57704519498979,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9990699713075534
+   }
+  }
+ },
+ "ict_marko_v31-0cb0e857": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 20,
+    "win": 0.1,
+    "mean_r": -0.7046660523976935,
+    "sum_r": -14.09332104795387,
+    "pf": 0.25193057445088934,
+    "max_dd_r": 14.09332104795387,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9983550961225415
+   },
+   "EURUSD/val": {
+    "n": 6,
+    "win": 0.0,
+    "mean_r": -1.059747815077956,
+    "sum_r": -6.358486890467736,
+    "pf": 0.0,
+    "max_dd_r": 6.358486890467736,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 19,
+    "win": 0.15789473684210525,
+    "mean_r": -0.4803772292604017,
+    "sum_r": -9.127167355947632,
+    "pf": 0.45577668491039164,
+    "max_dd_r": 10.743252179878041,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9218419770751803
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0556056076277294,
+    "sum_r": -4.2224224305109175,
+    "pf": 0.0,
+    "max_dd_r": 4.2224224305109175,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-ec49446f": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 22,
+    "win": 0.09090909090909091,
+    "mean_r": -0.7346264812006976,
+    "sum_r": -16.16178258641535,
+    "pf": 0.22700674498661322,
+    "max_dd_r": 16.16178258641535,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9996152642590878
+   },
+   "EURUSD/val": {
+    "n": 6,
+    "win": 0.0,
+    "mean_r": -1.059747815077956,
+    "sum_r": -6.358486890467736,
+    "pf": 0.0,
+    "max_dd_r": 6.358486890467736,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 20,
+    "win": 0.15,
+    "mean_r": -0.5101319527030463,
+    "sum_r": -10.202639054060926,
+    "pf": 0.42831047043864223,
+    "max_dd_r": 11.818723877991335,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9429525522823399
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0556056076277294,
+    "sum_r": -4.2224224305109175,
+    "pf": 0.0,
+    "max_dd_r": 4.2224224305109175,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-dfaaf64c": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 18,
+    "win": 0.2777777777777778,
+    "mean_r": 0.24435551384345486,
+    "sum_r": 4.398399249182187,
+    "pf": 1.3218832500999653,
+    "max_dd_r": 8.446817915773943,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3298629711975127
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.0,
+    "mean_r": -1.0628703042664802,
+    "sum_r": -5.3143515213324015,
+    "pf": 0.0,
+    "max_dd_r": 5.3143515213324015,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 14,
+    "win": 0.21428571428571427,
+    "mean_r": -0.4022918850588546,
+    "sum_r": -5.6320863908239645,
+    "pf": 0.5141034463798103,
+    "max_dd_r": 6.454871200950385,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8357392110996053
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0571929092150332,
+    "sum_r": -4.228771636860133,
+    "pf": 0.0,
+    "max_dd_r": 4.228771636860133,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-dd8358a6": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 18,
+    "win": 0.2777777777777778,
+    "mean_r": 0.2449069337497136,
+    "sum_r": 4.408324807494845,
+    "pf": 1.3228441261039883,
+    "max_dd_r": 8.436892357461284,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.32948161932580544
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.0,
+    "mean_r": -1.0628703042664802,
+    "sum_r": -5.3143515213324015,
+    "pf": 0.0,
+    "max_dd_r": 5.3143515213324015,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 16,
+    "win": 0.25,
+    "mean_r": -0.10587778596395975,
+    "sum_r": -1.694044575423356,
+    "pf": 0.8662588717858949,
+    "max_dd_r": 6.454871200950385,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5843862239835016
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0571929092150332,
+    "sum_r": -4.228771636860133,
+    "pf": 0.0,
+    "max_dd_r": 4.228771636860133,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-c65b4f2e": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 32,
+    "win": 0.21875,
+    "mean_r": -0.09518995749722664,
+    "sum_r": -3.0460786399112525,
+    "pf": 0.8840443634764172,
+    "max_dd_r": 12.962129298990696,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6045641218721816
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.0,
+    "mean_r": -1.058622467031826,
+    "sum_r": -8.468979736254608,
+    "pf": 0.0,
+    "max_dd_r": 8.468979736254608,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 26,
+    "win": 0.15384615384615385,
+    "mean_r": -0.5681478707669951,
+    "sum_r": -14.771844639941873,
+    "pf": 0.3607681503538035,
+    "max_dd_r": 14.771844639941877,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.986905100539076
+   },
+   "GBPUSD/val": {
+    "n": 6,
+    "win": 0.0,
+    "mean_r": -1.0612578578440635,
+    "sum_r": -6.36754714706438,
+    "pf": 0.0,
+    "max_dd_r": 6.36754714706438,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-b578b0d8": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 33,
+    "win": 0.21212121212121213,
+    "mean_r": -0.12321676004844134,
+    "sum_r": -4.066153081598564,
+    "pf": 0.850998916800485,
+    "max_dd_r": 13.982203740678008,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6379603045998322
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.0,
+    "mean_r": -1.058622467031826,
+    "sum_r": -8.468979736254608,
+    "pf": 0.0,
+    "max_dd_r": 8.468979736254608,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   },
+   "GBPUSD/train": {
+    "n": 28,
+    "win": 0.17857142857142858,
+    "mean_r": -0.3869215294479024,
+    "sum_r": -10.833802824541268,
+    "pf": 0.5520299962866876,
+    "max_dd_r": 13.470964980870622,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8935627651800859
+   },
+   "GBPUSD/val": {
+    "n": 6,
+    "win": 0.0,
+    "mean_r": -1.0612578578440635,
+    "sum_r": -6.36754714706438,
+    "pf": 0.0,
+    "max_dd_r": 6.36754714706438,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-9d74fe6b": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 31,
+    "win": 0.1935483870967742,
+    "mean_r": -0.38983666258328686,
+    "sum_r": -12.084936540081893,
+    "pf": 0.537189050766898,
+    "max_dd_r": 12.676401780910462,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9337376715595618
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.5553530326924366,
+    "sum_r": -3.8874712288470565,
+    "pf": 0.38433100336709675,
+    "max_dd_r": 5.264222821203729,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8680744822270752
+   },
+   "GBPUSD/train": {
+    "n": 42,
+    "win": 0.21428571428571427,
+    "mean_r": -0.26232640721600037,
+    "sum_r": -11.017709103072015,
+    "pf": 0.679295652439434,
+    "max_dd_r": 12.6463127689095,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8433839072938951
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.125,
+    "mean_r": -0.8360934377867733,
+    "sum_r": -6.688747502294186,
+    "pf": 0.09585109455750183,
+    "max_dd_r": 7.397838411384965,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999238330228049
+   }
+  }
+ },
+ "ict_marko_v31-5ed46b56": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 34,
+    "win": 0.17647058823529413,
+    "mean_r": -0.44601910184758836,
+    "sum_r": -15.164649462818005,
+    "pf": 0.4805159127386773,
+    "max_dd_r": 15.164649462818007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9695185464081616
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.5553530326924366,
+    "sum_r": -3.8874712288470565,
+    "pf": 0.38433100336709675,
+    "max_dd_r": 5.264222821203729,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8680744822270752
+   },
+   "GBPUSD/train": {
+    "n": 43,
+    "win": 0.20930232558139536,
+    "mean_r": -0.281236762818263,
+    "sum_r": -12.093180801185309,
+    "pf": 0.6586758604773241,
+    "max_dd_r": 13.721784467022793,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8652382043347562
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.125,
+    "mean_r": -0.8360934377867733,
+    "sum_r": -6.688747502294186,
+    "pf": 0.09585109455750183,
+    "max_dd_r": 7.397838411384965,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999238330228049
+   }
+  }
+ },
+ "ict_marko_v31-ccf96fc3": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 49,
+    "win": 0.14285714285714285,
+    "mean_r": -0.5265858067561604,
+    "sum_r": -25.802704531051862,
+    "pf": 0.41129775386341627,
+    "max_dd_r": 25.802704531051862,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9967503383842669
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.07142857142857142,
+    "mean_r": -0.8023845165944262,
+    "sum_r": -11.233383232321968,
+    "pf": 0.17765209666689596,
+    "max_dd_r": 11.233383232321968,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9993807336253503
+   },
+   "GBPUSD/train": {
+    "n": 61,
+    "win": 0.21311475409836064,
+    "mean_r": -0.3214180685563127,
+    "sum_r": -19.606502181935078,
+    "pf": 0.6074475291410915,
+    "max_dd_r": 22.221085515268836,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9464987679235353
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": 0.22190372842321382,
+    "sum_r": 2.662844741078566,
+    "pf": 1.3149438959717765,
+    "max_dd_r": 3.6342395102857865,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.36984272228327725
+   }
+  }
+ },
+ "ict_marko_v31-ce0903b2": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 54,
+    "win": 0.12962962962962962,
+    "mean_r": -0.5738290623056186,
+    "sum_r": -30.986769364503406,
+    "pf": 0.36779589942901847,
+    "max_dd_r": 30.9867693645034,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9994222181170018
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.07142857142857142,
+    "mean_r": -0.8023845165944262,
+    "sum_r": -11.233383232321968,
+    "pf": 0.17765209666689596,
+    "max_dd_r": 11.233383232321968,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9993807336253503
+   },
+   "GBPUSD/train": {
+    "n": 62,
+    "win": 0.20967741935483872,
+    "mean_r": -0.3335802238717479,
+    "sum_r": -20.68197388004837,
+    "pf": 0.5946433094749218,
+    "max_dd_r": 23.29655721338213,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9551702119979002
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": 0.22190372842321382,
+    "sum_r": 2.662844741078566,
+    "pf": 1.3149438959717765,
+    "max_dd_r": 3.6342395102857865,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.36984272228327725
+   }
+  }
+ },
+ "ict_marko_v31-20408074": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 55,
+    "win": 0.2909090909090909,
+    "mean_r": 0.22773213100432357,
+    "sum_r": 12.525267205237796,
+    "pf": 1.3068399607329848,
+    "max_dd_r": 9.539406626941915,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2226200100872154
+   },
+   "EURUSD/val": {
+    "n": 12,
+    "win": 0.16666666666666666,
+    "mean_r": -0.35305152342666596,
+    "sum_r": -4.236618281119991,
+    "pf": 0.5986616928032094,
+    "max_dd_r": 7.378270935251752,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7679615738017774
+   },
+   "GBPUSD/train": {
+    "n": 60,
+    "win": 0.2,
+    "mean_r": -0.39206340141015733,
+    "sum_r": -23.52380408460944,
+    "pf": 0.5304389189940105,
+    "max_dd_r": 23.52380408460944,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9792464713938775
+   },
+   "GBPUSD/val": {
+    "n": 15,
+    "win": 0.2,
+    "mean_r": -0.6356173126684699,
+    "sum_r": -9.534259690027048,
+    "pf": 0.24741034221160838,
+    "max_dd_r": 10.243350599117827,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9957284776350793
+   }
+  }
+ },
+ "ict_marko_v31-02c1e944": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=all, smt=True, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 58,
+    "win": 0.25862068965517243,
+    "mean_r": 0.023970701022636216,
+    "sum_r": 1.3903006593129006,
+    "pf": 1.0309214009208454,
+    "max_dd_r": 18.620137458852426,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.463193078041755
+   },
+   "EURUSD/val": {
+    "n": 13,
+    "win": 0.15384615384615385,
+    "mean_r": -0.4078335132634074,
+    "sum_r": -5.301835672424296,
+    "pf": 0.5437885785573942,
+    "max_dd_r": 8.443488326556057,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8192474386088051
+   },
+   "GBPUSD/train": {
+    "n": 63,
+    "win": 0.2222222222222222,
+    "mean_r": -0.287742525014786,
+    "sum_r": -18.127779075931517,
+    "pf": 0.6457543358368103,
+    "max_dd_r": 18.127779075931514,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.920274976945374
+   },
+   "GBPUSD/val": {
+    "n": 15,
+    "win": 0.2,
+    "mean_r": -0.6356173126684699,
+    "sum_r": -9.534259690027048,
+    "pf": 0.24741034221160838,
+    "max_dd_r": 10.243350599117827,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9957284776350793
+   }
+  }
+ },
+ "ict_marko_v31-4e6790d5": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 88,
+    "win": 0.22727272727272727,
+    "mean_r": -0.052320596597298236,
+    "sum_r": -4.6042125005622445,
+    "pf": 0.9352112678218187,
+    "max_dd_r": 19.31718738807637,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5967014235773247
+   },
+   "EURUSD/val": {
+    "n": 22,
+    "win": 0.13636363636363635,
+    "mean_r": -0.519126600522161,
+    "sum_r": -11.420785211487543,
+    "pf": 0.42797095604637947,
+    "max_dd_r": 12.614936410607,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9592051192215034
+   },
+   "GBPUSD/train": {
+    "n": 88,
+    "win": 0.2159090909090909,
+    "mean_r": -0.3890258640117491,
+    "sum_r": -34.23427603303392,
+    "pf": 0.5244430365590562,
+    "max_dd_r": 35.77193628944452,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9949401956357365
+   },
+   "GBPUSD/val": {
+    "n": 22,
+    "win": 0.22727272727272727,
+    "mean_r": -0.2323146516876064,
+    "sum_r": -5.110922337127341,
+    "pf": 0.7151881871965339,
+    "max_dd_r": 6.3306723521013,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7215737159452679
+   }
+  }
+ },
+ "ict_marko_v31-4401f910": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.18181818181818182,
+    "mean_r": -0.4928969205708722,
+    "sum_r": -5.421866126279594,
+    "pf": 0.4245443467768182,
+    "max_dd_r": 5.421866126279594,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.907628878120921
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.2933176100628575,
+    "sum_r": -1.17327044025143,
+    "pf": 0.6302645922109092,
+    "max_dd_r": 2.123270440251467,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6493992743398125
+   },
+   "GBPUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.21437413777002268,
+    "sum_r": -2.3581155154702493,
+    "pf": 0.7178651681583542,
+    "max_dd_r": 6.2208606135093305,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6914252789386267
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.0,
+    "mean_r": -1.0550931911226655,
+    "sum_r": -3.1652795733679966,
+    "pf": 0.0,
+    "max_dd_r": 3.1652795733679966,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-71747e6f": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=all, smt=False, tf=M5, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 94,
+    "win": 0.2127659574468085,
+    "mean_r": -0.18037989834449025,
+    "sum_r": -16.955710444382085,
+    "pf": 0.7806834429594417,
+    "max_dd_r": 27.702456669595684,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.832804928593305
+   },
+   "EURUSD/val": {
+    "n": 23,
+    "win": 0.13043478260869565,
+    "mean_r": -0.5428696783822542,
+    "sum_r": -12.486002602791848,
+    "pf": 0.40629388265907684,
+    "max_dd_r": 13.680153801911306,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9712408304591712
+   },
+   "GBPUSD/train": {
+    "n": 95,
+    "win": 0.23157894736842105,
+    "mean_r": -0.2967941524135987,
+    "sum_r": -28.195444479291876,
+    "pf": 0.6298373293972921,
+    "max_dd_r": 31.362184691890416,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9689996698904785
+   },
+   "GBPUSD/val": {
+    "n": 22,
+    "win": 0.22727272727272727,
+    "mean_r": -0.2323146516876064,
+    "sum_r": -5.110922337127341,
+    "pf": 0.7151881871965339,
+    "max_dd_r": 6.3306723521013,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7215737159452679
+   }
+  }
+ },
+ "ict_marko_v31-323c5aff": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 12,
+    "win": 0.25,
+    "mean_r": -0.28515551052329946,
+    "sum_r": -3.4218661262795935,
+    "pf": 0.6368165201652273,
+    "max_dd_r": 4.166037410483412,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7632572453259228
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.2933176100628575,
+    "sum_r": -1.17327044025143,
+    "pf": 0.6302645922109092,
+    "max_dd_r": 2.123270440251467,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6493992743398125
+   },
+   "GBPUSD/train": {
+    "n": 13,
+    "win": 0.23076923076923078,
+    "mean_r": -0.3431671861907788,
+    "sum_r": -4.461173420480124,
+    "pf": 0.5735494249864586,
+    "max_dd_r": 7.248446820405911,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8228230777466395
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.0,
+    "mean_r": -1.0550931911226655,
+    "sum_r": -3.1652795733679966,
+    "pf": 0.0,
+    "max_dd_r": 3.1652795733679966,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-ecf7906d": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 22,
+    "win": 0.13636363636363635,
+    "mean_r": -0.6304358956668439,
+    "sum_r": -13.869589704670565,
+    "pf": 0.30196899327969684,
+    "max_dd_r": 13.869589704670565,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9971429570945145
+   },
+   "EURUSD/val": {
+    "n": 6,
+    "win": 0.16666666666666666,
+    "mean_r": -0.5497478150779634,
+    "sum_r": -3.2984868904677804,
+    "pf": 0.377466254299523,
+    "max_dd_r": 3.2984868904677804,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8594823737696196
+   },
+   "GBPUSD/train": {
+    "n": 23,
+    "win": 0.17391304347826086,
+    "mean_r": -0.516246350429979,
+    "sum_r": -11.873666059889517,
+    "pf": 0.40254274052366135,
+    "max_dd_r": 12.656941764335842,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9820052159385825
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0556056076277294,
+    "sum_r": -4.2224224305109175,
+    "pf": 0.0,
+    "max_dd_r": 4.2224224305109175,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-19b00bf1": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 20,
+    "win": 0.1,
+    "mean_r": -0.7419794852335297,
+    "sum_r": -14.839589704670596,
+    "pf": 0.21231884890828298,
+    "max_dd_r": 14.839589704670596,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9997985018283251
+   },
+   "EURUSD/val": {
+    "n": 6,
+    "win": 0.16666666666666666,
+    "mean_r": -0.5497478150779634,
+    "sum_r": -3.2984868904677804,
+    "pf": 0.377466254299523,
+    "max_dd_r": 3.2984868904677804,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8594823737696196
+   },
+   "GBPUSD/train": {
+    "n": 21,
+    "win": 0.19047619047619047,
+    "mean_r": -0.4652670549942688,
+    "sum_r": -9.770608154879644,
+    "pf": 0.450181554298876,
+    "max_dd_r": 11.50569108824159,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9590536126666116
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0556056076277294,
+    "sum_r": -4.2224224305109175,
+    "pf": 0.0,
+    "max_dd_r": 4.2224224305109175,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-8cd24640": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 17,
+    "win": 0.29411764705882354,
+    "mean_r": -0.15298527511496185,
+    "sum_r": -2.6007496769543517,
+    "pf": 0.7936035756895568,
+    "max_dd_r": 7.382988128539951,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6701449996411136
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.165345911949714,
+    "sum_r": 0.82672955974857,
+    "pf": 1.2605291844218185,
+    "max_dd_r": 2.123270440251467,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4126412816510438
+   },
+   "GBPUSD/train": {
+    "n": 17,
+    "win": 0.17647058823529413,
+    "mean_r": -0.5115885016664405,
+    "sum_r": -8.69700452832949,
+    "pf": 0.4082464551490466,
+    "max_dd_r": 10.69700452832949,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9607856932528618
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0571929092150332,
+    "sum_r": -4.228771636860133,
+    "pf": 0.0,
+    "max_dd_r": 4.228771636860133,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-0f9218b6": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 17,
+    "win": 0.35294117647058826,
+    "mean_r": 0.026331612930577234,
+    "sum_r": 0.447637419819813,
+    "pf": 1.0387485604535824,
+    "max_dd_r": 4.334601031765787,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4711991500701128
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.165345911949714,
+    "sum_r": 0.82672955974857,
+    "pf": 1.2605291844218185,
+    "max_dd_r": 2.123270440251467,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4126412816510438
+   },
+   "GBPUSD/train": {
+    "n": 20,
+    "win": 0.2,
+    "mean_r": -0.4400031216669683,
+    "sum_r": -8.800062433339367,
+    "pf": 0.4761887065445763,
+    "max_dd_r": 10.699274279529844,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9420121729802403
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.0,
+    "mean_r": -1.0571929092150332,
+    "sum_r": -4.228771636860133,
+    "pf": 0.0,
+    "max_dd_r": 4.228771636860133,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-2f9b2e70": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 30,
+    "win": 0.2,
+    "mean_r": -0.4401838459962436,
+    "sum_r": -13.205515379887308,
+    "pf": 0.4760862779094521,
+    "max_dd_r": 13.205515379887308,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.973973738206719
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.25,
+    "mean_r": -0.29098733189670467,
+    "sum_r": -2.3278986551736374,
+    "pf": 0.6321213751945337,
+    "max_dd_r": 3.1248663101603347,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.719723735215136
+   },
+   "GBPUSD/train": {
+    "n": 28,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6124270966500164,
+    "sum_r": -17.14795870620046,
+    "pf": 0.3181172712052978,
+    "max_dd_r": 18.09976593511608,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9985743611096548
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.0,
+    "mean_r": -1.0600255322873993,
+    "sum_r": -7.420178726011795,
+    "pf": 0.0,
+    "max_dd_r": 7.420178726011795,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-482b9f9e": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 32,
+    "win": 0.21875,
+    "mean_r": -0.3773888164723239,
+    "sum_r": -12.076442127114365,
+    "pf": 0.5368830583464742,
+    "max_dd_r": 12.076442127114364,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9525556555742518
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.2857142857142857,
+    "mean_r": -0.1791746887433908,
+    "sum_r": -1.2542228212037356,
+    "pf": 0.7612924187108617,
+    "max_dd_r": 3.1566037735847754,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6249223999636373
+   },
+   "GBPUSD/train": {
+    "n": 45,
+    "win": 0.26666666666666666,
+    "mean_r": -0.23015808353499428,
+    "sum_r": -10.357113759074743,
+    "pf": 0.6985452901631145,
+    "max_dd_r": 12.00792083252281,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8718452861476697
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6180585485651869,
+    "sum_r": -4.326409839956309,
+    "pf": 0.3161350672174935,
+    "max_dd_r": 6.326409839956309,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9216732298862114
+   }
+  }
+ },
+ "ict_marko_v31-c3c53605": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 31,
+    "win": 0.22580645161290322,
+    "mean_r": -0.3608751059068746,
+    "sum_r": -11.187128283113113,
+    "pf": 0.5558394685823075,
+    "max_dd_r": 11.187128283113113,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9394449741908848
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.25,
+    "mean_r": -0.29098733189670467,
+    "sum_r": -2.3278986551736374,
+    "pf": 0.6321213751945337,
+    "max_dd_r": 3.1248663101603347,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.719723735215136
+   },
+   "GBPUSD/train": {
+    "n": 31,
+    "win": 0.16129032258064516,
+    "mean_r": -0.5564844068132365,
+    "sum_r": -17.251016611210332,
+    "pf": 0.3669587869938866,
+    "max_dd_r": 17.251016611210332,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.996719969800408
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.0,
+    "mean_r": -1.0600255322873993,
+    "sum_r": -7.420178726011795,
+    "pf": 0.0,
+    "max_dd_r": 7.420178726011795,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-72df5941": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=zg, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 35,
+    "win": 0.22857142857142856,
+    "mean_r": -0.3462198146111134,
+    "sum_r": -12.11769351138897,
+    "pf": 0.5690367168103336,
+    "max_dd_r": 12.11769351138897,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.94301687834103
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.2857142857142857,
+    "mean_r": -0.1791746887433908,
+    "sum_r": -1.2542228212037356,
+    "pf": 0.7612924187108617,
+    "max_dd_r": 3.1566037735847754,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6249223999636373
+   },
+   "GBPUSD/train": {
+    "n": 46,
+    "win": 0.2608695652173913,
+    "mean_r": -0.24853446646060948,
+    "sum_r": -11.432585457188036,
+    "pf": 0.6773426124660975,
+    "max_dd_r": 12.219303053317187,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8939831838858574
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6180585485651869,
+    "sum_r": -4.326409839956309,
+    "pf": 0.3161350672174935,
+    "max_dd_r": 6.326409839956309,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9216732298862114
+   }
+  }
+ },
+ "ict_marko_v31-6185a2d1": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 50,
+    "win": 0.16,
+    "mean_r": -0.5558842023616778,
+    "sum_r": -27.79421011808389,
+    "pf": 0.36534509828716244,
+    "max_dd_r": 27.794210118083885,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9997566654995671
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6142953446199034,
+    "sum_r": -8.600134824678648,
+    "pf": 0.317456920553389,
+    "max_dd_r": 8.600134824678648,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9810096493760188
+   },
+   "GBPUSD/train": {
+    "n": 65,
+    "win": 0.27692307692307694,
+    "mean_r": -0.1984579182201632,
+    "sum_r": -12.899764684310608,
+    "pf": 0.7361998617459711,
+    "max_dd_r": 16.66878316539549,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8783688370119851
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": -0.036724629520177667,
+    "sum_r": -0.440695554242132,
+    "pf": 0.9477891897166404,
+    "max_dd_r": 3.3967395102860434,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5336996640516617
+   }
+  }
+ },
+ "ict_marko_v31-d9f85240": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=zg, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 56,
+    "win": 0.17857142857142858,
+    "mean_r": -0.4989711532014546,
+    "sum_r": -27.942384579281455,
+    "pf": 0.4171674015698232,
+    "max_dd_r": 27.94238457928145,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9992524510624411
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6142953446199034,
+    "sum_r": -8.600134824678648,
+    "pf": 0.317456920553389,
+    "max_dd_r": 8.600134824678648,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9810096493760188
+   },
+   "GBPUSD/train": {
+    "n": 67,
+    "win": 0.26865671641791045,
+    "mean_r": -0.2236975579466256,
+    "sum_r": -14.987736382423915,
+    "pf": 0.7060521324184462,
+    "max_dd_r": 18.756754863508796,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9112188172741615
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": -0.036724629520177667,
+    "sum_r": -0.440695554242132,
+    "pf": 0.9477891897166404,
+    "max_dd_r": 3.3967395102860434,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5336996640516617
+   }
+  }
+ },
+ "ict_marko_v31-19a78f84": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 56,
+    "win": 0.32142857142857145,
+    "mean_r": -0.0664423411271109,
+    "sum_r": -3.72077110311821,
+    "pf": 0.9063268159256327,
+    "max_dd_r": 13.151419670034032,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6354958171334003
+   },
+   "EURUSD/val": {
+    "n": 13,
+    "win": 0.38461538461538464,
+    "mean_r": 0.12191185113448301,
+    "sum_r": 1.5848540647482792,
+    "pf": 1.1883335211228125,
+    "max_dd_r": 3.1779560810809415,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3880426413162381
+   },
+   "GBPUSD/train": {
+    "n": 62,
+    "win": 0.25806451612903225,
+    "mean_r": -0.25811371914207865,
+    "sum_r": -16.003050586808875,
+    "pf": 0.6666243000979926,
+    "max_dd_r": 16.00305058680887,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9349384233117997
+   },
+   "GBPUSD/val": {
+    "n": 14,
+    "win": 0.21428571428571427,
+    "mean_r": -0.39979818235299874,
+    "sum_r": -5.597174552941983,
+    "pf": 0.5173673960506108,
+    "max_dd_r": 7.597174552941983,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8749596997245574
+   }
+  }
+ },
+ "ict_marko_v31-0157a7e8": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=all, smt=True, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 59,
+    "win": 0.3050847457627119,
+    "mean_r": -0.11566987266767388,
+    "sum_r": -6.824522487392759,
+    "pf": 0.8406398462609397,
+    "max_dd_r": 15.237729193843478,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7351192095185477
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.35714285714285715,
+    "mean_r": 0.0371169052459981,
+    "sum_r": 0.5196366734439735,
+    "pf": 1.05481189439105,
+    "max_dd_r": 3.177956081080941,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4635602339238296
+   },
+   "GBPUSD/train": {
+    "n": 65,
+    "win": 0.26153846153846155,
+    "mean_r": -0.24762044627094243,
+    "sum_r": -16.09532900761126,
+    "pf": 0.6787059926252643,
+    "max_dd_r": 16.09532900761126,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9306784927232419
+   },
+   "GBPUSD/val": {
+    "n": 14,
+    "win": 0.21428571428571427,
+    "mean_r": -0.39979818235299874,
+    "sum_r": -5.597174552941983,
+    "pf": 0.5173673960506108,
+    "max_dd_r": 7.597174552941983,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8749596997245574
+   }
+  }
+ },
+ "ict_marko_v31-bf07ce1f": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 20,
+    "win": 0.35,
+    "mean_r": 0.022408013764774935,
+    "sum_r": 0.44816027529549873,
+    "pf": 1.0334180028139046,
+    "max_dd_r": 6.350583082181639,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4763887943116591
+   },
+   "EURUSD/val": {
+    "n": 9,
+    "win": 0.2222222222222222,
+    "mean_r": -0.25304102861975086,
+    "sum_r": -2.2773692575777575,
+    "pf": 0.6876546431455253,
+    "max_dd_r": 6.255045149981061,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6774867137290597
+   },
+   "GBPUSD/train": {
+    "n": 16,
+    "win": 0.375,
+    "mean_r": -0.1055459042115177,
+    "sum_r": -1.6887344673842832,
+    "pf": 0.8216691832743704,
+    "max_dd_r": 3.2120181691445957,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6377931434663626
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.5,
+    "mean_r": 1.0206031796493138,
+    "sum_r": 8.16482543719451,
+    "pf": 2.9799410069036107,
+    "max_dd_r": 2.064595310380531,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.16747200579749305
+   }
+  }
+ },
+ "ict_marko_v31-64811fcc": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 21,
+    "win": 0.3333333333333333,
+    "mean_r": -0.028510224985926823,
+    "sum_r": -0.5987147247044633,
+    "pf": 0.9585882895767882,
+    "max_dd_r": 6.350583082181639,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5312574809044872
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.2857142857142857,
+    "mean_r": -0.1739949151865737,
+    "sum_r": -2.435928812612032,
+    "pf": 0.7666631413606031,
+    "max_dd_r": 8.352545149980951,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6603615730184266
+   },
+   "GBPUSD/train": {
+    "n": 16,
+    "win": 0.375,
+    "mean_r": -0.1055459042115177,
+    "sum_r": -1.6887344673842832,
+    "pf": 0.8216691832743704,
+    "max_dd_r": 3.2120181691445957,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6377931434663626
+   },
+   "GBPUSD/val": {
+    "n": 13,
+    "win": 0.38461538461538464,
+    "mean_r": 0.6274743692865286,
+    "sum_r": 8.157166800724871,
+    "pf": 1.9840567667670512,
+    "max_dd_r": 4.1421188746549635,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.20117737672573036
+   }
+  }
+ },
+ "ict_marko_v31-dc48023c": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 36,
+    "win": 0.2777777777777778,
+    "mean_r": -0.26958799223054086,
+    "sum_r": -9.705167720299471,
+    "pf": 0.6374710888521213,
+    "max_dd_r": 14.276472299646475,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8735061563801371
+   },
+   "EURUSD/val": {
+    "n": 13,
+    "win": 0.3076923076923077,
+    "mean_r": -0.13294761976505048,
+    "sum_r": -1.7283190569456564,
+    "pf": 0.8159733859263616,
+    "max_dd_r": 8.355535346059403,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6235078945712528
+   },
+   "GBPUSD/train": {
+    "n": 36,
+    "win": 0.3055555555555556,
+    "mean_r": -0.030737089902363915,
+    "sum_r": -1.1065352364851009,
+    "pf": 0.955714762999003,
+    "max_dd_r": 9.798590211051394,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5431779103892513
+   },
+   "GBPUSD/val": {
+    "n": 15,
+    "win": 0.3333333333333333,
+    "mean_r": 0.2859106148760817,
+    "sum_r": 4.2886592231412255,
+    "pf": 1.4124785899541628,
+    "max_dd_r": 4.118517425363271,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.323798620240549
+   }
+  }
+ },
+ "ict_marko_v31-489580da": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 88,
+    "win": 0.23863636363636365,
+    "mean_r": -0.3177908500287834,
+    "sum_r": -27.965594802532937,
+    "pf": 0.6002950467088646,
+    "max_dd_r": 28.884513721451924,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9888181051082344
+   },
+   "EURUSD/val": {
+    "n": 23,
+    "win": 0.34782608695652173,
+    "mean_r": 0.010388785272755165,
+    "sum_r": 0.2389420612733688,
+    "pf": 1.0151602806234383,
+    "max_dd_r": 4.2798077104786145,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4866242267417789
+   },
+   "GBPUSD/train": {
+    "n": 92,
+    "win": 0.25,
+    "mean_r": -0.28158111430081795,
+    "sum_r": -25.905462515675254,
+    "pf": 0.639728866078458,
+    "max_dd_r": 26.82853943875207,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9792739997993962
+   },
+   "GBPUSD/val": {
+    "n": 23,
+    "win": 0.21739130434782608,
+    "mean_r": -0.3905763403285862,
+    "sum_r": -8.983255827557482,
+    "pf": 0.5267800260840013,
+    "max_dd_r": 8.983255827557482,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9270117700803
+   }
+  }
+ },
+ "ict_marko_v31-7f8192cd": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 38,
+    "win": 0.2894736842105263,
+    "mean_r": -0.27292824972447827,
+    "sum_r": -10.371273489530175,
+    "pf": 0.6271688648391834,
+    "max_dd_r": 14.942578068877179,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8875573583563152
+   },
+   "EURUSD/val": {
+    "n": 20,
+    "win": 0.3,
+    "mean_r": -0.19788630348035008,
+    "sum_r": -3.9577260696070016,
+    "pf": 0.7291246340107495,
+    "max_dd_r": 12.52388280368636,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.729578598720633
+   },
+   "GBPUSD/train": {
+    "n": 38,
+    "win": 0.3157894736842105,
+    "mean_r": 0.04825910445229991,
+    "sum_r": 1.8338459691873965,
+    "pf": 1.0704920921191656,
+    "max_dd_r": 8.34833791983514,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4338434881829658
+   },
+   "GBPUSD/val": {
+    "n": 23,
+    "win": 0.30434782608695654,
+    "mean_r": 0.22298941636480446,
+    "sum_r": 5.1287565763905025,
+    "pf": 1.308116305745418,
+    "max_dd_r": 4.185649067090301,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3197089651962173
+   }
+  }
+ },
+ "ict_marko_v31-8aee0cf2": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=all, smt=False, tf=M5, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M5",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 95,
+    "win": 0.23157894736842105,
+    "mean_r": -0.33879878577206124,
+    "sum_r": -32.18588464834582,
+    "pf": 0.5775348045519525,
+    "max_dd_r": 33.10480356726481,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9947384647333216
+   },
+   "EURUSD/val": {
+    "n": 24,
+    "win": 0.3333333333333333,
+    "mean_r": -0.03442813875128906,
+    "sum_r": -0.8262753300309376,
+    "pf": 0.9508937472004734,
+    "max_dd_r": 5.3450251017829205,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5456865970555228
+   },
+   "GBPUSD/train": {
+    "n": 100,
+    "win": 0.26,
+    "mean_r": -0.2504963778124364,
+    "sum_r": -25.04963778124364,
+    "pf": 0.6748896100931245,
+    "max_dd_r": 28.804175612889633,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9691358577351606
+   },
+   "GBPUSD/val": {
+    "n": 23,
+    "win": 0.21739130434782608,
+    "mean_r": -0.3905763403285862,
+    "sum_r": -8.983255827557482,
+    "pf": 0.5267800260840013,
+    "max_dd_r": 8.983255827557482,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9270117700803
+   }
+  }
+ },
+ "ict_marko_v31-1bd5d605": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 49,
+    "win": 0.24489795918367346,
+    "mean_r": -0.3610187907813701,
+    "sum_r": -17.689920748287136,
+    "pf": 0.5409032022302837,
+    "max_dd_r": 17.689920748287136,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9687004336513362
+   },
+   "EURUSD/val": {
+    "n": 19,
+    "win": 0.3157894736842105,
+    "mean_r": -0.09787413128716572,
+    "sum_r": -1.8596084944561488,
+    "pf": 0.8630265667283277,
+    "max_dd_r": 9.416891822719094,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6079501139405795
+   },
+   "GBPUSD/train": {
+    "n": 36,
+    "win": 0.3333333333333333,
+    "mean_r": -0.053076779555469966,
+    "sum_r": -1.9107640639969188,
+    "pf": 0.9206759300119288,
+    "max_dd_r": 11.575137612215762,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5855592119636384
+   },
+   "GBPUSD/val": {
+    "n": 18,
+    "win": 0.3888888888888889,
+    "mean_r": 0.4497311303268461,
+    "sum_r": 8.09516034588323,
+    "pf": 1.7027700637126575,
+    "max_dd_r": 3.1358076246156674,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.21550920822814346
+   }
+  }
+ },
+ "ict_marko_v31-1d0ed4d3": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 54,
+    "win": 0.25925925925925924,
+    "mean_r": -0.2917118709854526,
+    "sum_r": -15.75244103321444,
+    "pf": 0.62201663861796,
+    "max_dd_r": 15.75244103321444,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9318285714652317
+   },
+   "EURUSD/val": {
+    "n": 28,
+    "win": 0.32142857142857145,
+    "mean_r": -0.1115421463862679,
+    "sum_r": -3.123180098815501,
+    "pf": 0.8433093361996854,
+    "max_dd_r": 13.656548685463957,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6519133388668163
+   },
+   "GBPUSD/train": {
+    "n": 41,
+    "win": 0.34146341463414637,
+    "mean_r": 0.17039489478093298,
+    "sum_r": 6.986190686018252,
+    "pf": 1.2566238132751588,
+    "max_dd_r": 6.280562009517143,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2880995261822229
+   },
+   "GBPUSD/val": {
+    "n": 30,
+    "win": 0.3,
+    "mean_r": 0.10108633705120522,
+    "sum_r": 3.0325901115361567,
+    "pf": 1.1377599058117356,
+    "max_dd_r": 8.367899478048734,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.39802338380363717
+   }
+  }
+ },
+ "ict_marko_v31-92b62df4": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=True, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 83,
+    "win": 0.21686746987951808,
+    "mean_r": -0.42445487709676183,
+    "sum_r": -35.229754799031234,
+    "pf": 0.4781178881320437,
+    "max_dd_r": 35.22975479903124,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9986547370022539
+   },
+   "EURUSD/val": {
+    "n": 29,
+    "win": 0.3103448275862069,
+    "mean_r": -0.1965222660188651,
+    "sum_r": -5.699145714547088,
+    "pf": 0.7265594093270811,
+    "max_dd_r": 12.5673820187974,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7761148759879455
+   },
+   "GBPUSD/train": {
+    "n": 72,
+    "win": 0.2638888888888889,
+    "mean_r": -0.17345274669645802,
+    "sum_r": -12.488597762144977,
+    "pf": 0.7765619353796652,
+    "max_dd_r": 25.866259106380717,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8175163529181579
+   },
+   "GBPUSD/val": {
+    "n": 30,
+    "win": 0.3333333333333333,
+    "mean_r": 0.2342156081486974,
+    "sum_r": 7.026468244460922,
+    "pf": 1.3340331572932531,
+    "max_dd_r": 5.275689709601956,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.27936930943086635
+   }
+  }
+ },
+ "ict_marko_v31-f0b43763": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 59,
+    "win": 0.2711864406779661,
+    "mean_r": -0.2802385385035597,
+    "sum_r": -16.53407377171002,
+    "pf": 0.6261274992511876,
+    "max_dd_r": 22.86026448799175,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9407626051602128
+   },
+   "EURUSD/val": {
+    "n": 18,
+    "win": 0.3333333333333333,
+    "mean_r": 0.11804773147150056,
+    "sum_r": 2.1248591664870102,
+    "pf": 1.1708431108852155,
+    "max_dd_r": 4.125335975125486,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3954420511957241
+   },
+   "GBPUSD/train": {
+    "n": 44,
+    "win": 0.3409090909090909,
+    "mean_r": -0.14915439357535168,
+    "sum_r": -6.5627933173154736,
+    "pf": 0.7808210405417413,
+    "max_dd_r": 12.45859757769094,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7406323951180481
+   },
+   "GBPUSD/val": {
+    "n": 26,
+    "win": 0.2692307692307692,
+    "mean_r": 0.020600075037225232,
+    "sum_r": 0.535601950967856,
+    "pf": 1.027089370666095,
+    "max_dd_r": 6.268123026218036,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4804635634010227
+   }
+  }
+ },
+ "ict_marko_v31-3172d3d5": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=htf_liq, narrative=False, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 88,
+    "win": 0.23863636363636365,
+    "mean_r": -0.36218218373839534,
+    "sum_r": -31.87203216897879,
+    "pf": 0.5421255785801299,
+    "max_dd_r": 31.87203216897879,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9941273220407798
+   },
+   "EURUSD/val": {
+    "n": 45,
+    "win": 0.24444444444444444,
+    "mean_r": -0.38583908116018584,
+    "sum_r": -17.362758652208363,
+    "pf": 0.5108497197663119,
+    "max_dd_r": 24.07346801012001,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9790333775824881
+   },
+   "GBPUSD/train": {
+    "n": 78,
+    "win": 0.2692307692307692,
+    "mean_r": -0.062345397492986315,
+    "sum_r": -4.862941004452932,
+    "pf": 0.9190624255048698,
+    "max_dd_r": 17.223034781121015,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6164554717406705
+   },
+   "GBPUSD/val": {
+    "n": 50,
+    "win": 0.3,
+    "mean_r": 0.11302579663675423,
+    "sum_r": 5.651289831837712,
+    "pf": 1.1538691852328227,
+    "max_dd_r": 10.701024549396806,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3487982949476845
+   }
+  }
+ },
+ "ict_marko_v31-0f7a3547": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 65,
+    "win": 0.26153846153846155,
+    "mean_r": -0.25712298057450156,
+    "sum_r": -16.7129937373426,
+    "pf": 0.6617969160468263,
+    "max_dd_r": 24.94035226677409,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9186370549251307
+   },
+   "EURUSD/val": {
+    "n": 26,
+    "win": 0.34615384615384615,
+    "mean_r": 0.03693972835348664,
+    "sum_r": 0.9604329371906526,
+    "pf": 1.0544918471541063,
+    "max_dd_r": 5.162835975125448,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4565186095048598
+   },
+   "GBPUSD/train": {
+    "n": 48,
+    "win": 0.3333333333333333,
+    "mean_r": -0.10160888105619444,
+    "sum_r": -4.877226290697333,
+    "pf": 0.8523234902073178,
+    "max_dd_r": 11.424875068134966,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6693969251989399
+   },
+   "GBPUSD/val": {
+    "n": 35,
+    "win": 0.22857142857142856,
+    "mean_r": -0.1041893224131681,
+    "sum_r": -3.646626284460883,
+    "pf": 0.8702812378825695,
+    "max_dd_r": 10.400885612791757,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6191199647923752
+   }
+  }
+ },
+ "ict_marko_v31-cbf03e8d": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 88,
+    "win": 0.2727272727272727,
+    "mean_r": -0.35363630139574875,
+    "sum_r": -31.11999452282589,
+    "pf": 0.5267333103019658,
+    "max_dd_r": 34.11184334230006,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9962102148258067
+   },
+   "EURUSD/val": {
+    "n": 28,
+    "win": 0.39285714285714285,
+    "mean_r": 0.12434792913414434,
+    "sum_r": 3.4817420157560415,
+    "pf": 1.1969870139776155,
+    "max_dd_r": 8.306727398581389,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3568250912167644
+   },
+   "GBPUSD/train": {
+    "n": 84,
+    "win": 0.30952380952380953,
+    "mean_r": -0.1280685364461169,
+    "sum_r": -10.75775706147382,
+    "pf": 0.8169277990936974,
+    "max_dd_r": 16.77685545093465,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7699283704164052
+   },
+   "GBPUSD/val": {
+    "n": 47,
+    "win": 0.3191489361702128,
+    "mean_r": -0.08528655780788556,
+    "sum_r": -4.008468216970622,
+    "pf": 0.8794364537359503,
+    "max_dd_r": 8.281142262816154,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6271801092758377
+   }
+  }
+ },
+ "ict_marko_v31-9e0860c1": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 96,
+    "win": 0.2708333333333333,
+    "mean_r": -0.3347997297431311,
+    "sum_r": -32.140774055340586,
+    "pf": 0.5546615027055048,
+    "max_dd_r": 36.24573163455604,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9933605015505356
+   },
+   "EURUSD/val": {
+    "n": 41,
+    "win": 0.36585365853658536,
+    "mean_r": -0.031020114282278896,
+    "sum_r": -1.2718246855734348,
+    "pf": 0.9528986862690504,
+    "max_dd_r": 12.026789392228618,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5487176591044687
+   },
+   "GBPUSD/train": {
+    "n": 92,
+    "win": 0.30434782608695654,
+    "mean_r": -0.10618450255577726,
+    "sum_r": -9.768974235131507,
+    "pf": 0.8495347954417568,
+    "max_dd_r": 15.788072624592335,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7355619274497814
+   },
+   "GBPUSD/val": {
+    "n": 64,
+    "win": 0.296875,
+    "mean_r": -0.11436375949936353,
+    "sum_r": -7.319280607959266,
+    "pf": 0.8432939367432141,
+    "max_dd_r": 11.200467125479205,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.699091770976995
+   }
+  }
+ },
+ "ict_marko_v31-4c6ab1bb": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 136,
+    "win": 0.22058823529411764,
+    "mean_r": -0.4060559939258025,
+    "sum_r": -55.22361517390914,
+    "pf": 0.49611984704861944,
+    "max_dd_r": 56.59203622654071,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9996040475163256
+   },
+   "EURUSD/val": {
+    "n": 34,
+    "win": 0.3235294117647059,
+    "mean_r": 0.002023116745902733,
+    "sum_r": 0.06878596936069292,
+    "pf": 1.0028734435320332,
+    "max_dd_r": 6.3724246336541635,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.49722858138815396
+   },
+   "GBPUSD/train": {
+    "n": 89,
+    "win": 0.3595505617977528,
+    "mean_r": 0.06915058886312545,
+    "sum_r": 6.154402408818164,
+    "pf": 1.1059100990121091,
+    "max_dd_r": 11.405505394946054,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.36008082037009936
+   },
+   "GBPUSD/val": {
+    "n": 56,
+    "win": 0.30357142857142855,
+    "mean_r": -0.09504723850385202,
+    "sum_r": -5.322645356215713,
+    "pf": 0.8694811335767509,
+    "max_dd_r": 10.815222869979095,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6517652500021804
+   }
+  }
+ },
+ "ict_marko_v31-049471e9": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 150,
+    "win": 0.23333333333333334,
+    "mean_r": -0.3253554003929506,
+    "sum_r": -48.803310058942586,
+    "pf": 0.5896298734022345,
+    "max_dd_r": 52.55062605819621,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9955659942730396
+   },
+   "EURUSD/val": {
+    "n": 50,
+    "win": 0.32,
+    "mean_r": -0.0781095596160371,
+    "sum_r": -3.905477980801855,
+    "pf": 0.8898261523211793,
+    "max_dd_r": 9.692767163280479,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6371506831390764
+   },
+   "GBPUSD/train": {
+    "n": 97,
+    "win": 0.36082474226804123,
+    "mean_r": 0.1837399120721675,
+    "sum_r": 17.822771471000248,
+    "pf": 1.2818140152346817,
+    "max_dd_r": 11.405505394946054,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.18309755542961725
+   },
+   "GBPUSD/val": {
+    "n": 78,
+    "win": 0.2692307692307692,
+    "mean_r": -0.14307136335639145,
+    "sum_r": -11.159566341798534,
+    "pf": 0.8124788577956378,
+    "max_dd_r": 17.824696743912583,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7586906341094137
+   }
+  }
+ },
+ "ict_marko_v31-cb6dd874": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 22,
+    "win": 0.36363636363636365,
+    "mean_r": 0.07326711392303596,
+    "sum_r": 1.6118765063067912,
+    "pf": 1.1120282646318216,
+    "max_dd_r": 4.220802459707917,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.40884518934047254
+   },
+   "EURUSD/val": {
+    "n": 9,
+    "win": 0.2222222222222222,
+    "mean_r": -0.36568774758825323,
+    "sum_r": -3.2911897282942792,
+    "pf": 0.5486073122576349,
+    "max_dd_r": 6.255045149981061,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7932943850081347
+   },
+   "GBPUSD/train": {
+    "n": 18,
+    "win": 0.2777777777777778,
+    "mean_r": -0.18798074936342685,
+    "sum_r": -3.3836534885416834,
+    "pf": 0.7471801334786071,
+    "max_dd_r": 5.2090234027172,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7160619829694945
+   },
+   "GBPUSD/val": {
+    "n": 10,
+    "win": 0.4,
+    "mean_r": 0.18240461872046007,
+    "sum_r": 1.8240461872046008,
+    "pf": 1.295346474810988,
+    "max_dd_r": 3.0996830296788147,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.35616613051706403
+   }
+  }
+ },
+ "ict_marko_v31-98893396": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=False, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 212,
+    "win": 0.2358490566037736,
+    "mean_r": -0.2904686955011017,
+    "sum_r": -61.579363446233565,
+    "pf": 0.6302954003571162,
+    "max_dd_r": 69.13442771840536,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9944920902868173
+   },
+   "EURUSD/val": {
+    "n": 80,
+    "win": 0.275,
+    "mean_r": -0.2805366241618755,
+    "sum_r": -22.44292993295004,
+    "pf": 0.6281751777924507,
+    "max_dd_r": 32.785829027498735,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9611411347499879
+   },
+   "GBPUSD/train": {
+    "n": 181,
+    "win": 0.30386740331491713,
+    "mean_r": -0.06853310190202727,
+    "sum_r": -12.404491444266936,
+    "pf": 0.904936133263958,
+    "max_dd_r": 20.343822878571203,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.698623661439065
+   },
+   "GBPUSD/val": {
+    "n": 129,
+    "win": 0.2868217054263566,
+    "mean_r": -0.09002239566656552,
+    "sum_r": -11.612889040986952,
+    "pf": 0.8791481117074814,
+    "max_dd_r": 23.673139857534533,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7049203863434301
+   }
+  }
+ },
+ "ict_marko_v31-b9d09632": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=htf_liq, narrative=True, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 200,
+    "win": 0.225,
+    "mean_r": -0.3313998647530194,
+    "sum_r": -66.27997295060388,
+    "pf": 0.5836169993297865,
+    "max_dd_r": 67.61057502207782,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.99799559041172
+   },
+   "EURUSD/val": {
+    "n": 54,
+    "win": 0.3148148148148148,
+    "mean_r": -0.13266762199983748,
+    "sum_r": -7.164051587991224,
+    "pf": 0.8141263509984281,
+    "max_dd_r": 14.688470935695204,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7324773051550151
+   },
+   "GBPUSD/train": {
+    "n": 163,
+    "win": 0.31901840490797545,
+    "mean_r": -0.056625615173844505,
+    "sum_r": -9.229975273336654,
+    "pf": 0.9196945546134841,
+    "max_dd_r": 24.104765261745605,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6627367606272581
+   },
+   "GBPUSD/val": {
+    "n": 94,
+    "win": 0.3404255319148936,
+    "mean_r": 0.06608238473426724,
+    "sum_r": 6.21174416502112,
+    "pf": 1.095922655116424,
+    "max_dd_r": 9.394905009070547,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.37551966416740085
+   }
+  }
+ },
+ "ict_marko_v31-a393e6fd": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 23,
+    "win": 0.34782608695652173,
+    "mean_r": 0.024565282882905617,
+    "sum_r": 0.5650015063068292,
+    "pf": 1.0366052194004225,
+    "max_dd_r": 4.220802459707917,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.46817236489483327
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.2857142857142857,
+    "mean_r": -0.1742526561372312,
+    "sum_r": -2.4395371859212367,
+    "pf": 0.7663174964105499,
+    "max_dd_r": 8.352545149980953,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6761175807368699
+   },
+   "GBPUSD/train": {
+    "n": 18,
+    "win": 0.2777777777777778,
+    "mean_r": -0.18798074936342685,
+    "sum_r": -3.3836534885416834,
+    "pf": 0.7471801334786071,
+    "max_dd_r": 5.2090234027172,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7160619829694945
+   },
+   "GBPUSD/val": {
+    "n": 17,
+    "win": 0.29411764705882354,
+    "mean_r": -0.1420732094025436,
+    "sum_r": -2.415244559843241,
+    "pf": 0.8054613786944413,
+    "max_dd_r": 7.338973776726656,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6594610681026013
+   }
+  }
+ },
+ "ict_marko_v31-4d77f8a7": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 37,
+    "win": 0.32432432432432434,
+    "mean_r": -0.04452306126652409,
+    "sum_r": -1.6473532668613913,
+    "pf": 0.9357690733339757,
+    "max_dd_r": 7.248269927368562,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.574791677966009
+   },
+   "EURUSD/val": {
+    "n": 13,
+    "win": 0.38461538461538464,
+    "mean_r": 0.12692205709953905,
+    "sum_r": 1.6499867422940078,
+    "pf": 1.1976028889261081,
+    "max_dd_r": 6.2841657090957685,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.38327010340666035
+   },
+   "GBPUSD/train": {
+    "n": 38,
+    "win": 0.21052631578947367,
+    "mean_r": -0.3933086712215514,
+    "sum_r": -14.945729506418953,
+    "pf": 0.5170341838825024,
+    "max_dd_r": 16.703451008261226,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9735476170205748
+   },
+   "GBPUSD/val": {
+    "n": 16,
+    "win": 0.4375,
+    "mean_r": 0.2950341018619301,
+    "sum_r": 4.720545629790881,
+    "pf": 1.5087093962060727,
+    "max_dd_r": 3.1238192827202127,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.22365093005937894
+   }
+  }
+ },
+ "ict_marko_v31-98fe6a26": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 39,
+    "win": 0.3076923076923077,
+    "mean_r": -0.0950196597025591,
+    "sum_r": -3.705766728399805,
+    "pf": 0.8662456533064935,
+    "max_dd_r": 7.258941742655011,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6625261679472264
+   },
+   "EURUSD/val": {
+    "n": 20,
+    "win": 0.35,
+    "mean_r": 0.02153959135199901,
+    "sum_r": 0.4307918270399802,
+    "pf": 1.031747749872276,
+    "max_dd_r": 10.452513166722728,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4742189387585858
+   },
+   "GBPUSD/train": {
+    "n": 40,
+    "win": 0.225,
+    "mean_r": -0.34935245751863053,
+    "sum_r": -13.974098300745222,
+    "pf": 0.5629556721410491,
+    "max_dd_r": 15.731819802587495,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9575950777643943
+   },
+   "GBPUSD/val": {
+    "n": 26,
+    "win": 0.34615384615384615,
+    "mean_r": 0.01532984960974368,
+    "sum_r": 0.3985760898533357,
+    "pf": 1.0226445367083947,
+    "max_dd_r": 7.363110029768054,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.47883493072571803
+   }
+  }
+ },
+ "ict_marko_v31-0dcefec0": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 57,
+    "win": 0.3333333333333333,
+    "mean_r": -0.025565673690539015,
+    "sum_r": -1.457243400360724,
+    "pf": 0.9630677849039143,
+    "max_dd_r": 7.603297682191693,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5531268191801177
+   },
+   "EURUSD/val": {
+    "n": 29,
+    "win": 0.3793103448275862,
+    "mean_r": 0.10789949789960498,
+    "sum_r": 3.1290854390885445,
+    "pf": 1.1658152512422488,
+    "max_dd_r": 11.656548685463955,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3497529316918668
+   },
+   "GBPUSD/train": {
+    "n": 45,
+    "win": 0.37777777777777777,
+    "mean_r": 0.11117328485790788,
+    "sum_r": 5.002797818605854,
+    "pf": 1.1725269144005854,
+    "max_dd_r": 5.254306149498565,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.30817152576571116
+   },
+   "GBPUSD/val": {
+    "n": 35,
+    "win": 0.2857142857142857,
+    "mean_r": -0.17287984676775164,
+    "sum_r": -6.0507946368713075,
+    "pf": 0.7677308995285985,
+    "max_dd_r": 10.54546279251763,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7683694685207407
+   }
+  }
+ },
+ "ict_marko_v31-6c3f3bec": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 52,
+    "win": 0.3269230769230769,
+    "mean_r": -0.04450559504933456,
+    "sum_r": -2.314290942565397,
+    "pf": 0.9362705182313575,
+    "max_dd_r": 8.460345224396367,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5882497730567758
+   },
+   "EURUSD/val": {
+    "n": 20,
+    "win": 0.4,
+    "mean_r": 0.1742403575382389,
+    "sum_r": 3.4848071507647784,
+    "pf": 1.2784461408421466,
+    "max_dd_r": 8.35167443141479,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.30521545980805026
+   },
+   "GBPUSD/train": {
+    "n": 39,
+    "win": 0.3076923076923077,
+    "mean_r": -0.1019257111251362,
+    "sum_r": -3.9751027338803118,
+    "pf": 0.8579056966584037,
+    "max_dd_r": 9.60332318734684,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6730538910246109
+   },
+   "GBPUSD/val": {
+    "n": 21,
+    "win": 0.42857142857142855,
+    "mean_r": 0.2635109661285362,
+    "sum_r": 5.53373028869926,
+    "pf": 1.4438962429701727,
+    "max_dd_r": 2.2375393391221596,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.21663565755885655
+   }
+  }
+ },
+ "ict_marko_v31-e37585c9": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 69,
+    "win": 0.2898550724637681,
+    "mean_r": -0.14974249503514603,
+    "sum_r": -10.332232157425075,
+    "pf": 0.7947193733608168,
+    "max_dd_r": 18.260696656997432,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.815685748495363
+   },
+   "EURUSD/val": {
+    "n": 26,
+    "win": 0.34615384615384615,
+    "mean_r": 0.015043024143564997,
+    "sum_r": 0.3911186277326899,
+    "pf": 1.022211440889634,
+    "max_dd_r": 5.271486313843429,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4792339741767653
+   },
+   "GBPUSD/train": {
+    "n": 50,
+    "win": 0.28,
+    "mean_r": -0.19850901866257434,
+    "sum_r": -9.925450933128717,
+    "pf": 0.7382904965156625,
+    "max_dd_r": 14.546179810523874,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8433464985030176
+   },
+   "GBPUSD/val": {
+    "n": 34,
+    "win": 0.23529411764705882,
+    "mean_r": -0.32148202907123535,
+    "sum_r": -10.930388988422003,
+    "pf": 0.5941243554587633,
+    "max_dd_r": 14.718441639995184,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9242246638014567
+   }
+  }
+ },
+ "ict_marko_v31-2426e4c0": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=True, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 87,
+    "win": 0.28735632183908044,
+    "mean_r": -0.16296016554095727,
+    "sum_r": -14.177534402063282,
+    "pf": 0.7790888270458781,
+    "max_dd_r": 18.400060139507723,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8643811129951344
+   },
+   "EURUSD/val": {
+    "n": 31,
+    "win": 0.3548387096774194,
+    "mean_r": 0.03914584147889897,
+    "sum_r": 1.213521085845868,
+    "pf": 1.0583803101457239,
+    "max_dd_r": 10.543027992485698,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4413942948944347
+   },
+   "GBPUSD/train": {
+    "n": 78,
+    "win": 0.2564102564102564,
+    "mean_r": -0.2791992476725933,
+    "sum_r": -21.777541318462276,
+    "pf": 0.6474844926864379,
+    "max_dd_r": 24.501268993128896,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9655922971706172
+   },
+   "GBPUSD/val": {
+    "n": 35,
+    "win": 0.45714285714285713,
+    "mean_r": 0.34697836109681535,
+    "sum_r": 12.144242638388537,
+    "pf": 1.6116232394070171,
+    "max_dd_r": 3.196881091618147,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.0911499713576777
+   }
+  }
+ },
+ "ict_marko_v31-1ee5750c": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 62,
+    "win": 0.2903225806451613,
+    "mean_r": -0.14739246250761057,
+    "sum_r": -9.138332675471855,
+    "pf": 0.797548289141003,
+    "max_dd_r": 17.52924269762255,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.799017718512909
+   },
+   "EURUSD/val": {
+    "n": 18,
+    "win": 0.3333333333333333,
+    "mean_r": -0.023395010744359998,
+    "sum_r": -0.42111019339848,
+    "pf": 0.966097217813727,
+    "max_dd_r": 4.233986313843468,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5268748296504815
+   },
+   "GBPUSD/train": {
+    "n": 46,
+    "win": 0.2826086956521739,
+    "mean_r": -0.19220992575671395,
+    "sum_r": -8.841656584808842,
+    "pf": 0.7462331745539373,
+    "max_dd_r": 13.462385462203994,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8243059788325646
+   },
+   "GBPUSD/val": {
+    "n": 25,
+    "win": 0.28,
+    "mean_r": -0.18509191492737634,
+    "sum_r": -4.627297873184409,
+    "pf": 0.7515851249769403,
+    "max_dd_r": 7.562391303164974,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7471082106105944
+   }
+  }
+ },
+ "ict_marko_v31-fe46277a": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=False, exit=rr2, narrative=False, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 92,
+    "win": 0.29347826086956524,
+    "mean_r": -0.14448425692594088,
+    "sum_r": -13.292551637186563,
+    "pf": 0.8024662267400039,
+    "max_dd_r": 17.515077374631005,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8406560353848062
+   },
+   "EURUSD/val": {
+    "n": 48,
+    "win": 0.2708333333333333,
+    "mean_r": -0.2180097899654688,
+    "sum_r": -10.464469918342502,
+    "pf": 0.7130228427349599,
+    "max_dd_r": 22.04911398380832,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8655465610024249
+   },
+   "GBPUSD/train": {
+    "n": 86,
+    "win": 0.3023255813953488,
+    "mean_r": -0.13807160647765115,
+    "sum_r": -11.874158157078,
+    "pf": 0.814100749040366,
+    "max_dd_r": 14.597885831744627,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8159448322583273
+   },
+   "GBPUSD/val": {
+    "n": 57,
+    "win": 0.3508771929824561,
+    "mean_r": 0.023890043368247772,
+    "sum_r": 1.361732471990123,
+    "pf": 1.0352431037701928,
+    "max_dd_r": 14.821171894310893,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.45103592092533
+   }
+  }
+ },
+ "ict_marko_v31-37cfc333": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 146,
+    "win": 0.2876712328767123,
+    "mean_r": -0.15935453152894075,
+    "sum_r": -23.26576160322535,
+    "pf": 0.7831016975455309,
+    "max_dd_r": 33.831111660769736,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9189850592460226
+   },
+   "EURUSD/val": {
+    "n": 34,
+    "win": 0.38235294117647056,
+    "mean_r": 0.12309534975452505,
+    "sum_r": 4.185241891653852,
+    "pf": 1.1918536923887602,
+    "max_dd_r": 3.2951542924476978,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3160361120885072
+   },
+   "GBPUSD/train": {
+    "n": 95,
+    "win": 0.3368421052631579,
+    "mean_r": -0.010652359608687814,
+    "sum_r": -1.0119741628253422,
+    "pf": 0.9844340342551234,
+    "max_dd_r": 11.250428193364705,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5287261524488777
+   },
+   "GBPUSD/val": {
+    "n": 53,
+    "win": 0.2830188679245283,
+    "mean_r": -0.1794590143435791,
+    "sum_r": -9.511327760209692,
+    "pf": 0.7592759266928968,
+    "max_dd_r": 11.192152980980945,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8276725509769509
+   }
+  }
+ },
+ "ict_marko_v31-8abe2692": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 99,
+    "win": 0.25252525252525254,
+    "mean_r": -0.263490271751509,
+    "sum_r": -26.08553690339939,
+    "pf": 0.6571551182385896,
+    "max_dd_r": 32.93468889158955,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9762732403104295
+   },
+   "EURUSD/val": {
+    "n": 41,
+    "win": 0.3902439024390244,
+    "mean_r": 0.14805254863974926,
+    "sum_r": 6.07015449422972,
+    "pf": 1.2340991384957887,
+    "max_dd_r": 7.269925210298071,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.26369932957350983
+   },
+   "GBPUSD/train": {
+    "n": 96,
+    "win": 0.22916666666666666,
+    "mean_r": -0.33281806128896047,
+    "sum_r": -31.950533883740206,
+    "pf": 0.5793244332864352,
+    "max_dd_r": 34.83123066163271,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.994617414036386
+   },
+   "GBPUSD/val": {
+    "n": 62,
+    "win": 0.2903225806451613,
+    "mean_r": -0.15417547932619838,
+    "sum_r": -9.558879718224299,
+    "pf": 0.7901862430036753,
+    "max_dd_r": 17.73472785150979,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8089181268568526
+   }
+  }
+ },
+ "ict_marko_v31-fe75f99f": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 89,
+    "win": 0.25842696629213485,
+    "mean_r": -0.2427509953180788,
+    "sum_r": -21.604838583309014,
+    "pf": 0.6804246702447856,
+    "max_dd_r": 28.453990571499176,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9572787744396718
+   },
+   "EURUSD/val": {
+    "n": 28,
+    "win": 0.39285714285714285,
+    "mean_r": 0.15632379089755918,
+    "sum_r": 4.377066145131657,
+    "pf": 1.2483732947747797,
+    "max_dd_r": 6.232425210298108,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.29195570771563356
+   },
+   "GBPUSD/train": {
+    "n": 88,
+    "win": 0.22727272727272727,
+    "mean_r": -0.3384973753432412,
+    "sum_r": -29.787769030205226,
+    "pf": 0.5731663378247178,
+    "max_dd_r": 32.66846580809773,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9936029766519587
+   },
+   "GBPUSD/val": {
+    "n": 43,
+    "win": 0.3488372093023256,
+    "mean_r": 0.023926944006406457,
+    "sum_r": 1.0288585922754776,
+    "pf": 1.0355132225477715,
+    "max_dd_r": 8.39268807572071,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.45731185060336665
+   }
+  }
+ },
+ "ict_marko_v31-03bafb74": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 162,
+    "win": 0.2962962962962963,
+    "mean_r": -0.13365084651101242,
+    "sum_r": -21.65143713478401,
+    "pf": 0.8159696331632595,
+    "max_dd_r": 32.21678719232838,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.889677721228872
+   },
+   "EURUSD/val": {
+    "n": 51,
+    "win": 0.35294117647058826,
+    "mean_r": 0.03220524879713177,
+    "sum_r": 1.6424676886537202,
+    "pf": 1.0478051704578126,
+    "max_dd_r": 6.769311114736382,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4377471657433246
+   },
+   "GBPUSD/train": {
+    "n": 107,
+    "win": 0.35514018691588783,
+    "mean_r": 0.045048597676932256,
+    "sum_r": 4.820199951431752,
+    "pf": 1.0677186497874787,
+    "max_dd_r": 9.567587718309111,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3746071846862772
+   },
+   "GBPUSD/val": {
+    "n": 76,
+    "win": 0.25,
+    "mean_r": -0.27952769069157074,
+    "sum_r": -21.244104492559376,
+    "pf": 0.6414140331005007,
+    "max_dd_r": 23.196219103490545,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9670599750643257
+   }
+  }
+ },
+ "ict_marko_v31-3ddc7709": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 5,
+    "win": 0.6,
+    "mean_r": 0.8806489437195089,
+    "sum_r": 4.403244718597544,
+    "pf": 3.162757879470446,
+    "max_dd_r": 2.035939741750327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.19411611036364457
+   },
+   "EURUSD/val": {
+    "n": 3,
+    "win": 0.3333333333333333,
+    "mean_r": -0.21410314579538325,
+    "sum_r": -0.6423094373861498,
+    "pf": 0.6965152798175317,
+    "max_dd_r": 2.1164473684209377,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6001035014033318
+   },
+   "GBPUSD/train": {
+    "n": 5,
+    "win": 0.2,
+    "mean_r": -0.2672745377228043,
+    "sum_r": -1.3363726886140215,
+    "pf": 0.5929840596333742,
+    "max_dd_r": 2.0741880341881007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6782872436167109
+   },
+   "GBPUSD/val": {
+    "n": 1,
+    "win": 1.0,
+    "mean_r": 0.5042735042735798,
+    "sum_r": 0.5042735042735798,
+    "pf": null,
+    "max_dd_r": 0.0,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-c0ba077b": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 5,
+    "win": 0.6,
+    "mean_r": 0.8806489437195089,
+    "sum_r": 4.403244718597544,
+    "pf": 3.162757879470446,
+    "max_dd_r": 2.035939741750327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.19411611036364457
+   },
+   "EURUSD/val": {
+    "n": 2,
+    "win": 0.5,
+    "mean_r": 0.19759528130690607,
+    "sum_r": 0.39519056261381214,
+    "pf": 1.3662741799835594,
+    "max_dd_r": 1.0789473684209758,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.43849367079529533
+   },
+   "GBPUSD/train": {
+    "n": 5,
+    "win": 0.2,
+    "mean_r": -0.2672745377228043,
+    "sum_r": -1.3363726886140215,
+    "pf": 0.5929840596333742,
+    "max_dd_r": 2.0741880341881007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6782872436167109
+   },
+   "GBPUSD/val": {
+    "n": 1,
+    "win": 1.0,
+    "mean_r": 0.5042735042735798,
+    "sum_r": 0.5042735042735798,
+    "pf": null,
+    "max_dd_r": 0.0,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-13482659": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=True, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 209,
+    "win": 0.2822966507177033,
+    "mean_r": -0.1701510261809667,
+    "sum_r": -35.56156447182204,
+    "pf": 0.7684214497674807,
+    "max_dd_r": 46.839939744175545,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9641311781194691
+   },
+   "EURUSD/val": {
+    "n": 52,
+    "win": 0.3269230769230769,
+    "mean_r": -0.04573290722151305,
+    "sum_r": -2.3781111755186783,
+    "pf": 0.9346279644909361,
+    "max_dd_r": 8.207685945199096,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5905863814727662
+   },
+   "GBPUSD/train": {
+    "n": 173,
+    "win": 0.2774566473988439,
+    "mean_r": -0.19876035707730216,
+    "sum_r": -34.38554177437327,
+    "pf": 0.7362779545459419,
+    "max_dd_r": 34.385541774373266,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.971803217834338
+   },
+   "GBPUSD/val": {
+    "n": 87,
+    "win": 0.3563218390804598,
+    "mean_r": 0.04365055965906185,
+    "sum_r": 3.797598690338381,
+    "pf": 1.0652481444903543,
+    "max_dd_r": 8.517485345550407,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3904721879178816
+   }
+  }
+ },
+ "ict_marko_v31-ebd694d5": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=False, exit=rr2, narrative=False, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": false,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 223,
+    "win": 0.2825112107623318,
+    "mean_r": -0.17069673597196774,
+    "sum_r": -38.06537212174881,
+    "pf": 0.7679865554231547,
+    "max_dd_r": 52.25880428184605,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9689032839903235
+   },
+   "EURUSD/val": {
+    "n": 85,
+    "win": 0.3058823529411765,
+    "mean_r": -0.11827518981681157,
+    "sum_r": -10.053391134428983,
+    "pf": 0.8359514098520664,
+    "max_dd_r": 18.03815185739186,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7824209061931193
+   },
+   "GBPUSD/train": {
+    "n": 191,
+    "win": 0.2879581151832461,
+    "mean_r": -0.16657217517057377,
+    "sum_r": -31.815285457579588,
+    "pf": 0.7756568669242899,
+    "max_dd_r": 31.81528545757957,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9517895046844875
+   },
+   "GBPUSD/val": {
+    "n": 129,
+    "win": 0.3023255813953488,
+    "mean_r": -0.12139609545573869,
+    "sum_r": -15.66009631379029,
+    "pf": 0.8327986311126124,
+    "max_dd_r": 24.09310511727702,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8373051720151217
+   }
+  }
+ },
+ "ict_marko_v31-d6390c15": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.16094167277327684,
+    "sum_r": -1.770358400506045,
+    "pf": 0.7843535955031361,
+    "max_dd_r": 8.209542860853915,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6195295773635704
+   },
+   "EURUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.6285855334499187,
+    "sum_r": 1.8857566003497561,
+    "pf": 2.7477744100803863,
+    "max_dd_r": 1.0789473684209758,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.23079274551345721
+   },
+   "GBPUSD/train": {
+    "n": 12,
+    "win": 0.16666666666666666,
+    "mean_r": -0.4423745570794189,
+    "sum_r": -5.308494684953027,
+    "pf": 0.440617206316565,
+    "max_dd_r": 7.542944445718634,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8974332406440505
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.6160970547724799,
+    "sum_r": 1.8482911643174396,
+    "pf": 2.7547068015670777,
+    "max_dd_r": 1.0533333333334005,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.26844568449765405
+   }
+  }
+ },
+ "ict_marko_v31-2949ee27": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.16094167277327684,
+    "sum_r": -1.770358400506045,
+    "pf": 0.7843535955031361,
+    "max_dd_r": 8.209542860853915,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6195295773635704
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": 0.21206415008744856,
+    "sum_r": 0.8482566003497942,
+    "pf": 1.4007926740850971,
+    "max_dd_r": 2.1164473684209377,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.38624116383244467
+   },
+   "GBPUSD/train": {
+    "n": 12,
+    "win": 0.16666666666666666,
+    "mean_r": -0.29784953714332246,
+    "sum_r": -3.5741944457198693,
+    "pf": 0.6233691483422312,
+    "max_dd_r": 5.468756411530533,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7405956523014234
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.6160970547724799,
+    "sum_r": 1.8482911643174396,
+    "pf": 2.7547068015670777,
+    "max_dd_r": 1.0533333333334005,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.26844568449765405
+   }
+  }
+ },
+ "ict_marko_v31-4ae7157a": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.16881153391778,
+    "sum_r": -1.85692687309558,
+    "pf": 0.776169002745913,
+    "max_dd_r": 6.439570313487731,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6248866403477651
+   },
+   "EURUSD/val": {
+    "n": 3,
+    "win": 0.3333333333333333,
+    "mean_r": -0.2233422762301646,
+    "sum_r": -0.6700268286904938,
+    "pf": 0.6875115003865934,
+    "max_dd_r": 2.1441647597252818,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6037797389175803
+   },
+   "GBPUSD/train": {
+    "n": 11,
+    "win": 0.18181818181818182,
+    "mean_r": -0.4058439103026283,
+    "sum_r": -4.464283013328911,
+    "pf": 0.4757310011563709,
+    "max_dd_r": 6.27220005381836,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8632025021715115
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": -0.2651045158388201,
+    "sum_r": -1.0604180633552804,
+    "pf": 0.5032453027707678,
+    "max_dd_r": 1.5646915676288602,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7163806220344993
+   }
+  }
+ },
+ "ict_marko_v31-84a6f30d": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.16881153391778,
+    "sum_r": -1.85692687309558,
+    "pf": 0.776169002745913,
+    "max_dd_r": 6.439570313487731,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6248866403477651
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.4268817071726139,
+    "sum_r": -1.7075268286904557,
+    "pf": 0.46332283328369545,
+    "max_dd_r": 3.1816647597252437,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7497171454871248
+   },
+   "GBPUSD/train": {
+    "n": 11,
+    "win": 0.18181818181818182,
+    "mean_r": -0.4058439103026283,
+    "sum_r": -4.464283013328911,
+    "pf": 0.4757310011563709,
+    "max_dd_r": 6.27220005381836,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8632025021715115
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": -0.2651045158388201,
+    "sum_r": -1.0604180633552804,
+    "pf": 0.5032453027707678,
+    "max_dd_r": 1.5646915676288602,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7163806220344993
+   }
+  }
+ },
+ "ict_marko_v31-7b618f56": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=True, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 25,
+    "win": 0.24,
+    "mean_r": -0.26817847545223217,
+    "sum_r": -6.704461886305804,
+    "pf": 0.6594206825256159,
+    "max_dd_r": 11.749287693133791,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8104494604319986
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": 0.20513480226136255,
+    "sum_r": 0.8205392090454502,
+    "pf": 1.3826847751898417,
+    "max_dd_r": 2.1441647597252818,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.39043667746051225
+   },
+   "GBPUSD/train": {
+    "n": 22,
+    "win": 0.18181818181818182,
+    "mean_r": -0.2956641791381298,
+    "sum_r": -6.504611941038856,
+    "pf": 0.6352417439703795,
+    "max_dd_r": 8.435479749217096,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8138014599717436
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.5714285714285714,
+    "mean_r": 0.6661923474474989,
+    "sum_r": 4.663346432132492,
+    "pf": 2.462769764039451,
+    "max_dd_r": 2.1235087719299672,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.1976190090082225
+   }
+  }
+ },
+ "ict_marko_v31-747ae478": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=htf_liq, narrative=False, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 25,
+    "win": 0.24,
+    "mean_r": -0.26817847545223217,
+    "sum_r": -6.704461886305804,
+    "pf": 0.6594206825256159,
+    "max_dd_r": 11.749287693133791,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8104494604319986
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": -0.04339215819090234,
+    "sum_r": -0.2169607909545117,
+    "pf": 0.9318090347855356,
+    "max_dd_r": 3.1816647597252437,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5277674114365379
+   },
+   "GBPUSD/train": {
+    "n": 22,
+    "win": 0.18181818181818182,
+    "mean_r": -0.21683235008207716,
+    "sum_r": -4.7703117018056975,
+    "pf": 0.7324958671107996,
+    "max_dd_r": 6.572056625731742,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7223946875666173
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.5,
+    "mean_r": 0.45125163734988843,
+    "sum_r": 3.6100130987991075,
+    "pf": 1.8511455291865007,
+    "max_dd_r": 2.1235087719299672,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.263069333219638
+   }
+  }
+ },
+ "ict_marko_v31-ae198f01": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 20,
+    "win": 0.35,
+    "mean_r": -0.06925573591607506,
+    "sum_r": -1.3851147183215013,
+    "pf": 0.8966947989698635,
+    "max_dd_r": 10.23951437732334,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5782003774071579
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.4120843231189521,
+    "sum_r": -1.6483372924758084,
+    "pf": 0.4721055654614341,
+    "max_dd_r": 2.0927722532135906,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7438475292801175
+   },
+   "GBPUSD/train": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.33023509954699254,
+    "sum_r": -3.6325860950169178,
+    "pf": 0.5063917585192357,
+    "max_dd_r": 4.099001511925791,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8426947843803347
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.2857142857142857,
+    "mean_r": -0.2874734471007419,
+    "sum_r": -2.012314129705193,
+    "pf": 0.6153005443397044,
+    "max_dd_r": 3.133672330452433,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7007604631035412
+   }
+  }
+ },
+ "ict_marko_v31-8b771c77": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=zg, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 21,
+    "win": 0.3333333333333333,
+    "mean_r": -0.1153852096126562,
+    "sum_r": -2.4230894018657803,
+    "pf": 0.8322652672561051,
+    "max_dd_r": 11.27748906086762,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6339444574137348
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.2,
+    "mean_r": -0.5371674584951542,
+    "sum_r": -2.685837292475771,
+    "pf": 0.3543621901167908,
+    "max_dd_r": 3.130272253213553,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8572514230399335
+   },
+   "GBPUSD/train": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": 0.028013658748487158,
+    "sum_r": 0.3361639049818459,
+    "pf": 1.0456791028889911,
+    "max_dd_r": 4.099001511925791,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.47609001596347994
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.2857142857142857,
+    "mean_r": -0.2874734471007419,
+    "sum_r": -2.012314129705193,
+    "pf": 0.6153005443397044,
+    "max_dd_r": 3.133672330452433,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7007604631035412
+   }
+  }
+ },
+ "ict_marko_v31-6041411a": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 34,
+    "win": 0.2647058823529412,
+    "mean_r": -0.3794248156340206,
+    "sum_r": -12.9004437315567,
+    "pf": 0.4991361514016823,
+    "max_dd_r": 20.734843390558556,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9564046921093595
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.42857142857142855,
+    "mean_r": 0.6077657184309372,
+    "sum_r": 4.25436002901656,
+    "pf": 2.0230221159315303,
+    "max_dd_r": 2.6844818707890266,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2552303296773858
+   },
+   "GBPUSD/train": {
+    "n": 30,
+    "win": 0.23333333333333334,
+    "mean_r": -0.5071483486216807,
+    "sum_r": -15.214450458650422,
+    "pf": 0.33156410611408577,
+    "max_dd_r": 15.424086741678336,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9979680412049258
+   },
+   "GBPUSD/val": {
+    "n": 18,
+    "win": 0.3888888888888889,
+    "mean_r": -0.24006161020057945,
+    "sum_r": -4.32110898361043,
+    "pf": 0.6225873109864861,
+    "max_dd_r": 4.425075880009827,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7986106106621762
+   }
+  }
+ },
+ "ict_marko_v31-c042d116": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=zg, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 35,
+    "win": 0.2571428571428571,
+    "mean_r": -0.40486317638334846,
+    "sum_r": -14.170211173417195,
+    "pf": 0.47568528247471753,
+    "max_dd_r": 22.004610832419047,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.969021329633083
+   },
+   "EURUSD/val": {
+    "n": 10,
+    "win": 0.3,
+    "mean_r": 0.11444633348018045,
+    "sum_r": 1.1444633348018045,
+    "pf": 1.1574548720396454,
+    "max_dd_r": 5.794378565003781,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4330785607729508
+   },
+   "GBPUSD/train": {
+    "n": 30,
+    "win": 0.23333333333333334,
+    "mean_r": -0.44933834064724215,
+    "sum_r": -13.480150219417265,
+    "pf": 0.4077593347113335,
+    "max_dd_r": 13.480150219417261,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9824919693641325
+   },
+   "GBPUSD/val": {
+    "n": 18,
+    "win": 0.3888888888888889,
+    "mean_r": -0.24006161020057945,
+    "sum_r": -4.32110898361043,
+    "pf": 0.6225873109864861,
+    "max_dd_r": 4.425075880009827,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7986106106621762
+   }
+  }
+ },
+ "ict_marko_v31-70815013": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 41,
+    "win": 0.1951219512195122,
+    "mean_r": -0.5681402836399666,
+    "sum_r": -23.29375162923863,
+    "pf": 0.3180886809180228,
+    "max_dd_r": 27.46171718423146,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9997629824090174
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.25,
+    "mean_r": -0.454642555623482,
+    "sum_r": -3.637140444987856,
+    "pf": 0.4241911724256961,
+    "max_dd_r": 4.207926050549878,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8766411837922086
+   },
+   "GBPUSD/train": {
+    "n": 28,
+    "win": 0.32142857142857145,
+    "mean_r": -0.07571375200194137,
+    "sum_r": -2.1199850560543583,
+    "pf": 0.8877591220022799,
+    "max_dd_r": 7.716330108108154,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.602059174972116
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": -0.32376063868223515,
+    "sum_r": -3.8851276641868218,
+    "pf": 0.536939316021591,
+    "max_dd_r": 5.006485864934062,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8237668775670653
+   }
+  }
+ },
+ "ict_marko_v31-d1e4e2bb": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=all, smt=True, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 42,
+    "win": 0.19047619047619047,
+    "mean_r": -0.5793268169710217,
+    "sum_r": -24.331726312782912,
+    "pf": 0.3087082360309365,
+    "max_dd_r": 28.499691867775738,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9998651529055956
+   },
+   "EURUSD/val": {
+    "n": 9,
+    "win": 0.2222222222222222,
+    "mean_r": -0.5194044938875354,
+    "sum_r": -4.674640444987818,
+    "pf": 0.36434703726904993,
+    "max_dd_r": 5.1190754057256,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9298881221590791
+   },
+   "GBPUSD/train": {
+    "n": 29,
+    "win": 0.3103448275862069,
+    "mean_r": -0.12796947551201818,
+    "sum_r": -3.7111147898485273,
+    "pf": 0.813717797888795,
+    "max_dd_r": 6.8781664473823,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6800012172508167
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": -0.32376063868223515,
+    "sum_r": -3.8851276641868218,
+    "pf": 0.536939316021591,
+    "max_dd_r": 5.006485864934062,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8237668775670653
+   }
+  }
+ },
+ "ict_marko_v31-aa336483": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=True, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 72,
+    "win": 0.20833333333333334,
+    "mean_r": -0.5388425335692022,
+    "sum_r": -38.79666241698256,
+    "pf": 0.34311054625775733,
+    "max_dd_r": 41.543421380225325,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999923362184444
+   },
+   "EURUSD/val": {
+    "n": 14,
+    "win": 0.21428571428571427,
+    "mean_r": -0.22515823896559164,
+    "sum_r": -3.152215345518283,
+    "pf": 0.7274395029699127,
+    "max_dd_r": 10.091057245323869,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6736955937348469
+   },
+   "GBPUSD/train": {
+    "n": 61,
+    "win": 0.29508196721311475,
+    "mean_r": -0.22424208433643403,
+    "sum_r": -13.678767144522476,
+    "pf": 0.6861501051893567,
+    "max_dd_r": 18.18274600061479,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8904280099752788
+   },
+   "GBPUSD/val": {
+    "n": 28,
+    "win": 0.39285714285714285,
+    "mean_r": -0.1142455352789222,
+    "sum_r": -3.1988749878098215,
+    "pf": 0.8199149704495536,
+    "max_dd_r": 6.936141093498547,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6631360363034949
+   }
+  }
+ },
+ "ict_marko_v31-7614320e": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.18921923727868037,
+    "sum_r": 0.9460961863934019,
+    "pf": 1.3097989472288198,
+    "max_dd_r": 2.035939741750327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.398990194124878
+   },
+   "EURUSD/val": {
+    "n": 2,
+    "win": 0.5,
+    "mean_r": 0.4605263157895121,
+    "sum_r": 0.9210526315790242,
+    "pf": 1.8536585365854978,
+    "max_dd_r": 1.0789473684209758,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.38241459205810335
+   },
+   "GBPUSD/train": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.1804004884004701,
+    "sum_r": 0.9020024420023505,
+    "pf": 1.2911566020036982,
+    "max_dd_r": 2.0741880341881007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4040615002942632
+   },
+   "GBPUSD/val": {
+    "n": 1,
+    "win": 0.0,
+    "mean_r": -1.0170940170940341,
+    "sum_r": -1.0170940170940341,
+    "pf": 0.0,
+    "max_dd_r": 1.0170940170940341,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-440cb2d2": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=htf_liq, narrative=False, session=all, smt=False, tf=M15, tp=first)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "htf_liq",
+   "tp": "first"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 72,
+    "win": 0.20833333333333334,
+    "mean_r": -0.5418176986567715,
+    "sum_r": -39.01087430328755,
+    "pf": 0.3418705989161291,
+    "max_dd_r": 41.757633266530306,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9999928926756035
+   },
+   "EURUSD/val": {
+    "n": 18,
+    "win": 0.2222222222222222,
+    "mean_r": -0.303154865583247,
+    "sum_r": -5.456787580498446,
+    "pf": 0.6281599032820753,
+    "max_dd_r": 13.200953939538627,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7768958983954155
+   },
+   "GBPUSD/train": {
+    "n": 62,
+    "win": 0.2903225806451613,
+    "mean_r": -0.24628865932768781,
+    "sum_r": -15.269896878316645,
+    "pf": 0.6577635656640121,
+    "max_dd_r": 17.786243874458517,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9188103502539168
+   },
+   "GBPUSD/val": {
+    "n": 29,
+    "win": 0.3793103448275862,
+    "mean_r": -0.14662787314286915,
+    "sum_r": -4.252208321143206,
+    "pf": 0.7740166818853048,
+    "max_dd_r": 7.989474426831931,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7108260871634653
+   }
+  }
+ },
+ "ict_marko_v31-a5d67dc2": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.18921923727868037,
+    "sum_r": 0.9460961863934019,
+    "pf": 1.3097989472288198,
+    "max_dd_r": 2.035939741750327,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.398990194124878
+   },
+   "EURUSD/val": {
+    "n": 3,
+    "win": 0.3333333333333333,
+    "mean_r": -0.03881578947364591,
+    "sum_r": -0.11644736842093772,
+    "pf": 0.9449797948399643,
+    "max_dd_r": 2.1164473684209377,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5151857297466428
+   },
+   "GBPUSD/train": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.1804004884004701,
+    "sum_r": 0.9020024420023505,
+    "pf": 1.2911566020036982,
+    "max_dd_r": 2.0741880341881007,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4040615002942632
+   },
+   "GBPUSD/val": {
+    "n": 1,
+    "win": 0.0,
+    "mean_r": -1.0170940170940341,
+    "sum_r": -1.0170940170940341,
+    "pf": 0.0,
+    "max_dd_r": 1.0170940170940341,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 1.0
+   }
+  }
+ },
+ "ict_marko_v31-ab8ecc2e": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.36363636363636365,
+    "mean_r": 0.07691495416919891,
+    "sum_r": 0.846064495861188,
+    "pf": 1.1182656029498323,
+    "max_dd_r": 4.066398148423597,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.43356235848356406
+   },
+   "EURUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.9736842105263414,
+    "sum_r": 2.921052631579024,
+    "pf": 3.7073170731709957,
+    "max_dd_r": 1.0789473684209758,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.17138204139191823
+   },
+   "GBPUSD/train": {
+    "n": 14,
+    "win": 0.2857142857142857,
+    "mean_r": -0.16631277420798649,
+    "sum_r": -2.328378838911811,
+    "pf": 0.7745649268654123,
+    "max_dd_r": 5.236920902769018,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6691830873173064
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.9943019943019887,
+    "sum_r": 2.982905982905966,
+    "pf": 3.9327731092436315,
+    "max_dd_r": 1.017094017094034,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.16141266621546752
+   }
+  }
+ },
+ "ict_marko_v31-2c1adca2": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 11,
+    "win": 0.36363636363636365,
+    "mean_r": 0.07691495416919891,
+    "sum_r": 0.846064495861188,
+    "pf": 1.1182656029498323,
+    "max_dd_r": 4.066398148423597,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.43356235848356406
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": 0.47088815789476557,
+    "sum_r": 1.8835526315790623,
+    "pf": 1.8899595896799286,
+    "max_dd_r": 2.1164473684209377,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2968927272432219
+   },
+   "GBPUSD/train": {
+    "n": 14,
+    "win": 0.2857142857142857,
+    "mean_r": -0.16631277420798649,
+    "sum_r": -2.328378838911811,
+    "pf": 0.7745649268654123,
+    "max_dd_r": 3.236920902769018,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6691830873173064
+   },
+   "GBPUSD/val": {
+    "n": 3,
+    "win": 0.6666666666666666,
+    "mean_r": 0.9943019943019887,
+    "sum_r": 2.982905982905966,
+    "pf": 3.9327731092436315,
+    "max_dd_r": 1.017094017094034,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.16141266621546752
+   }
+  }
+ },
+ "ict_marko_v31-797c6b4b": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 10,
+    "win": 0.4,
+    "mean_r": 0.1859661968437511,
+    "sum_r": 1.859661968437511,
+    "pf": 1.3028598684434798,
+    "max_dd_r": 2.0452367991289786,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.35321290649078757
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.5,
+    "mean_r": 0.46395881006867956,
+    "sum_r": 1.8558352402747182,
+    "pf": 1.86552828175037,
+    "max_dd_r": 1.0789473684209758,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.30043125122118264
+   },
+   "GBPUSD/train": {
+    "n": 12,
+    "win": 0.3333333333333333,
+    "mean_r": -0.024848219910525753,
+    "sum_r": -0.298178638926309,
+    "pf": 0.9640669775982443,
+    "max_dd_r": 5.2076839247860445,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5229493990175056
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.2879463961807291,
+    "sum_r": -1.1517855847229164,
+    "pf": 0.6345609326009486,
+    "max_dd_r": 2.087269455690601,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6471045327611238
+   }
+  }
+ },
+ "ict_marko_v31-0554e9a8": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 10,
+    "win": 0.4,
+    "mean_r": 0.1859661968437511,
+    "sum_r": 1.859661968437511,
+    "pf": 1.3028598684434798,
+    "max_dd_r": 2.0452367991289786,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.35321290649078757
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.4,
+    "mean_r": 0.16366704805495128,
+    "sum_r": 0.8183352402747563,
+    "pf": 1.2572034774478957,
+    "max_dd_r": 2.1164473684209377,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.41359485016460473
+   },
+   "GBPUSD/train": {
+    "n": 13,
+    "win": 0.38461538461538464,
+    "mean_r": 0.13090933546720696,
+    "sum_r": 1.7018213610736903,
+    "pf": 1.2050837219978054,
+    "max_dd_r": 5.2076839247860445,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3794644314879402
+   },
+   "GBPUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.2879463961807291,
+    "sum_r": -1.1517855847229164,
+    "pf": 0.6345609326009486,
+    "max_dd_r": 2.087269455690601,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6471045327611238
+   }
+  }
+ },
+ "ict_marko_v31-c21a228d": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=True, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 24,
+    "win": 0.375,
+    "mean_r": 0.10599503128953836,
+    "sum_r": 2.5438807509489205,
+    "pf": 1.164587288048073,
+    "max_dd_r": 3.133298464108962,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3644914779626952
+   },
+   "EURUSD/val": {
+    "n": 6,
+    "win": 0.5,
+    "mean_r": 0.47226883634208633,
+    "sum_r": 2.833613018052518,
+    "pf": 1.8949042028683771,
+    "max_dd_r": 2.101169590643176,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.24472169988413678
+   },
+   "GBPUSD/train": {
+    "n": 25,
+    "win": 0.32,
+    "mean_r": -0.06341387296340248,
+    "sum_r": -1.585346824085062,
+    "pf": 0.9098484186894876,
+    "max_dd_r": 6.369206139613932,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.5868571211120326
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.5714285714285714,
+    "mean_r": 0.6926020593252976,
+    "sum_r": 4.848214415277083,
+    "pf": 2.5382437304037944,
+    "max_dd_r": 2.087269455690601,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.13056536720466905
+   }
+  }
+ },
+ "ict_marko_v31-430b0eea": {
+  "label": "ict_marko_v31(be=False, cisd_window=6, clean=True, exit=rr2, narrative=False, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 6,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 24,
+    "win": 0.375,
+    "mean_r": 0.10599503128953836,
+    "sum_r": 2.5438807509489205,
+    "pf": 1.164587288048073,
+    "max_dd_r": 3.133298464108962,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3644914779626952
+   },
+   "EURUSD/val": {
+    "n": 7,
+    "win": 0.42857142857142855,
+    "mean_r": 0.256587574007508,
+    "sum_r": 1.796113018052556,
+    "pf": 1.4272505483057751,
+    "max_dd_r": 3.138669590643138,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.33861385229756574
+   },
+   "GBPUSD/train": {
+    "n": 26,
+    "win": 0.34615384615384615,
+    "mean_r": 0.015948199073651484,
+    "sum_r": 0.41465317591493855,
+    "pf": 1.0235794710256736,
+    "max_dd_r": 6.325101893213306,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.47797531996116654
+   },
+   "GBPUSD/val": {
+    "n": 8,
+    "win": 0.5,
+    "mean_r": 0.4743601352429624,
+    "sum_r": 3.794881081943699,
+    "pf": 1.9024432259570383,
+    "max_dd_r": 2.1178494623657005,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.20536958800476218
+   }
+  }
+ },
+ "ict_marko_v31-48745ce0": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 21,
+    "win": 0.2857142857142857,
+    "mean_r": -0.16393414385755414,
+    "sum_r": -3.442617021008637,
+    "pf": 0.7770703620814278,
+    "max_dd_r": 8.339166626964005,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7039063623399883
+   },
+   "EURUSD/val": {
+    "n": 4,
+    "win": 0.25,
+    "mean_r": -0.2806188058776491,
+    "sum_r": -1.1224752235105964,
+    "pf": 0.6405174923218131,
+    "max_dd_r": 2.0927722532135906,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6439636146708864
+   },
+   "GBPUSD/train": {
+    "n": 11,
+    "win": 0.45454545454545453,
+    "mean_r": 0.3503697797255818,
+    "sum_r": 3.8540675769814,
+    "pf": 1.6270924103471445,
+    "max_dd_r": 4.099001511925791,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2309445668951332
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6068524807654648,
+    "sum_r": -4.247967365358254,
+    "pf": 0.32010410475076506,
+    "max_dd_r": 4.247967365358254,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9187264288104764
+   }
+  }
+ },
+ "ict_marko_v31-b26f7a24": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=zg, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 22,
+    "win": 0.2727272727272727,
+    "mean_r": -0.2036632592978598,
+    "sum_r": -4.480591704552916,
+    "pf": 0.7281291967620853,
+    "max_dd_r": 9.377141310508284,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7554020055492665
+   },
+   "EURUSD/val": {
+    "n": 5,
+    "win": 0.2,
+    "mean_r": -0.43199504470211175,
+    "sum_r": -2.1599752235105587,
+    "pf": 0.4807720941934412,
+    "max_dd_r": 3.130272253213553,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7612745521760077
+   },
+   "GBPUSD/train": {
+    "n": 12,
+    "win": 0.5,
+    "mean_r": 0.48783896474844984,
+    "sum_r": 5.854067576981398,
+    "pf": 1.9525108924165735,
+    "max_dd_r": 4.09900151192579,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.14231790601661
+   },
+   "GBPUSD/val": {
+    "n": 7,
+    "win": 0.14285714285714285,
+    "mean_r": -0.6068524807654648,
+    "sum_r": -4.247967365358254,
+    "pf": 0.32010410475076506,
+    "max_dd_r": 4.247967365358254,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9187264288104764
+   }
+  }
+ },
+ "ict_marko_v31-d778801a": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 35,
+    "win": 0.22857142857142856,
+    "mean_r": -0.335530459681893,
+    "sum_r": -11.743566088866254,
+    "pf": 0.5767102883872217,
+    "max_dd_r": 14.652030588438624,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9380828104063184
+   },
+   "EURUSD/val": {
+    "n": 8,
+    "win": 0.375,
+    "mean_r": 0.09949070659021078,
+    "sum_r": 0.7959256527216862,
+    "pf": 1.1529427905152718,
+    "max_dd_r": 3.2040743472783135,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.42904915477802197
+   },
+   "GBPUSD/train": {
+    "n": 32,
+    "win": 0.21875,
+    "mean_r": -0.3629396071275257,
+    "sum_r": -11.614067428080823,
+    "pf": 0.5465746523588726,
+    "max_dd_r": 11.614067428080823,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9469639323518487
+   },
+   "GBPUSD/val": {
+    "n": 17,
+    "win": 0.35294117647058826,
+    "mean_r": 0.03624928553021133,
+    "sum_r": 0.6162378540135927,
+    "pf": 1.054133057780978,
+    "max_dd_r": 4.207541040108444,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4601836563424352
+   }
+  }
+ },
+ "ict_marko_v31-e59ad2cf": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=zg, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "zg",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 36,
+    "win": 0.2222222222222222,
+    "mean_r": -0.3614814869646319,
+    "sum_r": -13.013333530726747,
+    "pf": 0.5514705844833413,
+    "max_dd_r": 15.921798030299117,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9548018970224943
+   },
+   "EURUSD/val": {
+    "n": 11,
+    "win": 0.2727272727272727,
+    "mean_r": -0.2103610037720972,
+    "sum_r": -2.3139710414930694,
+    "pf": 0.7216767980132978,
+    "max_dd_r": 6.31397104149307,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6884335605572467
+   },
+   "GBPUSD/train": {
+    "n": 32,
+    "win": 0.21875,
+    "mean_r": -0.3629396071275257,
+    "sum_r": -11.614067428080823,
+    "pf": 0.5465746523588726,
+    "max_dd_r": 11.614067428080823,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9469639323518487
+   },
+   "GBPUSD/val": {
+    "n": 17,
+    "win": 0.35294117647058826,
+    "mean_r": 0.03624928553021133,
+    "sum_r": 0.6162378540135927,
+    "pf": 1.054133057780978,
+    "max_dd_r": 4.207541040108444,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4601836563424352
+   }
+  }
+ },
+ "ict_marko_v31-4eb0d4d8": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 41,
+    "win": 0.21951219512195122,
+    "mean_r": -0.36676805377834676,
+    "sum_r": -15.037490204912217,
+    "pf": 0.5448355758369214,
+    "max_dd_r": 18.769785601038542,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9676968259907048
+   },
+   "EURUSD/val": {
+    "n": 9,
+    "win": 0.3333333333333333,
+    "mean_r": -0.03517515436309547,
+    "sum_r": -0.31657638926785925,
+    "pf": 0.9498816495268328,
+    "max_dd_r": 3.194101165757263,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.527555314192751
+   },
+   "GBPUSD/train": {
+    "n": 28,
+    "win": 0.39285714285714285,
+    "mean_r": 0.15626194939686422,
+    "sum_r": 4.375334583112198,
+    "pf": 1.248250646444601,
+    "max_dd_r": 4.393239292357772,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2920357144618384
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.25,
+    "mean_r": -0.2839332341906478,
+    "sum_r": -3.407198810287774,
+    "pf": 0.6378094181913495,
+    "max_dd_r": 4.255521978710044,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7624134479056865
+   }
+  }
+ },
+ "ict_marko_v31-4ee90a9e": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=all, smt=True, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": true,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 42,
+    "win": 0.21428571428571427,
+    "mean_r": -0.3827491640108689,
+    "sum_r": -16.075464888456494,
+    "pf": 0.5282393082213747,
+    "max_dd_r": 19.80776028458282,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.975547875820995
+   },
+   "EURUSD/val": {
+    "n": 10,
+    "win": 0.3,
+    "mean_r": -0.13540763892678215,
+    "sum_r": -1.3540763892678216,
+    "pf": 0.8158740380717429,
+    "max_dd_r": 3.194101165757263,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.6143017953338399
+   },
+   "GBPUSD/train": {
+    "n": 30,
+    "win": 0.4,
+    "mean_r": 0.17803821829747113,
+    "sum_r": 5.341146548924134,
+    "pf": 1.2862526662170746,
+    "max_dd_r": 5.427427326545836,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.2596373784508103
+   },
+   "GBPUSD/val": {
+    "n": 12,
+    "win": 0.25,
+    "mean_r": -0.2839332341906478,
+    "sum_r": -3.407198810287774,
+    "pf": 0.6378094181913495,
+    "max_dd_r": 4.255521978710044,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7624134479056865
+   }
+  }
+ },
+ "ict_marko_v31-0f11b5cf": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=True, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": true,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 72,
+    "win": 0.25,
+    "mean_r": -0.2747199223626547,
+    "sum_r": -19.77983441011114,
+    "pf": 0.6453945297742635,
+    "max_dd_r": 21.555388502495312,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9610062206556393
+   },
+   "EURUSD/val": {
+    "n": 17,
+    "win": 0.23529411764705882,
+    "mean_r": -0.33134540847266813,
+    "sum_r": -5.632871944035358,
+    "pf": 0.5868169255048385,
+    "max_dd_r": 9.632871944035358,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.8472576567148999
+   },
+   "GBPUSD/train": {
+    "n": 63,
+    "win": 0.30158730158730157,
+    "mean_r": -0.11639200439503727,
+    "sum_r": -7.332696276887348,
+    "pf": 0.8382470737654781,
+    "max_dd_r": 13.699434321406951,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7450354679122053
+   },
+   "GBPUSD/val": {
+    "n": 27,
+    "win": 0.37037037037037035,
+    "mean_r": 0.0852739110924958,
+    "sum_r": 2.3023955994973866,
+    "pf": 1.1300964552825012,
+    "max_dd_r": 4.3340545068740814,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.3835870492146858
+   }
+  }
+ },
+ "ict_marko_v31-c0387603": {
+  "label": "ict_marko_v31(be=False, cisd_window=24, clean=True, exit=rr2, narrative=False, session=all, smt=False, tf=M15, tp=fixed)",
+  "family": "ict_marko_v31",
+  "params": {
+   "tf": "M15",
+   "session": "all",
+   "be": false,
+   "clean": true,
+   "cisd_window": 24,
+   "smt": false,
+   "narrative": false,
+   "exit": "rr2",
+   "tp": "fixed"
+  },
+  "cells": {
+   "EURUSD/train": {
+    "n": 72,
+    "win": 0.2361111111111111,
+    "mean_r": -0.3201333590551616,
+    "sum_r": -23.049601851971634,
+    "pf": 0.5959726079810479,
+    "max_dd_r": 24.825155944355807,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.9817192204780897
+   },
+   "EURUSD/val": {
+    "n": 21,
+    "win": 0.23809523809523808,
+    "mean_r": -0.357769111131315,
+    "sum_r": -7.513151333757615,
+    "pf": 0.5512599202623362,
+    "max_dd_r": 12.742768638250114,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.901308106285604
+   },
+   "GBPUSD/train": {
+    "n": 65,
+    "win": 0.3076923076923077,
+    "mean_r": -0.0979520663242371,
+    "sum_r": -6.366884311075411,
+    "pf": 0.8626846637276728,
+    "max_dd_r": 12.733622355595013,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.7123442629434557
+   },
+   "GBPUSD/val": {
+    "n": 28,
+    "win": 0.35714285714285715,
+    "mean_r": 0.04460936664871431,
+    "sum_r": 1.2490622661640007,
+    "pf": 1.0666133226985268,
+    "max_dd_r": 5.330680206602729,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "p": 0.4368211587018243
+   }
+  }
+ }
+}

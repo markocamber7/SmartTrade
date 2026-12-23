@@ -1,0 +1,56 @@
+{
+ "C1_hau_rey": {
+  "months": 239,
+  "mean_pct": -0.1543,
+  "p": 0.9389,
+  "halves": [
+   -0.1534,
+   -0.1552
+  ],
+  "years_pos": "6/20",
+  "years_frac": 0.3,
+  "ann_pct": -1.85,
+  "sharpe": -0.35,
+  "ctrl_p95_pct": 0.0865,
+  "currencies": {
+   "EUR": -0.2615,
+   "GBP": -0.1493,
+   "CHF": -0.0404,
+   "AUD": -0.5007,
+   "CAD": 0.036,
+   "JPY": 0.0345,
+   "KRW": -0.1986
+  },
+  "checks": {
+   "mean>0": false,
+   "p<alpha": false,
+   "halves>0": false,
+   "years60": false,
+   "above_ctrl": false,
+   "cur5of7": false
+  },
+  "pass": false
+ },
+ "C2_country_momentum": {
+  "months": 155,
+  "mean_pct": 0.2623,
+  "p": 0.2099,
+  "halves": [
+   0.2259,
+   0.2983
+  ],
+  "years_pos": "6/13",
+  "years_frac": 0.46153846153846156,
+  "ann_pct": 3.15,
+  "sharpe": 0.22,
+  "ctrl_p95_pct": 0.3614,
+  "checks": {
+   "mean>0": true,
+   "p<alpha": false,
+   "halves>0": true,
+   "years60": false,
+   "above_ctrl": false
+  },
+  "pass": false
+ }
+}
