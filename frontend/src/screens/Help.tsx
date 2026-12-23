@@ -39,6 +39,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
         <li><b>Trenutna strategija</b> i <b>Aktivni signal</b>: što strategija trenutno radi i zadnji signal s ulazom, stop lossom i ciljem.</li>
         <li><b>Povijest signala</b> i <b>Ovaj tjedan</b>: što je strategija javila i kako je završilo. Uz signal možeš zapisati svoju odluku (ušao / preskočio i zašto).</li>
         <li><b>Nadolazeće objave</b>: važne vijesti (npr. CPI, NFP) s odbrojavanjem.</li>
+        <li><b>Presjek tržišta</b> (dno stranice): tjedni pregled koji se sam piše u nedjelju navečer i ponedjeljak ujutro. Dolar i prinosi dolaze iz FRED-a, objave iz kalendara visokog utjecaja. Par je „u fokusu” samo kad se bias W/D/H4/H1 stvarnih svijeća slaže (najmanje 3 timeframea) i fundamenti mu ne proturječe. Zona je najbliži otvoreni FVG (H4, inače D) s prave strane cijene, ciljevi su likvidnost (min/max prethodnog dana i tjedna, tjedni i mjesečni min/max), a ideja pada dnevnim zatvaranjem iza zone. Parovi bez jasnog smjera ili gdje se tehnika i fundamenti ne slažu idu pod „izbjegavati”. DEMO cijene nikad ne daju ideju. Stariji tjedni ostaju u izborniku tjedna. Opis stanja, nije backtestirana strategija.</li>
       </ul>
     ),
   },

@@ -159,6 +159,17 @@ def weekly(
     return W.brief(db, user, horizon, symbol)
 
 
+@router.get("/presjek")
+def presjek(week: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Presjek tržišta for one week (default: this week), with the list of stored weeks."""
+    from app.services import presjek as P
+
+    doc = P.load(week) if week else P.current(db)
+    if doc is None:
+        raise HTTPException(404, "Za taj tjedan nema presjeka")
+    return {**doc, "weeks": P.weeks()}
+
+
 @router.get("/{symbol}")
 def detail(symbol: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     inst = db.get(Instrument, symbol.upper())

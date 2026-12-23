@@ -102,7 +102,19 @@ const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
 
 export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
 
+export const PRESJEK = {
+  key: "2026-W52", title: "PRESJEK TRŽIŠTA | 21.–25. prosinca", from: "2026-12-21", to: "2026-12-25", generated_at: "2026-12-21T05:43:00Z",
+  usd: { tone: 2, text: "USD jača – dolar raste, a kratki prinosi SAD-a idu gore (tržište računa na strožiji Fed). US10Y 4,98 % (FRED, zadnji podatak 2026-12-18)." },
+  week: { head: "Praznični tjedan – tanka likvidnost, moguće nagle oscilacije.", holidays: ["Pet 25.12. Božić – tržišta praktično stoje"], events: ["SRI 23.12. u 14:30 – USD Core PCE Price Index m/m"] },
+  focus: [{ symbol: "EURUSD", dir: -1, head: "🇪🇺 EURUSD – SELL bias", lines: ["4/4 timeframea bearish, fundamenti se slažu.", "Zona za prodaju 1,073–1,078, ciljevi 1,061 / 1,055.", "Iznad 1,078 na dnevnom zatvaranju ideja pada."] }],
+  avoid: [{ symbol: "USDJPY", flag: "🇯🇵", why: "tehnika i fundamenti se ne slažu" }],
+  oil: "🛢 Nafta WTI 61,20 $ (+7,0 % u 20 dana, FRED 2026-12-18)",
+  rule: "Ulaz tek kad cijena dođe u zonu i pokaže reakciju (CISD, iFVG ili CHoCH na nižem timeframeu, vidi Agentski stol). Ne juriti cijenu, posebno ne pred važne objave. Pazi na rizik i lot.",
+  note: "Informativno, nije financijski savjet.", weeks: ["2026-W52", "2026-W51"],
+};
+
 const ROUTES: Record<string, unknown> = {
+  "/api/news-desk/presjek": PRESJEK,
   "/api/trading/signals": { items: [
     { id: 11, decision: { decision: "usao", reason: null, tags: [], result_r: null }, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
     { id: 12, decision: null, strategy: "markova_v2", strategy_id: null, mine: false, symbol: "EURUSD", direction: "short", phase: "order_ready", entry: 1.05, stop: 1.052, target: 1.046, rr: 2, result_r: null, is_demo: false, created_at: "2026-12-02T10:00:00Z" },

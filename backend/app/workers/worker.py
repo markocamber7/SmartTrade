@@ -94,6 +94,7 @@ register("kb_queue", "app.services.knowledge.process_queue")
 register("kb_report", "app.services.knowledge.morning_report")
 register("fa_live", "app.services.fundamental.job_live")
 register("fa_weekly", "app.services.fundamental.job_weekly")
+register("presjek", "app.services.presjek.job")
 register("user_strategies", "app.services.user_signals.run_all")
 register("ops_check", "app.services.ops.check")
 register("backup", "app.services.ops.job_backup")
@@ -254,6 +255,10 @@ async def fa_weekly(ctx: dict) -> Any:
     return await _job(JOBS["fa_weekly"])
 
 
+async def presjek(ctx: dict) -> Any:
+    return await _job(JOBS["presjek"])
+
+
 async def user_strategies(ctx: dict) -> Any:
     return await _job(JOBS["user_strategies"])
 
@@ -315,6 +320,7 @@ class WorkerSettings:
         kb_report,
         fa_live,
         fa_weekly,
+        presjek,
         user_strategies,
         ops_check,
         backup,
@@ -378,6 +384,7 @@ class WorkerSettings:
         # fundamental analysis: measure each release ~1 h after it (every 15 min), weekly calendar + lab refresh
         cron(fa_live, minute={8, 23, 38, 53}, run_at_startup=True),
         cron(fa_weekly, weekday={6}, hour={21}, minute={47}),
+        cron(presjek, weekday={0, 6}, hour={5, 20}, minute={43}, run_at_startup=True),
         # every user's own active strategies: signals (push) only to the owner, forward test; never orders
         cron(user_strategies, minute=set(range(2, 60, 5))),
         # operations: health check (push to admins when a job is late/failing), daily backup 02:19 UTC

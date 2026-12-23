@@ -1,5 +1,5 @@
 import { expect, test, type Route } from "@playwright/test";
-import { AGENT_ANALYSIS, CHALLENGE, FEED, mockApi } from "./mock";
+import { AGENT_ANALYSIS, CHALLENGE, FEED, mockApi, PRESJEK } from "./mock";
 
 test("Moje strategije: faza 4 zaključana, kontrole, pojas i izvoz", async ({ page }) => {
   await mockApi(page);
@@ -145,6 +145,26 @@ test("Pregled: prvi koraci, odluka uz signal, objave i tjedan", async ({ page })
   await expect.poll(() => posts.find((p) => p.startsWith("PUT /api/trading/signals/12/decision"))).toContain('"tags":["strah"]');
   await page.getByRole("button", { name: "Sakrij" }).click();
   await expect(page.getByTestId("first-steps")).toHaveCount(0);
+});
+
+test("Pregled: tjedni Presjek tržišta na dnu, s prijašnjim tjednima", async ({ page }) => {
+  await mockApi(page, {
+    "/api/news-desk/presjek": (_r: unknown, url: URL) => url.searchParams.get("week") === "2026-W51"
+      ? { ...PRESJEK, key: "2026-W51", title: "PRESJEK TRŽIŠTA | 14.–18. prosinca", focus: [], avoid: [] }
+      : PRESJEK,
+  });
+  await page.goto("/");
+  const p = page.getByTestId("presjek");
+  await expect(p).toContainText("PRESJEK TRŽIŠTA | 21.–25. prosinca");
+  await expect(p).toContainText("USD jača");
+  await expect(p).toContainText("Božić");
+  await expect(page.getByTestId("presjek-EURUSD")).toContainText("SELL bias");
+  await expect(page.getByTestId("presjek-EURUSD")).toContainText("Zona za prodaju 1,073–1,078");
+  await expect(p).toContainText("USDJPY – izbjegavati");
+  await expect(p).toContainText("nije financijski savjet");
+  await page.getByLabel("Tjedan").selectOption("2026-W51");
+  await expect(p).toContainText("14.–18. prosinca");
+  await expect(p).toContainText("bez ideja");
 });
 
 test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", async ({ page }) => {

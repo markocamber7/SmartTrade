@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DecisionCell, DisciplinePanel, type Decision } from "../components/Discipline";
 import { Orb } from "../components/Orb";
+import { Presjek } from "../components/Presjek";
 import { UpcomingEvents } from "../components/Upcoming";
 import { DemoTag, MiniCandles, PageHead, Panel, StatusBadge } from "../components/Shell";
 import { api } from "../lib/api";
@@ -266,6 +267,10 @@ export default function Overview() {
           </table>
           {!ov ? <div className="nodata">Učitavanje…</div> : null}
         </Panel>
+      </div>
+
+      <div className="grid m1" style={{ gridTemplateColumns: "minmax(0, 1fr)", marginTop: 16 }}>
+        <Presjek />
       </div>
     </>
   );
