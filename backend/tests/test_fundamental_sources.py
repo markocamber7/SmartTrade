@@ -140,3 +140,46 @@ def test_crypto_fundamentals_keep_last_good_numbers_on_failure():
     assert out["coins"] == {"BTC": {"market_cap": 1}} and out["at"].startswith("2026-12-20")
     assert out["error"] and out["failed_at"]
     state.put("crypto_fund", None)
+
+
+def test_etf_crypto_metal_get_fundamentals_in_scanner(db, monkeypatch):
+    """Kandidati: ETFs, crypto and gold get a fundamental score from FRED macro / COT / news, not 'nema podataka'."""
+    from app.models import Instrument
+    from app.services import news_desk, scanner
+
+    macro = {"series": {"DGS2": {"last": 4.0, "chg20": -0.3, "date": "2026-12-18"}}}
+    monkeypatch.setattr(news_desk, "macro_inputs", lambda fetch=False: macro)
+    for sym, cls in (("SPY", "etf"), ("XAUUSD", "metal"), ("BTCUSDT", "crypto")):
+        inst = Instrument(symbol=sym, name=sym, asset_class=cls)
+        sc, why = news_desk.class_fundamentals(db, inst)
+        assert sc is not None and sc > 0 and why[0].startswith("makro +")
+    db.add(Instrument(symbol="SPY", name="SPDR S&P 500 ETF", asset_class="etf"))
+    db.commit()
+    r = scanner.scan_symbol(db, db.get(Instrument, "SPY"), None)
+    assert r["fundamental"]["score"] is not None and r["fundamental"]["score"] > 50
+    assert r["agreement"] != "samo tehnika"
+
+
+def test_vwce_trend_falls_back_to_vt(db, monkeypatch):
+    from app.models import Instrument
+    from app.services import scanner
+    from app.services.market import SeriesResult
+
+    real = scanner.get_series
+
+    def fake(db_, sym, tf="1d", limit=400, **k):
+        if sym == "VWCE":
+            return SeriesResult(sym, [], "twelvedata", False, "no_data", "nema")
+        return real(db_, sym, tf, limit, **k)
+
+    monkeypatch.setattr(scanner, "get_series", fake)
+    db.add_all(
+        [
+            Instrument(symbol="VWCE", name="VWCE", asset_class="etf", currency="EUR"),
+            Instrument(symbol="VT", name="VT", asset_class="etf", in_watchlist=False),
+        ]
+    )
+    db.commit()
+    r = scanner.scan_symbol(db, db.get(Instrument, "VWCE"), None)
+    assert r["technical"]["score"] is not None and r["technical"]["why"][0].startswith("trend prema VT")
+    assert "trend prema VT" in r["price_source"]

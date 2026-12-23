@@ -105,6 +105,7 @@ const SCREENS: { id: string; title: string; to: string; body: ReactNode }[] = [
         <li><b>Fundamenti i vijesti</b>: svaki dio dobije ocjenu od −2 (jako loše za cijenu) do +2 (jako dobro). Prosjek +0,75 ili više = KUPI, −0,75 ili manje = PRODAJ, između = DRŽI.</li>
         <li><b>Vijesti za element · što znače</b>: ispod svake vijesti piše kamo obično gura baš taj element i zašto (kamate središnje banke, inflacija i drugi podaci, intervencija, geopolitika, nafta). Za najave iz kalendara piše što znači objava jača ili slabija od prognoze. To su fiksna pravila po ključnim riječima, ne jamstvo; cijena vijest često već sadrži.</li>
         <li>Ispod svake ocjene piše iz kojih podataka dolazi. Gdje nema podataka, piše „nema podataka“.</li>
+        <li><b>Ulaganja → Kandidati, stupac Fundamenti</b>: za dionice su to poslovni brojevi (Finnhub: P/E, rast prihoda, marža, ROE, dug). ETF-ovi, zlato, indeksi i kripto nemaju bilancu, pa se ocjenjuju iz makroa (prinosi i dolar iz FRED-a), pozicija špekulanata (CFTC COT), tona vijesti i, za kripto, CoinGecko podataka o mreži. VWCE nema besplatnih dnevnih cijena, pa mu se trend računa iz VT-a, fonda koji prati gotovo isti svjetski indeks u dolarima.</li>
       </ul>
     ),
   },

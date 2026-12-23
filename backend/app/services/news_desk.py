@@ -696,6 +696,9 @@ def micro_score(db: Session, symbol: str) -> tuple[float | None, list[str], bool
     ).first()
     if row is None or row.fundamental_score is None or row.is_demo:
         return None, [], False  # a scan of DEMO prices is not a fundamental: show "nema podataka" instead
+    inst = db.get(Instrument, symbol)
+    if inst is not None and inst.asset_class != "stock":
+        return None, [], False  # the ETF/metal scan score is built from this desk's own macro/COT/news: no double count
     sc = float(np.clip((row.fundamental_score - 50) / 20, -2, 2))
     return sc, list((row.payload.get("fundamental") or {}).get("why") or []), False
 
@@ -714,6 +717,31 @@ def linked_news(db: Session, inst: Instrument, days: int = 7) -> list[NewsItem]:
             n.symbols, n.kind, n.impact, f"{n.title} {n.summary or ''}", inst.symbol, inst.asset_class, inst.name
         )
     ]
+
+
+def class_fundamentals(db: Session, inst: Instrument, macro: dict | None = None) -> tuple[float | None, list[str]]:
+    """Fundamentals for ETFs, crypto, metals and indices (no balance sheet): FRED macro, CFTC COT, news tone and,
+    for crypto, CoinGecko size/liquidity/dilution. Returns -2..2 (None without any source) and the reasons."""
+    from app.services import cot as COT
+    from app.services import crypto_fund
+
+    macro = macro if macro is not None else macro_inputs(fetch=False)
+    ms, mwhy = macro_score(inst.asset_class, inst.symbol, macro)
+    mi, miwhy = crypto_fund.for_symbol(inst.symbol) if inst.symbol.upper().endswith("USDT") else (None, [])
+    cs, cwhy = COT.for_symbol(inst.symbol)
+    now = datetime.now(UTC)
+    items = []
+    for n in linked_news(db, inst):
+        pub = n.published_at if n.published_at.tzinfo else n.published_at.replace(tzinfo=UTC)
+        s = sentiment(n.title, n.summary or "", inst.asset_class, inst.symbol)
+        items.append((s, (now - pub).total_seconds() / 3600, reliability(n.source)))
+    ns = news_score(items)
+    total = combine({"macro": ms, "micro": mi, "news": ns, "cot": cs}, DEFAULT_WEIGHTS)
+    why = []
+    for lab, v, w in (("makro", ms, mwhy), ("kripto mreža", mi, miwhy), ("COT", cs, cwhy), ("vijesti", ns, [])):
+        if v is not None:
+            why.append(f"{lab} {v:+.1f}".replace(".", ",") + (f" ({w[0]})" if w else ""))
+    return total, why or ["nema podataka (FRED, COT, vijesti)"]
 
 
 def weights_for(user: User) -> dict[str, float]:

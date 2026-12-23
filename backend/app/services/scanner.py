@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -106,13 +107,34 @@ def verdict(fund: float | None, tech: float | None) -> tuple[str, str]:
     return "HOLD", "neutralno"
 
 
-def scan_symbol(db: Session, inst: Instrument, fp: FundamentalsProvider | None) -> dict:
+# no free daily prices for these listings: the trend comes from a US-listed fund that tracks (almost) the same index
+PRICE_PROXY = {"VWCE": ("VT", "VT prati gotovo isti svjetski indeks, u USD")}
+
+
+def _daily_series(db: Session, inst: Instrument):
     series = get_series(db, inst.symbol, "1d", 400)
+    if (series.status != "ok" or len(series.candles) < 210) and inst.symbol in PRICE_PROXY:
+        sym, why = PRICE_PROXY[inst.symbol]
+        alt = get_series(db, sym, "1d", 400)
+        if alt.status == "ok" and alt.candles:
+            return replace(alt, source=f"{alt.source} · trend prema {sym}"), f"trend prema {sym} ({why})"
+    return series, None
+
+
+def scan_symbol(db: Session, inst: Instrument, fp: FundamentalsProvider | None) -> dict:
+    series, proxy = _daily_series(db, inst)
     closes = [c.close for c in series.candles]
     tech, tech_why, tech_facts = technical_score(closes) if series.status == "ok" else (None, ["nema podataka"], {})
-    fund, fund_why, metrics = None, ["nije primjenjivo (ETF/kripto/roba)"], {}
+    if proxy and tech is not None:
+        tech_why = [proxy, *tech_why]
+    fund, fund_why, metrics = None, ["nema podataka"], {}
     sources: list[dict] = []
     fund_demo = False
+    if inst.asset_class != "stock":
+        from app.services import news_desk
+
+        sc, fund_why = news_desk.class_fundamentals(db, inst)
+        fund = None if sc is None else round(_clip(50 + sc * 25), 1)
     if inst.asset_class == "stock":
         if fp is None:
             fund_why = ["nema izvora fundamentalnih podataka (besplatni FINNHUB_API_KEY)"]
