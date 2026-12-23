@@ -141,21 +141,35 @@ def _num(x: float, nd: int = 2) -> str:
 
 
 def usd_section(macro: dict) -> dict:
-    """The dollar and rates from FRED: direction of the broad dollar, yields, policy rates."""
+    """The dollar and rates from FRED: direction of the broad dollar, yields, policy rates (text + figures)."""
     s = macro.get("series") or {}
     if not s:
-        return {"tone": 0, "text": "Makro (FRED) još nije pročitan: nema podataka o dolaru i prinosima.", "facts": []}
-    facts, tone = [], 0
+        return {
+            "tone": 0,
+            "head": "Makro (FRED) još nije pročitan.",
+            "text": "Makro (FRED) još nije pročitan: nema podataka o dolaru i prinosima.",
+            "facts": [],
+            "kpis": [],
+            "as_of": None,
+        }
+    facts, tone, kpis = [], 0, []
     dx = s.get("DTWEXBGS")
     if dx:
         base = dx["last"] - dx["chg20"]
         pct = dx["chg20"] / base if base else 0.0
         tone += 1 if pct > 0.005 else -1 if pct < -0.005 else 0
         facts.append(f"široki indeks dolara {pct * 100:+.1f} % u 20 dana".replace(".", ","))
+        kpis.append(
+            {"label": "Dolar (širok)", "value": _num(dx["last"], 1), "chg": f"{pct * 100:+.1f} %".replace(".", ",")}
+        )
     d2 = s.get("DGS2")
     if d2:
         tone += 1 if d2["chg20"] > 0.1 else -1 if d2["chg20"] < -0.1 else 0
         facts.append(f"2-g. prinos SAD {_num(d2['last'])} % ({_bp(d2['chg20'])} u 20 dana)")
+    for sid, lab in (("DGS2", "US 2Y"), ("DGS10", "US 10Y"), ("DFF", "Fed stopa"), ("ECBDFR", "ECB stopa")):
+        x = s.get(sid)
+        if x:
+            kpis.append({"label": lab, "value": f"{_num(x['last'])} %", "chg": _bp(x["chg20"])})
     if s.get("DGS10"):
         facts.append(f"US10Y {_num(s['DGS10']['last'])} %")
     if s.get("DFF"):
@@ -163,7 +177,9 @@ def usd_section(macro: dict) -> dict:
     if s.get("ECBDFR"):
         facts.append(f"ECB depozitna {_num(s['ECBDFR']['last'])} %")
     if s.get("VIXCLS"):
-        facts.append(f"VIX {_num(s['VIXCLS']['last'], 1)}")
+        v = s["VIXCLS"]
+        facts.append(f"VIX {_num(v['last'], 1)}")
+        kpis.append({"label": "VIX", "value": _num(v["last"], 1), "chg": f"{v['chg20']:+.1f}".replace(".", ",")})
     if tone > 0:
         head = "USD jača – dolar raste, a kratki prinosi SAD-a idu gore (tržište računa na strožiji Fed)."
     elif tone < 0:
@@ -172,7 +188,14 @@ def usd_section(macro: dict) -> dict:
         head = "USD bez jasnog smjera – dolar i prinosi stoje približno na mjestu."
     dates = sorted({x["date"] for x in s.values() if isinstance(x, dict) and x.get("date")})
     src = f" (FRED, zadnji podatak {dates[-1]})" if dates else " (FRED)"
-    return {"tone": tone, "text": head + " " + ", ".join(facts) + src + "." if facts else head, "facts": facts}
+    return {
+        "tone": tone,
+        "head": head,
+        "text": head + " " + ", ".join(facts) + src + "." if facts else head,
+        "facts": facts,
+        "kpis": kpis,
+        "as_of": dates[-1] if dates else None,
+    }
 
 
 def week_section(events: list[dict], monday: date) -> dict:
@@ -188,6 +211,31 @@ def week_section(events: list[dict], monday: date) -> dict:
             continue
         dd = date.fromisoformat(e["date"])
         main.append(f"{e['day'].upper()} {dd.day}.{dd.month}. u {e['hhmm']} – {e['ccy']} {e['title']}".strip())
+    agenda = [
+        {
+            "date": d.isoformat(),
+            "day": W.DAYS_HR[d.weekday()],
+            "time": "",
+            "ccy": "",
+            "title": HOLIDAYS[(d.month, d.day)],
+            "kind": "holiday",
+        }
+        for d in days
+        if (d.month, d.day) in HOLIDAYS
+    ]
+    agenda += [
+        {
+            "date": e["date"],
+            "day": e["day"],
+            "time": e["hhmm"],
+            "ccy": e["ccy"],
+            "title": e["title"],
+            "kind": "cb" if e.get("central_bank") else "event",
+        }
+        for e in events
+        if not e.get("is_demo")
+    ]
+    agenda.sort(key=lambda x: (x["date"], x["time"]))
     cbs = sorted({W.CB_NAME.get(e["ccy"], e["ccy"]) for e in events if e.get("central_bank") and not e.get("is_demo")})
     head = (
         "Praznični tjedan – tanka likvidnost, moguće nagle oscilacije."
@@ -202,7 +250,7 @@ def week_section(events: list[dict], monday: date) -> dict:
             )
         )
     )
-    return {"head": head, "holidays": hol, "events": main[:8]}
+    return {"head": head, "holidays": hol, "events": main[:8], "agenda": agenda[:14]}
 
 
 def _fvg_zone(candles: list, price: float, d: int) -> dict | None:
@@ -323,7 +371,18 @@ def card_text(p: dict) -> dict:
         lines.append(
             f"{'Iznad' if side == 'SELL' else 'Ispod'} {f(p['invalidation'])} na dnevnom zatvaranju ideja pada."
         )
-    return {"head": f"{p['flag']} {p['symbol']} – {side} bias", "lines": lines}
+    return {
+        "head": f"{p['flag']} {p['symbol']} – {side} bias",
+        "lines": lines,
+        "side": side,
+        "why": p.get("reason") or "",
+        "tf_s": tf,
+        "zone_s": f"{f(p['zone'][0])} – {f(p['zone'][1])}" if p.get("zone") else None,
+        "targets_s": [f"{f(t['price'])} ({t['label']})" for t in p.get("targets", [])],
+        "inval_s": None
+        if p.get("invalidation") is None
+        else f"D zatvaranje {'iznad' if side == 'SELL' else 'ispod'} {f(p['invalidation'])}",
+    }
 
 
 def build(db: Session, user: User | None = None, today: date | None = None) -> dict:
@@ -350,14 +409,16 @@ def build(db: Session, user: User | None = None, today: date | None = None) -> d
         else:
             focus.append({**p, **card_text(p)})
     focus.sort(key=lambda x: -x["score"])
-    oil = None
+    oil = oil_kpi = None
     s = (macro.get("series") or {}).get("DCOILWTICO")
     if s:
         base = s["last"] - s["chg20"]
         pct = s["chg20"] / base * 100 if base else 0.0
         sign = "+" if pct >= 0 else "−"
         oil = f"🛢 Nafta WTI {_num(s['last'])} $ ({sign}{_num(abs(pct), 1)} % u 20 dana, FRED {s['date']})"
+        oil_kpi = {"label": "Nafta WTI", "value": f"{_num(s['last'])} $", "chg": f"{sign}{_num(abs(pct), 1)} %"}
     return {
+        "v": VERSION,
         "key": week_key(monday),
         "title": week_title(monday),
         "from": monday.isoformat(),
@@ -368,14 +429,20 @@ def build(db: Session, user: User | None = None, today: date | None = None) -> d
         "focus": focus[:MAX_FOCUS],
         "avoid": avoid[:4],
         "oil": oil,
+        "oil_kpi": oil_kpi,
         "rule": RULE,
         "note": NOTE,
     }
 
 
+VERSION = 2  # stored notes of this week older than this are rebuilt (new fields for the screen)
+
+
 def current(db: Session, refresh: bool = False) -> dict:
     key = week_key(this_week())
     doc = None if refresh else load(key)
+    if doc is not None and doc.get("v", 1) < VERSION:
+        doc = None
     if doc is None:
         doc = build(db)
         save(doc)

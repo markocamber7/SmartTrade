@@ -7,6 +7,7 @@ import { Presjek } from "../components/Presjek";
 import { UpcomingEvents } from "../components/Upcoming";
 import { DemoTag, MiniCandles, PageHead, Panel, StatusBadge } from "../components/Shell";
 import { api } from "../lib/api";
+import { useHub, useHubSet, type FeedItem } from "../lib/hub";
 import { hhmm, int, pct, type Overview as OV } from "../lib/desk";
 import { fmtPrice, fmtPct } from "../lib/format";
 
@@ -18,81 +19,133 @@ interface Strat {
   id: number; name: string; status: string; symbols: string[]; tf?: string; backtest_status: string; oos: { n: number; mean_r: number | null; p: number } | null; oos_pass: boolean | null;
   forward: { closed: number; mean_r: number | null; p: number; criteria_met: boolean };
 }
-interface Sig { id: number; decision: Decision | null; strategy: string; strategy_id: number | null; mine: boolean; symbol: string; direction: string; phase: string; entry: number | null; stop: number | null; target: number | null; rr: number | null; result_r: number | null; is_demo: boolean; created_at: string }
 const SPHASE: Record<string, string> = { ...PHASE, closed: "zatvoren", expired: "istekao", cancelled: "otkazan", invalid: "poništen" };
 const STATUS: Record<string, string> = { active: "signali uključeni", draft: "skica", paused: "pauzirana", archived: "arhivirana" };
 
-/** The strategy you are working on now: where it is on the path and what to do next. */
+/** The strategy you follow now: one of your own or any strategy from the catalogue. */
 function CurrentStrategy() {
   const nav = useNavigate();
   const { data } = useQuery({ queryKey: ["my-strategies"], queryFn: () => api<{ items: Strat[]; unlock: { n: number } }>("/api/strategies") });
-  const items = data?.items ?? [];
-  const cur = items.find((x) => x.status === "active") ?? items[items.length - 1];
-  const need = data?.unlock.n ?? 30;
-  if (!data) return <Panel title="Trenutna strategija"><div className="nodata">Učitavanje…</div></Panel>;
-  if (!cur) {
+  const { data: hub } = useHub();
+  const set = useHubSet();
+  const own = data?.items ?? [];
+  const others = (hub?.items ?? []).filter((x) => x.kind !== "user");
+  const activeOwn = own.find((x) => x.status === "active");
+  const fallback = activeOwn ? `USER:${activeOwn.id}` : own.length ? `USER:${own[own.length - 1].id}`
+    : others.find((x) => x.in_bot || x.push)?.key ?? null;
+  const key = hub?.current ?? fallback;
+  const groups = [...new Set(others.map((x) => x.group))];
+  const picker = (
+    <select aria-label="Trenutna strategija" value={key ?? ""} onChange={(e) => set.mutate({ key: e.target.value, current: true })} style={{ maxWidth: 220 }}>
+      {key ? null : <option value="">Odaberi strategiju…</option>}
+      {own.length ? <optgroup label="Moje strategije">{own.map((x) => <option key={x.id} value={`USER:${x.id}`}>{x.name}</option>)}</optgroup> : null}
+      {groups.map((g) => <optgroup key={g} label={g}>{others.filter((x) => x.group === g).map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}</optgroup>)}
+    </select>
+  );
+  const actions = (extra: React.ReactNode) => (
+    <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
+      {extra}
+      <button className="btn" onClick={() => nav("/laboratorij")}>+ Napravi svoju</button>
+    </div>
+  );
+  if (!data || !hub) return <Panel title="Trenutna strategija"><div className="nodata">Učitavanje…</div></Panel>;
+  const mine = key?.startsWith("USER:") ? own.find((x) => `USER:${x.id}` === key) : undefined;
+  if (mine) {
+    const cur = mine;
+    const need = data.unlock.n ?? 30;
+    const fw = cur.forward;
+    const step = cur.backtest_status === "running" ? "Backtest se računa."
+      : !cur.oos ? "Pokreni backtest 70/30."
+      : !cur.oos_pass ? "Out-of-sample ne prolazi: promijeni postavke ili skupi više tradeova."
+      : cur.status !== "active" ? "Backtest prolazi: uključi signale za forward test."
+      : fw.criteria_met ? "Forward test prolazi kriterije. Faza 4 i dalje traži tvoje odobrenje."
+      : `Forward test: čeka se još ${Math.max(0, need - fw.closed)} zatvorenih signala.`;
     return (
-      <Panel title="Trenutna strategija" sub="još nema">
-        <div className="muted">Još nemaš svoju strategiju. Kreni od tradeova na suho u replayu, iz njih se generira strategija.</div>
-        <button className="btn primary" style={{ marginTop: 12 }} onClick={() => nav("/laboratorij")}>Moj laboratorij →</button>
+      <Panel title="Trenutna strategija" sub={STATUS[cur.status] ?? cur.status} right={picker}>
+        <div data-testid="current-strategy">
+          <div style={{ fontSize: 18 }}>{cur.name} <StatusBadge status={cur.status} /></div>
+          <div className="dim small mono">{[cur.symbols.join(", ") || "tržište nije odabrano", cur.tf].filter(Boolean).join(" · ")}</div>
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">Backtest (OOS)</span>
+            <span className="v">{cur.backtest_status === "running" ? "računa…" : cur.oos ? <>{cur.oos_pass ? <span className="tag green">prolazi</span> : <span className="tag red">ne prolazi</span>} Ø {cur.oos.mean_r?.toFixed(3) ?? "—"} R · n {cur.oos.n}</> : "—"}</span>
+            <span className="k">Forward test</span>
+            <span className="v">{fw.closed}/{need} zatvoreno{fw.closed ? ` · Ø ${fw.mean_r?.toFixed(2) ?? "—"} R` : ""}</span>
+          </div>
+          <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${Math.min(100, (fw.closed / need) * 100)}%` }} /></div>
+          <div className="summary info" style={{ marginTop: 12, display: "block" }}><b>Sljedeće:</b> {step}</div>
+          {actions(<button className="btn primary" onClick={() => nav(`/moje-strategije?id=${cur.id}`)}>Otvori strategiju</button>)}
+        </div>
       </Panel>
     );
   }
-  const fw = cur.forward;
-  const step = cur.backtest_status === "running" ? "Backtest se računa."
-    : !cur.oos ? "Pokreni backtest 70/30."
-    : !cur.oos_pass ? "Out-of-sample ne prolazi: promijeni postavke ili skupi više tradeova."
-    : cur.status !== "active" ? "Backtest prolazi: uključi signale za forward test."
-    : fw.criteria_met ? "Forward test prolazi kriterije. Faza 4 i dalje traži tvoje odobrenje."
-    : `Forward test: čeka se još ${Math.max(0, need - fw.closed)} zatvorenih signala.`;
+  const h = others.find((x) => x.key === key);
+  if (!h) {
+    return (
+      <Panel title="Trenutna strategija" sub="još nije odabrana" right={picker}>
+        <div data-testid="current-strategy">
+          <div className="muted">Odaberi neku od postojećih strategija gore desno ili napravi svoju: kreni od tradeova na suho u replayu, iz njih se generira strategija.</div>
+          {actions(null)}
+        </div>
+      </Panel>
+    );
+  }
+  const bt = h.backtest;
+  const lv = h.live;
+  const unit = (v: number | null | undefined, u: string) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}${u === "%" ? " %" : " R"}`);
   return (
-    <Panel title="Trenutna strategija" sub={STATUS[cur.status] ?? cur.status} right={<StatusBadge status={cur.status} />}>
+    <Panel title="Trenutna strategija" sub={h.group} right={picker}>
       <div data-testid="current-strategy">
-        <div style={{ fontSize: 18 }}>{cur.name}</div>
-        <div className="dim small mono">{[cur.symbols.join(", ") || "tržište nije odabrano", cur.tf].filter(Boolean).join(" · ")}</div>
+        <div style={{ fontSize: 18 }}>{h.name} <span className={`tag ${h.tone === "green" ? "green" : h.tone === "red" ? "red" : "amber"}`}>{h.status}</span></div>
+        <div className="dim small mono">{[h.markets.join(", "), h.tf].filter(Boolean).join(" · ")}</div>
         <div className="kv" style={{ marginTop: 10 }}>
-          <span className="k">Backtest (OOS)</span>
-          <span className="v">{cur.backtest_status === "running" ? "računa…" : cur.oos ? <>{cur.oos_pass ? <span className="tag green">prolazi</span> : <span className="tag red">ne prolazi</span>} Ø {cur.oos.mean_r?.toFixed(3) ?? "—"} R · n {cur.oos.n}</> : "—"}</span>
-          <span className="k">Forward test</span>
-          <span className="v">{fw.closed}/{need} zatvoreno{fw.closed ? ` · Ø ${fw.mean_r?.toFixed(2) ?? "—"} R` : ""}</span>
+          <span className="k">Backtest</span>
+          <span className="v">{bt ? `${bt.trades ?? "—"} tradeova · pogodak ${bt.win_pct == null ? "—" : `${bt.win_pct.toFixed(1)} %`} · Ø ${unit(bt.expectancy, bt.unit)}` : "—"}</span>
+          <span className="k">Uživo</span>
+          <span className="v">{lv.n ? `${lv.n} zatvoreno · pogodak ${lv.win_pct == null ? "—" : `${lv.win_pct.toFixed(0)} %`} · Σ ${unit(lv.total, lv.unit)}` : "još nema zatvorenih"}{lv.open ? ` · ${lv.open} otvoreno` : ""}</span>
+          <span className="k">Signali</span>
+          <span className="v">{h.push ? <span className="tag green">stižu ti</span> : <span className="tag">isključeni</span>}{h.in_bot ? <> <span className="tag blue">u Trading Botu</span></> : null}</span>
         </div>
-        <div className="bar" style={{ marginTop: 8 }}><i style={{ width: `${Math.min(100, (fw.closed / need) * 100)}%` }} /></div>
-        <div className="summary info" style={{ marginTop: 12, display: "block" }}><b>Sljedeće:</b> {step}</div>
-        <div className="row" style={{ gap: 8, marginTop: 12 }}>
-          <button className="btn primary" onClick={() => nav(`/moje-strategije?id=${cur.id}`)}>Otvori strategiju</button>
-          <button className="btn" onClick={() => nav("/laboratorij")}>Moj laboratorij</button>
-        </div>
+        {actions(<>
+          <button className="btn primary" onClick={() => nav(`/signali?strategija=${encodeURIComponent(h.key)}&dana=0`)}>Svi trejdovi</button>
+          <button className="btn" onClick={() => set.mutate({ key: h.key, push: !h.push })}>{h.push ? "Isključi signale" : "Uključi signale"}</button>
+        </>)}
       </div>
     </Panel>
   );
 }
 
-/** Every signal you received: your strategies and the shared one, with outcome. */
+interface SentItem extends FeedItem { decision: Decision | null; mine: boolean; in_bot: boolean }
+
+/** Signals of the strategies you receive (push on) or run in your Trading Bot, with outcome and your decision. */
 function SignalHistory() {
   const nav = useNavigate();
-  const [who, setWho] = useState<"all" | "mine" | "shared">("all");
-  const { data, isLoading } = useQuery({ queryKey: ["trading-signals", 100], queryFn: () => api<{ items: Sig[] }>("/api/trading/signals?limit=100"), refetchInterval: 60_000 });
-  const rows = (data?.items ?? []).filter((x) => who === "all" || (who === "mine" ? x.mine : !x.mine));
-  const closed = rows.filter((x) => x.result_r != null);
-  const sumR = closed.reduce((a, x) => a + (x.result_r ?? 0), 0);
+  const [who, setWho] = useState<"all" | "mine" | "bot">("all");
+  const { data, isLoading } = useQuery({ queryKey: ["signals-sent"], queryFn: () => api<{ items: SentItem[]; strategies: string[] }>("/api/signals/sent?days=90"), refetchInterval: 60_000 });
+  const rows = (data?.items ?? []).filter((x) => who === "all" || (who === "mine" ? x.mine : x.in_bot));
+  const closed = rows.filter((x) => x.result != null && x.unit === "R");
+  const sumR = closed.reduce((a, x) => a + (x.result ?? 0), 0);
+  const res = (x: SentItem) => (x.result == null ? "—" : `${x.result > 0 ? "+" : ""}${x.result.toFixed(2)}${x.unit === "%" ? " %" : " R"}`);
   return (
-    <Panel title="Povijest signala" sub={closed.length ? `${closed.length} zatvorenih · Σ ${sumR >= 0 ? "+" : ""}${sumR.toFixed(2)} R` : "zadnjih 100"} className="qf-scroll"
-      right={<div className="seg">{(["all", "mine", "shared"] as const).map((k) => <button key={k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>{k === "all" ? "Svi" : k === "mine" ? "Moji" : "Zajednički"}</button>)}</div>}>
-      {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? <div className="nodata">Još nema signala{who === "mine" ? " tvojih strategija (uključi signale u Mojim strategijama)" : ""}.</div> : (
+    <Panel title="Povijest signala" sub={closed.length ? `${closed.length} zatvorenih · Σ ${sumR >= 0 ? "+" : ""}${sumR.toFixed(2)} R` : "zadnjih 90 dana"} className="qf-scroll"
+      right={<div className="seg">{(["all", "mine", "bot"] as const).map((k) => <button key={k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>{k === "all" ? "Sve" : k === "mine" ? "Moje strategije" : "Trading Bot"}</button>)}</div>}>
+      {isLoading ? <div className="nodata">Učitavanje…</div> : !rows.length ? (
+        <div className="nodata">
+          {data?.strategies.length ? "Još nema signala ovih strategija." : "Nisi uključio slanje signala ni jedne strategije."} <Link to="/bot">Odaberi strategije →</Link>
+        </div>
+      ) : (
         <div style={{ maxHeight: 360, overflowY: "auto" }}>
           <table className="t" data-testid="signal-history">
-            <thead><tr><th>Vrijeme</th><th>Element</th><th>Smjer</th><th>Strategija</th><th>Faza</th><th className="n">Ulaz</th><th className="n">R:R</th><th className="n">Rezultat</th><th className="n">Moja odluka</th></tr></thead>
+            <thead><tr><th>Vrijeme</th><th>Element</th><th>Smjer</th><th>Strategija</th><th>Stanje</th><th className="n">Ulaz</th><th className="n">Rezultat</th><th className="n">Moja odluka</th></tr></thead>
             <tbody>{rows.map((x) => (
-              <tr key={x.id} style={{ cursor: "pointer" }} onClick={() => nav(`/signali?s=${x.symbol}`)}>
-                <td className="mono small">{new Date(x.created_at).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+              <tr key={x.id} style={{ cursor: "pointer" }} onClick={() => nav(`/signali?strategija=${encodeURIComponent(x.strategy)}&dana=0`)}>
+                <td className="mono small">{x.time ? new Date(x.time * 1000).toLocaleString("hr-HR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"}</td>
                 <td>{x.symbol} {x.is_demo ? <DemoTag show /> : null}</td>
-                <td className={x.direction === "long" ? "up" : "down"}>{x.direction.toUpperCase()}</td>
-                <td className="small">{x.mine ? x.strategy : <span className="dim">zajednička · {x.strategy}</span>}</td>
-                <td className="small">{SPHASE[x.phase] ?? x.phase}</td>
+                <td className={x.side === "long" ? "up" : "down"}>{x.side.toUpperCase()}</td>
+                <td className="small">{x.source_name}</td>
+                <td className="small">{SPHASE[x.phase] ?? x.state}</td>
                 <td className="n">{fmtPrice(x.entry)}</td>
-                <td className="n">{x.rr == null ? "—" : `1:${x.rr.toFixed(1)}`}</td>
-                <td className={`n ${(x.result_r ?? 0) > 0 ? "up" : (x.result_r ?? 0) < 0 ? "down" : ""}`}>{x.result_r == null ? "—" : `${x.result_r > 0 ? "+" : ""}${x.result_r.toFixed(2)} R`}</td>
-                <td className="n"><DecisionCell id={x.id} d={x.decision} /></td>
+                <td className={`n ${(x.result ?? 0) > 0 ? "up" : (x.result ?? 0) < 0 ? "down" : ""}`}>{res(x)}</td>
+                <td className="n" onClick={(e) => e.stopPropagation()}>{x.signal_id ? <DecisionCell id={x.signal_id} d={x.decision} /> : <span className="dim">—</span>}</td>
               </tr>
             ))}</tbody>
           </table>

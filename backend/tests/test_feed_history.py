@@ -57,3 +57,17 @@ def test_feed_goes_back_months_and_filters_one_strategy(client, db):
 def test_feed_without_signals_says_so(client):
     d = client.get("/api/signals/feed?days=30&strategy=TRADING").json()
     assert d["items"] == [] and d["first_signal"] is None
+
+
+def test_sent_history_only_enabled_or_bot_and_current_choice(client):
+    """Pregled: history lists only strategies whose signals you receive or that run in your Trading Bot."""
+    hub = client.get("/api/strategy-hub").json()
+    keys = {x["key"] for x in hub["items"] if x["push"] or x["in_bot"]}
+    d = client.get("/api/signals/sent").json()
+    assert all(x["strategy"] in keys for x in d["items"])
+    assert hub["current"] is None
+    key = hub["items"][0]["key"]
+    assert client.put(f"/api/strategy-hub/{key}", json={"current": True}).status_code == 200
+    assert client.get("/api/strategy-hub").json()["current"] == key
+    client.put(f"/api/strategy-hub/{key}", json={"current": False})
+    assert client.get("/api/strategy-hub").json()["current"] is None

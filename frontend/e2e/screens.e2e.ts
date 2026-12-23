@@ -126,8 +126,11 @@ test("Pregled: trenutna strategija i povijest signala", async ({ page }) => {
   await expect(page.getByTestId("current-strategy")).toContainText("5/30");
   const h = page.getByTestId("signal-history");
   await expect(h).toContainText("+1.80 R");
-  await page.getByRole("button", { name: "Moji", exact: true }).click();
+  await page.getByRole("button", { name: "Moje strategije", exact: true }).click();
   await expect(h).not.toContainText("EURUSD");
+  await page.getByLabel("Trenutna strategija").selectOption("gap");
+  await expect(page.getByTestId("current-strategy")).toContainText("Vikend gap FX");
+  await expect(page.getByTestId("current-strategy")).toContainText("u Trading Botu");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
@@ -155,16 +158,21 @@ test("Pregled: tjedni Presjek tržišta na dnu, s prijašnjim tjednima", async (
   });
   await page.goto("/");
   const p = page.getByTestId("presjek");
-  await expect(p).toContainText("PRESJEK TRŽIŠTA | 21.–25. prosinca");
   await expect(p).toContainText("USD jača");
-  await expect(p).toContainText("Božić");
-  await expect(page.getByTestId("presjek-EURUSD")).toContainText("SELL bias");
-  await expect(page.getByTestId("presjek-EURUSD")).toContainText("Zona za prodaju 1,073–1,078");
-  await expect(p).toContainText("USDJPY – izbjegavati");
+  await expect(p).toContainText("US 10Y");
+  await expect(p).toContainText("Nafta WTI");
+  await expect(page.getByTestId("presjek-agenda")).toContainText("Core PCE");
+  await expect(page.getByTestId("presjek-agenda")).toContainText("praznik");
+  const eur = page.getByTestId("presjek-EURUSD");
+  await expect(eur).toContainText("SELL bias");
+  await expect(eur).toContainText("1,073 – 1,078");
+  await expect(eur).toContainText("D zatvaranje iznad 1,078");
+  await expect(page.getByTestId("presjek-avoid")).toContainText("USDJPY");
   await expect(p).toContainText("nije financijski savjet");
   await page.getByLabel("Tjedan").selectOption("2026-W51");
-  await expect(p).toContainText("14.–18. prosinca");
+  await expect(page.getByText("14.–18. prosinca")).toBeVisible();
   await expect(p).toContainText("bez ideja");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
 test("Signali → Prop pravila: granice, isključivanje i spremanje pravila", async ({ page }) => {

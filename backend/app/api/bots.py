@@ -73,6 +73,32 @@ def feed(
     }
 
 
+@router.get("/signals/sent")
+def signals_sent(
+    days: int = 90, limit: int = 200, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> dict:
+    """Pregled → Povijest signala: strategies you receive (push on) or run in your Trading Bot."""
+    from app.services.journal import decisions_for
+    from app.services.notifier import source_enabled
+    from app.services.strategy_hub import catalogue, collect, in_bot
+
+    cat = catalogue(db, user)
+    keys = {
+        c["key"]
+        for c in cat
+        if in_bot(user, c) or (c["active"] if c["kind"] == "user" else source_enabled(user, c["push_key"]))
+    }
+    since = datetime.now(UTC) - timedelta(days=max(1, min(days, 365)))
+    items = [x for x in collect(db, user, since, cat) if x["strategy"] in keys][: max(1, min(limit, 500))]
+    dec = decisions_for(db, user, [x["signal_id"] for x in items if x.get("signal_id")])
+    for x in items:
+        x["decision"] = dec.get(x.get("signal_id"))
+        x["mine"] = x["strategy"].startswith("USER:")
+        x["in_bot"] = any(c["key"] == x["strategy"] and in_bot(user, c) for c in cat)
+    names = [c["name"] for c in cat if c["key"] in keys]
+    return {"items": items, "strategies": names, "days": days}
+
+
 @router.get("/signals/report")
 def signals_report(period: str = "dan", user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
     from app.services.strategy_hub import report
@@ -207,6 +233,7 @@ class HubIn(BaseModel):
     in_bot: bool | None = None
     push: bool | None = None
     smt: bool | None = None
+    current: bool | None = None
 
 
 @router.put("/strategy-hub/{key}")
@@ -218,7 +245,7 @@ def hub_set(key: str, body: HubIn, user: User = Depends(current_user), db: Sessi
     item = next((x for x in cat if x["key"] == key), None)
     if item is None:
         raise HTTPException(404, "Nepoznata strategija")
-    H.set_prefs(db, user, cat, key, body.mode, body.in_bot, body.smt)
+    H.set_prefs(db, user, cat, key, body.mode, body.in_bot, body.smt, body.current)
     if body.push is not None:
         if item["kind"] == "user":
             st = db.get(UserStrategy, item["user_strategy_id"])

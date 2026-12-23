@@ -250,7 +250,12 @@ def catalogue(db: Session, user: User) -> list[dict[str, Any]]:
 
 def prefs(user: User) -> dict[str, Any]:
     p = user.bot_prefs or {}
-    return {"modes": dict(p.get("modes") or {}), "bot": p.get("bot"), "smt": dict(p.get("smt") or {})}
+    return {
+        "modes": dict(p.get("modes") or {}),
+        "bot": p.get("bot"),
+        "smt": dict(p.get("smt") or {}),
+        "current": p.get("current"),  # the strategy shown as "Trenutna strategija" on Pregled
+    }
 
 
 def smt_on(user: User, key: str) -> bool:
@@ -267,7 +272,14 @@ def mode(user: User, item: dict) -> str:
 
 
 def set_prefs(
-    db: Session, user: User, cat: list[dict], key: str, mode_: str | None, bot: bool | None, smt: bool | None = None
+    db: Session,
+    user: User,
+    cat: list[dict],
+    key: str,
+    mode_: str | None,
+    bot: bool | None,
+    smt: bool | None = None,
+    current: bool | None = None,
 ) -> None:
     item = next((x for x in cat if x["key"] == key), None)
     if item is None:
@@ -279,6 +291,8 @@ def set_prefs(
         p["modes"][key] = mode_
     if smt is not None:
         p["smt"][key] = smt
+    if current is not None:
+        p["current"] = key if current else (None if p["current"] == key else p["current"])
     if bot is not None:
         lst = [x["key"] for x in cat if in_bot(user, x)] if p["bot"] is None else list(p["bot"])
         if bot and key not in lst:
@@ -490,8 +504,10 @@ def hub(db: Session, user: User) -> dict[str, Any]:
                 "last": xs[:10],
             }
         )
+    cur = prefs(user)["current"]
     return {
         "items": out,
+        "current": cur if any(x["key"] == cur for x in out) else None,
         "disclaimer": "Informativno, nije financijski savjet. Papirno = aplikacija prati trejd do SL/TP i bilježi "
         "rezultat; naloge ne otvara.",
     }

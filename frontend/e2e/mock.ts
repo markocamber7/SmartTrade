@@ -103,17 +103,29 @@ const JOBS = ["user_strategies", "refresh_quotes", "backup"].map((job, k) => ({
 export const CHALLENGE = { id: "ab12cd34", title: "Petak EURUSD", symbol: "EURUSD", tf: "M15", around: candles[200].time, created_by: "Marko", created_at: "2026-12-01T10:00:00Z" };
 
 export const PRESJEK = {
-  key: "2026-W52", title: "PRESJEK TRŽIŠTA | 21.–25. prosinca", from: "2026-12-21", to: "2026-12-25", generated_at: "2026-12-21T05:43:00Z",
-  usd: { tone: 2, text: "USD jača – dolar raste, a kratki prinosi SAD-a idu gore (tržište računa na strožiji Fed). US10Y 4,98 % (FRED, zadnji podatak 2026-12-18)." },
-  week: { head: "Praznični tjedan – tanka likvidnost, moguće nagle oscilacije.", holidays: ["Pet 25.12. Božić – tržišta praktično stoje"], events: ["SRI 23.12. u 14:30 – USD Core PCE Price Index m/m"] },
-  focus: [{ symbol: "EURUSD", dir: -1, head: "🇪🇺 EURUSD – SELL bias", lines: ["4/4 timeframea bearish, fundamenti se slažu.", "Zona za prodaju 1,073–1,078, ciljevi 1,061 / 1,055.", "Iznad 1,078 na dnevnom zatvaranju ideja pada."] }],
-  avoid: [{ symbol: "USDJPY", flag: "🇯🇵", why: "tehnika i fundamenti se ne slažu" }],
-  oil: "🛢 Nafta WTI 61,20 $ (+7,0 % u 20 dana, FRED 2026-12-18)",
+  v: 2, key: "2026-W52", title: "PRESJEK TRŽIŠTA | 21.–25. prosinca", from: "2026-12-21", to: "2026-12-25", generated_at: "2026-12-21T05:43:00Z",
+  usd: { tone: 2, head: "USD jača – dolar raste, a kratki prinosi SAD-a idu gore (tržište računa na strožiji Fed).", text: "USD jača", as_of: "2026-12-18",
+    kpis: [{ label: "Dolar (širok)", value: "121,0", chg: "+1,9 %" }, { label: "US 2Y", value: "4,86 %", chg: "+23 bp" }, { label: "US 10Y", value: "5,02 %", chg: "+10 bp" }] },
+  week: { head: "Praznični tjedan – tanka likvidnost, moguće nagle oscilacije.", holidays: [], events: [],
+    agenda: [{ date: "2026-12-23", day: "Sri", time: "14:30", ccy: "USD", title: "Core PCE Price Index m/m", kind: "event" }, { date: "2026-12-25", day: "Pet", time: "", ccy: "", title: "Božić – tržišta praktično stoje", kind: "holiday" }] },
+  focus: [{ symbol: "EURUSD", dir: -1, head: "EURUSD – SELL bias", lines: [], side: "SELL", why: "ECB golubinji, Fed jastrebovski.", tf_s: "4/4 timeframea bearish, fundamenti se slažu",
+    zone_s: "1,073 – 1,078", targets_s: ["1,061 (min prošlog tjedna)", "1,055 (mjesečni min)"], inval_s: "D zatvaranje iznad 1,078" }],
+  avoid: [{ symbol: "USDJPY", flag: "", why: "tehnika i fundamenti se ne slažu" }],
+  oil: null, oil_kpi: { label: "Nafta WTI", value: "61,20 $", chg: "+7,0 %" },
   rule: "Ulaz tek kad cijena dođe u zonu i pokaže reakciju (CISD, iFVG ili CHoCH na nižem timeframeu, vidi Agentski stol). Ne juriti cijenu, posebno ne pred važne objave. Pazi na rizik i lot.",
   note: "Informativno, nije financijski savjet.", weeks: ["2026-W52", "2026-W51"],
 };
 
+const SENT = { strategies: ["Donchian BTC", "SimpleICT strategy"], days: 90, items: [
+  { id: "sig:12", strategy: "TRADING", source: "TRADING", push_key: "TRADING", source_name: "SimpleICT strategy", status: "", symbol: "EURUSD", side: "short", state: "signal", phase: "order_ready",
+    time: 1764756000, entry: 1.05, sl: 1.052, tp: 1.046, rr: 2, result: null, unit: "R", reason: "", tf: "5m", is_demo: false, enabled: true, taken: null, smt: false, signal_id: 12, decision: null, mine: false, in_bot: false },
+  { id: "sig:11", strategy: "USER:7", source: "USER:7", push_key: null, source_name: "Donchian BTC", status: "moja strategija", symbol: "BTCUSDT", side: "long", state: "zatvoren", phase: "closed",
+    time: 1764583200, entry: 90000, sl: 88000, tp: 94000, rr: 2, result: 1.8, unit: "R", reason: "", tf: "1d", is_demo: false, enabled: true, taken: null, smt: false, signal_id: 11,
+    decision: { decision: "usao", reason: null, tags: [], result_r: null }, mine: true, in_bot: false },
+] };
+
 const ROUTES: Record<string, unknown> = {
+  "/api/signals/sent": SENT,
   "/api/news-desk/presjek": PRESJEK,
   "/api/trading/signals": { items: [
     { id: 11, decision: { decision: "usao", reason: null, tags: [], result_r: null }, strategy: "Donchian BTC", strategy_id: 7, mine: true, symbol: "BTCUSDT", direction: "long", phase: "closed", entry: 90000, stop: 88000, target: 94000, rr: 2, result_r: 1.8, is_demo: false, created_at: "2026-12-01T10:00:00Z" },
@@ -359,6 +371,7 @@ export const AGENT_ANALYSIS = { symbol: "EURUSD", narrative_tf: "H4", entry_tf: 
 
 export async function mockApi(page: Page, extra: Record<string, Handler | unknown> = {}): Promise<string[]> {
   const posts: string[] = [];
+  let hubCurrent: string | null = null;
   await page.addInitScript(() => { if (!localStorage.getItem("smarttrade_token")) localStorage.setItem("smarttrade_token", "e2e-token"); });
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
@@ -376,8 +389,11 @@ export async function mockApi(page: Page, extra: Record<string, Handler | unknow
     if (key.startsWith("/api/strategy-hub/") && method === "PUT") {
       const k = decodeURIComponent(key.split("/").pop() ?? "");
       const it = HUB.items.find((x) => x.key === k);
-      return route.fulfill({ json: { ...it, ...JSON.parse(route.request().postData() ?? "{}") } });
+      const body = JSON.parse(route.request().postData() ?? "{}");
+      if (body.current !== undefined) hubCurrent = body.current ? k : null;
+      return route.fulfill({ json: { ...it, ...body } });
     }
+    if (key === "/api/strategy-hub" && method === "GET") return route.fulfill({ json: { ...HUB, current: hubCurrent } });
     if (key.startsWith("/api/strategy-hub/") && key.endsWith("/changes")) return route.fulfill({ json: method === "POST" ? { id: 1, text: "x", files: [], status: "zaprimljeno", created_at: null } : { items: [] } });
     if (key === "/api/signals/bias") return route.fulfill({ json: { rows: [
       { tf: "W", dir: 1, target: 1.09, notes: [{ dir: 1, kind: "pd", text: "W discount (30 % raspona zadnjih 20 svijeća)", with: true }] },

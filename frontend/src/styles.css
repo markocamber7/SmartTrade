@@ -468,3 +468,14 @@ table.t tr.sel td { background: var(--panel-2); }
 .nc-switch { flex: none; min-width: 108px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border-2);
   background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
 .nc-switch.on { background: var(--accent, #d4af37); border-color: transparent; color: #111; }
+
+/* Presjek tržišta (Pregled) */
+.presjek-lead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 14px; margin-bottom: 12px; }
+.presjek-kpis { border: 1px solid var(--border); border-radius: var(--radius); }
+.presjek-kpis .kpi .v { font-size: 20px; }
+.presjek-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; margin-top: 18px; align-items: start; }
+.presjek .t td { vertical-align: top; }
+.presjek-h { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 14px 0 8px; }
+.presjek-grid > div > .presjek-h:first-child { margin-top: 0; }
+.presjek-rule { display: block; margin: 18px 0 8px; }
+@media (max-width: 900px) { .presjek-grid { grid-template-columns: minmax(0, 1fr); } .presjek .t { font-size: 12px; display: block; overflow-x: auto; white-space: nowrap; } .presjek .t td .small { white-space: normal; min-width: 180px; } }

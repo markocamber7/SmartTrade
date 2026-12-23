@@ -18,22 +18,27 @@ export interface HubItem {
   mode: "paper" | "signal"; in_bot: boolean; push: boolean; smt: boolean; push_shared_with: string[]; live: HubLive; last: FeedItem[];
   user_strategy_id?: number;
 }
-export interface HubRes { items: HubItem[]; disclaimer: string }
+export interface HubRes { items: HubItem[]; disclaimer: string; current?: string | null }
 
 export const useHub = () => useQuery({ queryKey: ["strategy-hub"], queryFn: () => api<HubRes>("/api/strategy-hub"), refetchInterval: 120_000 });
 
 export function useHubSet() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ key, ...b }: { key: string; mode?: string; in_bot?: boolean; push?: boolean; smt?: boolean }) =>
+    mutationFn: ({ key, ...b }: { key: string; mode?: string; in_bot?: boolean; push?: boolean; smt?: boolean; current?: boolean }) =>
       api<HubItem>(`/api/strategy-hub/${encodeURIComponent(key)}`, { method: "PUT", body: JSON.stringify(b) }),
     onMutate: ({ key, ...b }) => {
-      qc.setQueryData<HubRes>(["strategy-hub"], (old) => old && { ...old, items: old.items.map((x) => (x.key === key ? { ...x, ...b } as HubItem : x)) });
+      qc.setQueryData<HubRes>(["strategy-hub"], (old) => old && {
+        ...old,
+        current: b.current === undefined ? old.current : b.current ? key : old.current === key ? null : old.current,
+        items: old.items.map((x) => (x.key === key ? { ...x, ...b } as HubItem : x)),
+      });
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ["strategy-hub"] });
       qc.invalidateQueries({ queryKey: ["signal-feed"] });
       qc.invalidateQueries({ queryKey: ["signal-sources"] });
+      qc.invalidateQueries({ queryKey: ["signals-sent"] });
     },
   });
 }
